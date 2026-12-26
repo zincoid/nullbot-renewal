@@ -1,8 +1,8 @@
 import {
-    $, t, api, apiBlob, escapeHtml, formatBytes, formatTime, setStatus, toast,
-    confirmAction
+    $, t, api, apiBlob, downloadBlob, escapeHtml, formatBytes, formatTime,
+    setStatus, toast, confirmAction
 } from '../app-shared.js';
-import {openPreview} from '../preview.js';
+import {invalidatePendingPreview, openPreview} from '../preview.js';
 import {downloadIcon, paperclipIcon, previewIcon, sendIcon} from '../icons.js';
 
 // ═══ Messages ═════════════════════
@@ -382,6 +382,7 @@ function releaseAttachmentUrls() {
 }
 
 function resetAttachments() {
+    invalidatePendingPreview();
     attachmentState.seq++;
     attachmentState.messageId = null;
     attachmentState.items = [];
@@ -501,20 +502,12 @@ async function openAttachments(message) {
     }
 }
 
-async function downloadAttachment(item) {
-    const messageId = attachmentState.messageId;
+async function downloadAttachment(messageId, item) {
     if (!messageId) return;
     try {
         const blob = await apiBlob('/messages/' + encodeURIComponent(messageId)
             + '/attachments/' + item.id + '/content');
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = item.original || ('attachment-' + item.id);
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        downloadBlob(blob, item.original || ('attachment-' + item.id));
     } catch (e) {
         toast(t('messages.attachmentDownloadFailed', {msg: e.message}), 'error');
     }
@@ -528,7 +521,7 @@ function openAttachmentPreview(item) {
         contentType: item.contentType,
         load: () => apiBlob('/messages/' + encodeURIComponent(messageId)
             + '/attachments/' + item.id + '/content'),
-        download: () => downloadAttachment(item)
+        download: () => downloadAttachment(messageId, item)
     });
 }
 
@@ -559,11 +552,12 @@ async function refreshSilently() {
     autoRefreshBusy = true;
     const chatsSeqAtStart = chatsSeq;
     const messagesSeqAtStart = messagesSeq;
+    const chatId = state.chatId;
     try {
         const chats = await api('/messages/chats');
-        if (chatsSeqAtStart !== chatsSeq || document.hidden || $('view-messages').hidden) return;
+        if (chatsSeqAtStart !== chatsSeq || messagesSeqAtStart !== messagesSeq
+                || state.chatId !== chatId || document.hidden || $('view-messages').hidden) return;
         const nextChats = Array.isArray(chats) ? chats : [];
-        const previousChatId = state.chatId;
         if (state.chatsError || !sameChatList(nextChats, state.chats)) {
             const chatList = $('messages-chat-list');
             const chatScroll = chatList.scrollTop;
@@ -574,27 +568,29 @@ async function refreshSilently() {
             chatList.scrollTop = chatScroll;
             renderHead();
         }
-        if (!state.chatId) {
-            if (state.messages.length) {
+        if (state.chatId !== chatId) {
+            if (state.chatId) {
+                await loadChatMessages(state.chatId);
+            } else {
                 state.messages = [];
+                state.messagesError = '';
                 renderMessages();
             }
             return;
         }
-        const chatId = state.chatId;
+        if (!chatId) return;
         const messages = await api('/messages?' + new URLSearchParams({chatId}).toString());
-        if (messagesSeqAtStart !== messagesSeq || state.chatId !== chatId
-                || document.hidden || $('view-messages').hidden) return;
+        if (chatsSeqAtStart !== chatsSeq || messagesSeqAtStart !== messagesSeq
+                || state.chatId !== chatId || document.hidden || $('view-messages').hidden) return;
         const nextMessages = Array.isArray(messages) ? messages : [];
-        if (previousChatId === chatId && !state.messagesError
-                && sameMessageList(nextMessages, state.messages)) return;
+        if (!state.messagesError && sameMessageList(nextMessages, state.messages)) return;
         const timeline = $('messages-timeline');
         const scrollTop = timeline.scrollTop;
         const atBottom = timeline.scrollHeight - timeline.scrollTop - timeline.clientHeight < 8;
         state.messages = nextMessages;
         state.messagesError = '';
         renderMessages();
-        if (previousChatId === chatId && !atBottom) timeline.scrollTop = scrollTop;
+        if (!atBottom) timeline.scrollTop = scrollTop;
     } catch {
         // Keep the current content; the next tick will retry.
     } finally {
@@ -673,7 +669,7 @@ export function bind() {
         const item = attachmentState.items.find(entry => entry.id === Number(button.dataset.id));
         if (!item) return;
         if (button.dataset.action === 'preview-attachment') openAttachmentPreview(item);
-        else if (button.dataset.action === 'download-attachment') downloadAttachment(item);
+        else if (button.dataset.action === 'download-attachment') downloadAttachment(attachmentState.messageId, item);
     });
     $('message-attachments-dialog').addEventListener('close', resetAttachments);
 }

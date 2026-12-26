@@ -184,6 +184,11 @@
         padding-left: var(--spacing-xl);
     }
 
+    :is(#view-files, #view-accounts, #view-plugins) .table-wrap :is(th, td.actions):last-child {
+        right: auto;
+        box-shadow: none;
+    }
+
     #group-tab-keywords .toolbar {
         grid-template-columns: minmax(0, 1fr) auto;
     }

@@ -1,5 +1,5 @@
 import {
-    $, t, api, apiBlob, escapeHtml, formatBytes, formatTime, setStatus,
+    $, t, api, apiBlob, downloadBlob, escapeHtml, formatBytes, formatTime, setStatus,
     emptyRow, renderPager, confirmAction, toast,
     PAGE_SIZE, UPLOAD_LINE_TTL, bizLabel, bizOptions
 } from '../app-shared.js';
@@ -130,14 +130,7 @@ async function saveFileInfo(event) {
 async function downloadFile(file) {
     try {
         const blob = await apiBlob('/files/' + file.id + '/content');
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = file.original || ('file-' + file.id);
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        downloadBlob(blob, file.original || ('file-' + file.id));
     } catch (e) {
         toast(t('files.downloadFailed', {msg: e.message}), 'error');
     }

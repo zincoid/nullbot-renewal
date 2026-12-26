@@ -1,5 +1,5 @@
 import {
-    $, t, api, apiBlob, escapeHtml, formatBytes, formatTime,
+    $, t, api, apiBlob, downloadBlob, escapeHtml, formatBytes, formatTime,
     setStatus, emptyRow, confirmAction, toast
 } from '../app-shared.js';
 
@@ -530,14 +530,7 @@ async function downloadPluginData(entry) {
     try {
         const blob = await apiBlob('/plugins/' + encodeURIComponent(jar)
             + '/data/download?path=' + encodeURIComponent(path));
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = entry.name;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        downloadBlob(blob, entry.name);
     } catch (e) {
         toast(t('plugins.dataDownloadFailed', {msg: e.message}), 'error');
     }

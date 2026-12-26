@@ -7,6 +7,7 @@ const UNPREVIEWABLE_AUDIO = new Set(['audio/silk', 'audio/x-silk', 'audio/amr'])
 const MIN_SCALE = 1;
 const MAX_SCALE = 5;
 
+let previewSeq = 0;
 let previewUrl = null;
 let previewDownload = null;
 let previewImage = null;
@@ -127,18 +128,25 @@ export function previewable(contentType) {
     return !!previewKind(contentType);
 }
 
+export function invalidatePendingPreview() {
+    previewSeq++;
+}
+
 export async function openPreview(item) {
+    const seq = ++previewSeq;
     const kind = previewKind(item.contentType);
     const type = (item.contentType || '').toLowerCase();
     const download = () => item.download?.();
-    previewDownload = download;
     if (!kind || (kind === 'audio' && UNPREVIEWABLE_AUDIO.has(type))) {
+        previewDownload = download;
         showUnsupported(item.title || '', item.contentType || '', download);
         return;
     }
     try {
         const blob = await item.load();
+        if (seq !== previewSeq) return;
         releasePreview();
+        previewDownload = download;
         previewUrl = URL.createObjectURL(blob);
         $('preview-title').textContent = item.title || '';
         const media = document.createElement(kind === 'image' ? 'img' : kind);
@@ -160,6 +168,7 @@ export async function openPreview(item) {
         if (kind === 'image') applyTransform();
         $('preview-dialog').showModal();
     } catch (e) {
+        if (seq !== previewSeq) return;
         toast(t('files.previewFailed', {msg: e.message}), 'error');
     }
 }
@@ -169,12 +178,14 @@ export function bindPreview() {
     $('preview-download').addEventListener('click', () => {
         if (previewDownload) previewDownload();
     });
+    window.addEventListener('hashchange', invalidatePendingPreview);
     window.addEventListener('wheel', onWheel, {passive: false});
     window.addEventListener('pointermove', onDragMove);
     window.addEventListener('pointerup', onDragEnd);
     window.addEventListener('pointercancel', onDragEnd);
     bindBackdropClick($('preview-body'), () => $('preview-dialog').close());
     $('preview-dialog').addEventListener('close', () => {
+        invalidatePendingPreview();
         releasePreview();
         previewDownload = null;
     });
