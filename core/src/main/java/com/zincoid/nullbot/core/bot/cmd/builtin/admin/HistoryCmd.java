@@ -6,7 +6,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.bot.cmd.CmdPager;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.message.AttachmentService;
@@ -42,15 +41,7 @@ public class HistoryCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        run(ctx, ChatIds.ofGroup(event.groupId()), args);
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        run(ctx, ChatIds.ofPrivate(event.userId()), args);
-    }
-
-    private void run(CmdContext ctx, String chatId, CmdArgs args) {
+        String chatId = ChatIds.ofGroup(event.groupId());
         if (args.hasOpt("reset", "r") || args.hasOpt("clear", "c")) {
             reset(ctx, chatId);
             return;

@@ -23,7 +23,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.bot.input.InputMode;
 import com.zincoid.nullbot.core.bot.input.InputResult;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.UserInfo;
 import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.Language;
@@ -65,28 +64,19 @@ public class GdCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        handle(ctx, args, event.groupId(), event.userId(), true, event.nickname());
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        handle(ctx, args, event.userId(), event.userId(), false, event.nickname());
-    }
-
-    private void handle(CmdContext ctx, CmdArgs args, String targetId, String userId,
-                        boolean group, String nickname) {
         String sub = args.next("").toLowerCase(Locale.ROOT);
         if (sub.isBlank()) throw CmdException.info(getHelp(ctx.language()));
+        String userId = event.userId();
         switch (sub) {
             case "search" -> search(ctx, args);
             case "level" -> level(ctx, args);
-            case "song" -> song(ctx, args, targetId, group);
+            case "song" -> song(ctx, args, event.groupId());
             case "gddl" -> throw ctx.warn(GdText.GDDL_SPLIT);
             case "register" -> register(ctx, userId);
             case "update" -> update(ctx, args, userId);
             case "remove" -> remove(ctx, args, userId);
             case "unregister" -> unregister(ctx, userId);
-            case "b20" -> b20(ctx, args, userId, nickname);
+            case "b20" -> b20(ctx, args, userId);
             default -> throw ctx.warn(GdText.UNKNOWN_SUBCOMMAND, sub);
         }
     }
@@ -173,7 +163,7 @@ public class GdCmd implements Cmd {
                 || text.equals("确认") || text.equals("确定");
     }
 
-    private void b20(CmdContext ctx, CmdArgs args, String userId, String nickname) {
+    private void b20(CmdContext ctx, CmdArgs args, String userId) {
         requireRegistered(ctx, userId);
         boolean all = args.hasOpt("all", "a");
         LocalB20Result result;
@@ -189,7 +179,7 @@ public class GdCmd implements Cmd {
             throw ctx.info(GdText.NO_RATED_RECORDS);
         }
 
-        String userName = nickname;
+        String userName = ctx.event().nickname();
         byte[] avatar = null;
         try {
             UserInfo info = ctx.client().getUserInfo(userId);
@@ -429,7 +419,7 @@ public class GdCmd implements Cmd {
 
     // ════ Song ════════════════════
 
-    private void song(CmdContext ctx, CmdArgs args, String targetId, boolean group) {
+    private void song(CmdContext ctx, CmdArgs args, String groupId) {
         long id = songId(ctx, args);
         GdSong song;
         try {
@@ -443,13 +433,12 @@ public class GdCmd implements Cmd {
 
         String fileName = songFileName(song);
         try {
-            if (group) ctx.client().sendGroupFile(targetId, song.url(), fileName);
-            else ctx.client().sendPrivateFile(targetId, song.url(), fileName);
+            ctx.client().sendGroupFile(groupId, song.url(), fileName);
         } catch (RuntimeException e) {
-            log.warn("GD song send failed: id={}, target={}", id, targetId, e);
+            log.warn("GD song send failed: id={}, target={}", id, groupId, e);
             throw ctx.warn(GdText.SONG_SEND_FAILED);
         }
-        log.info("GD song sent: id={}, name={}, target={}", id, song.name(), targetId);
+        log.info("GD song sent: id={}, name={}, target={}", id, song.name(), groupId);
     }
 
     private static long songId(CmdContext ctx, CmdArgs args) {
@@ -559,7 +548,7 @@ public class GdCmd implements Cmd {
                        update/remove/unregister/b20 require register; progress is 1-100.
                        Local B20 uses your recorded progress and GDDL level ratings; it is not an official GDDL record.
                        Use the GDDL command for GDDL B20 ratings.
-                       song sends a custom song MP3 as a group or private file; only songs indexed by the GD server are supported.""" : """
+                       song sends a custom song MP3 as a group file. Only songs indexed by the GD server are supported.""" : """
                 GD
                 几何冲刺关卡搜索、详情、歌曲文件与本地进度。
 
@@ -588,6 +577,6 @@ public class GdCmd implements Cmd {
                       update/remove/unregister/b20 需要先 register；进度为 1–100。
                       本地 B20 使用自己记录的进度和 GDDL 关卡评级，非 GDDL 官方记录。
                       GDDL B20 请使用 GDDL 指令。
-                      song 以群文件或私聊文件发送自定义歌曲；仅支持 GD 服务器收录的歌曲。""";
+                      song 以群文件发送自定义歌曲，仅支持 GD 服务器收录的歌曲。""";
     }
 }

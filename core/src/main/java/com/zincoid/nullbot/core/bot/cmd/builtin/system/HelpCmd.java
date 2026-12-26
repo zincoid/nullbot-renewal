@@ -8,6 +8,8 @@ import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
+import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.render.RenderService;
 import com.zincoid.nullbot.core.platform.persistence.enums.Access;
@@ -20,8 +22,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 帮助指令：列出内置指令、已加载插件，或指定插件的指令。
- * <p>Help command: lists built-in commands, loaded plugins, or the commands of one plugin.</p>
+ * 帮助指令：群聊展示指令与插件，私聊说明 AI 对话和可用指令。
+ * <p>Lists commands and plugins in groups and explains AI chat and available commands in private messages.</p>
  */
 @Slf4j
 @CmdMapping({"Help", "帮助"})
@@ -31,20 +33,12 @@ public class HelpCmd implements Cmd {
 
     private final BotCatalog catalog;
     private final RenderService renderService;
+    private final ConfigService configService;
 
     // ════ Run ═════════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        handle(ctx, args);
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        handle(ctx, args);
-    }
-
-    private void handle(CmdContext ctx, CmdArgs args) {
         String opt = args.getOpt("plugin", "p", null);
         if (opt != null) {
             String name = "true".equals(opt) ? args.next("") : opt;
@@ -64,6 +58,36 @@ public class HelpCmd implements Cmd {
         String hint = Text.HELP_PLUGIN_HINT.of(ctx.language());
         sendImage(ctx, "HELP", "BUILT-IN COMMANDS", builtins, "PLUGINS", pluginIds, hint);
         log.info("Help sent: {} built-in commands, {} plugins", builtins.size(), plugins.size());
+    }
+
+    @Override
+    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
+        String help = ctx.language() == Language.EN ? """
+                With private AI chat enabled, send a message to start chatting.
+
+                %1$sHelp — Show this guide
+                %1$sEcho <text> — Repeat your text
+                %1$sInfo — Show bot version and system information
+                %1$sUsage — Show your total command count
+
+                %1$sPrompt -v — View your current prompt
+                %1$sPrompt -s <text> — Set your prompt
+                %1$sPrompt -r — Restore the default prompt
+
+                Setting or resetting your prompt clears this chat's history.""" : """
+                开启私聊 AI 后，直接发消息即可对话。
+
+                %1$sHelp  查看此帮助
+                %1$sEcho <文本>  原样回复文本
+                %1$sInfo  查看机器人版本和运行环境
+                %1$sUsage  查看个人累计指令使用次数
+
+                %1$sPrompt -v  查看当前提示词
+                %1$sPrompt -s <文本>  设置个人提示词
+                %1$sPrompt -r  恢复默认提示词
+
+                设置或重置提示词会清空当前私聊历史。""";
+        ctx.send(help.formatted(configService.getString(Conf.CMD_PREFIX)));
     }
 
     private void sendImage(CmdContext ctx, String heading, String title,

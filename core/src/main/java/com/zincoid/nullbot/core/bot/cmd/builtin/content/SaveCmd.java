@@ -6,8 +6,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.MsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgDetail;
 import com.zincoid.nullbot.spi.model.MsgSegment;
@@ -77,17 +75,6 @@ public class SaveCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        handle(ctx, event);
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        handle(ctx, event);
-    }
-
-    // ════ Helpers ═════════════════
-
-    private void handle(CmdContext ctx, MsgEvent event) {
         String messageId = event.content().replyId();
         if (messageId == null)
             throw ctx.warn(Text.MISSING_REPLY);
@@ -102,6 +89,8 @@ public class SaveCmd implements Cmd {
         }
         quote(ctx, detail);
     }
+
+    // ════ Helpers ═════════════════
 
     private void media(CmdContext ctx, List<MsgSegment.Media> media, String userId, MediaRule rule) {
         List<File> saved = media.stream()

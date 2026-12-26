@@ -5,7 +5,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgDetail;
 import com.zincoid.nullbot.spi.model.MsgSegment;
@@ -35,15 +34,7 @@ public class TraceCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        handle(ctx, event.content().replyId(), args);
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        handle(ctx, event.content().replyId(), args);
-    }
-
-    private void handle(CmdContext ctx, String replyId, CmdArgs args) {
+        String replyId = event.content().replyId();
         if (replyId == null)
             throw ctx.warn(QueryText.TRACE_MISSING_IMAGE);
         if (config.sauceNaoApiKey().isBlank())

@@ -15,7 +15,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdException;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -41,15 +40,7 @@ public class GddlCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        gddl(ctx, args, event.userId());
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        gddl(ctx, args, event.userId());
-    }
-
-    private void gddl(CmdContext ctx, CmdArgs args, String userId) {
+        String userId = event.userId();
         String sub = args.next("").toLowerCase(Locale.ROOT);
         if (sub.isBlank()) throw CmdException.info(getHelp(ctx.language()));
         switch (sub) {

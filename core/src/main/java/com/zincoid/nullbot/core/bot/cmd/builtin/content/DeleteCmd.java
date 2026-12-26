@@ -5,7 +5,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.module.i18n.Text;
@@ -36,24 +35,6 @@ public class DeleteCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        handle(ctx, args);
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        handle(ctx, args);
-    }
-
-    // ════ Cmd ═════════════════════
-
-    @Override
-    public Access getAccess() {
-        return Access.MANAGER;
-    }
-
-    // ════ Helpers ═════════════════
-
-    private void handle(CmdContext ctx, CmdArgs args) {
         String type = args.next().toLowerCase(Locale.ROOT);
         long id = args.nextLong();
         switch (type) {
@@ -64,6 +45,8 @@ public class DeleteCmd implements Cmd {
             default -> throw ctx.warn(Text.UNKNOWN_TYPE, type);
         }
     }
+
+    // ════ Helpers ═════════════════
 
     private void media(CmdContext ctx, long id, BizType expected, Text deleted) {
         File file = fileService.getById(id);
@@ -84,7 +67,12 @@ public class DeleteCmd implements Cmd {
         log.info("Quote deleted: {}", id);
     }
 
-    // ════ Help ════════════════════
+    // ════ Cmd ═════════════════════
+
+    @Override
+    public Access getAccess() {
+        return Access.MANAGER;
+    }
 
     @Override
     public String getHelp(Language language) {

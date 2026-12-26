@@ -6,7 +6,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdException;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.i18n.Text;
@@ -34,17 +33,6 @@ public class ConfigCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        handle(ctx, args);
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        handle(ctx, args);
-    }
-
-    // ════ Handle ══════════════════
-
-    private void handle(CmdContext ctx, CmdArgs args) {
         if (args.isEmpty()) {
             ctx.send(list(ctx));
             return;

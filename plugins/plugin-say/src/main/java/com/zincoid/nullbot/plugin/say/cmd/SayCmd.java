@@ -6,7 +6,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.UserInfo;
 import com.zincoid.nullbot.core.module.http.HttpService;
@@ -35,16 +34,7 @@ public class SayCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        handle(ctx, event.content(), args);
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        handle(ctx, event.content(), args);
-    }
-
-    private void handle(CmdContext ctx, MsgContent content, CmdArgs args) {
-        Quote quote = quote(ctx, content, args);
+        Quote quote = quote(ctx, event.content(), args);
         String avatar = avatar(ctx, quote.getUserId());
         byte[] png = QuoteCard.render(context.renderer(), quote, avatar);
         ctx.send(MsgContent.builder().imageBase64(png).build());

@@ -5,7 +5,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.platform.persistence.enums.Access;
 import com.zincoid.nullbot.core.platform.persistence.enums.Language;
@@ -25,24 +24,7 @@ public class RecallCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        recall(ctx, event.content().replyId());
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        recall(ctx, event.content().replyId());
-    }
-
-    // ════ Helpers ═════════════════
-
-    /**
-     * 撤回引用消息。
-     * <p>Recalls the replied message.</p>
-     *
-     * @param ctx     the command context
-     * @param replyId the quoted message id, nullable
-     */
-    private void recall(CmdContext ctx, String replyId) {
+        String replyId = event.content().replyId();
         if (replyId == null)
             throw ctx.warn(Text.MISSING_REPLY);
         ctx.client().recall(replyId);

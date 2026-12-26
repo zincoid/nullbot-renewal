@@ -5,7 +5,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.i18n.Text;
@@ -32,15 +31,7 @@ public class QuoteCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        handle(ctx, event.content(), args);
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        handle(ctx, event.content(), args);
-    }
-
-    private void handle(CmdContext ctx, MsgContent content, CmdArgs args) {
+        MsgContent content = event.content();
         String userId = content == null ? null : content.atIds()
                 .stream().findFirst().orElse(null);
         if (userId == null && args.hasNext())

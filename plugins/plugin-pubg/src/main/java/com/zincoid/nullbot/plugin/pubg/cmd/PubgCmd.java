@@ -5,7 +5,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.plugin.pubg.PubgText;
@@ -30,15 +29,6 @@ public class PubgCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        handle(ctx, args);
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        handle(ctx, args);
-    }
-
-    private void handle(CmdContext ctx, CmdArgs args) {
         String name = args.hasNext() ? args.next().trim() : "";
         if (name.isEmpty()) {
             ctx.send(PubgText.AVAILABLE_MAPS, String.join(" / ", resources.maps().keySet()));

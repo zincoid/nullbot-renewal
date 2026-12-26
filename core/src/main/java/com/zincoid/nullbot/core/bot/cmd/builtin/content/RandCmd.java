@@ -4,7 +4,6 @@ import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.module.i18n.Text;
@@ -35,12 +34,10 @@ abstract class RandCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        handle(ctx);
-    }
-
-    @Override
-    public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        handle(ctx);
+        File file = fileService.random(type);
+        if (file == null) throw ctx.info(emptyText);
+        ctx.send(content(file));
+        log.info("Media sent: {}", file.getId());
     }
 
     // ════ Cmd ═════════════════════
@@ -51,13 +48,6 @@ abstract class RandCmd implements Cmd {
     }
 
     // ════ Helpers ═════════════════
-
-    private void handle(CmdContext ctx) {
-        File file = fileService.random(type);
-        if (file == null) throw ctx.info(emptyText);
-        ctx.send(content(file));
-        log.info("Media sent: {}", file.getId());
-    }
 
     private MsgContent content(File file) {
         return switch (file.getType()) {
