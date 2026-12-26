@@ -166,7 +166,7 @@ public class PrtsCmd implements Cmd {
     // ════ Options ═════════════════
 
     private enum Option {
-        SUMMARY(null, "Summary"),
+        SUMMARY("概要", "Summary"),
         VOICE("语音", "Voice"),
         ARCHIVE("档案", "Archive"),
         RECORD("密录", "Record"),

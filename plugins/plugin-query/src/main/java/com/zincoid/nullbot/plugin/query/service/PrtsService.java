@@ -14,8 +14,9 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * PRTS 查询服务：调用 MediaWiki API 并缓存页面 HTML。
@@ -26,10 +27,17 @@ import java.util.concurrent.ConcurrentHashMap;
 public class PrtsService {
 
     private static final String API_URL = "https://prts.wiki/api.php";
+    private static final int MAX_CACHE_ENTRIES = 32;
 
     private final QueryConfig config;
     private final QueryHttp http;
-    private final Map<String, Cached> cache = new ConcurrentHashMap<>();
+    private final Map<String, Cached> cache = Collections.synchronizedMap(
+            new LinkedHashMap<>(16, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, Cached> eldest) {
+                    return size() > MAX_CACHE_ENTRIES;
+                }
+            });
 
     /**
      * 获取并解析 PRTS 页面。

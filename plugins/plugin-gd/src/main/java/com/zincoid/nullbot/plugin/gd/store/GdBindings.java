@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.plugin.gd.store;
 
+import com.zincoid.nullbot.core.platform.util.AtomicFiles;
 import com.zincoid.nullbot.plugin.gd.GdException;
 import lombok.extern.slf4j.Slf4j;
 
@@ -122,9 +123,11 @@ public final class GdBindings {
     }
 
     private void save() throws IOException {
-        try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-            properties.store(writer, "GDDL user bindings");
-        }
+        AtomicFiles.write(file, temp -> {
+            try (Writer writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) {
+                properties.store(writer, "GDDL user bindings");
+            }
+        });
     }
 
     /**
