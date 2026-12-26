@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
+import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.bot.plugin.PluginConfigProperties;
@@ -7,7 +8,6 @@ import com.zincoid.nullbot.core.bot.plugin.PluginResources;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
 import com.zincoid.nullbot.core.platform.configuration.PluginProperties;
 import com.zincoid.nullbot.core.platform.exception.BotException;
-import com.zincoid.nullbot.core.platform.util.AtomicFiles;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -16,29 +16,19 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URL;
-import java.net.URLClassLoader;
-import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.ServiceConfigurationError;
-import java.util.ServiceLoader;
-import java.util.UUID;
-import java.util.jar.JarEntry;
-import java.util.jar.JarFile;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
+import java.util.stream.Collectors;
 
 /**
  * 外部插件加载器：扫描插件目录，校验并注册插件指令与 AI 工具，支持运行时启停、重载、目录重扫、上传与删除。
@@ -52,19 +42,13 @@ public class PluginLoader {
     private static final int API_MAJOR = 2;
     private static final int API_MINOR = 0;
     private static final Pattern API_VERSION_PATTERN = Pattern.compile("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)");
-    private static final Pattern PLUGIN_ID_PATTERN = Pattern.compile("[A-Za-z0-9_-]{1,64}");
-    private static final String HOST_PACKAGE = "com/zincoid/nullbot/";
-    private static final String PLUGIN_PACKAGE = "com/zincoid/nullbot/plugin/";
-    private static final String TEMP_PREFIX = ".plugin-";
-    private static final String UPLOAD_TEMP_PREFIX = ".upload-";
-    private static final String TEMP_SUFFIX = ".tmp";
 
     private final CmdRegistry cmdRegistry;
     private final ToolRegistry toolRegistry;
     private final PluginProperties properties;
     private final PluginContextFactory contexts;
 
-    private final Path dir;
+    private final PluginDirectory directory;
     private final PluginStateStore state;
     private final Map<String, LoadedPlugin> loaded = new LinkedHashMap<>();
     private final Map<String, String> failures = new HashMap<>();
@@ -86,8 +70,8 @@ public class PluginLoader {
         this.toolRegistry = toolRegistry;
         this.properties = properties;
         this.contexts = contexts;
-        this.dir = Path.of(properties.getDir()).toAbsolutePath().normalize();
-        this.state = new PluginStateStore(dir);
+        this.directory = new PluginDirectory(Path.of(properties.getDir()).toAbsolutePath().normalize());
+        this.state = new PluginStateStore(directory.root());
     }
 
     // ════ Load ════════════════════
@@ -103,11 +87,11 @@ public class PluginLoader {
             log.info("Plugin loading disabled");
             return;
         }
-        cleanStaleCopies();
+        if (loaded.isEmpty()) directory.cleanStaleCopies();
         try {
             rescan();
         } catch (BotException e) {
-            log.error("Cannot list plugin directory: {}", dir, e);
+            log.error("Cannot list plugin directory: {}", directory.root(), e);
         }
     }
 
@@ -135,8 +119,7 @@ public class PluginLoader {
     public synchronized List<PluginStatus> list() {
         List<PluginStatus> result = new ArrayList<>();
         for (LoadedPlugin item : loaded.values()) result.add(item.status());
-        for (Path jar : scanJars()) {
-            String name = jar.getFileName().toString();
+        for (String name : directory.scan().keySet()) {
             if (loaded.containsKey(name)) continue;
             String id = state.pluginId(name);
             if (state.isDisabled(name)) {
@@ -163,7 +146,7 @@ public class PluginLoader {
         String name = validateJarName(jarName);
         LoadedPlugin current = loaded.get(name);
         String id = current == null ? state.pluginId(name) : current.id();
-        return Optional.ofNullable(id).map(dir::resolve);
+        return Optional.ofNullable(id).map(directory.root()::resolve);
     }
 
     /**
@@ -191,9 +174,7 @@ public class PluginLoader {
             state.setDisabled(name, false);
             return;
         }
-        Path jar = jarPath(name);
-        if (!Files.isRegularFile(jar))
-            throw BotException.notFound("Plugin not found: " + name);
+        Path jar = directory.requireJar(name);
         state.setDisabled(name, false);
         loadPlugin(name, jar);
     }
@@ -208,8 +189,7 @@ public class PluginLoader {
         requireEnabled();
         String name = validateJarName(jarName);
         LoadedPlugin current = loaded.get(name);
-        if (current == null && !Files.isRegularFile(jarPath(name)))
-            throw BotException.notFound("Plugin not found: " + name);
+        if (current == null) directory.requireJar(name);
         state.setDisabled(name, true);
         failures.remove(name);
         if (current != null) unloadInternal(current);
@@ -228,9 +208,7 @@ public class PluginLoader {
         LoadedPlugin current = loaded.get(name);
         if (current == null)
             throw BotException.conflict("Plugin is not loaded: " + name);
-        Path jar = jarPath(name);
-        if (!Files.isRegularFile(jar))
-            throw BotException.notFound("Plugin not found: " + name);
+        Path jar = directory.requireJar(name);
         unloadInternal(current);
         loadPlugin(name, jar);
     }
@@ -258,29 +236,8 @@ public class PluginLoader {
     public synchronized PluginStatus install(String jarName, InputStream source) {
         requireEnabled();
         String name = validateJarName(jarName);
-        Path target = jarPath(name);
-        if (loaded.containsKey(name) || Files.exists(target))
-            throw BotException.conflict("Plugin already exists: " + name);
-        try {
-            Files.createDirectories(dir);
-        } catch (IOException e) {
-            throw BotException.internal("Cannot create plugin directory: " + dir, e);
-        }
-        Path temp = null;
-        try {
-            temp = createTempFile(dir, UPLOAD_TEMP_PREFIX);
-            Files.copy(source, temp, StandardCopyOption.REPLACE_EXISTING);
-            if (loaded.containsKey(name) || Files.exists(target))
-                throw BotException.conflict("Plugin already exists: " + name);
-            AtomicFiles.moveNew(temp, target);
-            temp = null;
-        } catch (FileAlreadyExistsException e) {
-            throw BotException.conflict("Plugin already exists: " + name, e);
-        } catch (IOException e) {
-            throw BotException.internal("Cannot install plugin jar: " + name, e);
-        } finally {
-            deleteQuietly(temp);
-        }
+        if (loaded.containsKey(name)) throw BotException.conflict("Plugin already exists: " + name);
+        Path target = directory.install(name, source);
         state.setDisabled(name, false);
         failures.remove(name);
         try {
@@ -297,8 +254,8 @@ public class PluginLoader {
     }
 
     /**
-     * 删除插件 JAR，已加载时先卸载；插件数据目录保留。
-     * <p>Deletes a plugin jar, unloading it first when loaded; the plugin data directory is kept.</p>
+     * 删除插件源 JAR 并卸载运行中的副本，保留插件数据目录。
+     * <p>Deletes the source JAR and unloads its running copy, keeping the plugin data directory.</p>
      *
      * @param jarName the plugin jar filename
      * @return true when a plugin jar was deleted
@@ -307,14 +264,7 @@ public class PluginLoader {
         requireEnabled();
         String name = validateJarName(jarName);
         LoadedPlugin current = loaded.get(name);
-        Path jar = jarPath(name);
-        if (current == null && !Files.isRegularFile(jar))
-            return false;
-        try {
-            Files.deleteIfExists(jar);
-        } catch (IOException e) {
-            throw BotException.internal("Cannot delete plugin jar: " + name, e);
-        }
+        if (!directory.delete(name) && current == null) return false;
         if (current != null) unloadInternal(current);
         failures.remove(name);
         state.removeId(name);
@@ -344,7 +294,7 @@ public class PluginLoader {
         try {
             stopQuietly(item.plugin(), item.id());
         } finally {
-            closeJar(item.loader(), item.jarCopy());
+            item.jar().close();
             loaded.remove(item.jarName());
         }
         log.info("Plugin unloaded: {}", item.id());
@@ -365,35 +315,26 @@ public class PluginLoader {
         }
         loaded.put(name, item);
         failures.remove(name);
+        PluginStatus status = item.status();
         log.info("Plugin loaded: [API {}] {} v{} (cmd={}, tool={})",
-                item.apiVersion(), item.id(), item.version(),
-                item.cmds().size(), item.tools().size());
+                status.apiVersion(), status.id(), status.version(),
+                status.cmds().size(), status.tools().size());
     }
 
-    private LoadedPlugin loadJar(Path jar) throws IOException {
-        URLClassLoader loader = null;
-        Path copy = null;
+    private LoadedPlugin loadJar(Path source) throws IOException {
+        PluginJar jar = PluginJar.open(source);
         try {
-            FileTime modified = Files.getLastModifiedTime(jar);
-            long size = Files.size(jar);
-            copy = createTempFile(dir, TEMP_PREFIX);
-            Files.copy(jar, copy, StandardCopyOption.REPLACE_EXISTING);
-            checkApiBundled(copy);
-            loader = new URLClassLoader(
-                    new URL[]{copy.toUri().toURL()},
-                    Plugin.class.getClassLoader());
-            PluginJar jarInfo = new PluginJar(jar.getFileName().toString(), copy, modified, size);
-            return startAndRegister(jarInfo, loader);
+            return startAndRegister(jar);
         } catch (IOException | RuntimeException | Error e) {
-            closeJar(loader, copy);
+            jar.close();
             throw e;
         }
     }
 
-    private LoadedPlugin startAndRegister(PluginJar jar, URLClassLoader loader) throws IOException {
-        Plugin plugin = loadProvider(loader);
+    private LoadedPlugin startAndRegister(PluginJar jar) throws IOException {
+        Plugin plugin = jar.loadProvider();
         String id = plugin.id();
-        if (id == null || !PLUGIN_ID_PATTERN.matcher(id).matches())
+        if (!PluginStateStore.isValidId(id))
             throw BotException.invalid("Invalid plugin id: " + id);
         if (loaded.values().stream().anyMatch(item -> item.id().equals(id)))
             throw BotException.conflict("Duplicate plugin id: " + id);
@@ -403,17 +344,21 @@ public class PluginLoader {
                     + ": '" + apiVersion + "', host API " + API_MAJOR + "." + API_MINOR);
         String version = plugin.version();
 
-        Path dataDir = dir.resolve(id);
+        Path dataDir = directory.root().resolve(id);
         Files.createDirectories(dataDir);
         state.setId(jar.name(), id);
         extractDefaultConfig(plugin.getClass(), id, dataDir);
-        plugin.start(contexts.create(dataDir, loader, jar.copy()));
+        plugin.start(contexts.create(dataDir, jar.loader(), jar.copy()));
 
         try {
             PluginContributions contributions = PluginContributions.collect(plugin);
-            LoadedPlugin item = new LoadedPlugin(id, version, apiVersion, jar, loader, plugin, contributions);
-            contributions.register(cmdRegistry, toolRegistry);
-            return item;
+            List<String> cmds = contributions.cmds().stream()
+                    .map(Cmd::name)
+                    .distinct()
+                    .collect(Collectors.toUnmodifiableList());
+            List<String> tools = contributions.register(cmdRegistry, toolRegistry);
+            PluginStatus status = PluginStatus.loaded(jar.name(), id, version, apiVersion, cmds, tools);
+            return new LoadedPlugin(jar, plugin, contributions, status);
         } catch (RuntimeException | Error e) {
             stopQuietly(plugin, id);
             throw e;
@@ -429,20 +374,6 @@ public class PluginLoader {
         }
     }
 
-    private static Plugin loadProvider(ClassLoader loader) {
-        var providers = ServiceLoader.load(Plugin.class, loader)
-                .stream()
-                .limit(2)
-                .toList();
-
-        if (providers.isEmpty())
-            throw BotException.invalid("Plugin provider missing");
-        if (providers.size() > 1)
-            throw BotException.invalid("Multiple plugin providers in one jar");
-
-        return providers.getFirst().get();
-    }
-
     private static boolean supportsApi(String version) {
         if (version == null) return false;
         Matcher matcher = API_VERSION_PATTERN.matcher(version);
@@ -456,19 +387,6 @@ public class PluginLoader {
         }
     }
 
-    private static void checkApiBundled(Path jar) throws IOException {
-        try (JarFile file = new JarFile(jar.toFile())) {
-            Enumeration<JarEntry> entries = file.entries();
-            while (entries.hasMoreElements()) {
-                String name = entries.nextElement().getName();
-                if (name.startsWith(HOST_PACKAGE)
-                        && !name.startsWith(PLUGIN_PACKAGE)
-                        && !name.endsWith("/"))
-                    throw BotException.invalid("Plugin bundles host API: " + name);
-            }
-        }
-    }
-
     // ════ Rescan ══════════════════
 
     /**
@@ -477,9 +395,7 @@ public class PluginLoader {
      */
     private void rescan() {
         log.info("Plugin scanning...");
-        List<Path> jars = scanJars();
-        Map<String, Path> byName = new LinkedHashMap<>();
-        for (Path jar : jars) byName.put(jar.getFileName().toString(), jar);
+        Map<String, Path> byName = directory.scan();
 
         int unloaded = 0;
         List<LoadedPlugin> snapshot = new ArrayList<>(loaded.values());
@@ -488,7 +404,7 @@ public class PluginLoader {
             Path source = byName.get(item.jarName());
             if (source == null
                     || state.isDisabled(item.jarName())
-                    || isModified(item, source)) {
+                    || item.jar().isModified(source)) {
                 unloadInternal(item);
                 unloaded++;
             }
@@ -523,66 +439,6 @@ public class PluginLoader {
 
     // ════ Helpers ═════════════════
 
-    /**
-     * 清理上次异常退出遗留的插件 JAR 副本，仅在启动加载前调用。
-     * <p>Removes plugin jar copies left by abnormal exits; called only before startup loading.</p>
-     */
-    private void cleanStaleCopies() {
-        if (!loaded.isEmpty() || !Files.isDirectory(dir)) return;
-        try (Stream<Path> files = Files.list(dir)) {
-            List<Path> stale = files.filter(Files::isRegularFile)
-                    .filter(path -> {
-                        String name = path.getFileName().toString();
-                        return (name.startsWith(TEMP_PREFIX)
-                                || name.startsWith(UPLOAD_TEMP_PREFIX))
-                                && name.endsWith(TEMP_SUFFIX);
-                    })
-                    .toList();
-            for (Path path : stale) deleteQuietly(path);
-            if (!stale.isEmpty()) log.info("Stale plugin temp files removed: {}", stale.size());
-        } catch (IOException e) {
-            log.warn("Cannot clean plugin temp files: {}", dir, e);
-        }
-    }
-
-    private static Path createTempFile(Path dir, String prefix) throws IOException {
-        for (int attempt = 0; attempt < 10; attempt++) {
-            String name = prefix + UUID.randomUUID().toString().substring(0, 8) + TEMP_SUFFIX;
-            try {
-                return Files.createFile(dir.resolve(name));
-            } catch (FileAlreadyExistsException ignored) {
-                // Try another short random name.
-            }
-        }
-        throw new IOException("Cannot create plugin temp file in " + dir);
-    }
-
-    private List<Path> scanJars() {
-        if (!Files.isDirectory(dir)) return List.of();
-        try (Stream<Path> files = Files.list(dir)) {
-            return files.filter(Files::isRegularFile)
-                    .filter(path -> path.getFileName().toString().endsWith(".jar"))
-                    .sorted()
-                    .toList();
-        } catch (IOException e) {
-            throw BotException.internal("Cannot list plugin directory: " + dir, e);
-        }
-    }
-
-    private boolean isModified(LoadedPlugin item, Path jar) {
-        try {
-            return !item.jarModified().equals(Files.getLastModifiedTime(jar))
-                    || item.jarSize() != Files.size(jar);
-        } catch (IOException e) {
-            log.warn("Cannot stat plugin jar: {}", jar, e);
-            return true;
-        }
-    }
-
-    private Path jarPath(String jarName) {
-        return dir.resolve(validateJarName(jarName)).normalize();
-    }
-
     private static String validateJarName(String jarName) {
         if (!PluginJarName.isValid(jarName))
             throw BotException.invalid("Invalid plugin jar: " + jarName);
@@ -604,26 +460,6 @@ public class PluginLoader {
             plugin.stop();
         } catch (Exception | LinkageError | ServiceConfigurationError e) {
             log.warn("Plugin stop failed: {}", id, e);
-        }
-    }
-
-    private static void closeJar(URLClassLoader loader, Path copy) {
-        try {
-            if (loader != null) loader.close();
-        } catch (IOException e) {
-            log.warn("Plugin classloader close failed", e);
-        } finally {
-            deleteQuietly(copy);
-        }
-    }
-
-    private static void deleteQuietly(Path path) {
-        if (path == null) return;
-        try {
-            Files.deleteIfExists(path);
-        } catch (IOException e) {
-            log.warn("Plugin temp file delete failed: {}", path, e);
-            path.toFile().deleteOnExit();
         }
     }
 }

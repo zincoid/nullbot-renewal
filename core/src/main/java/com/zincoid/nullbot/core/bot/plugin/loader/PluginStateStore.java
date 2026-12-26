@@ -67,6 +67,10 @@ final class PluginStateStore {
         }
     }
 
+    static boolean isValidId(String id) {
+        return id != null && PLUGIN_ID_PATTERN.matcher(id).matches();
+    }
+
     private void loadIds() {
         Path file = dir.resolve(IDS_FILE);
         try {
@@ -78,7 +82,7 @@ final class PluginStateStore {
                 if (split <= 0) continue;
                 String jar = value.substring(0, split).trim();
                 String id = value.substring(split + 1).trim();
-                if (PluginJarName.isValid(jar) && PLUGIN_ID_PATTERN.matcher(id).matches())
+                if (PluginJarName.isValid(jar) && isValidId(id))
                     ids.put(jar, id);
             }
         } catch (IOException e) {
@@ -119,10 +123,7 @@ final class PluginStateStore {
      */
     synchronized void setId(String jarName, String pluginId) {
         load();
-        if (pluginId == null
-                || !PluginJarName.isValid(jarName)
-                || !PLUGIN_ID_PATTERN.matcher(pluginId).matches()
-                || pluginId.equals(ids.get(jarName))) return;
+        if (!PluginJarName.isValid(jarName) || !isValidId(pluginId) || pluginId.equals(ids.get(jarName))) return;
         ids.put(jarName, pluginId);
         writeIds();
     }

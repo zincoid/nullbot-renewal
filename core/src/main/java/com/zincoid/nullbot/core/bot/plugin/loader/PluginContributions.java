@@ -40,18 +40,18 @@ record PluginContributions(List<Cmd> cmds, List<Tool> tools) {
      *
      * @param cmdRegistry  the command registry
      * @param toolRegistry the AI tool registry
+     * @return the registered tool names in declaration order
      */
-    void register(CmdRegistry cmdRegistry, ToolRegistry toolRegistry) {
+    List<String> register(CmdRegistry cmdRegistry, ToolRegistry toolRegistry) {
         if (!cmdRegistry.register(cmds))
             throw BotException.conflict("Command name conflict");
         try {
-            if (toolRegistry.register(tools)) return;
+            return toolRegistry.registerWithNames(tools)
+                    .orElseThrow(() -> BotException.conflict("Tool name conflict"));
         } catch (RuntimeException | Error e) {
             cmdRegistry.unregister(cmds);
             throw e;
         }
-        cmdRegistry.unregister(cmds);
-        throw BotException.conflict("Tool name conflict");
     }
 
     /**

@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 按指令名索引 {@link Cmd} 的注册表。
@@ -26,7 +25,7 @@ public class CmdRegistry {
 
     @Getter
     private final List<String> builtinNames;
-    private final Map<String, Cmd> cmdMap = new ConcurrentHashMap<>();
+    private volatile Map<String, Cmd> cmdMap = Map.of();
     private final CmdProperties cmdProperties;
 
     public CmdRegistry(CmdProperties cmdProperties, List<Cmd> cmds) {
@@ -34,7 +33,7 @@ public class CmdRegistry {
         if (!register(cmds))
             throw BotException.internal("Built-in command registration failed");
         this.builtinNames = getNames();
-        log.info("Built-in commands registered: {}", cmdMap.size());
+        log.info("Built-in commands registered: {}", builtinNames.size());
     }
 
     // ════ Get ═════════════════════
@@ -75,7 +74,7 @@ public class CmdRegistry {
      */
     public synchronized boolean register(Collection<Cmd> cmds) {
         if (cmds == null || cmds.isEmpty()) return true;
-        Map<String, Cmd> pending = new LinkedHashMap<>();
+        Map<String, Cmd> next = new LinkedHashMap<>(cmdMap);
         for (Cmd cmd : cmds) {
             if (cmd == null) return false;
             CmdMapping mapping = cmd.getClass().getAnnotation(CmdMapping.class);
@@ -83,16 +82,14 @@ public class CmdRegistry {
             for (String name : mapping.value()) {
                 if (name == null || name.isBlank()) return false;
                 String key = key(name);
-                Cmd registered = cmdMap.get(key);
-                Cmd queued = pending.get(key);
-                if ((registered != null && registered != cmd) || (queued != null && queued != cmd)) {
+                Cmd registered = next.putIfAbsent(key, cmd);
+                if (registered != null && registered != cmd) {
                     log.warn("Command name conflict: {} ({})", name, cmd.getClass().getSimpleName());
                     return false;
                 }
-                pending.put(key, cmd);
             }
         }
-        cmdMap.putAll(pending);
+        cmdMap = Map.copyOf(next);
         return true;
     }
 
@@ -106,7 +103,8 @@ public class CmdRegistry {
         if (cmds == null || cmds.isEmpty()) return;
         Set<Cmd> targets = Collections.newSetFromMap(new IdentityHashMap<>());
         targets.addAll(cmds);
-        cmdMap.entrySet().removeIf(entry -> targets.contains(entry.getValue()));
+        Map<String, Cmd> next = new LinkedHashMap<>(cmdMap);
+        if (next.values().removeIf(targets::contains)) cmdMap = Map.copyOf(next);
     }
 
     private String key(String name) {
