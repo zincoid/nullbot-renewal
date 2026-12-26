@@ -143,8 +143,8 @@ public class DisableManageHandler implements CmdHandler {
 
     private static String targetLabel(CmdContext ctx, Target target) {
         return CmdDisableService.WHOLE_GROUP.equals(target.userId())
-                ? ctx.render(Text.DISABLE_TARGET_GROUP)
-                : ctx.render(Text.DISABLE_TARGET_USER, target.userId());
+                ? ctx.text(Text.DISABLE_TARGET_GROUP)
+                : ctx.text(Text.DISABLE_TARGET_USER, target.userId());
     }
 
     /**

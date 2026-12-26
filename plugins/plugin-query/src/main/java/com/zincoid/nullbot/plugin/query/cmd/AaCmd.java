@@ -86,18 +86,18 @@ public class AaCmd implements Cmd {
 
     private static String value(CmdContext ctx, AaMetric metric, AaModel model) {
         return switch (metric) {
-            case INTELLIGENCE -> ctx.render(QueryText.AA_INTELLIGENCE)
+            case INTELLIGENCE -> ctx.text(QueryText.AA_INTELLIGENCE)
                     + " " + number(model.intelligence());
             case HISTORY -> model.releaseDate() + " · "
-                    + ctx.render(QueryText.AA_INTELLIGENCE) + " " + number(model.intelligence());
-            case VALUE -> ctx.render(QueryText.AA_INTELLIGENCE) + " " + number(model.intelligence())
-                    + " · " + ctx.render(QueryText.AA_COST) + " " + moneyCost(model.costPerTask());
+                    + ctx.text(QueryText.AA_INTELLIGENCE) + " " + number(model.intelligence());
+            case VALUE -> ctx.text(QueryText.AA_INTELLIGENCE) + " " + number(model.intelligence())
+                    + " · " + ctx.text(QueryText.AA_COST) + " " + moneyCost(model.costPerTask());
             case SPEED -> number(model.outputSpeed()) + " tok/s";
-            case CODING -> ctx.render(QueryText.AA_CODING)
+            case CODING -> ctx.text(QueryText.AA_CODING)
                     + " " + number(model.coding());
-            case COST -> moneyCost(model.costPerTask()) + ctx.render(QueryText.AA_PER_TASK);
-            case PRICING -> ctx.render(QueryText.AA_INPUT) + " " + money(model.inputPrice())
-                    + " · " + ctx.render(QueryText.AA_OUTPUT) + " " + money(model.outputPrice());
+            case COST -> moneyCost(model.costPerTask()) + ctx.text(QueryText.AA_PER_TASK);
+            case PRICING -> ctx.text(QueryText.AA_INPUT) + " " + money(model.inputPrice())
+                    + " · " + ctx.text(QueryText.AA_OUTPUT) + " " + money(model.outputPrice());
         };
     }
 

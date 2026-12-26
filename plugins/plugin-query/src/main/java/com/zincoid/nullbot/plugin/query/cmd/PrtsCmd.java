@@ -87,9 +87,9 @@ public class PrtsCmd implements Cmd {
 
     private static String summaryText(CmdContext ctx, Document document) {
         StringBuilder summary = new StringBuilder();
-        append(summary, ctx.render(QueryText.PRTS_TRAITS), sectionText(document, "特性"));
-        append(summary, ctx.render(QueryText.PRTS_STATS), sectionText(document, "属性"));
-        append(summary, ctx.render(QueryText.PRTS_TALENTS), sectionText(document, "天赋"));
+        append(summary, ctx.text(QueryText.PRTS_TRAITS), sectionText(document, "特性"));
+        append(summary, ctx.text(QueryText.PRTS_STATS), sectionText(document, "属性"));
+        append(summary, ctx.text(QueryText.PRTS_TALENTS), sectionText(document, "天赋"));
         if (!summary.isEmpty()) return summary.toString();
         return sectionText(document, "干员信息", true);
     }
@@ -170,7 +170,7 @@ public class PrtsCmd implements Cmd {
 
     private static String truncate(CmdContext ctx, String text) {
         if (text.length() <= MAX_TEXT) return text;
-        return text.substring(0, MAX_TEXT) + ctx.render(QueryText.PRTS_TRUNCATED);
+        return text.substring(0, MAX_TEXT) + ctx.text(QueryText.PRTS_TRUNCATED);
     }
 
     // ════ Options ═════════════════

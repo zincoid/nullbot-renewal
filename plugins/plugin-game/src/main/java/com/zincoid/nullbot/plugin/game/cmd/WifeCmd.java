@@ -86,7 +86,7 @@ public class WifeCmd implements Cmd {
     private void sendMember(CmdContext ctx, GroupMsgEvent event, Pick pick, boolean picked) {
         MsgContent.Builder builder = MsgContent.builder()
                 .at(event.userId())
-                .text(ctx.render(picked ? GameText.WIFE_MEMBER_ALREADY : GameText.WIFE_MEMBER_PICKED,
+                .text(ctx.text(picked ? GameText.WIFE_MEMBER_ALREADY : GameText.WIFE_MEMBER_PICKED,
                         pick.name(), pick.id()));
         if (pick.image() != null) builder.image(pick.image());
         ctx.send(builder.build());
@@ -119,8 +119,8 @@ public class WifeCmd implements Cmd {
 
     private void sendAnime(CmdContext ctx, GroupMsgEvent event, Pick pick, boolean picked) {
         String text = picked
-                ? ctx.render(GameText.WIFE_ANIME_ALREADY, pick.name())
-                : ctx.render(GameText.WIFE_ANIME_PICKED, pick.category(), pick.name());
+                ? ctx.text(GameText.WIFE_ANIME_ALREADY, pick.name())
+                : ctx.text(GameText.WIFE_ANIME_PICKED, pick.category(), pick.name());
         MsgContent.Builder builder = MsgContent.builder()
                 .at(event.userId())
                 .text(text);

@@ -176,7 +176,7 @@ public class GddlCmd implements Cmd {
         String candidates = users.stream()
                 .limit(5)
                 .map(user -> user.name() + " (" + user.id() + ")")
-                .collect(Collectors.joining(ctx.render(GdText.LIST_SEPARATOR)));
+                .collect(Collectors.joining(ctx.text(GdText.LIST_SEPARATOR)));
         throw ctx.info(GdText.MULTIPLE_USERS, candidates);
     }
 

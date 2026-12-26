@@ -97,16 +97,16 @@ public class TraceCmd implements Cmd {
 
     private static String format(CmdContext ctx, TraceService.TraceResult result) {
         StringBuilder text = new StringBuilder()
-                .append(ctx.render(QueryText.TRACE_SIMILARITY)).append(": ")
+                .append(ctx.text(QueryText.TRACE_SIMILARITY)).append(": ")
                 .append(result.similarity()).append('%')
-                .append('\n').append(ctx.render(QueryText.TRACE_SOURCE)).append(": ")
+                .append('\n').append(ctx.text(QueryText.TRACE_SOURCE)).append(": ")
                 .append(result.source())
-                .append('\n').append(ctx.render(QueryText.TRACE_TITLE)).append(": ")
+                .append('\n').append(ctx.text(QueryText.TRACE_TITLE)).append(": ")
                 .append(result.title())
-                .append('\n').append(ctx.render(QueryText.TRACE_AUTHOR)).append(": ")
+                .append('\n').append(ctx.text(QueryText.TRACE_AUTHOR)).append(": ")
                 .append(result.author());
         if (result.url() != null && !result.url().isBlank())
-            text.append('\n').append(ctx.render(QueryText.TRACE_LINK)).append(": ")
+            text.append('\n').append(ctx.text(QueryText.TRACE_LINK)).append(": ")
                     .append(result.url());
         return text.toString();
     }

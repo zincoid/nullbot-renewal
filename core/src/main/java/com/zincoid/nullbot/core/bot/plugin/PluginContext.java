@@ -1,6 +1,5 @@
 package com.zincoid.nullbot.core.bot.plugin;
 
-import com.zincoid.nullbot.core.bot.input.InputManager;
 import com.zincoid.nullbot.core.module.ai.model.Model;
 import com.zincoid.nullbot.core.module.common.GroupService;
 import com.zincoid.nullbot.core.module.common.QuoteService;
@@ -110,14 +109,6 @@ public interface PluginContext {
     ConfigService config();
 
     // ════ Capabilities ════════════
-
-    /**
-     * 输入等待管理器。
-     * <p>Input wait manager.</p>
-     *
-     * @return the input manager
-     */
-    InputManager inputs();
 
     /**
      * 模型调用端口。

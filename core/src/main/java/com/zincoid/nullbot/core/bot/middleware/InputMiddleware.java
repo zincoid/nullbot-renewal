@@ -2,9 +2,7 @@ package com.zincoid.nullbot.core.bot.middleware;
 
 import com.zincoid.nullbot.core.bot.input.InputManager;
 import com.zincoid.nullbot.spi.event.BotEvent;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
-import com.zincoid.nullbot.spi.model.MsgContent;
+import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.port.BotClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.annotation.Order;
@@ -33,47 +31,10 @@ public class InputMiddleware implements Middleware {
      */
     @Override
     public void handle(BotClient client, BotEvent event, MiddlewareChain chain) {
-        if (event instanceof GroupMsgEvent e) {
-            if (response(e.groupId(), e.userId(), e.content())) {
-                chain.consume();
-                return;
-            }
-        }
-        if (event instanceof PrivateMsgEvent e) {
-            if (response(e.userId(), e.content())) {
-                chain.consume();
-                return;
-            }
+        if (event instanceof MsgEvent e && inputManager.response(e)) {
+            chain.consume();
+            return;
         }
         chain.doHandle(client, event);
-    }
-
-    // ════ Helpers ═════════════════
-
-    /**
-     * 把群消息交付给等待中的输入。
-     * <p>Delivers a group message to pending inputs.</p>
-     *
-     * @param groupId group platform id
-     * @param userId  sender platform user id
-     * @param content the message content
-     * @return true when a wait accepted the message
-     */
-    private boolean response(String groupId, String userId, MsgContent content) {
-        String text = content.text();
-        return !text.isBlank() && inputManager.response(groupId, userId, text);
-    }
-
-    /**
-     * 把私聊消息交付给该用户的等待输入。
-     * <p>Delivers a private message to the user's pending input.</p>
-     *
-     * @param userId  sender platform user id
-     * @param content the message content
-     * @return true when a wait accepted the message
-     */
-    private boolean response(String userId, MsgContent content) {
-        String text = content.text();
-        return !text.isBlank() && inputManager.response(userId, text);
     }
 }

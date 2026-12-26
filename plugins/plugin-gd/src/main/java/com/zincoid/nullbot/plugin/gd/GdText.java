@@ -26,7 +26,6 @@ public enum GdText implements LocalizedText {
     WAIT_CONFLICT("当前会话已有等待中的操作，请稍后再试",
             "Another input wait is active in this chat; try again later"),
     SELECT_TIMEOUT("选择超时", "Selection timed out"),
-    INVOKER_ONLY("只有发起者可以选择", "Only the command invoker can choose"),
     CANCELLED("已取消", "Cancelled"),
     INDEX_OUT_OF_RANGE("序号超出范围", "Index out of range"),
     MISSING_LEVEL_ID("缺少关卡 ID", "Missing level id"),

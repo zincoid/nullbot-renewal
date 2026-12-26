@@ -58,7 +58,7 @@ public class GuessCmd implements Cmd {
         if (args.hasOpt("forfeit", "f")) {
             if (!games.containsKey(groupId))
                 throw ctx.info(GameText.GUESS_NOT_PLAYING);
-            context.inputs().cancelWait(InputMode.GS, groupId);
+            ctx.cancelInput(InputMode.GS);
             log.info("Guess forfeited: group={}", groupId);
             return;
         }
@@ -70,9 +70,9 @@ public class GuessCmd implements Cmd {
             throw ctx.info(GameText.GUESS_ALREADY_PLAYING);
         try {
             ctx.send(MsgContent.builder()
-                    .text(ctx.render(GameText.GUESS_START))
+                    .text(ctx.text(GameText.GUESS_START))
                     .imageBase64(guess.cropped)
-                    .text(ctx.render(GameText.GUESS_HINT, prefix, prefix, prefix))
+                    .text(ctx.text(GameText.GUESS_HINT, prefix, prefix, prefix))
                     .build());
             log.info("Guess started: group={}, answer={}", groupId, guess.answer);
             play(ctx, groupId, guess, prefix);
@@ -88,18 +88,17 @@ public class GuessCmd implements Cmd {
         String pattern = inputPattern(prefix);
         while (guess.times < MAX_RETRIES) {
             guess.times++;
-            List<InputResult> inputs = context.inputs().request(
-                    InputMode.GS, groupId, pattern, WAIT_TIMEOUT_SECONDS);
+            List<InputResult> inputs = ctx.input(InputMode.GS, pattern, WAIT_TIMEOUT_SECONDS);
             if (inputs.isEmpty() || forfeit.equals(inputs.getFirst().message().trim())) {
                 end(ctx, groupId, guess,
-                        ctx.render(GameText.GUESS_END, guess.answer));
+                        ctx.text(GameText.GUESS_END, guess.answer));
                 return;
             }
             InputResult input = inputs.getFirst();
             String answer = input.message().substring(prefix.length()).trim();
             if (guess.answer.equals(answer)) {
                 ctx.send(MsgContent.builder()
-                        .text(ctx.render(GameText.GUESS_CORRECT,
+                        .text(ctx.text(GameText.GUESS_CORRECT,
                                 nickname(ctx, input.userId()), guess.answer, guess.times))
                         .image(guess.resource.path().toUri().toString())
                         .build());
@@ -108,12 +107,12 @@ public class GuessCmd implements Cmd {
             }
             ctx.send(MsgContent.builder()
                     .at(input.userId())
-                    .text(ctx.render(GameText.GUESS_WRONG))
+                    .text(ctx.text(GameText.GUESS_WRONG))
                     .build());
             log.info("Guess wrong: group={}, user={}", groupId, input.userId());
         }
         end(ctx, groupId, guess,
-                ctx.render(GameText.GUESS_FAIL, MAX_RETRIES, guess.answer));
+                ctx.text(GameText.GUESS_FAIL, MAX_RETRIES, guess.answer));
     }
 
     private void end(CmdContext ctx, String groupId, Guess guess, String text) {

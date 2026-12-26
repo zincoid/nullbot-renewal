@@ -3,6 +3,7 @@ package com.zincoid.nullbot.core.bot.cmd;
 import com.zincoid.nullbot.core.bot.BotRegistrar;
 import com.zincoid.nullbot.core.bot.cmd.handler.CmdChain;
 import com.zincoid.nullbot.core.bot.cmd.handler.CmdHandler;
+import com.zincoid.nullbot.core.bot.input.InputManager;
 import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.port.BotClient;
@@ -29,6 +30,7 @@ public class CmdDispatcher {
     private final CmdRegistry registry;
     private final CmdParser parser;
     private final List<CmdHandler> handlers;
+    private final InputManager inputs;
     private final LanguageService languageService;
     private final BotRegistrar botRegistrar;
     private final GroupService groupService;
@@ -68,7 +70,10 @@ public class CmdDispatcher {
             log.info("Command disabled: {}", req.name());
             return;
         }
-        CmdContext ctx = new CmdContext(client, event, cmd, req.params(), language(event), checkAccess);
+        CmdContext ctx = new CmdContext(
+                client, inputs, event, cmd,
+                req.params(), language(event), checkAccess
+        );
         log.info("Command start: {}", req.name());
         try {
             new CmdChain(handlers).doHandle(ctx);

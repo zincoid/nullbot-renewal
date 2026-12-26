@@ -4,8 +4,7 @@ import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
-import com.zincoid.nullbot.core.bot.input.InputManager;
-import com.zincoid.nullbot.core.bot.input.PageSelector;
+import com.zincoid.nullbot.core.bot.cmd.CmdPager;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -38,21 +37,20 @@ public class HistoryCmd implements Cmd {
 
     private final MessageService messageService;
     private final AttachmentService attachmentService;
-    private final InputManager inputManager;
 
     // ════ Run ═════════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        run(ctx, ChatIds.ofGroup(event.groupId()), event.userId(), args);
+        run(ctx, ChatIds.ofGroup(event.groupId()), args);
     }
 
     @Override
     public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        run(ctx, ChatIds.ofPrivate(event.userId()), event.userId(), args);
+        run(ctx, ChatIds.ofPrivate(event.userId()), args);
     }
 
-    private void run(CmdContext ctx, String chatId, String userId, CmdArgs args) {
+    private void run(CmdContext ctx, String chatId, CmdArgs args) {
         if (args.hasOpt("reset", "r") || args.hasOpt("clear", "c")) {
             reset(ctx, chatId);
             return;
@@ -61,29 +59,25 @@ public class HistoryCmd implements Cmd {
             throw ctx.warn(Text.HISTORY_UNKNOWN_OP, args.getOpt().keySet().iterator().next());
         if (!args.isEmpty())
             throw ctx.warn(Text.HISTORY_UNKNOWN_OP, args.peek());
-        list(ctx, chatId, userId);
+        list(ctx, chatId);
     }
 
     // ════ Operations ══════════════
 
-    private void list(CmdContext ctx, String chatId, String userId) {
+    private void list(CmdContext ctx, String chatId) {
         List<Message> messages = messageService.window(chatId);
         if (messages.isEmpty()) {
             ctx.send(Text.HISTORY_EMPTY);
             return;
         }
-        PageSelector.builder(ctx.render(Text.HISTORY_TITLE), messages,
+        CmdPager.builder(ctx.text(Text.HISTORY_TITLE), messages,
                         message -> summary(ctx, message))
-                .inputManager(inputManager)
-                .userId(userId)
-                .language(ctx.language())
-                .sender(ctx::send)
                 .size(PAGE_SIZE)
                 .timeout(INPUT_TIMEOUT)
                 .continuous(true)
                 .action(message -> detail(ctx, message))
                 .build()
-                .start();
+                .start(ctx);
     }
 
     private void reset(CmdContext ctx, String chatId) {
@@ -107,7 +101,7 @@ public class HistoryCmd implements Cmd {
 
     private static String speaker(CmdContext ctx, Message message) {
         if (message.getRole() == MessageRole.ASSISTANT)
-            return ctx.render(Text.HISTORY_ASSISTANT);
+            return ctx.text(Text.HISTORY_ASSISTANT);
         return message.getNickname() == null ? message.getUserId() : message.getNickname();
     }
 

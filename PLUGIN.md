@@ -24,7 +24,7 @@
 - 任意数量的 `Cmd` 指令与可选 AI `Tool`；
 - 可选的 JTE 模板、字体和随 JAR 分发的资源。
 
-最小模块结构：
+只提供一条指令的插件可以从两个 Java 类开始。
 
 ```text
 plugins/plugin-demo/
@@ -32,20 +32,17 @@ plugins/plugin-demo/
 ├── pom.xml
 └── src/main/
     ├── java/com/zincoid/nullbot/plugin/demo/
-    │   ├── DemoPlugin.java          # 插件入口
-    │   ├── DemoText.java            # 双语文案
-    │   ├── DemoException.java
-    │   ├── cmd/DemoCmd.java
-    │   ├── config/DemoConfig.java   # 可选
-    │   └── service/DemoService.java # 可选
+    │   ├── DemoPlugin.java         # 插件入口
+    │   └── cmd/DemoCmd.java        # 指令实现
     └── resources/
-        ├── META-INF/services/com.zincoid.nullbot.core.bot.plugin.Plugin
-        └── config.properties        # 可选，默认配置
+        └── META-INF/services/com.zincoid.nullbot.core.bot.plugin.Plugin
 ```
 
-- 根包只放插件入口、文案与可选的插件异常；
-- 其余按需分层：`cmd`、`config`、`service`、`model`、`render`、`tool`、`store`（插件自有持久化）；
-- 单类插件不必为了结构完整创建空包；每个插件目录附带 `README.md`，根 README 只保留插件索引。
+如果 `DemoCmd` 无需构造参数，插件也不需要初始化资源，`DemoPlugin` 只需实现 `id()` 和 `cmds()`，后者返回 `List.of(new DemoCmd())`。
+
+- 双语文案 `DemoText` 和自定义异常 `DemoException` 按需放在插件根包。
+- 按需创建 `config`、`service`、`model`、`render`、`tool`、`store`（插件自有持久化）等包。
+- 每个插件目录附带 `README.md`，根 README 只保留插件索引。
 
 在 `plugins/pom.xml` 的 `<modules>` 中加入 `plugin-demo`，然后声明模块：
 
@@ -76,7 +73,7 @@ com.zincoid.nullbot.plugin.demo.DemoPlugin
 
 ## 入口与生命周期
 
-插件入口负责创建服务、组装指令与工具并管理生命周期。下面的 `DemoPlugin` 只提供指令，直接继承 API 2.0 的默认声明。
+下面的示例在基础结构上增加了 `DemoConfig` 和 `DemoService`。`DemoPlugin` 继承 API 2.0 的默认声明，在启动时读取配置、创建服务，再将服务传给指令。
 
 ```java
 package com.zincoid.nullbot.plugin.demo;
@@ -120,10 +117,11 @@ public class DemoPlugin implements Plugin {
 
 要点：
 
-- `id()` 必须匹配 `[A-Za-z0-9_-]{1,64}`，且全局唯一；
-- 宿主通过 `ServiceLoader` 实例化入口，检查 ID 并读取一次 `apiVersion()`。校验通过后调用 `start()`，再获取并注册 `cmds()` 和 `tools()`。
-- `stop()` 在停用、重载或卸载时调用，应释放字段与资源；
-- `cmds()` / `tools()` 可能被多次调用，应轻量返回新实例，不要在 `cmds()` 里做重初始化；
+- `id()` 必须匹配 `[A-Za-z0-9_-]{1,64}`，且全局唯一。
+- 宿主通过 `ServiceLoader` 实例化入口，检查 ID 并读取一次 `apiVersion()`。校验通过后调用 `start()`，成功返回后才收集并注册 `cmds()` 和 `tools()` 提供的指令与工具。
+- 如果 `start()` 抛出异常，宿主不会调用 `stop()`。插件应在抛出异常前自行释放已创建的资源。
+- 启动成功后，如果宿主收集或注册指令与工具失败，就会调用 `stop()`。停用、重载或卸载插件时也会调用 `stop()`，插件应在其中释放资源。
+- `cmds()` / `tools()` 可能被多次调用，应轻量返回新实例，不要在 `cmds()` 里做重初始化。
 - 指令通过构造器接收 `PluginContext`、服务等依赖，不直接依赖整个插件实例。
 
 ## 版本与兼容
@@ -149,8 +147,10 @@ API 版本写成 `主版本.次版本`。宿主分别按十进制整数比较两
 
 1. 将入口接口的导入更新为 `com.zincoid.nullbot.core.bot.plugin.Plugin`，同步更新其他宿主类的包名和 `META-INF/services/com.zincoid.nullbot.core.bot.plugin.Plugin` 注册文件。
 2. 删除返回整数的 `apiVersion()` 覆写。通用 `call` 工具及 `ToolHost.cmd()` 已移除。若原先允许 AI 调用指令，将模型需要的功能提取为[独立工具](#ai-工具)，在 `tools()` 中注册。
-3. `CmdContext` 的 `render`、`warn`、`info` 和文案版 `send` 改为接收 `LocalizedText`。原有传入 `Text` 的源码可以保留，调用这些方法的插件仍需重新编译。自定义文案的接入方式见[文案与异常](#文案与异常)。
-4. 使用新版接口重新编译并打包，替换旧 JAR 并保留插件数据目录。宿主不提供旧版兼容层，旧 JAR 可能在查找或实例化入口时就加载失败。
+3. 将 `CmdContext.render(...)` 改为 `CmdContext.text(...)`。`text`、`warn`、`info` 和文案版 `send` 都接收 `LocalizedText`，仍可传入内置的 `Text`。调用这些方法的插件需重新编译。自定义文案的接入方式见[文案与异常](#文案与异常)。
+4. `PluginContext.inputs()` 已移除。指令改用 `CmdContext` 的 `input`、`isInputting` 和 `cancelInput`，无需传入事件或 ID。没有指令上下文的插件代码无法再通过 `PluginContext` 发起等待。详见[多轮输入](#多轮输入)。
+5. `bot.input.PageSelector` 已迁至 `bot.cmd.CmdPager`。移除构建器上的输入管理器、会话、语言和发送器设置，将 `.start()` 改为 `.start(host)`，其中 `host` 是当前指令的 `CmdContext`。
+6. 使用新版接口重新编译并打包，替换旧 JAR 并保留插件数据目录。宿主不提供旧版兼容层，旧 JAR 可能在查找或实例化入口时就加载失败。
 
 ## 宿主服务
 
@@ -166,7 +166,6 @@ API 版本写成 `主版本.次版本`。宿主分别按十进制整数比较两
 | `quotes()` | 语录服务 |
 | `files()` | 收藏文件记录与磁盘存储（不含聊天附件） |
 | `config()` | 宿主配置存储 |
-| `inputs()` | 多轮输入等待 |
 | `model()` | AI 模型调用 |
 | `http()` | 宿主 HTTP 服务（GET / 字节 POST / 单文件上传，超时、重试、代理与大小限制） |
 | `renderer()` | SVG/JTE 图片渲染与字体注册 |
@@ -271,7 +270,7 @@ String rest = args.rest("");       // 其余位置参数，空格连接
 - `host.send(String)`、`host.send(LocalizedText, ...)` 和 `host.send(MsgContent)` 将消息发送到指令来源会话。
 - `host.language()` 返回当前回复语言。
 - `host.client()` 返回 `BotClient` 出站端口，可通过 `sendGroupFile(groupId, url, name)` / `sendPrivateFile(userId, url, name)` 发送群聊或私聊文件。
-- `host.render(LocalizedText, ...)` 按当前语言渲染内置或插件文案，返回字符串。
+- `host.text(LocalizedText, ...)` 按当前语言获取内置或插件文案，填入参数后返回字符串。
 - `host.warn(LocalizedText, ...)` 和 `host.info(LocalizedText, ...)` 分别构造告警和提示异常，调用方用 `throw` 中止指令。
 
 文件发送示例：
@@ -294,6 +293,35 @@ host.send(MsgContent.builder()
 ```
 
 `GroupMsgEvent` / `PrivateMsgEvent` 的 `content()` 提供 `text()`、`atIds()`、`replyId()` 与 `segments()`；处理引用图片、@ 用户时从事件内容读取。
+
+### 多轮输入
+
+指令通过 `CmdContext.input` 等待原会话中的回复。宿主自动投递消息，`InputMode` 指定谁可以回复。下面的示例等待发起人回复 `yes` 或 `no`。
+
+```java
+var replies = host.input(InputMode.PS, "(?i:yes|no)", 30);
+if (replies.isEmpty()) return;
+String answer = replies.getFirst().message();
+```
+
+正则表达式匹配整条消息，超时单位为秒。使用 `host.isInputting(mode)` 检查机器人是否正在等待该模式的回复，使用 `host.cancelInput(mode)` 取消等待。
+
+| 模式 | 接收范围 |
+| --- | --- |
+| `InputMode.PS` | 发起人在原群或原私聊中的首条匹配回复。其他人或其他会话的消息不会重置超时 |
+| `InputMode.GS` | 原群内任意成员的首条匹配回复 |
+| `InputMode.GM` | 原群内所有匹配回复，超时或取消时返回已收集的结果 |
+
+`GS` 和 `GM` 只接受群消息事件。同一条群消息可以同时命中个人等待和群组等待。同一范围、同一模式默认只能登记一个等待，重复登记会抛出 `BotException.Kind.CONFLICT` 对应的异常。若本次等待允许被后续等待替换，调用 `input` 时在最后传入 `true`。
+
+分页选择可使用 `com.zincoid.nullbot.core.bot.cmd.CmdPager`。它使用当前指令的语言发送页面，通过 `PS` 等待发起人翻页、选择序号或结束。
+
+```java
+CmdPager.builder("颜色", List.of("红", "绿", "蓝"), color -> color)
+        .action(color -> host.send("已选择 " + color))
+        .build()
+        .start(host);
+```
 
 ## 文案与异常
 
@@ -437,17 +465,18 @@ core 内置字体为 JetBrains Maple Mono NF（默认，OFL）与 Noto Emoji（O
 
 插件可把默认配置放在 `src/main/resources/config.properties`；宿主会在 `start()` 前自动复制到数据目录，目标已存在时不覆盖。默认配置应使用空密钥/安全占位值。
 
-插件通过 `context.properties()` 读取原始配置，示例见 `plugin-gd/config`、`plugin-query/config` 与 `plugin-hello/config`：
+简单配置可像 [HelloCmd](plugins/plugin-hello/src/main/java/com/zincoid/nullbot/plugin/hello/cmd/HelloCmd.java) 一样，直接通过 `context.properties()` 读取。
 
 ```java
 String value = context.properties().get("demo.key", "default");
 int limit = context.properties().getInt("demo.limit", 10);
 ```
 
-- `properties()` 是插件启动时读取的配置快照，修改 `config.properties` 后需要重载插件；
-- 它只提供原始属性读取，类型校验与默认值由插件自己的 `XxxConfig` 负责；新增配置项时仍要在代码中保留默认值，避免旧配置文件缺少键。
+新增配置项时请在代码中提供默认值，兼容缺少该键的旧配置文件。需要集中校验配置时，可参考 [GdConfig](plugins/plugin-gd/src/main/java/com/zincoid/nullbot/plugin/gd/config/GdConfig.java) 和 [QueryConfig](plugins/plugin-query/src/main/java/com/zincoid/nullbot/plugin/query/config/QueryConfig.java)。
 
-控制台“插件数据”弹窗的“配置”页可直接编辑 `config.properties`，保存后可按需重载插件；“文件”页保留插件数据文件管理。
+`properties()` 返回插件启动时读取的配置快照。修改 `config.properties` 后，在控制台“插件数据”的“配置”页点击 **保存并重载** 即可让新配置生效。如果已经保存，可在插件列表中点击该插件的 **重载** 按钮。
+
+**重载全部** 会重新扫描插件目录。若只修改了配置，已加载插件的 JAR 大小和修改时间都没变，宿主会跳过该插件。
 
 随 JAR 分发的图片 / 二进制资源可放在 `src/main/resources/`，启动时解压到数据目录；`plugin-pubg` 是示例。`PluginResources.extract` 以资源文件名为目标文件名，目标已存在时直接返回：
 
@@ -467,7 +496,7 @@ Path image = PluginResources.extract(DemoPlugin.class, "/Erangel.png", context.d
 
 - `UrlDownloader`：打开 URL 流或下载到文件；
 - `PluginResources`：解压插件 JAR 内的资源；
-- `AtomicFiles`：原子写入、替换或移动文件；
+- `AtomicFiles` 支持通过临时文件写入和替换目标文件，也可移动新文件。
 - `JsonUtils`：JSON 解析；
 - `ImageData`、`SvgText`、`SvgTable`：图片处理与 SVG 排版。
 
@@ -484,7 +513,7 @@ Path target = context.dataDir().resolve("cache").resolve("cover.png");
 UrlDownloader.download(url, target);
 ```
 
-下载会流式写入目标文件，先写同目录临时文件再原子替换；目标已存在时覆盖，父目录自动创建，失败时保留原目标。URL 非法、网络错误、非 2xx 与中断都会抛出 `BotException`。
+下载时会自动创建缺失的父目录，并将数据流写入目标目录中的临时文件。临时文件写入成功后，宿主优先以原子方式替换目标文件。文件系统不支持原子移动时，改用普通替换。URL 非法、网络错误、非 2xx 响应或下载中断都会抛出 `BotException`。
 
 ## 打包、调试与排错
 
@@ -503,7 +532,7 @@ nullbot:
     dir: ./workspace/plugins
 ```
 
-插件也可以在控制台“插件”页上传、启停、重载和删除。目录中的 JAR 会被复制后通过独立类加载器加载，因此升级时可直接替换 JAR 或在控制台重载。
+插件也可以在控制台“插件”页上传、启停、重载和删除。宿主通过独立类加载器加载 JAR 的副本。升级时可直接替换原 JAR，然后在控制台重载该插件。
 
 如果插件依赖第三方库：
 
@@ -550,7 +579,7 @@ java -jar ../launcher/target/stdin-launcher.jar
 - [ ] 插件 JAR manifest 含 `Implementation-Version`（默认 `version()` 读取）
 - [ ] `META-INF/services` 只注册一个 `Plugin`
 - [ ] 插件 JAR 未打包宿主类
-- [ ] `start()` 创建依赖，`stop()` 清理字段
+- [ ] 如需管理资源，在 `start()` 失败时自行清理，启动成功后由 `stop()` 释放
 - [ ] `cmds()` / `tools()` 可重复调用且无重副作用
 - [ ] 每个指令有 `getHelp(Language)`，供模型使用的功能通过 `tools()` 单独注册
 - [ ] 用户可见文案走 `XxxText`

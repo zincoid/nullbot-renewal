@@ -76,27 +76,27 @@ public class SettingCmd implements Cmd {
             case "enabled" -> {
                 boolean enabled = bool(ctx, args.next());
                 update.setLimitEnabled(enabled);
-                message = ctx.render(Text.SETTING_LIMIT_ENABLED, enabled);
+                message = ctx.text(Text.SETTING_LIMIT_ENABLED, enabled);
             }
             case "scope" -> {
                 LimitScope scope = scope(ctx, args.next());
                 update.setLimitScope(scope);
-                message = ctx.render(Text.SETTING_LIMIT_SCOPE, scope.getLabel());
+                message = ctx.text(Text.SETTING_LIMIT_SCOPE, scope.getLabel());
             }
             case "capacity" -> {
                 int value = positive(ctx, args.nextInt());
                 update.setLimitCapacity(value);
-                message = ctx.render(Text.SETTING_LIMIT_CAPACITY, value);
+                message = ctx.text(Text.SETTING_LIMIT_CAPACITY, value);
             }
             case "refill" -> {
                 int value = positive(ctx, args.nextInt());
                 update.setLimitRefill(value);
-                message = ctx.render(Text.SETTING_LIMIT_REFILL, value);
+                message = ctx.text(Text.SETTING_LIMIT_REFILL, value);
             }
             case "interval" -> {
                 int value = positive(ctx, args.nextInt());
                 update.setLimitInterval(value);
-                message = ctx.render(Text.SETTING_LIMIT_INTERVAL, value);
+                message = ctx.text(Text.SETTING_LIMIT_INTERVAL, value);
             }
             default -> throw ctx.warn(Text.SETTING_UNKNOWN_LIMIT, name);
         }
@@ -113,39 +113,39 @@ public class SettingCmd implements Cmd {
             case "effort" -> {
                 Effort effort = effort(ctx, args.next());
                 update.setAiEffort(effort);
-                message = ctx.render(Text.SETTING_AI_EFFORT, effort.getLabel());
+                message = ctx.text(Text.SETTING_AI_EFFORT, effort.getLabel());
             }
             case "prompt" -> {
                 String text = args.rest("").trim();
                 if (text.isEmpty()) throw ctx.warn(Text.SETTING_AI_PROMPT_MISSING);
                 boolean reset = "reset".equalsIgnoreCase(text);
                 update.setAiPrompt(reset ? "" : text);
-                message = ctx.render(reset ? Text.SETTING_AI_PROMPT_RESET : Text.SETTING_AI_PROMPT_UPDATED);
+                message = ctx.text(reset ? Text.SETTING_AI_PROMPT_RESET : Text.SETTING_AI_PROMPT_UPDATED);
             }
             case "guard" -> {
                 boolean enabled = bool(ctx, args.next());
                 update.setAiInjectionGuardEnabled(enabled);
-                message = ctx.render(Text.SETTING_AI_GUARD, enabled);
+                message = ctx.text(Text.SETTING_AI_GUARD, enabled);
             }
             case "episodic" -> {
                 boolean enabled = bool(ctx, args.next());
                 update.setAiEpisodicMemoryEnabled(enabled);
-                message = ctx.render(Text.SETTING_AI_EPISODIC_MEMORY, enabled);
+                message = ctx.text(Text.SETTING_AI_EPISODIC_MEMORY, enabled);
             }
             case "semantic" -> {
                 boolean enabled = bool(ctx, args.next());
                 update.setAiSemanticMemoryEnabled(enabled);
-                message = ctx.render(Text.SETTING_AI_SEMANTIC_MEMORY, enabled);
+                message = ctx.text(Text.SETTING_AI_SEMANTIC_MEMORY, enabled);
             }
             case "auto" -> {
                 boolean enabled = bool(ctx, args.next());
                 update.setAiAutoChatEnabled(enabled);
-                message = ctx.render(Text.SETTING_AI_AUTO_CHAT, enabled);
+                message = ctx.text(Text.SETTING_AI_AUTO_CHAT, enabled);
             }
             case "frequency" -> {
                 double value = frequency(ctx, args.nextDouble());
                 update.setAiChatFrequency(value);
-                message = ctx.render(Text.SETTING_AI_CHAT_FREQUENCY, value);
+                message = ctx.text(Text.SETTING_AI_CHAT_FREQUENCY, value);
             }
             default -> throw ctx.warn(Text.SETTING_UNKNOWN_AI, name);
         }
@@ -160,7 +160,7 @@ public class SettingCmd implements Cmd {
         if (language == null)
             throw ctx.warn(Text.SETTING_UNKNOWN_LANGUAGE, raw);
         save(GroupSetting.builder().groupId(groupId).language(language).build());
-        ctx.send(Text.SETTING_UPDATED, ctx.render(Text.SETTING_LANGUAGE, language.getLabel()));
+        ctx.send(Text.SETTING_UPDATED, ctx.text(Text.SETTING_LANGUAGE, language.getLabel()));
     }
 
     private void updateNotice(CmdContext ctx, String groupId, CmdArgs args) {
@@ -180,13 +180,13 @@ public class SettingCmd implements Cmd {
             default -> throw ctx.warn(Text.SETTING_UNKNOWN_NOTICE, name);
         }
         save(update);
-        ctx.send(Text.SETTING_UPDATED, ctx.render(message, enabled));
+        ctx.send(Text.SETTING_UPDATED, ctx.text(message, enabled));
     }
 
     private void updateAntiRecall(CmdContext ctx, String groupId, CmdArgs args) {
         boolean enabled = bool(ctx, args.next());
         save(GroupSetting.builder().groupId(groupId).antiRecallEnabled(enabled).build());
-        ctx.send(Text.SETTING_UPDATED, ctx.render(Text.SETTING_ANTI_RECALL, enabled));
+        ctx.send(Text.SETTING_UPDATED, ctx.text(Text.SETTING_ANTI_RECALL, enabled));
     }
 
     // ════ View ════════════════════
@@ -195,12 +195,12 @@ public class SettingCmd implements Cmd {
         GroupSetting setting = groupSettingService.get(groupId);
         Language language = setting.getLanguage();
         String languageText = language == Language.AUTO
-                ? ctx.render(Text.SETTING_LANG_AUTO, languageService.defaultLanguage().getLabel())
+                ? ctx.text(Text.SETTING_LANG_AUTO, languageService.defaultLanguage().getLabel())
                 : language.getLabel();
         String prompt = setting.getAiPrompt() == null || setting.getAiPrompt().isBlank()
-                ? ctx.render(Text.SETTING_DEFAULT)
+                ? ctx.text(Text.SETTING_DEFAULT)
                 : setting.getAiPrompt();
-        return ctx.render(Text.SETTING_VIEW,
+        return ctx.text(Text.SETTING_VIEW,
                 groupId, languageText,
                 setting.getJoinNoticeEnabled(), setting.getLeaveNoticeEnabled(),
                 setting.getAntiRecallEnabled(),

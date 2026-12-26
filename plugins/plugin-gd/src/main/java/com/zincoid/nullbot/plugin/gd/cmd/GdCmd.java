@@ -22,7 +22,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdException;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.bot.input.InputMode;
 import com.zincoid.nullbot.core.bot.input.InputResult;
-import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.UserInfo;
@@ -59,7 +58,6 @@ public class GdCmd implements Cmd {
     private final GdLevelService levels;
     private final GddlService gddl;
     private final GdPresenter presenter;
-    private final PluginContext context;
     private final GdProgressService progress;
     private final GdSongService songs;
 
@@ -80,14 +78,14 @@ public class GdCmd implements Cmd {
         String sub = args.next("").toLowerCase(Locale.ROOT);
         if (sub.isBlank()) throw CmdException.info(getHelp(ctx.language()));
         switch (sub) {
-            case "search" -> search(ctx, args, targetId, userId, group);
+            case "search" -> search(ctx, args);
             case "level" -> level(ctx, args);
             case "song" -> song(ctx, args, targetId, group);
             case "gddl" -> throw ctx.warn(GdText.GDDL_SPLIT);
             case "register" -> register(ctx, userId);
             case "update" -> update(ctx, args, userId);
             case "remove" -> remove(ctx, args, userId);
-            case "unregister" -> unregister(ctx, targetId, userId, group);
+            case "unregister" -> unregister(ctx, userId);
             case "b20" -> b20(ctx, args, userId, nickname);
             default -> throw ctx.warn(GdText.UNKNOWN_SUBCOMMAND, sub);
         }
@@ -144,7 +142,7 @@ public class GdCmd implements Cmd {
         ctx.send(GdText.REMOVE_SUCCESS, id);
     }
 
-    private void unregister(CmdContext ctx, String targetId, String userId, boolean group) {
+    private void unregister(CmdContext ctx, String userId) {
         requireRegistered(ctx, userId);
         int count;
         try {
@@ -155,9 +153,8 @@ public class GdCmd implements Cmd {
         }
         if (count > 0) {
             ctx.send(GdText.UNREGISTER_CONFIRM, count, WAIT_SECONDS);
-            InputMode mode = group ? InputMode.GS : InputMode.PS;
-            InputResult input = confirm(ctx, mode, targetId, userId, group);
-            if (input == null || !confirmed(input.message()))
+            String reply = waitForInput(ctx, CONFIRM_PATTERN, GdText.UNREGISTER_CANCELLED);
+            if (!confirmed(reply))
                 throw ctx.info(GdText.UNREGISTER_CANCELLED);
         }
         int removed;
@@ -170,28 +167,8 @@ public class GdCmd implements Cmd {
         ctx.send(GdText.UNREGISTER_SUCCESS, removed);
     }
 
-    private InputResult confirm(CmdContext ctx, InputMode mode, String targetId,
-                                String userId, boolean group) {
-        while (true) {
-            List<InputResult> inputs;
-            try {
-                inputs = context.inputs().request(mode, targetId, CONFIRM_PATTERN, WAIT_SECONDS);
-            } catch (BotException e) {
-                throw ctx.warn(GdText.WAIT_CONFLICT);
-            }
-            if (inputs.isEmpty())
-                throw ctx.info(GdText.UNREGISTER_CANCELLED);
-            InputResult input = inputs.getFirst();
-            if (group && !userId.equals(input.userId())) {
-                ctx.send(GdText.INVOKER_ONLY);
-                continue;
-            }
-            return input;
-        }
-    }
-
     private static boolean confirmed(String value) {
-        String text = value.trim().toLowerCase(Locale.ROOT);
+        String text = value.toLowerCase(Locale.ROOT);
         return text.equals("yes") || text.equals("y") || text.equals("是")
                 || text.equals("确认") || text.equals("确定");
     }
@@ -262,7 +239,7 @@ public class GdCmd implements Cmd {
 
     // ════ Search ══════════════════
 
-    private void search(CmdContext ctx, CmdArgs args, String targetId, String userId, boolean group) {
+    private void search(CmdContext ctx, CmdArgs args) {
         String query = args.rest("").trim();
         if (query.isEmpty())
             throw ctx.warn(GdText.MISSING_KEYWORD);
@@ -287,7 +264,7 @@ public class GdCmd implements Cmd {
         SearchView view = new SearchView(
                 query, page, GdViewMapper.summaries(found), WAIT_SECONDS);
         ctx.send(presenter.search(ctx.language(), view));
-        waitAndShow(ctx, query, filter, page, found, targetId, userId, group);
+        waitAndShow(ctx, query, filter, page, found);
     }
 
     private LevelSearchFilter filter(CmdContext ctx, CmdArgs args) {
@@ -328,27 +305,11 @@ public class GdCmd implements Cmd {
     }
 
     private void waitAndShow(CmdContext ctx, String query, LevelSearchFilter filter,
-                             int page, List<GDLevel> initialLevels,
-                             String targetId, String userId, boolean group) {
-        InputMode mode = group ? InputMode.GS : InputMode.PS;
+                             int page, List<GDLevel> initialLevels) {
         int currentPage = page;
         List<GDLevel> currentLevels = initialLevels;
         while (true) {
-            List<InputResult> inputs;
-            try {
-                inputs = context.inputs()
-                        .request(mode, targetId, WAIT_PATTERN, WAIT_SECONDS);
-            } catch (BotException e) {
-                throw ctx.warn(GdText.WAIT_CONFLICT);
-            }
-            if (inputs.isEmpty())
-                throw ctx.info(GdText.SELECT_TIMEOUT);
-            InputResult input = inputs.getFirst();
-            if (group && !userId.equals(input.userId())) {
-                ctx.send(GdText.INVOKER_ONLY);
-                continue;
-            }
-            String value = input.message().trim();
+            String value = waitForInput(ctx, WAIT_PATTERN, GdText.SELECT_TIMEOUT);
             if (value.equalsIgnoreCase("end"))
                 throw ctx.info(GdText.CANCELLED);
             if (value.equalsIgnoreCase("next")) {
@@ -516,6 +477,17 @@ public class GdCmd implements Cmd {
     }
 
     // ════ Helpers ═════════════════
+
+    private String waitForInput(CmdContext ctx, String pattern, GdText timeout) {
+        List<InputResult> inputs;
+        try {
+            inputs = ctx.input(InputMode.PS, pattern, WAIT_SECONDS);
+        } catch (BotException e) {
+            throw ctx.warn(GdText.WAIT_CONFLICT);
+        }
+        if (inputs.isEmpty()) throw ctx.info(timeout);
+        return inputs.getFirst().message().trim();
+    }
 
     private static Difficulty difficulty(CmdContext ctx, String value) {
         // JDash's AUTO(-2) is the GD search marker for demon levels; DEMON(-3) is rejected by the server.

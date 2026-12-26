@@ -66,13 +66,12 @@ public class QuizCmd implements Cmd {
         if (!inGame.add(userId))
             throw ctx.info(GameText.QUIZ_ALREADY_IN_GAME);
         try {
-            String topic = args.rest(ctx.render(GameText.QUIZ_DEFAULT_TOPIC)).trim();
+            String topic = args.rest(ctx.text(GameText.QUIZ_DEFAULT_TOPIC)).trim();
             ctx.send(GameText.QUIZ_GENERATING);
             QuizData data = generate(ctx, topic);
-            String question = ctx.render(GameText.QUIZ_QUESTION, data.question(), data.timeout());
+            String question = ctx.text(GameText.QUIZ_QUESTION, data.question(), data.timeout());
             ctx.send(MsgContent.builder().at(userId).text(question).build());
-            List<InputResult> inputs = context.inputs().request(
-                    InputMode.PS, userId, "[A-Za-z]", data.timeout());
+            List<InputResult> inputs = ctx.input(InputMode.PS, "[A-Za-z]", data.timeout());
             if (inputs.isEmpty()) {
                 ctx.send(GameText.QUIZ_TIMEOUT, event.nickname(), data.answer());
                 return;
@@ -88,7 +87,7 @@ public class QuizCmd implements Cmd {
     // ════ Helpers ═════════════════
 
     private QuizData generate(CmdContext ctx, String topic) {
-        String language = ctx.render(GameText.QUIZ_LANGUAGE_NAME);
+        String language = ctx.text(GameText.QUIZ_LANGUAGE_NAME);
         ModelRes res;
         try {
             res = context.model().invoke(ModelReq.of(

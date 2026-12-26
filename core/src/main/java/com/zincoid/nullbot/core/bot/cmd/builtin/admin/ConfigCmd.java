@@ -67,7 +67,7 @@ public class ConfigCmd implements Cmd {
     // ════ Helpers ═════════════════
 
     private String list(CmdContext ctx) {
-        StringBuilder text = new StringBuilder(ctx.render(Text.CONFIG_HEADER));
+        StringBuilder text = new StringBuilder(ctx.text(Text.CONFIG_HEADER));
         for (Conf conf : Conf.values())
             text.append("\n").append(conf.getKey()).append(" = ")
                     .append(display(ctx, conf, configService.getString(conf)));
@@ -95,7 +95,7 @@ public class ConfigCmd implements Cmd {
 
     private static String display(CmdContext ctx, Conf conf, String value) {
         if (conf == Conf.AI_PROVIDER_API_KEY && value != null && !value.isBlank()) return "****";
-        return value == null || value.isEmpty() ? ctx.render(Text.CONFIG_EMPTY) : value;
+        return value == null || value.isEmpty() ? ctx.text(Text.CONFIG_EMPTY) : value;
     }
 
     // ════ Cmd ═════════════════════

@@ -27,7 +27,6 @@ import java.util.List;
 @Slf4j
 public class GdPlugin implements Plugin {
 
-    private volatile PluginContext context;
     private volatile GdLevelService levels;
     private volatile GddlService gddl;
     private volatile GdProgressService progress;
@@ -43,7 +42,7 @@ public class GdPlugin implements Plugin {
     @Override
     public List<Cmd> cmds() {
         return List.of(
-                new GdCmd(levels, gddl, presenter, context, progress, songs),
+                new GdCmd(levels, gddl, presenter, progress, songs),
                 new GddlCmd(gddl, presenter, bindings));
     }
 
@@ -67,7 +66,6 @@ public class GdPlugin implements Plugin {
             GdProgressService progress = new GdProgressService(store, levels, gddl, loaded, http);
             GdSongService songs = new GdSongService(http);
 
-            this.context = context;
             this.levels = levels;
             this.gddl = gddl;
             this.progress = progress;
@@ -98,6 +96,5 @@ public class GdPlugin implements Plugin {
         this.levels = null;
         this.gddl = null;
         this.bindings = null;
-        this.context = null;
     }
 }

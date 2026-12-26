@@ -1,6 +1,5 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
-import com.zincoid.nullbot.core.bot.input.InputManager;
 import com.zincoid.nullbot.core.bot.plugin.PluginConfigProperties;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.core.module.ai.model.Model;
@@ -24,12 +23,11 @@ import java.nio.file.Path;
 record DefaultPluginContext(
         FileService files,
         ConfigService config,
-        InputManager inputs,
         Model model,
         UserService users,
         GroupService groups,
-        GroupSettingService groupSettings,
         UserSettingService userSettings,
+        GroupSettingService groupSettings,
         QuoteService quotes,
         LanguageService languages,
         HttpService http,

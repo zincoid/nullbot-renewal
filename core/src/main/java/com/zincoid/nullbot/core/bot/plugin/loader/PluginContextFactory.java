@@ -1,6 +1,5 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
-import com.zincoid.nullbot.core.bot.input.InputManager;
 import com.zincoid.nullbot.core.bot.plugin.PluginConfigProperties;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.core.module.ai.model.Model;
@@ -31,12 +30,11 @@ public class PluginContextFactory {
 
     private final FileService files;
     private final ConfigService config;
-    private final InputManager inputs;
     private final Model model;
     private final UserService users;
     private final GroupService groups;
-    private final GroupSettingService groupSettings;
     private final UserSettingService userSettings;
+    private final GroupSettingService groupSettings;
     private final QuoteService quotes;
     private final LanguageService languages;
     private final HttpService http;
@@ -55,8 +53,9 @@ public class PluginContextFactory {
         PluginRenderer renderer = JteSvgRenderer.forPlugin(loader, jar, rasterizer);
         PluginConfigProperties properties = PluginConfigProperties.load(dataDir);
         return new DefaultPluginContext(
-                files, config, inputs, model, users, groups,
-                groupSettings, userSettings,
+                files, config, model,
+                users, groups,
+                userSettings, groupSettings,
                 quotes,
                 languages,
                 http,

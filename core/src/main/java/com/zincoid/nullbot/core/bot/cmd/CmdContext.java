@@ -1,5 +1,8 @@
 package com.zincoid.nullbot.core.bot.cmd;
 
+import com.zincoid.nullbot.core.bot.input.InputManager;
+import com.zincoid.nullbot.core.bot.input.InputMode;
+import com.zincoid.nullbot.core.bot.input.InputResult;
 import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -10,10 +13,11 @@ import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import java.util.List;
 
 /**
- * 指令执行上下文：触发消息、绑定指令与出站端口。
- * <p>Command execution context: the triggering message, the bound command and the outbound port.</p>
+ * 指令执行上下文，提供当前会话的消息发送与输入等待。
+ * <p>Command execution context for sending messages and waiting for replies in the current chat.</p>
  *
  * @param client      the outbound port
+ * @param inputs      the input manager
  * @param event       the triggering message event
  * @param cmd         the bound command
  * @param params      the raw command parameters
@@ -22,6 +26,7 @@ import java.util.List;
  */
 public record CmdContext(
         BotClient client,
+        InputManager inputs,
         MsgEvent event,
         Cmd cmd,
         List<String> params,
@@ -34,27 +39,17 @@ public record CmdContext(
         language = language == null ? Language.ZH : language;
     }
 
-    /**
-     * 按当前语言渲染文案。
-     * <p>Renders text in the current language.</p>
-     *
-     * @param text the text template
-     * @param args the format arguments
-     * @return the rendered text
-     */
-    public String render(LocalizedText text, Object... args) {
-        return text.of(language, args);
-    }
+    // ════ Send ════════════════════
 
     /**
      * 以纯文本发送到指令来源会话。
      * <p>Sends plain text to the chat the command came from.</p>
      *
-     * @param text the text template
-     * @param args the format arguments
+     * @param template the text template
+     * @param args     the format arguments
      */
-    public void send(LocalizedText text, Object... args) {
-        send(render(text, args));
+    public void send(LocalizedText template, Object... args) {
+        send(text(template, args));
     }
 
     /**
@@ -79,27 +74,91 @@ public record CmdContext(
         else client.sendPrivateMsg(event.userId(), content);
     }
 
+    // ════ Input ═══════════════════
+
+    /**
+     * 在指令来源会话中等待匹配的回复。
+     * <p>Waits for matching replies in the chat the command came from.</p>
+     *
+     * @param mode    the wait mode
+     * @param pattern the regular expression matching the entire message
+     * @param timeout the timeout in seconds
+     * @return the matched inputs, empty if none arrived
+     */
+    public List<InputResult> input(InputMode mode, String pattern, long timeout) {
+        return inputs.request(mode, event, pattern, timeout);
+    }
+
+    /**
+     * 在指令来源会话中等待回复，可允许后续等待覆盖本次等待。
+     * <p>Waits for replies in the current chat and optionally allows a later wait to replace this one.</p>
+     *
+     * @param mode      the wait mode
+     * @param pattern   the regular expression matching the entire message
+     * @param timeout   the timeout in seconds
+     * @param coverable whether a later wait may replace this one
+     * @return the matched inputs, empty if none arrived
+     */
+    public List<InputResult> input(InputMode mode, String pattern, long timeout, boolean coverable) {
+        return inputs.request(mode, event, pattern, timeout, coverable);
+    }
+
+    /**
+     * 检查当前会话中指定模式的等待是否仍在进行。
+     * <p>Checks for a pending wait in the current chat.</p>
+     *
+     * @param mode the wait mode
+     * @return true if a wait is pending
+     */
+    public boolean isInputting(InputMode mode) {
+        return inputs.isWaiting(mode, event);
+    }
+
+    /**
+     * 取消当前会话中指定模式的等待。
+     * <p>Cancels the matching wait in the current chat.</p>
+     *
+     * @param mode the wait mode
+     */
+    public void cancelInput(InputMode mode) {
+        inputs.cancelWait(mode, event);
+    }
+
+    // ════ Text ════════════════════
+
+    /**
+     * 按当前语言获取文案并填入参数。
+     * <p>Returns the localized text with the supplied arguments.</p>
+     *
+     * @param template the text template
+     * @param args     the format arguments
+     * @return the localized text
+     */
+    public String text(LocalizedText template, Object... args) {
+        return template.of(language, args);
+    }
+
     /**
      * 构造使用当前语言文案的告警异常。
      * <p>Builds a warning exception with text in the current language.</p>
      *
-     * @param text the text template
-     * @param args the format arguments
+     * @param template the text template
+     * @param args     the format arguments
      * @return the warning exception
      */
-    public CmdException warn(LocalizedText text, Object... args) {
-        return CmdException.warn(render(text, args));
+    public CmdException warn(LocalizedText template, Object... args) {
+        return CmdException.warn(text(template, args));
     }
 
     /**
      * 构造使用当前语言文案的提示异常。
      * <p>Builds an info exception with text in the current language.</p>
      *
-     * @param text the text template
-     * @param args the format arguments
+     * @param template the text template
+     * @param args     the format arguments
      * @return the info exception
      */
-    public CmdException info(LocalizedText text, Object... args) {
-        return CmdException.info(render(text, args));
+    public CmdException info(LocalizedText template, Object... args) {
+        return CmdException.info(text(template, args));
     }
 }

@@ -1,26 +1,26 @@
 package com.zincoid.nullbot.core.bot.input;
 
 /**
- * 输入等待模式：PS 按用户单值、GS 按群单值、GM 按群多值。
- * <p>Input wait mode: PS per user single, GS per group single, GM per group multiple.</p>
+ * 输入等待模式：PS 等待当前会话中的指定用户，GS 和 GM 接受群内任意成员的输入。
+ * <p>PS targets one user in a chat. GS and GM accept input from any group member.</p>
  */
 public enum InputMode {
 
     /**
-     * 个人单值模式
-     * <p>Personal single value</p>
+     * 等待指定用户在原群或原私聊中的一次回复。
+     * <p>One reply from the specified user in the original group or private chat.</p>
      */
     PS,
 
     /**
-     * 群组单值模式
-     * <p>Group single values</p>
+     * 等待群内首条匹配的回复。
+     * <p>The first matching reply in the group.</p>
      */
     GS,
 
     /**
-     * 群组多值模式
-     * <p>Group multiple values</p>
+     * 收集群内多条匹配的回复。
+     * <p>Multiple matching replies in the group.</p>
      */
     GM
 }
