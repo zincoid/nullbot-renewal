@@ -1,6 +1,5 @@
 package com.zincoid.nullbot.core.module.message;
 
-import com.baomidou.mybatisplus.spring.service.IService;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 
 import java.nio.file.Path;
@@ -12,7 +11,16 @@ import java.util.Map;
  * 聊天附件管理：基于平铺磁盘存储与 {@code attachment} 表。
  * <p>Chat attachment management over flat disk storage and the {@code attachment} table.</p>
  */
-public interface AttachmentService extends IService<Attachment> {
+public interface AttachmentService {
+
+    /**
+     * 根据附件 ID 查找记录。
+     * <p>Looks up a stored attachment.</p>
+     *
+     * @param id the attachment id
+     * @return the attachment, or null if absent
+     */
+    Attachment find(Long id);
 
     /**
      * 从 URL 下载附件并保存为指定消息的附件。
@@ -72,10 +80,10 @@ public interface AttachmentService extends IService<Attachment> {
     Map<String, Long> countByMessageIds(Collection<String> messageIds);
 
     /**
-     * 删除指定消息的全部附件及其磁盘文件。
-     * <p>Deletes all attachments of the given message and their stored files.</p>
+     * 批量删除指定消息的附件及其磁盘文件。
+     * <p>Deletes the attachments of the given messages and their stored files in a batch.</p>
      *
-     * @param messageId owning message id
+     * @param messageIds owning message ids
      */
-    void deleteByMessageId(String messageId);
+    void deleteByMessageIds(Collection<String> messageIds);
 }

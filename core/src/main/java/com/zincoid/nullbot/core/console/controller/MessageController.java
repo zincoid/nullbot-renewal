@@ -191,7 +191,7 @@ public class MessageController {
     @GetMapping("/{messageId}/attachments")
     public List<AttachmentView> attachments(@PathVariable String messageId) {
         String id = ConsoleValidation.required(messageId, 64, "messageId");
-        if (messageService.getById(id) == null)
+        if (messageService.find(id) == null)
             throw BotException.notFound("Message not found: " + id);
         return attachmentService.listByMessageId(id).stream()
                 .map(AttachmentView::of)
@@ -210,7 +210,7 @@ public class MessageController {
     public ResponseEntity<Resource> content(@PathVariable String messageId,
                                             @PathVariable Long attachmentId) {
         String id = ConsoleValidation.required(messageId, 64, "messageId");
-        Attachment attachment = attachmentService.getById(attachmentId);
+        Attachment attachment = attachmentService.find(attachmentId);
         if (attachment == null || !id.equals(attachment.getMessageId()))
             throw BotException.notFound("Attachment not found: " + attachmentId);
         Path path = attachmentService.path(attachment);

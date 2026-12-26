@@ -9,8 +9,6 @@ import com.zincoid.nullbot.core.module.ai.model.ModelRes;
 import com.zincoid.nullbot.core.module.ai.model.ModelUsage;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.module.message.MessageService;
-import com.zincoid.nullbot.core.module.memory.MemoryService;
 import com.zincoid.nullbot.core.module.system.AiUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
@@ -25,7 +23,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -56,8 +53,7 @@ public class RollingSummaryMemory implements EpisodicMemory {
     private final Set<String> compacting = ConcurrentHashMap.newKeySet();
 
     private final Model model;
-    private final MessageService messageService;
-    private final MemoryService memoryService;
+    private final CompactionStore store;
     private final AiUsageService aiUsageService;
     private final ConfigService configService;
 
@@ -66,7 +62,7 @@ public class RollingSummaryMemory implements EpisodicMemory {
     @Override
     public List<ContextPacket> context(String chatId) {
         try {
-            Memory memory = memoryService.getEpisodic(chatId);
+            Memory memory = store.current(chatId);
             if (memory == null || memory.getContent() == null || memory.getContent().isBlank())
                 return List.of();
             return List.of(new TextPacket("[Episodic memory]\n" + memory.getContent()));
@@ -82,8 +78,10 @@ public class RollingSummaryMemory implements EpisodicMemory {
     public void compact(String chatId) {
         if (!compacting.add(chatId)) return;
         try {
-            Batch batch = claim(chatId);
-            if (batch == null) return;
+            CompactionStore.Source source = store.claim(chatId);
+            if (source == null) return;
+            Batch batch = input(source.previous(), source.messages(),
+                    configService.getInt(Conf.AI_COMPACT_INPUT_MAX_LENGTH));
             ModelRes res = model.invoke(ModelReq.of(
                     List.of(AiMsg.system(COMPACT_PROMPT), AiMsg.user(batch.text())),
                     Effort.LOW,
@@ -95,7 +93,12 @@ public class RollingSummaryMemory implements EpisodicMemory {
                 log.warn("Episodic memory compaction empty: chat={}", chatId);
                 return;
             }
-            commit(chatId, batch, truncate(content.strip(), COMPACT_OUTPUT_MAX_LENGTH));
+            String summary = truncate(content.strip(), COMPACT_OUTPUT_MAX_LENGTH);
+            if (store.commit(chatId, source.previous(), batch.messages(), summary)) {
+                log.info("Episodic memory compacted: chat={}, messages={}", chatId, batch.messages().size());
+            } else {
+                log.info("Stale compaction discarded: chat={}", chatId);
+            }
         } catch (RuntimeException e) {
             log.warn("Episodic memory compaction failed: {}", e.getMessage());
         } finally {
@@ -123,50 +126,6 @@ public class RollingSummaryMemory implements EpisodicMemory {
         } catch (RuntimeException e) {
             log.warn("Failed to record compaction usage: {}", e.getMessage());
         }
-    }
-
-    /**
-     * 在会话锁内挑选一批待压缩的已读消息，并构建压缩输入。
-     * <p>Selects a batch of pending read messages and builds the compaction input inside the chat lock.</p>
-     *
-     * @param chatId chat identifier
-     * @return the batch, or null when there is nothing to compact
-     */
-    private Batch claim(String chatId) {
-        return messageService.callLocked(chatId, () -> {
-            if (!memoryService.isEpisodicEnabled(chatId)) return null;
-            List<Message> read = messageService.getRead(chatId);
-            if (read.isEmpty()) return null;
-            int keep = Math.max(1, read.size() / 2);
-            Memory previous = memoryService.getEpisodic(chatId);
-            Batch batch = input(previous, read.subList(0, keep),
-                    configService.getInt(Conf.AI_COMPACT_INPUT_MAX_LENGTH));
-            return batch.messages().isEmpty() ? null : batch;
-        });
-    }
-
-    /**
-     * 在会话锁内提交压缩结果，批次内已无已读消息时放弃。
-     * <p>Commits the compaction result inside the chat lock, skipping when none of the batch is still read.</p>
-     *
-     * @param chatId  chat identifier
-     * @param batch   the claimed batch
-     * @param summary the new summary
-     */
-    private void commit(String chatId, Batch batch, String summary) {
-        messageService.runLocked(chatId, () -> {
-            List<String> ids = batch.messages().stream()
-                    .map(Message::getId)
-                    .toList();
-            Set<String> claimed = new HashSet<>(ids);
-            boolean present = messageService.getRead(chatId).stream()
-                    .anyMatch(message -> claimed.contains(message.getId()));
-            if (!present) return;
-            memoryService.putEpisodic(chatId, summary);
-            messageService.markCompacted(ids);
-            log.info("Episodic memory compacted: chat={}, messages={}",
-                    chatId, ids.size());
-        });
     }
 
     private static Batch input(Memory previous, List<Message> read, int maxLength) {

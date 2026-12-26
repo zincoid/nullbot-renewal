@@ -1,6 +1,5 @@
 package com.zincoid.nullbot.core.module.message;
 
-import com.baomidou.mybatisplus.spring.service.IService;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 
 import java.time.LocalDateTime;
@@ -12,18 +11,18 @@ import java.util.function.Supplier;
  * 聊天消息记录服务：负责消息落库、读取状态、会话窗口与历史清理。
  * <p>Chat message record service: message persistence, read status, chat window, and history cleanup.</p>
  */
-public interface MessageService extends IService<Message> {
-
-    // ════ Locking ═════════════════
+public interface MessageService {
 
     /**
-     * 在会话锁内执行一段组合操作，同一会话的操作互斥，异常原样抛出。
-     * <p>Runs a composite operation inside the chat lock, mutually exclusive per chat; exceptions propagate unchanged.</p>
+     * 根据平台消息 ID 查找历史记录。
+     * <p>Looks up a message by its platform id.</p>
      *
-     * @param chatId chat identifier
-     * @param action the operation to run
+     * @param id the platform message id
+     * @return the message, or null if absent
      */
-    void runLocked(String chatId, Runnable action);
+    Message find(String id);
+
+    // ════ Locking ═════════════════
 
     /**
      * 在会话锁内执行一段有返回值的组合操作，同一会话的操作互斥，异常原样抛出。
@@ -78,6 +77,16 @@ public interface MessageService extends IService<Message> {
     List<Message> getRead(String chatId);
 
     /**
+     * 按时间正序读取最早的一批待压缩消息。
+     * <p>Returns the oldest messages awaiting compaction.</p>
+     *
+     * @param chatId chat identifier
+     * @param limit  the maximum number of messages
+     * @return the oldest pending messages
+     */
+    List<Message> getRead(String chatId, int limit);
+
+    /**
      * 返回会话中尚未压缩的消息，按时间正序。
      * <p>Returns the uncompacted messages of the chat in chronological order.</p>
      *
@@ -99,8 +108,9 @@ public interface MessageService extends IService<Message> {
      * <p>Marks read messages as compacted; unread messages are unchanged.</p>
      *
      * @param ids the message ids
+     * @return the number of messages that changed state
      */
-    void markCompacted(Collection<String> ids);
+    int markCompacted(Collection<String> ids);
 
     // ════ Chats ═══════════════════
 

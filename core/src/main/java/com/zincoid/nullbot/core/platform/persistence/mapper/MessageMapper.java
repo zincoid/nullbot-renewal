@@ -4,12 +4,36 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import com.zincoid.nullbot.core.platform.persistence.row.MessageChatRow;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
 @Mapper
 public interface MessageMapper extends BaseMapper<Message> {
+
+    /**
+     * 用窗口内最旧消息的时间和 ID 作边界，从窗口外最旧的消息开始读取。
+     * <p>Reads a bounded batch before the oldest retained message, using the id to break timestamp ties.</p>
+     *
+     * @param chatId the composite chat id
+     * @param offset the zero-based offset of the last message to keep, newest first
+     * @param limit  the maximum number of overflow rows
+     * @return excess message ids and statuses, oldest first
+     */
+    @Select("""
+            SELECT `id`, `status` FROM `message`
+            WHERE `chat_id` = #{chatId}
+              AND (`created_at`, `id`) < (
+                  SELECT `created_at`, `id` FROM `message`
+                  WHERE `chat_id` = #{chatId}
+                  ORDER BY `created_at` DESC, `id` DESC
+                  LIMIT 1 OFFSET #{offset}
+              )
+            ORDER BY `created_at`, `id`
+            LIMIT #{limit}
+            """)
+    List<Message> overflow(@Param("chatId") String chatId, @Param("offset") int offset, @Param("limit") int limit);
 
     /**
      * 按会话汇总保留的消息数与最后消息时间。

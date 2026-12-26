@@ -12,14 +12,9 @@ import com.zincoid.nullbot.core.module.ai.model.ModelUsage;
 import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.module.memory.MemoryService;
-import com.zincoid.nullbot.core.module.setting.GroupSettingService;
-import com.zincoid.nullbot.core.module.setting.UserSettingService;
+import com.zincoid.nullbot.core.module.setting.ChatSettings;
 import com.zincoid.nullbot.core.module.system.AiUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
-import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
-import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -42,9 +37,7 @@ public class ChatPipeline {
 
     private final ChatAgent chatAgent;
     private final ConfigService configService;
-    private final GroupSettingService groupSettingService;
-    private final UserSettingService userSettingService;
-    private final MemoryService memoryService;
+    private final ChatSettings settings;
     private final AiUsageService aiUsageService;
     private final ChatGuard chatGuard;
     private final ChatActions chatActions;
@@ -74,7 +67,7 @@ public class ChatPipeline {
      * @return true when the AI turn ran, false when the message was blocked by the injection guard
      */
     private boolean run(ChatTurn turn) {
-        Profile profile = profile(turn);
+        ChatSettings.Profile profile = settings.get(turn.chatId());
         if (turn.event() instanceof MsgEvent e
                 && profile.guard() && chatGuard.check(e.content().text())) {
             log.info("Injection blocked: chat={}", turn.chatId());
@@ -116,50 +109,13 @@ public class ChatPipeline {
      * @param profile the chat profile
      * @return the agent options
      */
-    private ChatOptions options(Profile profile) {
+    private ChatOptions options(ChatSettings.Profile profile) {
         return new ChatOptions(
                 profile.effort(),
                 configService.getInt(Conf.AI_CHAT_MAX_TOKENS),
                 configService.getInt(Conf.AI_CHAT_MAX_TOOL_CALLS),
                 profile.episodicMemory(),
                 profile.semanticMemory());
-    }
-
-    /**
-     * 读取会话的 AI 设置。
-     * <p>Reads the AI settings of the chat.</p>
-     *
-     * @param turn the turn data
-     * @return the chat profile
-     */
-    private Profile profile(ChatTurn turn) {
-        String chatId = turn.chatId();
-        boolean episodicMemory = memoryService.isEpisodicEnabled(chatId);
-        boolean semanticMemory = memoryService.isSemanticEnabled(chatId);
-        return switch (turn.chatType()) {
-            case GROUP -> {
-                GroupSetting setting = groupSettingService.get(turn.targetId());
-                yield new Profile(
-                        setting.getAiPrompt(),
-                        setting.getAiEffort(),
-                        setting.getAiInjectionGuardEnabled(),
-                        episodicMemory,
-                        semanticMemory);
-            }
-            case PRIVATE -> {
-                UserSetting setting = userSettingService.get(turn.targetId());
-                yield new Profile(
-                        setting.getPrivateAiPrompt(),
-                        setting.getPrivateAiEffort(),
-                        setting.getPrivateAiInjectionGuardEnabled(),
-                        episodicMemory,
-                        semanticMemory);
-            }
-        };
-    }
-
-    private record Profile(String prompt, Effort effort, boolean guard,
-                           boolean episodicMemory, boolean semanticMemory) {
     }
 
     /**

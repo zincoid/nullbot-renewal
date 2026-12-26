@@ -37,7 +37,7 @@ public class ReadTool implements Tool {
     @Override
     public ToolRes run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
-        Message msg = messageService.getById(args.id);
+        Message msg = messageService.find(args.id);
         if (msg == null)
             return ToolRes.error("Message not found: " + args.id);
         String content = msg.getContent() == null

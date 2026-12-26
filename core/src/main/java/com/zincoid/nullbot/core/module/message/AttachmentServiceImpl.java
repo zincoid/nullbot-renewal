@@ -31,6 +31,11 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
 
     private final FileStorage fileStorage;
 
+    @Override
+    public Attachment find(Long id) {
+        return getById(id);
+    }
+
     // ════ Save ════════════════════
 
     @Override
@@ -111,13 +116,15 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
     }
 
     @Override
-    public void deleteByMessageId(String messageId) {
-        List<Attachment> attachments = listByMessageId(messageId);
+    public void deleteByMessageIds(Collection<String> messageIds) {
+        if (messageIds == null || messageIds.isEmpty()) return;
+        List<Attachment> attachments = lambdaQuery()
+                .select(Attachment::getId, Attachment::getStored)
+                .in(Attachment::getMessageId, messageIds)
+                .list();
         if (attachments.isEmpty()) return;
-        for (Attachment attachment : attachments) {
-            removeById(attachment.getId());
-            fileStorage.deleteQuietly(attachment.getStored());
-        }
-        log.debug("Attachments deleted: message={}, count={}", messageId, attachments.size());
+        baseMapper.deleteByIds(attachments.stream().map(Attachment::getId).toList());
+        attachments.forEach(attachment -> fileStorage.deleteQuietly(attachment.getStored()));
+        log.debug("Attachments deleted: count={}", attachments.size());
     }
 }

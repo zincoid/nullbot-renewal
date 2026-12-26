@@ -53,7 +53,7 @@ public class ViewTool implements Tool {
             return attach(file.getOriginal(), file.getSize(),
                     () -> fileService.read(file));
         }
-        Attachment attachment = attachmentService.getById(args.attachment);
+        Attachment attachment = attachmentService.find(args.attachment);
         if (attachment == null)
             return ToolRes.error("Attachment not found: " + args.attachment);
         return attach(attachment.getOriginal(), attachment.getSize(),

@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.module.memory.MemoryService;
+import com.zincoid.nullbot.core.module.setting.ChatSettings;
 import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageStatus;
 import com.zincoid.nullbot.core.platform.persistence.mapper.MessageMapper;
@@ -15,7 +15,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -32,26 +31,21 @@ import java.util.function.Supplier;
 public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> implements MessageService {
 
     private static final int LOCK_STRIPES = 64;
+    private static final int DELETE_BATCH_SIZE = 256;
 
     private final ReentrantLock[] locks = initLocks();
 
     private final ConfigService configService;
     private final AttachmentService attachmentService;
     private final ApplicationEventPublisher eventPublisher;
-    private final MemoryService memoryService;
-
-    // ════ Locking ═════════════════
+    private final ChatSettings settings;
 
     @Override
-    public void runLocked(String chatId, Runnable action) {
-        ReentrantLock lock = lock(chatId);
-        lock.lock();
-        try {
-            action.run();
-        } finally {
-            lock.unlock();
-        }
+    public Message find(String id) {
+        return getById(id);
     }
+
+    // ════ Locking ═════════════════
 
     @Override
     public <T> T callLocked(String chatId, Supplier<T> action) {
@@ -87,17 +81,12 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         message.setReasoning(message.getReasoning() == null || message.getReasoning().isEmpty()
                 ? null : message.getReasoning());
         String chatId = message.getChatId();
-        boolean blocked;
-        ReentrantLock lock = lock(chatId);
-        lock.lock();
-        try {
+        boolean blocked = callLocked(chatId, () -> {
             message.setCreatedAt(LocalDateTime.now());
             save(message);
             log.debug("Message saved: {}", message.getId());
-            blocked = trimMessages(chatId);
-        } finally {
-            lock.unlock();
-        }
+            return trimMessages(chatId);
+        });
         if (blocked) {
             try {
                 eventPublisher.publishEvent(new MessageTrimBlockedEvent(chatId));
@@ -134,12 +123,19 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
 
     @Override
     public List<Message> getRead(String chatId) {
+        return getRead(chatId, Integer.MAX_VALUE);
+    }
+
+    @Override
+    public List<Message> getRead(String chatId, int limit) {
         requireChatId(chatId);
+        if (limit <= 0) return List.of();
         return lambdaQuery()
                 .eq(Message::getChatId, chatId)
                 .eq(Message::getStatus, MessageStatus.READ)
                 .orderByAsc(Message::getCreatedAt)
                 .orderByAsc(Message::getId)
+                .last("LIMIT " + limit)
                 .list();
     }
 
@@ -160,8 +156,8 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     }
 
     @Override
-    public void markCompacted(Collection<String> ids) {
-        updateStatus(ids, MessageStatus.READ, MessageStatus.COMPACTED);
+    public int markCompacted(Collection<String> ids) {
+        return updateStatus(ids, MessageStatus.READ, MessageStatus.COMPACTED);
     }
 
     // ════ Chats ═══════════════════
@@ -183,7 +179,11 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         List<String> distinct = distinctIds(ids);
         if (distinct.isEmpty()) return 0;
         int removed = baseMapper.deleteByIds(distinct);
-        distinct.forEach(this::deleteAttachments);
+        try {
+            attachmentService.deleteByMessageIds(distinct);
+        } catch (RuntimeException e) {
+            log.warn("Failed to delete attachments for {} messages", distinct.size(), e);
+        }
         log.debug("Messages removed: {}", removed);
         return removed;
     }
@@ -191,15 +191,22 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     @Override
     public int clear(String chatId) {
         requireChatId(chatId);
-        List<Message> messages = lambdaQuery()
-                .select(Message::getId)
-                .eq(Message::getChatId, chatId)
-                .list();
-        if (messages.isEmpty()) return 0;
-        removeByIds(messages.stream().map(Message::getId).toList());
-        messages.forEach(message -> deleteAttachments(message.getId()));
-        log.info("Chat history cleared: {}, messages={}", chatId, messages.size());
-        return messages.size();
+        return callLocked(chatId, () -> {
+            int removed = 0;
+            while (true) {
+                List<Message> batch = lambdaQuery()
+                        .select(Message::getId)
+                        .eq(Message::getChatId, chatId)
+                        .last("LIMIT " + DELETE_BATCH_SIZE)
+                        .list();
+                if (batch.isEmpty()) break;
+                int count = remove(batch.stream().map(Message::getId).toList());
+                removed += count;
+                if (count == 0 || batch.size() < DELETE_BATCH_SIZE) break;
+            }
+            log.info("Chat history cleared: {}, messages={}", chatId, removed);
+            return removed;
+        });
     }
 
     // ════ Helpers ═════════════════
@@ -219,15 +226,16 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @param ids  the message ids
      * @param from the required current status
      * @param to   the target status
+     * @return the number of messages that changed state
      */
-    private void updateStatus(Collection<String> ids, MessageStatus from, MessageStatus to) {
+    private int updateStatus(Collection<String> ids, MessageStatus from, MessageStatus to) {
         List<String> distinct = distinctIds(ids);
-        if (distinct.isEmpty()) return;
+        if (distinct.isEmpty()) return 0;
         LambdaUpdateWrapper<Message> update = new LambdaUpdateWrapper<>();
         update.in(Message::getId, distinct)
                 .eq(Message::getStatus, from)
                 .set(Message::getStatus, to);
-        baseMapper.update(null, update);
+        return baseMapper.update(null, update);
     }
 
     /**
@@ -238,37 +246,18 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return true when trimming stopped at an uncompacted read message
      */
     private boolean trimMessages(String chatId) {
-        int keep = windowSize();
-        List<Message> all = lambdaQuery()
-                .select(Message::getId, Message::getStatus)
-                .eq(Message::getChatId, chatId)
-                .orderByDesc(Message::getCreatedAt)
-                .orderByDesc(Message::getId)
-                .list();
-        if (all.size() <= keep) return false;
-        List<Message> excess = all.subList(keep, all.size());
-        boolean blocked = excess.stream().anyMatch(message -> message.getStatus() == MessageStatus.READ)
-                && memoryService.isEpisodicEnabled(chatId);
-        List<String> ids = new ArrayList<>();
-        for (Message message : excess.reversed()) {
-            if (blocked && message.getStatus() == MessageStatus.READ) break;
-            ids.add(message.getId());
-        }
-        if (!ids.isEmpty()) remove(ids);
-        return blocked;
-    }
-
-    /**
-     * 删除消息所拥有的聊天附件及其磁盘文件。
-     * <p>Deletes the chat attachments owned by a message and their stored files.</p>
-     *
-     * @param messageId the removed message id
-     */
-    private void deleteAttachments(String messageId) {
-        try {
-            attachmentService.deleteByMessageId(messageId);
-        } catch (RuntimeException e) {
-            log.warn("Failed to delete attachments: message={}", messageId, e);
+        int offset = windowSize() - 1;
+        while (true) {
+            List<Message> excess = baseMapper.overflow(chatId, offset, DELETE_BATCH_SIZE);
+            if (excess.isEmpty()) return false;
+            boolean blocked = excess.stream().anyMatch(message -> message.getStatus() == MessageStatus.READ)
+                    && settings.get(chatId).episodicMemory();
+            List<String> ids = excess.stream()
+                    .takeWhile(message -> !blocked || message.getStatus() != MessageStatus.READ)
+                    .map(Message::getId)
+                    .toList();
+            int removed = remove(ids);
+            if (blocked || removed == 0 || excess.size() < DELETE_BATCH_SIZE) return blocked;
         }
     }
 
