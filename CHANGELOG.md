@@ -4,13 +4,40 @@
 
 ## [Unreleased]
 
+## 2.0.0-beta.1 - 2026-12-27
+
+2.0.0 首个测试版。插件 API 从 6 调整为 2.0，AI 工具与用户指令分开注册，私聊指令范围缩小。
+
+### 升级说明
+
+1. 停机后备份数据库、配置、文件和插件数据目录。建议先在独立工作目录试用，避免覆盖现有数据。
+2. 使用 JDK 25 构建和运行。启动脚本中的 `launcher-shiro.jar`、`launcher-qq.jar` 和 `launcher-stdin.jar` 分别改为 `shiro-launcher.jar`、`qq-launcher.jar` 和 `stdin-launcher.jar`。
+3. 将原来的 `nullbot.log.level` 拆为 `nullbot.log.level.app` 和 `nullbot.log.level.plugin`，默认分别为 `INFO` 和 `WARN`。参见[配置模板](application.yaml.template)。
+4. 第三方插件需按[迁移说明](PLUGIN.md#迁移旧插件)更新包名、服务入口和接口后重新编译。Maven 的 `groupId` 从 `com.zincoid` 改为 `com.zincoid.nullbot`。
+5. 将旧 JAR 移出插件目录，保留各插件的数据目录，每个插件只放一个新版 JAR。禁用状态按 JAR 文件名保存，启动前请核对 `disabled.txt` 中的文件名。
+
+### Added
+
+- 恢复群聊禁言指令 `#Mute`，时长填 `0` 可解除禁言。
+- 新增独立 AI 工具 `help` 和图库插件的 `zincoid`。指令权限和禁用规则不限制工具调用，普通用户也可能通过 AI 触发图库发图。
+
 ### Changed
 
-- 项目 Java 版本要求由 27 调整为 25。
+- 自带指令中，私聊只保留 `#Help`、`#Echo`、`#Info`、`#Usage` 和 `#Prompt`。私聊帮助改为文字，群聊保留图片卡片。
+- `Plugin.apiVersion()` 默认返回字符串 `"2.0"`。控制台分别显示插件自身版本和所需 API 版本。
+- 指令通过 `CmdContext` 等待输入，个人回复限定在发起会话。内置指令与插件共用 `LocalizedText`，分页器更名为 `CmdPager`。
+- 控制台在窄屏上允许较宽的操作列随表格横向滚动。
+
+### Removed
+
+- 移除 AI 直接调用指令的 `call` 工具，停用 `ai_cmd_access_check`。插件通过 `Plugin.tools()` 提供模型可调用的功能。
 
 ### Fixed
 
 - GD 插件适配 GDDL 接口字段名变更，恢复关卡评级、用户与提交记录查询。
+- GDDL 绑定先写入临时文件再替换原文件。PRTS 最多缓存 32 个页面，修正缺少概要时的中文提示。
+- 修复 Shiro 残缺消息转换和 QQ 媒体下载失败时的响应流关闭问题。
+- 修复控制台预览与下载对象可能不一致、自动刷新切换会话后仍显示旧消息的问题。
 
 ## [1.3.0] - 2026-11-16
 

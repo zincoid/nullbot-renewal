@@ -2,7 +2,9 @@
 
 基于 Java 25、Spring Boot 4 和 MyBatis-Plus 的跨平台机器人框架，支持协议适配器和插件扩展，内置 Web 控制台。
 
-当前版本：1.3.0 · [插件开发指南](PLUGIN.md) · [变更日志](CHANGELOG.md)
+当前测试版 **2.0.0-beta.1** · [插件开发指南](PLUGIN.md) · [变更日志](CHANGELOG.md)
+
+从 1.3.0 升级前请先阅读[升级说明](CHANGELOG.md#升级说明)。本版使用 Plugin API 2.0，旧插件需要适配并重新打包。
 
 ## 特性
 
@@ -180,7 +182,7 @@ AI 调用与输入 / 输出词元按日记录在 `ai_usage`，控制台“概览
 
 插件实现 `com.zincoid.nullbot.core.bot.plugin.Plugin`，每个 JAR 在 `META-INF/services/com.zincoid.nullbot.core.bot.plugin.Plugin` 中注册一个入口。通过 `cmds()` 提供用户指令，通过 `tools()` 提供模型可调用的工具。
 
-当前开发分支使用 **Plugin API 2.0**。`Plugin.apiVersion()` 默认返回 `"2.0"`，表示插件要求的最低 API 版本。`Plugin.version()` 返回插件自身版本。旧版插件需按[迁移说明](PLUGIN.md#迁移旧插件)适配并重新打包。
+`Plugin.apiVersion()` 默认返回 `"2.0"`，表示插件要求的最低 API 版本。`Plugin.version()` 返回插件自身版本。旧版插件需按[迁移说明](PLUGIN.md#迁移旧插件)适配并重新打包。
 
 - 开发指南：[PLUGIN.md](PLUGIN.md)
 - 入门示例：[`plugins/plugin-hello`](plugins/plugin-hello)
