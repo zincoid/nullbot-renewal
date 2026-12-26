@@ -7,7 +7,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -15,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
 /**
@@ -57,25 +57,21 @@ public class InputManager {
     public List<InputResult> request(InputMode mode, MsgEvent event, String pattern, long timeout, boolean coverable) {
         WaitKey key = WaitKey.of(mode, event);
         if (pattern == null) throw BotException.invalid("Missing key: pattern");
-        InputEntry entry = new InputEntry(
-                new CompletableFuture<>(),
-                Pattern.compile(pattern),
-                coverable,
-                mode == InputMode.GM ? Collections.synchronizedList(new ArrayList<>()) : null);
+        InputEntry entry = new InputEntry(Pattern.compile(pattern), coverable);
         register(key, entry);
         log.info("Waiting for input: {}, timeout={}s", key, timeout);
         try {
             return entry.future().get(timeout, TimeUnit.SECONDS);
         } catch (TimeoutException e) {
             log.info("Input timeout: {}", key);
-            return values(entry);
+            finish(key, entry);
+            return entry.future().join();
         } catch (InterruptedException e) {
+            finish(key, entry);
             Thread.currentThread().interrupt();
             throw BotException.internal("Input wait interrupted", e);
         } catch (ExecutionException e) {
             throw BotException.internal("Input wait failed", e);
-        } finally {
-            entries.remove(key, entry);
         }
     }
 
@@ -109,8 +105,7 @@ public class InputManager {
      * @return true when a wait is pending
      */
     public boolean isWaiting(InputMode mode, MsgEvent event) {
-        InputEntry entry = entries.get(WaitKey.of(mode, event));
-        return entry != null && !entry.future().isDone();
+        return entries.containsKey(WaitKey.of(mode, event));
     }
 
     /**
@@ -121,58 +116,59 @@ public class InputManager {
      * @param event the message identifying the chat and sender
      */
     public void cancelWait(InputMode mode, MsgEvent event) {
-        InputEntry entry = entries.remove(WaitKey.of(mode, event));
-        if (entry == null || entry.future().isDone()) return;
-        entry.future().complete(values(entry));
+        finish(WaitKey.of(mode, event), null);
     }
 
     // ════ Helpers ═════════════════
 
-    /**
-     * 原子地登记等待，必要时覆盖已有的可覆盖等待。
-     * <p>Registers the wait atomically, covering an existing coverable wait when needed.</p>
-     *
-     * @param key   the wait key
-     * @param entry the wait entry
-     */
     private void register(WaitKey key, InputEntry entry) {
-        while (true) {
-            InputEntry previous = entries.putIfAbsent(key, entry);
-            if (previous == null) return;
-            if (!previous.coverable())
-                throw BotException.conflict("Input conflict: " + key);
-            if (!entries.replace(key, previous, entry)) continue;
-            previous.future().complete(values(previous));
-            log.info("Input wait covered: {}", key);
-            return;
-        }
+        entries.compute(key, (_, previous) -> {
+            if (previous == null) return entry;
+            if (!previous.coverable()) throw BotException.conflict("Input conflict: " + key);
+            previous.finish();
+            return entry;
+        });
+    }
+
+    private void finish(WaitKey key, InputEntry expected) {
+        entries.computeIfPresent(key, (_, current) -> {
+            if (expected != null && current != expected) return current;
+            current.finish();
+            return null;
+        });
     }
 
     private boolean deliver(InputMode mode, MsgEvent event, String message) {
         WaitKey key = WaitKey.of(mode, event);
         InputEntry entry = entries.get(key);
-        if (entry == null || entry.future().isDone()) return false;
-        if (!entry.pattern().matcher(message).matches()) return false;
-        String userId = event.userId();
-        InputResult result = new InputResult(userId, message);
-        if (mode == InputMode.GM) entry.values().add(result);
-        else entry.future().complete(List.of(result));
-        log.info("Input received: {}, user={}, message={}", key, userId, message);
-        return true;
-    }
+        if (entry == null || !entry.pattern().matcher(message).matches()) return false;
 
-    private static List<InputResult> values(InputEntry entry) {
-        List<InputResult> values = entry.values();
-        if (values == null) return List.of();
-        synchronized (values) {
-            return List.copyOf(values);
-        }
+        // Match outside the map lock. A replacement must never receive the old match.
+        AtomicBoolean accepted = new AtomicBoolean();
+        entries.computeIfPresent(key, (_, current) -> {
+            if (current != entry) return current;
+            accepted.set(true);
+            current.values().add(new InputResult(event.userId(), message));
+            if (mode == InputMode.GM) return current;
+            current.finish();
+            return null;
+        });
+        if (accepted.get()) log.info("Input received: {}, user={}", key, event.userId());
+        return accepted.get();
     }
 
     // ════ Records ═════════════════
 
-    private record InputEntry(CompletableFuture<List<InputResult>> future, Pattern pattern,
-                              boolean coverable, List<InputResult> values) {
+    private record InputEntry(Pattern pattern, boolean coverable, List<InputResult> values,
+                              CompletableFuture<List<InputResult>> future) {
+
+        InputEntry(Pattern pattern, boolean coverable) {
+            this(pattern, coverable, new ArrayList<>(), new CompletableFuture<>());
+        }
+
+        void finish() {
+            future.complete(List.copyOf(values));
+        }
     }
 
     private record WaitKey(InputMode mode, String groupId, String userId) {
