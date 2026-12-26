@@ -8,7 +8,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.module.setting.GroupRateLimiter;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.Access;
@@ -31,7 +30,6 @@ import java.util.Locale;
 public class SettingCmd implements Cmd {
 
     private final GroupSettingService groupSettingService;
-    private final GroupRateLimiter groupRateLimiter;
     private final LanguageService languageService;
 
     // ════ Run ═════════════════════
@@ -101,7 +99,6 @@ public class SettingCmd implements Cmd {
             default -> throw ctx.warn(Text.SETTING_UNKNOWN_LIMIT, name);
         }
         save(update);
-        groupRateLimiter.reset(groupId);
         ctx.send(Text.SETTING_UPDATED, message);
     }
 
@@ -274,7 +271,7 @@ public class SettingCmd implements Cmd {
                        Setting -n|--notice <join|leave> <on|off>
                        Setting -r|--anti-recall <on|off>
                 Values: scope=user|group|func, effort=minimal|low|medium|high|xhigh|max|ultra, frequency=0..1, episodic/semantic=on|off
-                Note: "Setting ai prompt reset" clears the current chat prompt; "auto" follows the global default_language.
+                Note: "Setting --ai prompt reset" clears the current chat prompt; "auto" follows the global default_language.
                 Aliases: 设置
                 Access: >=1(manager)""" : """
                 Setting
@@ -286,7 +283,7 @@ public class SettingCmd implements Cmd {
                       Setting -n|--notice <join|leave> <on|off>
                       Setting -r|--anti-recall <on|off>
                 取值：scope=user|group|func, effort=minimal|low|medium|high|xhigh|max|ultra, frequency=0~1, episodic/semantic=on|off
-                说明："Setting ai prompt reset" 清空当前会话提示词；"auto" 跟随全局 default_language。
+                说明："Setting --ai prompt reset" 清空当前会话提示词；"auto" 跟随全局 default_language。
                 别名：设置
                 权限：>=1(manager)""";
     }

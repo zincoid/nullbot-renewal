@@ -3,7 +3,6 @@ package com.zincoid.nullbot.core.console.controller;
 import com.zincoid.nullbot.core.console.dto.GroupSettingUpdate;
 import com.zincoid.nullbot.core.console.dto.GroupSettingView;
 import com.zincoid.nullbot.core.console.util.ConsoleValidation;
-import com.zincoid.nullbot.core.module.setting.GroupRateLimiter;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -27,7 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class GroupSettingController {
 
     private final GroupSettingService groupSettingService;
-    private final GroupRateLimiter groupRateLimiter;
 
     // ════ Query ═══════════════════
 
@@ -79,7 +77,6 @@ public class GroupSettingController {
                 .aiSemanticMemoryEnabled(body.aiSemanticMemoryEnabled())
                 .build();
         groupSettingService.update(setting);
-        groupRateLimiter.reset(id);
         return GroupSettingView.of(groupSettingService.get(id));
     }
 }

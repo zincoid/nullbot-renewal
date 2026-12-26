@@ -1,11 +1,13 @@
 package com.zincoid.nullbot.core.module.setting;
 
+import com.zincoid.nullbot.core.platform.persistence.enums.LimitScope;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import io.github.bucket4j.Bucket;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -19,13 +21,11 @@ import java.util.concurrent.atomic.AtomicLong;
 @RequiredArgsConstructor
 public class GroupRateLimiter {
 
-    private static final long SPAM_INTERVAL = 500;
-    private static final int CLEANUP_THRESHOLD = 2048;
+    private static final long SPAM_INTERVAL_NANOS = Duration.ofMillis(500).toNanos();
     private static final long CLEANUP_INTERVAL_NANOS = Duration.ofMinutes(1).toNanos();
 
     private final GroupSettingService groupSettingService;
-    private final Map<String, BucketEntry> buckets = new ConcurrentHashMap<>();
-    private final Map<String, Long> lastProcess = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, GroupBuckets> groups = new ConcurrentHashMap<>();
     private final AtomicLong lastCleanup = new AtomicLong(System.nanoTime());
 
     // ════ Consume ═════════════════
@@ -41,17 +41,23 @@ public class GroupRateLimiter {
      */
     public boolean tryConsume(String groupId, String userId, String function) {
         GroupSetting setting = groupSettingService.get(groupId);
-        if (!Boolean.TRUE.equals(setting.getLimitEnabled())) return true;
-        if (isSpam(groupId)) return false;
-        String key = switch (setting.getLimitScope()) {
-            case GROUP -> "[%s]".formatted(groupId);
-            case USER -> "[%s][User:%s]".formatted(groupId, userId);
-            case FUNC -> "[%s][Func:%s]".formatted(groupId, function);
-        };
-        return resolveBucket(key, setting).tryConsume(1);
-    }
+        if (!Boolean.TRUE.equals(setting.getLimitEnabled())) {
+            reset(groupId);
+            return true;
+        }
 
-    // ════ Reset ═══════════════════
+        cleanup();
+        Policy policy = new Policy(setting.getLimitScope(), setting.getLimitCapacity(),
+                setting.getLimitRefill(), setting.getLimitInterval());
+        AtomicBoolean allowed = new AtomicBoolean();
+        groups.compute(groupId, (_, current) -> {
+            GroupBuckets group = current != null && current.policy.equals(policy)
+                    ? current : new GroupBuckets(policy);
+            allowed.set(group.tryConsume(userId, function));
+            return group;
+        });
+        return allowed.get();
+    }
 
     /**
      * 清除该群缓存的令牌桶与防抖时间。
@@ -60,56 +66,57 @@ public class GroupRateLimiter {
      * @param groupId group platform id
      */
     public void reset(String groupId) {
-        String prefix = "[" + groupId + "]";
-        buckets.keySet().removeIf(key -> key.startsWith(prefix));
-        lastProcess.remove(groupId);
-    }
-
-    // ════ Helpers ═════════════════
-
-    private boolean isSpam(String groupId) {
-        long now = System.currentTimeMillis();
-        AtomicBoolean spam = new AtomicBoolean();
-        lastProcess.compute(groupId, (_, last) -> {
-            if (last != null && now - last < SPAM_INTERVAL) {
-                spam.set(true);
-                return last;
-            }
-            return now;
-        });
-        return spam.get();
-    }
-
-    private Bucket resolveBucket(String key, GroupSetting setting) {
-        BucketEntry entry = buckets.computeIfAbsent(key, _ -> new BucketEntry(
-                Bucket.builder()
-                        .addLimit(limit -> limit
-                                .capacity(setting.getLimitCapacity())
-                                .refillGreedy(setting.getLimitRefill(),
-                                        Duration.ofMinutes(setting.getLimitInterval())))
-                        .build(),
-                setting.getLimitCapacity()));
-        cleanup();
-        return entry.bucket();
+        groups.remove(groupId);
     }
 
     private void cleanup() {
-        if (buckets.size() < CLEANUP_THRESHOLD) return;
         long now = System.nanoTime();
         long last = lastCleanup.get();
-        if (now - last < CLEANUP_INTERVAL_NANOS
-                || !lastCleanup.compareAndSet(last, now)) return;
-        buckets.entrySet().removeIf(entry ->
-                entry.getValue().bucket().getAvailableTokens() >= entry.getValue().capacity());
+        if (now - last < CLEANUP_INTERVAL_NANOS || !lastCleanup.compareAndSet(last, now)) return;
+        groups.keySet().forEach(id -> groups.computeIfPresent(id,
+                (_, group) -> group.evictFullBuckets(now) ? null : group));
+    }
+
+    private record Policy(LimitScope scope, int capacity, int refill, int interval) {
+
+        Bucket newBucket() {
+            return Bucket.builder()
+                    .addLimit(limit -> limit.capacity(capacity)
+                            .refillGreedy(refill, Duration.ofMinutes(interval)))
+                    .build();
+        }
     }
 
     /**
-     * 限速桶及其容量，容量用于判断桶是否已回满。
-     * <p>A rate-limit bucket and its capacity; the capacity detects a full bucket.</p>
-     *
-     * @param bucket   the token bucket
-     * @param capacity the bucket capacity
+     * 同一群内的消费与清理均在按群 ID 执行的 compute 中串行完成。
+     * <p>Per-group map operations serialize consumption and eviction for the same group.</p>
      */
-    private record BucketEntry(Bucket bucket, int capacity) {
+    private static final class GroupBuckets {
+
+        private final Policy policy;
+        private final Map<String, Bucket> buckets = new HashMap<>();
+        private long lastProcess;
+
+        GroupBuckets(Policy policy) {
+            this.policy = policy;
+        }
+
+        boolean tryConsume(String userId, String function) {
+            long now = System.nanoTime();
+            if (!buckets.isEmpty() && now - lastProcess < SPAM_INTERVAL_NANOS) return false;
+            lastProcess = now;
+            String key = switch (policy.scope()) {
+                case GROUP -> "";
+                case USER -> userId;
+                case FUNC -> function;
+            };
+            return buckets.computeIfAbsent(key, _ -> policy.newBucket()).tryConsume(1);
+        }
+
+        boolean evictFullBuckets(long now) {
+            if (now - lastProcess < SPAM_INTERVAL_NANOS) return false;
+            buckets.values().removeIf(bucket -> bucket.getAvailableTokens() >= policy.capacity());
+            return buckets.isEmpty();
+        }
     }
 }
