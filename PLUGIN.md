@@ -209,15 +209,6 @@ public class DemoCmd implements Cmd {
 
     @Override
     public void run(CmdContext host, GroupMsgEvent event, CmdArgs args) {
-        handle(host, args);
-    }
-
-    @Override
-    public void run(CmdContext host, PrivateMsgEvent event, CmdArgs args) {
-        handle(host, args);
-    }
-
-    private void handle(CmdContext host, CmdArgs args) {
         String keyword = args.rest("").trim();
         if (keyword.isEmpty())
             throw host.warn(DemoText.MISSING_KEYWORD);
@@ -238,11 +229,11 @@ public class DemoCmd implements Cmd {
 }
 ```
 
-`Cmd` 为群聊消息和私聊消息分别提供 `run` 重载。未实现的类型默认返回“不支持”的本地化提示。
+仓库自带的插件指令与上例一样，只实现群聊入口。插件如需支持私聊，可按需覆写 `run(CmdContext host, PrivateMsgEvent event, CmdArgs args)`。用户还需开启“私聊指令”权限。未覆写的消息类型沿用 `Cmd` 默认的“不支持”提示。
 
 | 方法 | 说明 |
 | --- | --- |
-| `getHelp(Language)` | `指令 -H` 使用的文案 |
+| `getHelp(Language)` | 群聊中 `#指令 -H` 或 `#指令 --help` 显示的文案，私聊不支持这两个选项 |
 | `getAccess()` | 所需限权，默认 `Access.NORMAL` |
 
 群 / 用户的“指令”开关对插件指令和关键词触发同样生效。事件入口会按需注册群和用户记录。宿主统一处理 `#指令 -B` / `-U` 的禁用和解除操作，插件无需解析这两个参数。
@@ -273,13 +264,13 @@ String rest = args.rest("");       // 其余位置参数，空格连接
 - `host.text(LocalizedText, ...)` 按当前语言获取内置或插件文案，填入参数后返回字符串。
 - `host.warn(LocalizedText, ...)` 和 `host.info(LocalizedText, ...)` 分别构造告警和提示异常，调用方用 `throw` 中止指令。
 
-文件发送示例：
+同时支持群聊和私聊的指令可以通过 `host.event()` 判断文件发送目标。
 
 ```java
-if (event instanceof GroupMsgEvent e)
-    host.client().sendGroupFile(e.groupId(), url, name);
+if (host.event() instanceof GroupMsgEvent group)
+    host.client().sendGroupFile(group.groupId(), url, name);
 else
-    host.client().sendPrivateFile(event.userId(), url, name);
+    host.client().sendPrivateFile(host.event().userId(), url, name);
 ```
 
 消息内容用 `MsgContent.builder()` 组合：

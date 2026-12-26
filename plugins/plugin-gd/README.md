@@ -1,6 +1,6 @@
 # plugin-gd
 
-Geometry Dash 关卡搜索、详情与本地进度（`#GD`），以及 GDDL B20 评分与账号绑定（`#GDDL`）；群聊与私聊均可用，权限 normal。插件 ID `gd`；搜索结果、关卡详情、本地 B20 与 GDDL B20 均以图片卡片输出。
+`#GD` 提供 Geometry Dash 关卡搜索、详情与本地进度管理，`#GDDL` 提供 GDDL B20 评分与账号绑定。两条指令仅支持群聊，权限 normal。插件 ID `gd`。搜索结果、关卡详情、本地 B20 与 GDDL B20 均以图片卡片输出。
 
 ## 指令
 
@@ -12,7 +12,7 @@ Geometry Dash 关卡搜索、详情与本地进度（`#GD`），以及 GDDL B20 
 | --- | --- |
 | `search <关键词> [选项]` | 搜索关卡；回复序号查看详情，`next` 翻页，`end` 取消 |
 | `level <关卡ID>` | 查看关卡详情，卡片内嵌社区缩略图（WebP 自动转为 PNG） |
-| `song <歌曲ID>` | 按 Newgrounds 音频 ID 从几何冲刺歌曲库获取 MP3，并作为群文件或私聊文件发送；仅支持 GD 服务器收录的歌曲 |
+| `song <歌曲ID>` | 按 Newgrounds 音频 ID 从几何冲刺歌曲库获取 MP3 并作为群文件发送，仅支持 GD 服务器收录的歌曲 |
 | `register` | 注册本地进度用户；`update`、`remove`、`b20` 需要先注册 |
 | `update <关卡ID> <进度>` | 通过 JDash 验证关卡存在后，记录或更新 1–100 的进度；回复显示关卡名与作者 |
 | `remove <关卡ID>` | 删除本地进度记录 |
