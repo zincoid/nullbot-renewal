@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.bot;
 
+import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.loader.PluginLoader;
 import com.zincoid.nullbot.core.bot.plugin.loader.PluginStatus;
@@ -19,9 +20,10 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class BotCatalog {
 
-    // 帮助指令也会查询目录，延迟取用注册表以免在收集内置指令时递归装配。
     private final ObjectProvider<CmdRegistry> registry;
     private final ObjectProvider<PluginLoader> loader;
+
+    // ════ Command ═════════════════
 
     /**
      * 返回启动时注册的内置指令名，忽略大小写按字母排序，不含插件指令。
@@ -31,6 +33,44 @@ public class BotCatalog {
      */
     public List<String> builtinCommands() {
         return registry.getObject().getBuiltinNames();
+    }
+
+    /**
+     * 将指令名或别名解析为禁用规则使用的主名称。
+     * <p>Resolves a name or alias to the canonical name used by disable rules.</p>
+     *
+     * @param name the command name or alias
+     * @return the canonical name, or an empty optional for an unknown command
+     */
+    public Optional<String> commandName(String name) {
+        return Optional.ofNullable(registry.getObject().get(name)).map(Cmd::name);
+    }
+
+    /**
+     * 按名称或别名查询内置指令或插件指令的帮助文本。
+     * <p>Looks up localized help for a built-in or plugin command by name or alias.</p>
+     *
+     * @param name     the command name or alias
+     * @param language the language of the help text
+     * @return the help text, or an empty optional if the command is not registered
+     */
+    public Optional<String> commandHelp(String name, Language language) {
+        return Optional.ofNullable(registry.getObject().get(name))
+                .map(cmd -> cmd.getHelp(language));
+    }
+
+    // ════ Plugin ══════════════════
+
+    /**
+     * 列出已加载插件的 ID，按 ID 排序。
+     * <p>Lists the ids of loaded plugins, sorted by id.</p>
+     *
+     * @return the loaded plugin ids
+     */
+    public List<String> pluginIds() {
+        return loader.getObject().loaded().stream()
+                .map(PluginStatus::id)
+                .toList();
     }
 
     /**
@@ -47,41 +87,5 @@ public class BotCatalog {
                 .map(plugin -> plugin.cmds().stream()
                         .sorted(String.CASE_INSENSITIVE_ORDER)
                         .toList());
-    }
-
-    /**
-     * 将指令名或别名解析为禁用规则使用的主名称。
-     * <p>Resolves a name or alias to the canonical name used by disable rules.</p>
-     *
-     * @param name the command name or alias
-     * @return the canonical name, or an empty optional for an unknown command
-     */
-    public Optional<String> commandName(String name) {
-        return Optional.ofNullable(registry.getObject().get(name)).map(cmd -> cmd.name());
-    }
-
-    /**
-     * 按名称或别名查询内置指令或插件指令的帮助文本。
-     * <p>Looks up localized help for a built-in or plugin command by name or alias.</p>
-     *
-     * @param name     the command name or alias
-     * @param language the language of the help text
-     * @return the help text, or an empty optional if the command is not registered
-     */
-    public Optional<String> commandHelp(String name, Language language) {
-        return Optional.ofNullable(registry.getObject().get(name))
-                .map(cmd -> cmd.getHelp(language));
-    }
-
-    /**
-     * 列出已加载插件的 ID，按 ID 排序。
-     * <p>Lists the ids of loaded plugins, sorted by id.</p>
-     *
-     * @return the loaded plugin ids
-     */
-    public List<String> pluginIds() {
-        return loader.getObject().loaded().stream()
-                .map(PluginStatus::id)
-                .toList();
     }
 }

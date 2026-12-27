@@ -31,6 +31,8 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
 
     private final FileStorage fileStorage;
 
+    // ════ Query ═══════════════════
+
     @Override
     public Attachment find(Long id) {
         return getById(id);

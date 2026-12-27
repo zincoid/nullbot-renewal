@@ -5,7 +5,6 @@ import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.module.ai.tool.Tool;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 
 import java.util.List;
 
@@ -43,11 +42,9 @@ record PluginContributions(List<Cmd> cmds, List<Tool> tools) {
      * @return the registered tool names in declaration order
      */
     List<String> register(CmdRegistry cmdRegistry, ToolRegistry toolRegistry) {
-        if (!cmdRegistry.register(cmds))
-            throw BotException.conflict("Command name conflict");
+        cmdRegistry.register(cmds);
         try {
-            return toolRegistry.registerWithNames(tools)
-                    .orElseThrow(() -> BotException.conflict("Tool name conflict"));
+            return toolRegistry.register(tools);
         } catch (RuntimeException | Error e) {
             cmdRegistry.unregister(cmds);
             throw e;

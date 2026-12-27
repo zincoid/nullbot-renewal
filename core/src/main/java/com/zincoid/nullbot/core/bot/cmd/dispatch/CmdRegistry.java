@@ -32,8 +32,7 @@ public class CmdRegistry {
 
     public CmdRegistry(CmdProperties cmdProperties, List<Cmd> cmds) {
         this.cmdProperties = cmdProperties;
-        if (!register(cmds))
-            throw BotException.internal("Built-in command registration failed");
+        register(cmds);
         this.builtinNames = getNames();
         log.info("Built-in commands registered: {}", builtinNames.size());
     }
@@ -68,31 +67,29 @@ public class CmdRegistry {
     // ════ Register ════════════════
 
     /**
-     * 原子注册一组指令，任一名称冲突时整组不注册。
-     * <p>Registers a group of cmds atomically; the whole group is rejected when any name conflicts.</p>
+     * 原子注册一组指令，任一定义非法或名称冲突时整组不注册。
+     * <p>Registers a group of cmds atomically; rejects the whole group when any entry is invalid or conflicts.</p>
      *
      * @param cmds the cmds to register
-     * @return true when all cmds were registered
      */
-    public synchronized boolean register(Collection<Cmd> cmds) {
-        if (cmds == null || cmds.isEmpty()) return true;
+    public synchronized void register(Collection<Cmd> cmds) {
+        if (cmds == null || cmds.isEmpty()) return;
         Map<String, Cmd> next = new LinkedHashMap<>(cmdMap);
         for (Cmd cmd : cmds) {
-            if (cmd == null) return false;
+            if (cmd == null) throw BotException.invalid("Command must not be null");
             CmdMapping mapping = cmd.getClass().getAnnotation(CmdMapping.class);
-            if (mapping == null || mapping.value().length == 0) return false;
+            if (mapping == null || mapping.value().length == 0)
+                throw BotException.invalid("Missing @CmdMapping: " + cmd.getClass().getSimpleName());
             for (String name : mapping.value()) {
-                if (name == null || name.isBlank()) return false;
+                if (name == null || name.isBlank())
+                    throw BotException.invalid("Invalid command name: " + cmd.getClass().getSimpleName());
                 String key = key(name);
                 Cmd registered = next.putIfAbsent(key, cmd);
-                if (registered != null && registered != cmd) {
-                    log.warn("Command name conflict: {} ({})", name, cmd.getClass().getSimpleName());
-                    return false;
-                }
+                if (registered != null && registered != cmd)
+                    throw BotException.conflict("Command name conflict: " + name);
             }
         }
         cmdMap = Map.copyOf(next);
-        return true;
     }
 
     /**

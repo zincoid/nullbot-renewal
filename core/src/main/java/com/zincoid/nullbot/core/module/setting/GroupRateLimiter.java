@@ -25,7 +25,7 @@ public class GroupRateLimiter {
     private static final long CLEANUP_INTERVAL_NANOS = Duration.ofMinutes(1).toNanos();
 
     private final GroupSettingService groupSettingService;
-    private final ConcurrentHashMap<String, GroupBuckets> groups = new ConcurrentHashMap<>();
+    private final Map<String, GroupBuckets> groups = new ConcurrentHashMap<>();
     private final AtomicLong lastCleanup = new AtomicLong(System.nanoTime());
 
     // ════ Consume ═════════════════
@@ -45,19 +45,20 @@ public class GroupRateLimiter {
             reset(groupId);
             return true;
         }
-
         cleanup();
-        Policy policy = new Policy(setting.getLimitScope(), setting.getLimitCapacity(),
-                setting.getLimitRefill(), setting.getLimitInterval());
+        Policy policy = Policy.of(setting);
+        String key = policy.key(userId, function);
         AtomicBoolean allowed = new AtomicBoolean();
         groups.compute(groupId, (_, current) -> {
             GroupBuckets group = current != null && current.policy.equals(policy)
                     ? current : new GroupBuckets(policy);
-            allowed.set(group.tryConsume(userId, function));
+            allowed.set(group.tryConsume(key, System.nanoTime()));
             return group;
         });
         return allowed.get();
     }
+
+    // ════ Reset ═══════════════════
 
     /**
      * 清除该群缓存的令牌桶与防抖时间。
@@ -69,6 +70,8 @@ public class GroupRateLimiter {
         groups.remove(groupId);
     }
 
+    // ════ Helpers ═════════════════
+
     private void cleanup() {
         long now = System.nanoTime();
         long last = lastCleanup.get();
@@ -77,7 +80,22 @@ public class GroupRateLimiter {
                 (_, group) -> group.evictFullBuckets(now) ? null : group));
     }
 
+    // ════ Models ══════════════════
+
     private record Policy(LimitScope scope, int capacity, int refill, int interval) {
+
+        static Policy of(GroupSetting setting) {
+            return new Policy(setting.getLimitScope(), setting.getLimitCapacity(),
+                    setting.getLimitRefill(), setting.getLimitInterval());
+        }
+
+        String key(String userId, String function) {
+            return switch (scope) {
+                case GROUP -> "";
+                case USER -> userId;
+                case FUNC -> function;
+            };
+        }
 
         Bucket newBucket() {
             return Bucket.builder()
@@ -95,28 +113,26 @@ public class GroupRateLimiter {
 
         private final Policy policy;
         private final Map<String, Bucket> buckets = new HashMap<>();
-        private long lastProcess;
+        private Long lastProcess;
 
         GroupBuckets(Policy policy) {
             this.policy = policy;
         }
 
-        boolean tryConsume(String userId, String function) {
-            long now = System.nanoTime();
-            if (!buckets.isEmpty() && now - lastProcess < SPAM_INTERVAL_NANOS) return false;
+        boolean tryConsume(String key, long now) {
+            if (isSpam(now)) return false;
             lastProcess = now;
-            String key = switch (policy.scope()) {
-                case GROUP -> "";
-                case USER -> userId;
-                case FUNC -> function;
-            };
             return buckets.computeIfAbsent(key, _ -> policy.newBucket()).tryConsume(1);
         }
 
         boolean evictFullBuckets(long now) {
-            if (now - lastProcess < SPAM_INTERVAL_NANOS) return false;
+            if (isSpam(now)) return false;
             buckets.values().removeIf(bucket -> bucket.getAvailableTokens() >= policy.capacity());
             return buckets.isEmpty();
+        }
+
+        private boolean isSpam(long now) {
+            return lastProcess != null && now - lastProcess < SPAM_INTERVAL_NANOS;
         }
     }
 }

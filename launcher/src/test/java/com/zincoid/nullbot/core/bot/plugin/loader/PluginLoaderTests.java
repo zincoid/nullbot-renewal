@@ -109,7 +109,7 @@ class PluginLoaderTests {
     @Test
     void toolConflictRollsBackCommandsAndStopsTheStartedPlugin() throws IOException {
         Tool existing = new TrialTool();
-        assertThat(tools.register(List.of(existing))).isTrue();
+        assertThat(tools.register(List.of(existing))).containsExactly("trial");
 
         PluginStatus status = install("trial.jar", TrialPlugin.class);
 

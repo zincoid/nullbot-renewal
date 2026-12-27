@@ -28,7 +28,6 @@ import java.util.Optional;
 import java.util.ServiceConfigurationError;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
  * 外部插件加载器：扫描插件目录，校验并注册插件指令与 AI 工具，支持运行时启停、重载、目录重扫、上传与删除。
@@ -355,7 +354,7 @@ public class PluginLoader {
             List<String> cmds = contributions.cmds().stream()
                     .map(Cmd::name)
                     .distinct()
-                    .collect(Collectors.toUnmodifiableList());
+                    .toList();
             List<String> tools = contributions.register(cmdRegistry, toolRegistry);
             PluginStatus status = PluginStatus.loaded(jar.name(), id, version, apiVersion, cmds, tools);
             return new LoadedPlugin(jar, plugin, contributions, status);
@@ -439,15 +438,15 @@ public class PluginLoader {
 
     // ════ Helpers ═════════════════
 
+    private void requireEnabled() {
+        if (!properties.isEnabled())
+            throw BotException.unavailable("Plugin loading is disabled");
+    }
+
     private static String validateJarName(String jarName) {
         if (!PluginJarName.isValid(jarName))
             throw BotException.invalid("Invalid plugin jar: " + jarName);
         return jarName;
-    }
-
-    private void requireEnabled() {
-        if (!properties.isEnabled())
-            throw BotException.unavailable("Plugin loading is disabled");
     }
 
     private static String message(Throwable e) {

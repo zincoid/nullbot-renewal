@@ -83,11 +83,7 @@ record PluginDirectory(Path root) {
         if (!Files.isDirectory(root)) return;
         try (Stream<Path> files = Files.list(root)) {
             files.filter(Files::isRegularFile)
-                    .filter(path -> {
-                        String name = path.getFileName().toString();
-                        return (name.startsWith(COPY_PREFIX) || name.startsWith(UPLOAD_PREFIX))
-                                && name.endsWith(TEMP_SUFFIX);
-                    })
+                    .filter(PluginDirectory::isTempFile)
                     .forEach(PluginDirectory::deleteTemp);
         } catch (IOException e) {
             log.warn("Cannot clean plugin temp files: {}", root, e);
@@ -111,5 +107,11 @@ record PluginDirectory(Path root) {
             log.warn("Plugin temp file delete failed: {}", path, e);
             path.toFile().deleteOnExit();
         }
+    }
+
+    private static boolean isTempFile(Path path) {
+        String name = path.getFileName().toString();
+        return (name.startsWith(COPY_PREFIX) || name.startsWith(UPLOAD_PREFIX))
+                && name.endsWith(TEMP_SUFFIX);
     }
 }

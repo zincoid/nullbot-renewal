@@ -19,9 +19,11 @@ import java.nio.file.Path;
  */
 @Component
 @RequiredArgsConstructor
-final class PluginDataPaths {
+class PluginDataPaths {
 
     private final PluginLoader pluginLoader;
+
+    // ════ Resolve ═════════════════
 
     /**
      * 根据插件加载器记录的 ID 定位数据目录，首次访问时创建。
@@ -80,6 +82,8 @@ final class PluginDataPaths {
         if (!value.startsWith(root)) throw invalidPath(relative);
         return value;
     }
+
+    // ════ Helpers ═════════════════
 
     private static Path resolve(Path root, String relative) {
         if (relative == null || relative.isEmpty()) return root;

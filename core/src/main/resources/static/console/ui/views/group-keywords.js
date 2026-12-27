@@ -219,6 +219,7 @@ async function deleteKeyword(rule) {
     try {
         await api(group.path + '/' + rule.id, {method: 'DELETE'});
         if (currentGroup !== group) return;
+        if (editing && editing.id === rule.id) resetForm();
         toast(t('group.keywordDeleted'), 'ok');
         loadKeywords(group);
     } catch (e) {

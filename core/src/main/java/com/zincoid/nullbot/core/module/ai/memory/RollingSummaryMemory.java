@@ -53,7 +53,7 @@ public class RollingSummaryMemory implements EpisodicMemory {
     private final Set<String> compacting = ConcurrentHashMap.newKeySet();
 
     private final Model model;
-    private final CompactionStore store;
+    private final EpisodicCompactionStore store;
     private final AiUsageService aiUsageService;
     private final ConfigService configService;
 
@@ -78,7 +78,7 @@ public class RollingSummaryMemory implements EpisodicMemory {
     public void compact(String chatId) {
         if (!compacting.add(chatId)) return;
         try {
-            CompactionStore.Source source = store.claim(chatId);
+            EpisodicCompactionStore.Source source = store.claim(chatId);
             if (source == null) return;
             Batch batch = input(source.previous(), source.messages(),
                     configService.getInt(Conf.AI_COMPACT_INPUT_MAX_LENGTH));

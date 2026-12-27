@@ -53,8 +53,7 @@ public final class SB6657Service {
         return resp.data();
     }
 
-    private record MachineResp(Integer code, Meme data) {
-    }
+    // ════ Records ═════════════════
 
     /**
      * 可直接发送的烂梗。
@@ -64,5 +63,8 @@ public final class SB6657Service {
      * @param barrage the text to send
      */
     public record Meme(Long id, String barrage) {
+    }
+
+    private record MachineResp(Integer code, Meme data) {
     }
 }

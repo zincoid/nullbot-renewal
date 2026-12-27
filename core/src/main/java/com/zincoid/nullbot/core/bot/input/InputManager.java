@@ -142,8 +142,6 @@ public class InputManager {
         WaitKey key = WaitKey.of(mode, event);
         InputEntry entry = entries.get(key);
         if (entry == null || !entry.pattern().matcher(message).matches()) return false;
-
-        // Match outside the map lock. A replacement must never receive the old match.
         AtomicBoolean accepted = new AtomicBoolean();
         entries.computeIfPresent(key, (_, current) -> {
             if (current != entry) return current;
@@ -176,13 +174,11 @@ public class InputManager {
         static WaitKey of(InputMode mode, MsgEvent event) {
             if (mode == null) throw BotException.invalid("Missing key: mode");
             if (event == null) throw BotException.invalid("Missing key: event");
-
             String groupId = null;
             if (event instanceof GroupMsgEvent group) {
                 groupId = group.groupId();
                 if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
             }
-
             return switch (mode) {
                 case PS -> {
                     String userId = event.userId();

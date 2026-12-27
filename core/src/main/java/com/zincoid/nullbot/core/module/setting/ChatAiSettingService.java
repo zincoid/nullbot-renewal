@@ -6,18 +6,20 @@ import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
 import com.zincoid.nullbot.core.platform.util.ChatIds;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 /**
- * 将群设置和私聊设置转换为一次对话使用的 AI 配置快照。
- * <p>Resolves a consistent set of AI options from either group or private chat settings.</p>
+ * 会话 AI 设置解析服务：将群设置和私聊设置转换为一次对话使用的 AI 配置快照。
+ * <p>Chat AI setting resolver: produces a consistent AI option snapshot from group or private settings.</p>
  */
-@Component
+@Service
 @RequiredArgsConstructor
-public class ChatSettings {
+public class ChatAiSettingService {
 
     private final GroupSettingService groups;
     private final UserSettingService users;
+
+    // ════ Resolve ═════════════════
 
     /**
      * 读取会话的 AI 设置，未知会话默认关闭记忆。
@@ -44,6 +46,8 @@ public class ChatSettings {
             }
         };
     }
+
+    // ════ Records ═════════════════
 
     /**
      * 会话级 AI 设置。

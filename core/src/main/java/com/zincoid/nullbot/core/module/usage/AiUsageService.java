@@ -24,6 +24,8 @@ public class AiUsageService {
 
     private final AiUsageMapper mapper;
 
+    // ════ Increase ════════════════
+
     /**
      * 将一次带触发用户的 AI 调用累加到当天的统计。
      * <p>Adds one AI invocation with a triggering user to the current day's statistics.</p>
@@ -59,6 +61,8 @@ public class AiUsageService {
                          Integer inputTokens, Integer outputTokens) {
         increase(chatType, targetId, SYSTEM_USER, source, inputTokens, outputTokens);
     }
+
+    // ════ Stats ═══════════════════
 
     /**
      * 统计全量 AI 用量。
@@ -112,6 +116,28 @@ public class AiUsageService {
         return new Stats(total, inputTokens, outputTokens, users, groups, daily, triggers, topGroups, topUsers);
     }
 
+    // ════ Helpers ═════════════════
+
+    private static List<Rank> ranks(List<AiUsageRankRow> rows) {
+        return rows.stream()
+                .map(row -> rank(row.getKey(), row.getCount(), row.getInputTokens(), row.getOutputTokens()))
+                .toList();
+    }
+
+    private static Rank rank(String key, Long count, Long inputTokens, Long outputTokens) {
+        return new Rank(key, count(count), count(inputTokens), count(outputTokens));
+    }
+
+    private static String sourceKey(AiSource source) {
+        return source == null ? null : source.getLabel();
+    }
+
+    private static long count(Long value) {
+        return value == null ? 0 : value;
+    }
+
+    // ════ Records ═════════════════
+
     /**
      * 单日 AI 用量。
      * <p>AI usage of a single day.</p>
@@ -164,25 +190,5 @@ public class AiUsageService {
      * @param outputTokens the total output token count
      */
     public record Total(long count, long inputTokens, long outputTokens) {
-    }
-
-    // ════ Helpers ═════════════════
-
-    private static List<Rank> ranks(List<AiUsageRankRow> rows) {
-        return rows.stream()
-                .map(row -> rank(row.getKey(), row.getCount(), row.getInputTokens(), row.getOutputTokens()))
-                .toList();
-    }
-
-    private static Rank rank(String key, Long count, Long inputTokens, Long outputTokens) {
-        return new Rank(key, count(count), count(inputTokens), count(outputTokens));
-    }
-
-    private static String sourceKey(AiSource source) {
-        return source == null ? null : source.getLabel();
-    }
-
-    private static long count(Long value) {
-        return value == null ? 0 : value;
     }
 }

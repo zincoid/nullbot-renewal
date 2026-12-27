@@ -16,7 +16,7 @@ import java.util.function.Supplier;
  */
 @Slf4j
 @Component
-public final class BotNames {
+public class BotNames {
 
     private static final long USER_TTL_MILLIS = Duration.ofHours(1).toMillis();
     private static final long GROUP_TTL_MILLIS = Duration.ofHours(12).toMillis();
@@ -66,6 +66,8 @@ public final class BotNames {
             }
         });
     }
+
+    // ════ Records ═════════════════
 
     private record Cached(String value, long expiresAt) {
     }

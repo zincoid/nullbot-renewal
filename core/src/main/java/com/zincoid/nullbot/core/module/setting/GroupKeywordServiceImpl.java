@@ -97,6 +97,8 @@ public class GroupKeywordServiceImpl extends ServiceImpl<GroupKeywordMapper, Gro
         log.info("Keyword deleted: {}", id);
     }
 
+    // ════ Enable ══════════════════
+
     @Override
     public void setEnabled(String groupId, Long id, boolean enabled) {
         requireKey(groupId, id);
@@ -109,10 +111,7 @@ public class GroupKeywordServiceImpl extends ServiceImpl<GroupKeywordMapper, Gro
         log.info("Keyword {}: {}", enabled ? "enabled" : "disabled", id);
     }
 
-    private static void requireKey(String groupId, Long id) {
-        if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
-        if (id == null) throw BotException.invalid("Missing key: id");
-    }
+    // ════ Helpers ═════════════════
 
     private void validateRule(String groupId, Long id, String keyword, String cmd) {
         if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
@@ -124,5 +123,10 @@ public class GroupKeywordServiceImpl extends ServiceImpl<GroupKeywordMapper, Gro
                 .ne(id != null, GroupKeyword::getId, id)
                 .exists();
         if (exists) throw BotException.conflict("Keyword exists: " + keyword);
+    }
+
+    private static void requireKey(String groupId, Long id) {
+        if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
+        if (id == null) throw BotException.invalid("Missing key: id");
     }
 }

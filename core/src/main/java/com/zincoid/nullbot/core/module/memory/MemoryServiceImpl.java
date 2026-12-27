@@ -164,10 +164,6 @@ public class MemoryServiceImpl extends ServiceImpl<MemoryMapper, Memory> impleme
                 .list();
     }
 
-    private static long count(Long value) {
-        return value == null ? 0 : value;
-    }
-
     private void clearByType(String chatId, MemoryType type) {
         requireChatId(chatId);
         boolean removed = lambdaUpdate()
@@ -176,6 +172,10 @@ public class MemoryServiceImpl extends ServiceImpl<MemoryMapper, Memory> impleme
                 .remove();
         if (removed)
             log.info("AI memory cleared: chat={}, type={}", chatId, type);
+    }
+
+    private static long count(Long value) {
+        return value == null ? 0 : value;
     }
 
     private static void requireChatId(String chatId) {

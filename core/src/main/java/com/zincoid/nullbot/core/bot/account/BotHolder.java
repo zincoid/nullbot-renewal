@@ -14,7 +14,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class BotHolder implements BotLifecycle {
 
-    private Session entry;
+    private Session session;
+
+    // ════ Lifecycle ═══════════════
 
     /**
      * 记录账号上线；已有在线账号时拒绝新的账号。
@@ -25,9 +27,9 @@ public class BotHolder implements BotLifecycle {
      */
     @Override
     public synchronized void online(String selfId, BotClient client) {
-        if (entry != null)
-            throw BotException.conflict("Bot already online: " + entry.selfId());
-        entry = new Session(selfId, client);
+        if (session != null)
+            throw BotException.conflict("Bot already online: " + session.selfId());
+        session = new Session(selfId, client);
         log.info("Bot online: {}", selfId);
     }
 
@@ -39,17 +41,19 @@ public class BotHolder implements BotLifecycle {
      */
     @Override
     public synchronized void offline(String selfId) {
-        if (entry == null) {
+        if (session == null) {
             log.warn("Bot offline ignored: {}", selfId);
             return;
         }
-        if (!entry.selfId().equals(selfId)) {
-            log.warn("Bot offline ignored: expected={}, actual={}", entry.selfId(), selfId);
+        if (!session.selfId().equals(selfId)) {
+            log.warn("Bot offline ignored: expected={}, actual={}", session.selfId(), selfId);
             return;
         }
-        entry = null;
+        session = null;
         log.info("Bot offline: {}", selfId);
     }
+
+    // ════ Query ═══════════════════
 
     /**
      * 一次读取账号与出站端口，避免切换账号时混用两次查询的结果。
@@ -58,8 +62,10 @@ public class BotHolder implements BotLifecycle {
      * @return the current session, or null when offline
      */
     public synchronized Session current() {
-        return entry;
+        return session;
     }
+
+    // ════ Records ═════════════════
 
     public record Session(String selfId, BotClient client) {
     }

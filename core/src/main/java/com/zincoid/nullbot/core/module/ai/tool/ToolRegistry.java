@@ -1,18 +1,16 @@
 package com.zincoid.nullbot.core.module.ai.tool;
 
 import com.zincoid.nullbot.core.platform.exception.BotException;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -20,7 +18,6 @@ import java.util.regex.Pattern;
  * 工具注册表：按名称索引内置与插件工具。
  * <p>Tool registry: indexes built-in and plugin tools by name.</p>
  */
-@Slf4j
 @Component
 public class ToolRegistry {
 
@@ -29,8 +26,7 @@ public class ToolRegistry {
     private volatile Snapshot snapshot = new Snapshot(Map.of());
 
     public ToolRegistry(List<Tool> tools) {
-        if (!register(tools))
-            throw BotException.internal("Built-in tool registration failed");
+        register(tools);
     }
 
     // ════ Get ═════════════════════
@@ -60,45 +56,31 @@ public class ToolRegistry {
     // ════ Register ════════════════
 
     /**
-     * 原子注册一组工具，任一名称非法或冲突时整组不注册。
-     * <p>Registers a group of tools atomically; the whole group is rejected when any name is invalid or conflicts.</p>
+     * 原子注册一组工具并返回声明顺序下的名称，任一定义非法或名称冲突时整组不注册。
+     * <p>Registers tools atomically and returns their names in declaration order; rejects the whole batch on invalid or conflicting entries.</p>
      *
      * @param tools the tools to register
-     * @return true when all tools were registered
+     * @return the registered tool names in declaration order
      */
-    public boolean register(Collection<Tool> tools) {
-        return registerWithNames(tools).isPresent();
-    }
-
-    /**
-     * 注册工具并返回声明顺序下的名称，避免宿主为展示状态再次读取插件定义。
-     * <p>Registers tools and returns their names in declaration order without re-reading definitions.</p>
-     *
-     * @param tools the tools to register
-     * @return the registered names, or an empty optional if the batch is invalid or conflicts
-     */
-    public synchronized Optional<List<String>> registerWithNames(Collection<Tool> tools) {
-        if (tools == null || tools.isEmpty()) return Optional.of(List.of());
+    public synchronized List<String> register(Collection<Tool> tools) {
+        if (tools == null || tools.isEmpty()) return List.of();
         Map<String, Entry> next = new LinkedHashMap<>(snapshot.entries());
-        List<String> names = new ArrayList<>();
+        Set<String> names = new LinkedHashSet<>();
         for (Tool tool : tools) {
-            if (tool == null) return Optional.empty();
+            if (tool == null) throw BotException.invalid("Tool must not be null");
             ToolDefinition definition = tool.definition();
-            if (definition == null) return Optional.empty();
+            if (definition == null)
+                throw BotException.invalid("Missing tool definition: " + tool.getClass().getSimpleName());
             String name = definition.name();
-            if (name == null || !NAME_PATTERN.matcher(name).matches()) {
-                log.warn("Invalid tool name: {} ({})", name, tool.getClass().getSimpleName());
-                return Optional.empty();
-            }
+            if (name == null || !NAME_PATTERN.matcher(name).matches())
+                throw BotException.invalid("Invalid tool name: " + name);
             Entry registered = next.put(name, new Entry(tool, definition));
-            if (registered != null && registered.tool() != tool) {
-                log.warn("Tool name conflict: {} ({})", name, tool.getClass().getSimpleName());
-                return Optional.empty();
-            }
+            if (registered != null && registered.tool() != tool)
+                throw BotException.conflict("Tool name conflict: " + name);
             names.add(name);
         }
         snapshot = new Snapshot(next);
-        return Optional.of(List.copyOf(names));
+        return List.copyOf(names);
     }
 
     /**
@@ -114,6 +96,8 @@ public class ToolRegistry {
         Map<String, Entry> next = new LinkedHashMap<>(snapshot.entries());
         if (next.values().removeIf(entry -> targets.contains(entry.tool()))) snapshot = new Snapshot(next);
     }
+
+    // ════ Records ═════════════════
 
     private record Snapshot(Map<String, Entry> entries, List<ToolDefinition> definitions) {
 

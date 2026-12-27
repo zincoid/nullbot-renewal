@@ -29,7 +29,7 @@ class RollingSummaryMemoryTests {
     private static final String CHAT = "g:summary";
 
     @Autowired
-    private CompactionStore store;
+    private EpisodicCompactionStore store;
     @Autowired
     private MessageService messages;
     @Autowired

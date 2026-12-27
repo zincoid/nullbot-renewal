@@ -13,6 +13,8 @@ import java.util.function.Supplier;
  */
 public interface MessageService {
 
+    // ════ Query ═══════════════════
+
     /**
      * 根据平台消息 ID 查找历史记录。
      * <p>Looks up a message by its platform id.</p>
@@ -122,17 +124,6 @@ public interface MessageService {
      */
     List<ChatSummary> chats();
 
-    /**
-     * 会话摘要：会话标识、保留消息数与最后消息时间。
-     * <p>Chat summary: chat identifier, retained message count, and last message time.</p>
-     *
-     * @param chatId   the composite chat id
-     * @param messages the retained message count
-     * @param lastAt   the last message time
-     */
-    record ChatSummary(String chatId, long messages, LocalDateTime lastAt) {
-    }
-
     // ════ Remove ══════════════════
 
     /**
@@ -152,4 +143,17 @@ public interface MessageService {
      * @return the number of deleted messages
      */
     int clear(String chatId);
+
+    // ════ Records ═════════════════
+
+    /**
+     * 会话摘要：会话标识、保留消息数与最后消息时间。
+     * <p>Chat summary: chat identifier, retained message count, and last message time.</p>
+     *
+     * @param chatId   the composite chat id
+     * @param messages the retained message count
+     * @param lastAt   the last message time
+     */
+    record ChatSummary(String chatId, long messages, LocalDateTime lastAt) {
+    }
 }

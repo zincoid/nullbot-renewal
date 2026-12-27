@@ -8,9 +8,10 @@ import com.zincoid.nullbot.core.module.ai.model.ModelUsage;
 import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.module.setting.ChatSettings;
+import com.zincoid.nullbot.core.module.setting.ChatAiSettingService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
+import com.zincoid.nullbot.core.platform.util.ChatLocks;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -20,7 +21,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * 机器人聊天流水线：锁定会话、调用模型、发送并写回回复。
@@ -31,13 +31,11 @@ import java.util.concurrent.locks.ReentrantLock;
 @RequiredArgsConstructor
 public class ChatPipeline {
 
-    private static final int LOCK_STRIPES = 64;
-
-    private final ReentrantLock[] locks = initLocks();
+    private final ChatLocks locks = new ChatLocks();
 
     private final ChatAgent chatAgent;
     private final ConfigService configService;
-    private final ChatSettings settings;
+    private final ChatAiSettingService settings;
     private final AiUsageService aiUsageService;
     private final ChatGuard chatGuard;
     private final ChatActions chatActions;
@@ -67,7 +65,7 @@ public class ChatPipeline {
      * @return true when the AI turn ran, false when the message was blocked by the injection guard
      */
     private boolean run(ChatTurn turn) {
-        ChatSettings.Profile profile = settings.get(turn.chatId());
+        ChatAiSettingService.Profile profile = settings.get(turn.chatId());
         if (turn.event() instanceof MsgEvent e
                 && profile.guard() && chatGuard.check(e.content().text())) {
             log.info("Injection blocked: chat={}", turn.chatId());
@@ -80,9 +78,7 @@ public class ChatPipeline {
         List<ContextPacket> imageContext = ChatImages.context(
                 turn.session().client(), turn.event());
         ToolHost host = new ChatToolHost(turn, chatActions);
-        ReentrantLock lock = getLock(turn.chatId());
-        lock.lock();
-        try {
+        return locks.call(turn.chatId(), () -> {
             ChatRes res = chatAgent.chat(turn.chatId())
                     .options(options)
                     .context(promptContext)
@@ -94,10 +90,8 @@ public class ChatPipeline {
             String cleaned = ChatText.clean(res.content());
             if (!cleaned.isBlank())
                 chatActions.deliver(turn, MsgContent.of(cleaned), res.reasoning());
-        } finally {
-            lock.unlock();
-        }
-        return true;
+            return true;
+        });
     }
 
     // ════ Helpers ═════════════════
@@ -109,7 +103,7 @@ public class ChatPipeline {
      * @param profile the chat profile
      * @return the agent options
      */
-    private ChatOptions options(ChatSettings.Profile profile) {
+    private ChatOptions options(ChatAiSettingService.Profile profile) {
         return new ChatOptions(
                 profile.effort(),
                 configService.getInt(Conf.AI_CHAT_MAX_TOKENS),
@@ -137,28 +131,5 @@ public class ChatPipeline {
         } catch (RuntimeException e) {
             log.warn("Failed to record AI usage: {}", e.getMessage());
         }
-    }
-
-    /**
-     * 选择会话对应的条带锁。
-     * <p>Selects the striped lock for the chat.</p>
-     *
-     * @param chatId chat identifier
-     * @return the striped lock
-     */
-    private ReentrantLock getLock(String chatId) {
-        return locks[Math.floorMod(chatId.hashCode(), locks.length)];
-    }
-
-    /**
-     * 创建固定数量的条带锁。
-     * <p>Creates the fixed set of striped locks.</p>
-     *
-     * @return the striped locks
-     */
-    private static ReentrantLock[] initLocks() {
-        ReentrantLock[] locks = new ReentrantLock[LOCK_STRIPES];
-        for (int i = 0; i < locks.length; i++) locks[i] = new ReentrantLock();
-        return locks;
     }
 }

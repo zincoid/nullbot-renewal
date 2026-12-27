@@ -27,6 +27,8 @@ public class PluginConfigService {
 
     private final PluginDataPaths paths;
 
+    // ════ Config ══════════════════
+
     /**
      * 读取插件配置文件。
      * <p>Reads the plugin configuration file.</p>
@@ -70,6 +72,8 @@ public class PluginConfigService {
             throw BotException.internal("Cannot write plugin config: " + e.getMessage(), e);
         }
     }
+
+    // ════ Helpers ═════════════════
 
     private static void validateProperties(String content) {
         try {

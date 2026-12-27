@@ -2,7 +2,7 @@ package com.zincoid.nullbot.core.module.ai.memory;
 
 import com.zincoid.nullbot.core.module.memory.MemoryService;
 import com.zincoid.nullbot.core.module.message.MessageService;
-import com.zincoid.nullbot.core.module.setting.ChatSettings;
+import com.zincoid.nullbot.core.module.setting.ChatAiSettingService;
 import com.zincoid.nullbot.core.platform.persistence.po.Memory;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import lombok.RequiredArgsConstructor;
@@ -18,11 +18,11 @@ import java.util.Objects;
  */
 @Component
 @RequiredArgsConstructor
-class CompactionStore {
+class EpisodicCompactionStore {
 
     private final MessageService messages;
     private final MemoryService memories;
-    private final ChatSettings settings;
+    private final ChatAiSettingService settings;
     private final TransactionTemplate transactions;
 
     Memory current(String chatId) {
@@ -50,11 +50,10 @@ class CompactionStore {
      * @return true when the entire batch was committed
      */
     boolean commit(String chatId, Memory previous, List<Message> batch, String summary) {
-        return messages.callLocked(chatId, () -> transactions.execute(status -> {
+        return messages.callLocked(chatId, () -> Boolean.TRUE.equals(transactions.execute(status -> {
             if (!settings.get(chatId).episodicMemory() || !Objects.equals(previous, current(chatId)))
                 return false;
             if (!batch.equals(messages.getRead(chatId, batch.size()))) return false;
-
             List<String> ids = batch.stream().map(Message::getId).toList();
             if (messages.markCompacted(ids) != ids.size()) {
                 status.setRollbackOnly();
@@ -62,8 +61,10 @@ class CompactionStore {
             }
             memories.putEpisodic(chatId, summary);
             return true;
-        }));
+        })));
     }
+
+    // ════ Records ═════════════════
 
     record Source(Memory previous, List<Message> messages) {
     }

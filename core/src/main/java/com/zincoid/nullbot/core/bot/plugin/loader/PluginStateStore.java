@@ -37,6 +37,8 @@ final class PluginStateStore {
         this.dir = dir;
     }
 
+    // ════ State ═══════════════════
+
     /**
      * 读取插件状态文件，首次调用时生效。
      * <p>Reads the plugin state files on the first call.</p>
@@ -51,43 +53,6 @@ final class PluginStateStore {
         loadDisabled();
         loadIds();
         loaded = true;
-    }
-
-    private void loadDisabled() {
-        Path file = dir.resolve(DISABLED_FILE);
-        try {
-            if (!Files.isRegularFile(file)) return;
-            for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
-                String name = line.trim();
-                if (!name.isEmpty() && !name.startsWith("#") && PluginJarName.isValid(name))
-                    disabled.add(name);
-            }
-        } catch (IOException e) {
-            log.warn("Cannot read plugin state: {}", file, e);
-        }
-    }
-
-    static boolean isValidId(String id) {
-        return id != null && PLUGIN_ID_PATTERN.matcher(id).matches();
-    }
-
-    private void loadIds() {
-        Path file = dir.resolve(IDS_FILE);
-        try {
-            if (!Files.isRegularFile(file)) return;
-            for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
-                String value = line.trim();
-                if (value.isEmpty() || value.startsWith("#")) continue;
-                int split = value.indexOf('=');
-                if (split <= 0) continue;
-                String jar = value.substring(0, split).trim();
-                String id = value.substring(split + 1).trim();
-                if (PluginJarName.isValid(jar) && isValidId(id))
-                    ids.put(jar, id);
-            }
-        } catch (IOException e) {
-            log.warn("Cannot read plugin ids: {}", file, e);
-        }
     }
 
     /**
@@ -155,6 +120,45 @@ final class PluginStateStore {
         writeDisabled(next);
         disabled.clear();
         disabled.addAll(next);
+    }
+
+    static boolean isValidId(String id) {
+        return id != null && PLUGIN_ID_PATTERN.matcher(id).matches();
+    }
+
+    // ════ Helpers ═════════════════
+
+    private void loadDisabled() {
+        Path file = dir.resolve(DISABLED_FILE);
+        try {
+            if (!Files.isRegularFile(file)) return;
+            for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                String name = line.trim();
+                if (!name.isEmpty() && !name.startsWith("#") && PluginJarName.isValid(name))
+                    disabled.add(name);
+            }
+        } catch (IOException e) {
+            log.warn("Cannot read plugin state: {}", file, e);
+        }
+    }
+
+    private void loadIds() {
+        Path file = dir.resolve(IDS_FILE);
+        try {
+            if (!Files.isRegularFile(file)) return;
+            for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                String value = line.trim();
+                if (value.isEmpty() || value.startsWith("#")) continue;
+                int split = value.indexOf('=');
+                if (split <= 0) continue;
+                String jar = value.substring(0, split).trim();
+                String id = value.substring(split + 1).trim();
+                if (PluginJarName.isValid(jar) && isValidId(id))
+                    ids.put(jar, id);
+            }
+        } catch (IOException e) {
+            log.warn("Cannot read plugin ids: {}", file, e);
+        }
     }
 
     private void writeDisabled(Set<String> names) {

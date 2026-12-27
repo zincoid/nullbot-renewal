@@ -90,6 +90,20 @@ public class CmdUsageService {
         return new Stats(total, users, groups, daily, cmds, topGroups, topUsers);
     }
 
+    // ════ Helpers ═════════════════
+
+    private static List<Rank> ranks(List<CmdUsageRankRow> rows) {
+        return rows.stream()
+                .map(row -> new Rank(row.getName(), count(row.getCount())))
+                .toList();
+    }
+
+    private static long count(Long value) {
+        return value == null ? 0 : value;
+    }
+
+    // ════ Records ═════════════════
+
     /**
      * 单日用量。
      * <p>Usage of a single day.</p>
@@ -124,17 +138,5 @@ public class CmdUsageService {
      */
     public record Stats(long total, long users, long groups, List<Daily> daily,
                         List<Rank> cmds, List<Rank> topGroups, List<Rank> topUsers) {
-    }
-
-    // ════ Helpers ═════════════════
-
-    private static List<Rank> ranks(List<CmdUsageRankRow> rows) {
-        return rows.stream()
-                .map(row -> new Rank(row.getName(), count(row.getCount())))
-                .toList();
-    }
-
-    private static long count(Long value) {
-        return value == null ? 0 : value;
     }
 }

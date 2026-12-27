@@ -23,6 +23,8 @@ public class BotMessenger {
 
     private final MessageService messages;
 
+    // ════ Send ════════════════════
+
     /**
      * 平台发送成功后再写历史。缺少消息 ID 或写入失败时保留发送结果，避免重发。
      * <p>Records a delivered message when possible. A history failure must not cause a second send.</p>
@@ -39,6 +41,7 @@ public class BotMessenger {
         if (type == null || target == null || target.isBlank())
             throw BotException.invalid("Unknown chat: " + chatId);
         if (session == null) throw BotException.unavailable("Bot offline");
+        if (message == null) throw BotException.invalid("Missing message");
 
         String id = type == ChatType.GROUP
                 ? session.client().sendGroupMsg(target, message)
@@ -64,8 +67,7 @@ public class BotMessenger {
         }
     }
 
-    public record Delivery(String messageId, boolean stored) {
-    }
+    // ════ Helpers ═════════════════
 
     // 历史只保留媒体类型，避免把下载地址或 Base64 原文带入模型上下文。
     private static String memoryText(MsgContent message) {
@@ -83,5 +85,10 @@ public class BotMessenger {
             }
         }
         return text.toString();
+    }
+
+    // ════ Records ═════════════════
+
+    public record Delivery(String messageId, boolean stored) {
     }
 }

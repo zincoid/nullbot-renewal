@@ -4,11 +4,12 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.module.setting.ChatSettings;
+import com.zincoid.nullbot.core.module.setting.ChatAiSettingService;
 import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageStatus;
 import com.zincoid.nullbot.core.platform.persistence.mapper.MessageMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
+import com.zincoid.nullbot.core.platform.util.ChatLocks;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -18,7 +19,6 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
 /**
@@ -30,15 +30,16 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor
 public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> implements MessageService {
 
-    private static final int LOCK_STRIPES = 64;
     private static final int DELETE_BATCH_SIZE = 256;
 
-    private final ReentrantLock[] locks = initLocks();
+    private final ChatLocks locks = new ChatLocks();
 
     private final ConfigService configService;
     private final AttachmentService attachmentService;
     private final ApplicationEventPublisher eventPublisher;
-    private final ChatSettings settings;
+    private final ChatAiSettingService settings;
+
+    // ════ Query ═══════════════════
 
     @Override
     public Message find(String id) {
@@ -49,13 +50,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
 
     @Override
     public <T> T callLocked(String chatId, Supplier<T> action) {
-        ReentrantLock lock = lock(chatId);
-        lock.lock();
-        try {
-            return action.get();
-        } finally {
-            lock.unlock();
-        }
+        return locks.call(chatId, action);
     }
 
     // ════ Record ══════════════════
@@ -211,14 +206,6 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
 
     // ════ Helpers ═════════════════
 
-    private static List<String> distinctIds(Collection<String> ids) {
-        if (ids == null) return List.of();
-        return ids.stream()
-                .filter(id -> id != null && !id.isBlank())
-                .distinct()
-                .toList();
-    }
-
     /**
      * 将消息从一种状态条件更新为另一种状态。
      * <p>Conditionally updates messages from one status to another.</p>
@@ -261,28 +248,12 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         }
     }
 
-    /**
-     * 选择会话对应的条带锁。
-     * <p>Selects the striped lock for the chat.</p>
-     *
-     * @param chatId chat identifier
-     * @return the striped lock
-     */
-    private ReentrantLock lock(String chatId) {
-        int hash = chatId == null ? 0 : chatId.hashCode();
-        return locks[Math.floorMod(hash, locks.length)];
-    }
-
-    /**
-     * 创建固定数量的条带锁。
-     * <p>Creates the fixed set of striped locks.</p>
-     *
-     * @return the striped locks
-     */
-    private static ReentrantLock[] initLocks() {
-        ReentrantLock[] locks = new ReentrantLock[LOCK_STRIPES];
-        for (int i = 0; i < locks.length; i++) locks[i] = new ReentrantLock();
-        return locks;
+    private static List<String> distinctIds(Collection<String> ids) {
+        if (ids == null) return List.of();
+        return ids.stream()
+                .filter(id -> id != null && !id.isBlank())
+                .distinct()
+                .toList();
     }
 
     /**
