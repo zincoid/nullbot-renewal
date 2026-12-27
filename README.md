@@ -193,4 +193,7 @@ AI 调用与输入 / 输出词元按日记录在 `ai_usage`，控制台“概览
 
 ## 许可
 
-[AGPL-3.0](LICENSE) © Zincoid
+除另有说明外，本项目采用 [MIT](LICENSE) 许可 © Zincoid。
+
+- `adapters/adapter-shiro` 依赖 [AGPL-3.0](adapters/adapter-shiro/LICENSE) 许可的 `com.mikuac:shiro`，因此该模块及包含它的 `shiro-launcher.jar` 分发产物整体受 AGPL-3.0 约束。
+- 随仓库分发的字体资源遵循各自目录中的许可文件（见 [PLUGIN.md](PLUGIN.md)）。
