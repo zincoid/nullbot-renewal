@@ -68,6 +68,21 @@ class ConsoleWebTests {
     }
 
     @Test
+    void configAcceptsMixedCaseKeysAndPreservesProblemDetails() throws Exception {
+        mvc.perform(get("/console/config/CmD_Prefix").header("token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.key").value("cmd_prefix"))
+                .andExpect(jsonPath("$.defaultValue").value("#"));
+        mvc.perform(get("/console/config/unknown").header("token", token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Unknown config key: unknown"));
+        mvc.perform(put("/console/config/AI_CHAT_MAX_TOOL_CALLS").header("token", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"value\":\"-1\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("ai_chat_max_tool_calls must be at least 0"));
+    }
+
+    @Test
     void openApiDescribesTheTokenHeaderAndProtectedEndpoints() throws Exception {
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())

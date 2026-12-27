@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.module.config;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.ConfigInfo;
@@ -11,8 +12,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 管理全局配置的存储值和默认值。
@@ -56,20 +59,17 @@ public class ConfigService implements ConfigOperations {
 
     // ════ Configuration ═══════════
 
-    public List<Config> storedEntries() {
-        return configMapper.selectList(null);
+    public Map<String, Config> storedEntries() {
+        return configMapper.selectList(null).stream()
+                .collect(Collectors.toMap(Config::getKey, Function.identity()));
     }
 
     public Config get(ConfigKey key) {
-        if (key == null) throw BotException.invalid("Missing key: conf");
-        return configMapper.selectOne(Wrappers.lambdaQuery(Config.class).eq(Config::getKey, key.getKey()));
+        return configMapper.selectOne(byKey(key));
     }
 
     public String getString(ConfigKey key) {
-        Config config = get(key);
-        return config == null || config.getValue() == null
-                ? key.getDefaultValue()
-                : config.getValue();
+        return key.valueOrDefault(get(key));
     }
 
     public int getInt(ConfigKey key) {
@@ -89,14 +89,12 @@ public class ConfigService implements ConfigOperations {
     }
 
     public void delete(ConfigKey key) {
-        Config config = get(key);
-        if (config == null) throw BotException.notFound("Config not found: " + key.getKey());
-        configMapper.deleteById(config.getId());
+        if (configMapper.delete(byKey(key)) == 0) throw BotException.notFound("Config not found: " + key.getKey());
         log.info("Config deleted: {}", key.getKey());
     }
 
     void initializeIfMissing(ConfigKey key) {
-        if (configMapper.exists(Wrappers.lambdaQuery(Config.class).eq(Config::getKey, key.getKey()))) return;
+        if (configMapper.exists(byKey(key))) return;
         configMapper.insert(Config.builder()
                 .key(key.getKey())
                 .value(key.getDefaultValue())
@@ -104,5 +102,10 @@ public class ConfigService implements ConfigOperations {
                 .updatedAt(LocalDateTime.now())
                 .build());
         log.info("Config seeded: {}", key.getKey());
+    }
+
+    private static LambdaQueryWrapper<Config> byKey(ConfigKey key) {
+        if (key == null) throw BotException.invalid("Missing key: conf");
+        return Wrappers.lambdaQuery(Config.class).eq(Config::getKey, key.getKey());
     }
 }

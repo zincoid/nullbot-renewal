@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.core.module.config;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.core.platform.persistence.po.Config;
 import lombok.Getter;
 
 /**
@@ -39,12 +40,22 @@ public enum ConfigKey {
         this.secret = secret;
     }
 
+    public static ConfigKey find(String raw) {
+        for (ConfigKey entry : values()) {
+            if (entry.key.equalsIgnoreCase(raw) || entry.name().equalsIgnoreCase(raw)) return entry;
+        }
+        return null;
+    }
+
+    public String valueOrDefault(Config stored) {
+        return stored == null || stored.getValue() == null ? defaultValue : stored.getValue();
+    }
+
     static ConfigKey require(String key) {
         if (key == null || key.isBlank()) throw BotException.invalid("Missing config key");
-        for (ConfigKey conf : values()) {
-            if (conf.key.equalsIgnoreCase(key)) return conf;
-        }
-        throw BotException.notFound("Unknown config key: " + key);
+        ConfigKey entry = find(key);
+        if (entry == null) throw BotException.notFound("Unknown config key: " + key);
+        return entry;
     }
 
     String normalize(String value) {

@@ -37,8 +37,7 @@ public record ConfigView(
      * @return the view
      */
     public static ConfigView of(ConfigKey conf, Config config) {
-        boolean stored = config != null;
-        String value = stored && config.getValue() != null ? config.getValue() : conf.getDefaultValue();
+        String value = conf.valueOrDefault(config);
         return new ConfigView(
                 conf.getKey(),
                 value,
@@ -46,6 +45,6 @@ public record ConfigView(
                 conf.getDescription(),
                 conf.isSecret(),
                 !Objects.equals(value, conf.getDefaultValue()),
-                stored ? config.getUpdatedAt() : null);
+                config == null ? null : config.getUpdatedAt());
     }
 }

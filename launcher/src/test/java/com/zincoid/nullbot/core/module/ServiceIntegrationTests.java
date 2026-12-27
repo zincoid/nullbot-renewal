@@ -25,7 +25,6 @@ import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.po.CmdDisable;
-import com.zincoid.nullbot.core.platform.persistence.po.Config;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
@@ -158,8 +157,19 @@ class ServiceIntegrationTests {
 
         assertThat(config.getString("CMD_PREFIX")).isEqualTo("!");
         assertThat(config.get(ConfigKey.AI_CHAT_MAX_TOKENS).getValue()).isEqualTo("1024");
-        assertThat(config.storedEntries()).extracting(Config::getKey)
-                .containsOnlyOnce(ConfigKey.CMD_PREFIX.getKey(), ConfigKey.AI_CHAT_MAX_TOKENS.getKey());
+        assertThat(config.storedEntries())
+                .containsKeys(ConfigKey.CMD_PREFIX.getKey(), ConfigKey.AI_CHAT_MAX_TOKENS.getKey());
+    }
+
+    @Test
+    void configKeysDistinguishInvalidInputFromMissingRecords(@Autowired ConfigService config) {
+        assertThatThrownBy(() -> config.getString(" ")).isInstanceOfSatisfying(BotException.class,
+                error -> assertThat(error.kind()).isEqualTo(BotException.Kind.INVALID));
+        expectNotFound(() -> config.getString("unknown"));
+
+        config.delete("AI_Chat_Max_Tokens");
+        assertThat(config.getInt("ai_chat_max_tokens")).isEqualTo(1024);
+        expectNotFound(() -> config.delete("ai_chat_max_tokens"));
     }
 
     @Test

@@ -37,14 +37,16 @@ public class ConfigCmd implements Cmd {
             ctx.send(list(ctx));
             return;
         }
-        ConfigKey conf = conf(ctx, args.next());
+        String raw = args.next();
+        ConfigKey conf = ConfigKey.find(raw);
+        if (conf == null) throw ctx.warn(Text.CONFIG_UNKNOWN_KEY, raw);
         if (!args.hasNext()) {
             ctx.send(conf.getKey() + " = " + display(ctx, conf, configService.getString(conf)));
             return;
         }
         String value = args.rest();
         if ("reset".equalsIgnoreCase(value)) {
-            reset(conf);
+            save(conf, conf.getDefaultValue());
             ctx.send(Text.CONFIG_RESET, conf.getKey());
             return;
         }
@@ -56,9 +58,11 @@ public class ConfigCmd implements Cmd {
 
     private String list(CmdContext ctx) {
         StringBuilder text = new StringBuilder(ctx.text(Text.CONFIG_HEADER));
-        for (ConfigKey conf : ConfigKey.values())
-            text.append("\n").append(conf.getKey()).append(" = ")
-                    .append(display(ctx, conf, configService.getString(conf)));
+        var stored = configService.storedEntries();
+        for (ConfigKey conf : ConfigKey.values()) {
+            String value = conf.valueOrDefault(stored.get(conf.getKey()));
+            text.append("\n").append(conf.getKey()).append(" = ").append(display(ctx, conf, value));
+        }
         return text.toString();
     }
 
@@ -73,19 +77,8 @@ public class ConfigCmd implements Cmd {
         }
     }
 
-    private void reset(ConfigKey conf) {
-        save(conf, conf.getDefaultValue());
-    }
-
-    private static ConfigKey conf(CmdContext ctx, String raw) {
-        for (ConfigKey conf : ConfigKey.values())
-            if (conf.getKey().equalsIgnoreCase(raw) || conf.name().equalsIgnoreCase(raw))
-                return conf;
-        throw ctx.warn(Text.CONFIG_UNKNOWN_KEY, raw);
-    }
-
     private static String display(CmdContext ctx, ConfigKey conf, String value) {
-        if (conf == ConfigKey.AI_PROVIDER_API_KEY && value != null && !value.isBlank()) return "****";
+        if (conf.isSecret() && value != null && !value.isBlank()) return "****";
         return value == null || value.isEmpty() ? ctx.text(Text.CONFIG_EMPTY) : value;
     }
 

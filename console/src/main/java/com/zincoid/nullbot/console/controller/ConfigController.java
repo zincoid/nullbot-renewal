@@ -20,8 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * 控制台配置接口：查询、更新与重置机器人配置。
@@ -45,8 +43,7 @@ public class ConfigController {
      */
     @GetMapping
     public List<ConfigView> list() {
-        Map<String, Config> stored = configService.storedEntries().stream()
-                .collect(Collectors.toMap(Config::getKey, Function.identity()));
+        Map<String, Config> stored = configService.storedEntries();
         return Arrays.stream(ConfigKey.values())
                 .map(conf -> ConfigView.of(conf, stored.get(conf.getKey())))
                 .toList();
@@ -102,9 +99,8 @@ public class ConfigController {
     }
 
     private static ConfigKey conf(String raw) {
-        for (ConfigKey conf : ConfigKey.values())
-            if (conf.getKey().equalsIgnoreCase(raw) || conf.name().equalsIgnoreCase(raw))
-                return conf;
-        throw BotException.notFound("Unknown config key: " + raw);
+        ConfigKey key = ConfigKey.find(raw);
+        if (key == null) throw BotException.notFound("Unknown config key: " + raw);
+        return key;
     }
 }
