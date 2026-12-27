@@ -113,7 +113,7 @@ public class SaveCmd implements Cmd {
             throw ctx.warn(Text.QUOTE_ALREADY_SAVED);
         QuoteInfo quote = quoteService.add(detail.userId(), detail.nickname(), text);
         ctx.send(Text.QUOTE_SAVED, quote.id());
-        log.info("QuoteInfo saved: {}", quote.id());
+        log.info("Quote saved: {}", quote.id());
     }
 
     private String text(MsgContent content, BotClient client) {

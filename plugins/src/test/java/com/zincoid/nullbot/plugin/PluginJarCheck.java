@@ -3,6 +3,7 @@ package com.zincoid.nullbot.plugin;
 import com.zincoid.nullbot.api.Plugin;
 
 import java.io.IOException;
+import java.lang.reflect.Modifier;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
@@ -31,10 +32,14 @@ final class PluginJarCheck {
                 throw new IllegalStateException("Unexpected plugin version in " + path);
             }
             checkEntries(jar);
-            var provider = ServiceLoader.load(Plugin.class, loader).stream().findFirst().orElseThrow();
-            String entry = provider.type().getName().replace('.', '/') + ".class";
-            if (provider.type().getClassLoader() != loader || jar.getJarEntry(entry) == null) {
+            var providerType = ServiceLoader.load(Plugin.class, loader).stream()
+                    .findFirst().orElseThrow().type();
+            String entry = providerType.getName().replace('.', '/') + ".class";
+            if (providerType.getClassLoader() != loader || jar.getJarEntry(entry) == null) {
                 throw new IllegalStateException("Provider missing from " + path + ": " + entry);
+            }
+            if (Modifier.isAbstract(providerType.getModifiers())) {
+                throw new IllegalStateException("Abstract plugin provider in " + path + ": " + providerType.getName());
             }
         }
     }
