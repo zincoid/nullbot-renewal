@@ -1,8 +1,8 @@
-package com.zincoid.nullbot.plugin.gd;
+package com.zincoid.nullbot.plugin.gd.exception;
 
 /**
- * GD 插件异常：网络请求或数据解析失败。
- * <p>GD plugin exception: network or data parsing failures.</p>
+ * GD 插件的网络请求、数据解析或本地存储失败。
+ * <p>Signals a network, parsing, or storage failure in the GD plugin.</p>
  */
 public class GdException extends RuntimeException {
 

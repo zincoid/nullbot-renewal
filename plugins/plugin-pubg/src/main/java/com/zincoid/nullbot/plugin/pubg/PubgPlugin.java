@@ -16,7 +16,7 @@ import java.util.List;
  */
 public class PubgPlugin implements Plugin {
 
-    private volatile PubgResources resources;
+    private volatile List<Cmd> commands = List.of();
 
     @Override
     public String id() {
@@ -25,7 +25,7 @@ public class PubgPlugin implements Plugin {
 
     @Override
     public List<Cmd> cmds() {
-        return List.of(new PubgCmd(resources));
+        return commands;
     }
 
     @Override
@@ -34,11 +34,11 @@ public class PubgPlugin implements Plugin {
         PubgResources resources = new PubgResources(dir);
         for (String file : resources.files())
             PluginResources.extract(PubgPlugin.class, "/" + file, dir);
-        this.resources = resources;
+        commands = List.of(new PubgCmd(resources));
     }
 
     @Override
     public void stop() {
-        this.resources = null;
+        commands = List.of();
     }
 }

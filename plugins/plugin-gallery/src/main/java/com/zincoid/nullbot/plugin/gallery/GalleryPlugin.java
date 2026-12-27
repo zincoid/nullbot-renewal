@@ -1,17 +1,15 @@
 package com.zincoid.nullbot.plugin.gallery;
 
-import com.zincoid.nullbot.plugin.gallery.cmd.AnimeCmd;
-import com.zincoid.nullbot.plugin.gallery.cmd.ZincoidCmd;
-import com.zincoid.nullbot.plugin.gallery.service.GalleryResources;
-import com.zincoid.nullbot.plugin.gallery.tool.ZincoidTool;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.core.module.ai.tool.Tool;
+import com.zincoid.nullbot.plugin.gallery.cmd.AnimeCmd;
+import com.zincoid.nullbot.plugin.gallery.cmd.ZincoidCmd;
+import com.zincoid.nullbot.plugin.gallery.service.GalleryResources;
+import com.zincoid.nullbot.plugin.gallery.tool.ZincoidTool;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -42,11 +40,6 @@ public class GalleryPlugin implements Plugin {
     @Override
     public void start(PluginContext context) {
         Path dataDir = context.dataDir();
-        try {
-            Files.createDirectories(dataDir);
-        } catch (IOException e) {
-            log.warn("Cannot create gallery resource directory: {}", dataDir, e);
-        }
         this.resources = new GalleryResources(dataDir);
         log.info("Gallery resources: {}", dataDir);
     }

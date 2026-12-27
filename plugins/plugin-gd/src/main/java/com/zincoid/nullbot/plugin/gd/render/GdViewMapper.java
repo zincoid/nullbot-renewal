@@ -1,8 +1,12 @@
-package com.zincoid.nullbot.plugin.gd.model;
+package com.zincoid.nullbot.plugin.gd.render;
 
+import com.zincoid.nullbot.plugin.gd.model.GddlB20View;
+import com.zincoid.nullbot.plugin.gd.model.LevelView;
+import com.zincoid.nullbot.plugin.gd.model.LocalB20View;
+import com.zincoid.nullbot.plugin.gd.model.SearchView;
+import com.zincoid.nullbot.plugin.gd.service.GdProgressService.LocalB20Result;
 import com.zincoid.nullbot.plugin.gd.service.GddlService.GddlB20Result;
 import com.zincoid.nullbot.plugin.gd.service.GddlService.GddlLevel;
-import com.zincoid.nullbot.plugin.gd.service.GdProgressService.LocalB20Result;
 import jdash.common.DemonDifficulty;
 import jdash.common.Difficulty;
 import jdash.common.Length;

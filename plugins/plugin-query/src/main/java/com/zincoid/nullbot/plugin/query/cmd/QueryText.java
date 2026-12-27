@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.plugin.query;
+package com.zincoid.nullbot.plugin.query.cmd;
 
 import com.zincoid.nullbot.core.module.i18n.LocalizedText;
 import lombok.Getter;
@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum QueryText implements LocalizedText {
+enum QueryText implements LocalizedText {
 
     // ════ AA ══════════════════════
 

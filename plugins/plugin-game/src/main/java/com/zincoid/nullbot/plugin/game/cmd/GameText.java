@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.plugin.game;
+package com.zincoid.nullbot.plugin.game.cmd;
 
 import com.zincoid.nullbot.core.module.i18n.LocalizedText;
 import lombok.Getter;
@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum GameText implements LocalizedText {
+enum GameText implements LocalizedText {
 
     // ════ Guess ═══════════════════
 

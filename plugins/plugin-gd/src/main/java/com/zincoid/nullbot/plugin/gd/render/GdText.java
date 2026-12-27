@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.plugin.gd;
+package com.zincoid.nullbot.plugin.gd.render;
 
 import com.zincoid.nullbot.core.module.i18n.LocalizedText;
 import lombok.Getter;

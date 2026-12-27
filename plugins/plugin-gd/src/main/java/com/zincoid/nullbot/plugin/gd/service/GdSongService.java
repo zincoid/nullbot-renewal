@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.plugin.gd.service;
 
-import com.zincoid.nullbot.plugin.gd.GdException;
 import com.zincoid.nullbot.core.module.http.HttpService;
+import com.zincoid.nullbot.plugin.gd.exception.GdException;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;

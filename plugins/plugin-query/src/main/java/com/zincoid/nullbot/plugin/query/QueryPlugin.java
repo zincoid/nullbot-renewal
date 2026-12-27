@@ -22,10 +22,7 @@ import java.util.List;
 @Slf4j
 public class QueryPlugin implements Plugin {
 
-    private volatile QueryConfig config;
-    private volatile AaService aa;
-    private volatile PrtsService prts;
-    private volatile TraceService trace;
+    private volatile List<Cmd> commands = List.of();
 
     @Override
     public String id() {
@@ -34,20 +31,17 @@ public class QueryPlugin implements Plugin {
 
     @Override
     public List<Cmd> cmds() {
-        return List.of(
-                new AaCmd(aa, config),
-                new PrtsCmd(prts),
-                new TraceCmd(trace, config));
+        return commands;
     }
 
     @Override
     public void start(PluginContext context) {
         QueryConfig loaded = QueryConfig.load(context.properties());
         QueryHttp http = new QueryHttp(context.http(), loaded);
-        this.config = loaded;
-        this.aa = new AaService(loaded, http);
-        this.prts = new PrtsService(loaded, http);
-        this.trace = new TraceService(loaded, http);
+        commands = List.of(
+                new AaCmd(new AaService(loaded, http), loaded),
+                new PrtsCmd(new PrtsService(loaded, http)),
+                new TraceCmd(new TraceService(loaded, http), loaded));
         log.info("Query config: aaKey={}, sauceNaoKey={}, aaTtl={}s, prtsTtl={}s",
                 !loaded.aaApiKey().isBlank(), !loaded.sauceNaoApiKey().isBlank(),
                 loaded.aaCacheTtl().toSeconds(), loaded.prtsCacheTtl().toSeconds());
@@ -55,9 +49,6 @@ public class QueryPlugin implements Plugin {
 
     @Override
     public void stop() {
-        this.aa = null;
-        this.prts = null;
-        this.trace = null;
-        this.config = null;
+        commands = List.of();
     }
 }

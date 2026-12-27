@@ -1,22 +1,21 @@
 package com.zincoid.nullbot.plugin.game.cmd;
 
-import com.zincoid.nullbot.plugin.game.GameText;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.bot.input.InputMode;
 import com.zincoid.nullbot.core.bot.input.InputResult;
-import com.zincoid.nullbot.core.bot.plugin.PluginContext;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.core.module.ai.message.AiMsg;
+import com.zincoid.nullbot.core.module.ai.model.Model;
 import com.zincoid.nullbot.core.module.ai.model.ModelReq;
 import com.zincoid.nullbot.core.module.ai.model.ModelRes;
 import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
 import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.util.JsonUtils;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -54,7 +53,7 @@ public class QuizCmd implements Cmd {
             2. Do not use LaTeX for formulas.
             3. Write the question and options in %s.""";
 
-    private final PluginContext context;
+    private final Model model;
 
     private final Set<String> inGame = ConcurrentHashMap.newKeySet();
 
@@ -90,7 +89,7 @@ public class QuizCmd implements Cmd {
         String language = ctx.text(GameText.QUIZ_LANGUAGE_NAME);
         ModelRes res;
         try {
-            res = context.model().invoke(ModelReq.of(
+            res = model.invoke(ModelReq.of(
                     List.of(AiMsg.system(PROMPT.formatted(topic, language))),
                     Effort.HIGH,
                     MAX_TOKENS));

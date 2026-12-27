@@ -1,12 +1,12 @@
 package com.zincoid.nullbot.plugin.gd.service;
 
-import com.zincoid.nullbot.plugin.gd.GdException;
+import com.zincoid.nullbot.core.module.http.HttpService;
 import com.zincoid.nullbot.plugin.gd.config.GdConfig;
+import com.zincoid.nullbot.plugin.gd.exception.GdException;
 import com.zincoid.nullbot.plugin.gd.service.GddlService.GddlLevel;
 import com.zincoid.nullbot.plugin.gd.store.CachedRating;
 import com.zincoid.nullbot.plugin.gd.store.GdProgressStore;
 import com.zincoid.nullbot.plugin.gd.store.ProgressRecord;
-import com.zincoid.nullbot.core.module.http.HttpService;
 import jdash.common.entity.GDLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

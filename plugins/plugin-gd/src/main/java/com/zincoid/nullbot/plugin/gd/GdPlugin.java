@@ -1,21 +1,21 @@
 package com.zincoid.nullbot.plugin.gd;
 
+import com.zincoid.nullbot.core.bot.cmd.Cmd;
+import com.zincoid.nullbot.core.bot.plugin.Plugin;
+import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.plugin.gd.cmd.GdCmd;
 import com.zincoid.nullbot.plugin.gd.cmd.GddlCmd;
 import com.zincoid.nullbot.plugin.gd.config.GdConfig;
 import com.zincoid.nullbot.plugin.gd.render.GdImagePresenter;
 import com.zincoid.nullbot.plugin.gd.render.GdPresenter;
 import com.zincoid.nullbot.plugin.gd.render.GdTextPresenter;
-import com.zincoid.nullbot.plugin.gd.service.GddlService;
 import com.zincoid.nullbot.plugin.gd.service.GdHttp;
 import com.zincoid.nullbot.plugin.gd.service.GdLevelService;
 import com.zincoid.nullbot.plugin.gd.service.GdProgressService;
 import com.zincoid.nullbot.plugin.gd.service.GdSongService;
+import com.zincoid.nullbot.plugin.gd.service.GddlService;
 import com.zincoid.nullbot.plugin.gd.store.GdBindings;
 import com.zincoid.nullbot.plugin.gd.store.GdProgressStore;
-import com.zincoid.nullbot.core.bot.cmd.Cmd;
-import com.zincoid.nullbot.core.bot.plugin.Plugin;
-import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -27,12 +27,8 @@ import java.util.List;
 @Slf4j
 public class GdPlugin implements Plugin {
 
-    private volatile GdLevelService levels;
-    private volatile GddlService gddl;
+    private volatile List<Cmd> commands = List.of();
     private volatile GdProgressService progress;
-    private volatile GdSongService songs;
-    private volatile GdPresenter presenter;
-    private volatile GdBindings bindings;
 
     @Override
     public String id() {
@@ -41,9 +37,7 @@ public class GdPlugin implements Plugin {
 
     @Override
     public List<Cmd> cmds() {
-        return List.of(
-                new GdCmd(levels, gddl, presenter, progress, songs),
-                new GddlCmd(gddl, presenter, bindings));
+        return commands;
     }
 
     @Override
@@ -66,12 +60,10 @@ public class GdPlugin implements Plugin {
             GdProgressService progress = new GdProgressService(store, levels, gddl, loaded, http);
             GdSongService songs = new GdSongService(http);
 
-            this.levels = levels;
-            this.gddl = gddl;
             this.progress = progress;
-            this.songs = songs;
-            this.bindings = bindings;
-            this.presenter = presenter;
+            commands = List.of(
+                    new GdCmd(levels, gddl, presenter, progress, songs),
+                    new GddlCmd(gddl, presenter, bindings));
             log.info("GD config: gddl={}, thumbnail={}, cacheTtl={}s, tierCacheTtl={}s, "
                             + "unratedCacheTtl={}s, tierExponent={}, connectTimeout={}s, "
                             + "requestTimeout={}s, retries={}, proxy={}",
@@ -80,7 +72,7 @@ public class GdPlugin implements Plugin {
                     loaded.unratedCacheTtl().toSeconds(), loaded.tierExponent(),
                     loaded.connectTimeout().toSeconds(), loaded.requestTimeout().toSeconds(),
                     loaded.retries(), loaded.proxy().isBlank() ? "none" : "set");
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | Error e) {
             store.close();
             throw e;
         }
@@ -88,13 +80,9 @@ public class GdPlugin implements Plugin {
 
     @Override
     public void stop() {
-        GdProgressService current = this.progress;
+        commands = List.of();
+        GdProgressService current = progress;
+        progress = null;
         if (current != null) current.close();
-        this.progress = null;
-        this.songs = null;
-        this.presenter = null;
-        this.levels = null;
-        this.gddl = null;
-        this.bindings = null;
     }
 }

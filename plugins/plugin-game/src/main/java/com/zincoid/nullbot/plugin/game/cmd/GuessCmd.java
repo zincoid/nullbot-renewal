@@ -1,22 +1,20 @@
 package com.zincoid.nullbot.plugin.game.cmd;
 
-import com.zincoid.nullbot.plugin.game.GameText;
-import com.zincoid.nullbot.plugin.game.service.GameResources;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.bot.input.InputMode;
 import com.zincoid.nullbot.core.bot.input.InputResult;
-import com.zincoid.nullbot.core.bot.plugin.PluginContext;
+import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigService;
+import com.zincoid.nullbot.core.platform.persistence.enums.Language;
+import com.zincoid.nullbot.plugin.game.service.GameResources;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.core.module.config.Conf;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -26,6 +24,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Pattern;
+import javax.imageio.ImageIO;
 
 /**
  * 猜图指令：从共享资源目录按分类或角色随机抽取图片，裁剪后由群成员抢答。
@@ -44,7 +43,7 @@ public class GuessCmd implements Cmd {
     private static final double TRANSPARENT_RATIO = 0.75;
     private static final List<String> ALIASES = List.of("Guess", "猜");
 
-    private final PluginContext context;
+    private final ConfigService config;
     private final GameResources resources;
 
     private final Map<String, Guess> games = new ConcurrentHashMap<>();
@@ -54,7 +53,7 @@ public class GuessCmd implements Cmd {
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String groupId = event.groupId();
-        String prefix = context.config().getString(Conf.CMD_PREFIX);
+        String prefix = config.getString(Conf.CMD_PREFIX);
         if (args.hasOpt("forfeit", "f")) {
             if (!games.containsKey(groupId))
                 throw ctx.info(GameText.GUESS_NOT_PLAYING);
@@ -225,7 +224,7 @@ public class GuessCmd implements Cmd {
 
     @Override
     public String getHelp(Language language) {
-        String prefix = context.config().getString(Conf.CMD_PREFIX);
+        String prefix = config.getString(Conf.CMD_PREFIX);
         return (language == Language.EN ? """
                 Guess
                 Plays a multiplayer image-guessing game.

@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.plugin.query;
+package com.zincoid.nullbot.plugin.query.service;
 
 /**
  * 查询插件异常：接口请求或响应解析失败。

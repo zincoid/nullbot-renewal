@@ -4,14 +4,13 @@ import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.core.platform.persistence.enums.Language;
-import com.zincoid.nullbot.plugin.query.QueryException;
-import com.zincoid.nullbot.plugin.query.QueryText;
 import com.zincoid.nullbot.plugin.query.config.QueryConfig;
 import com.zincoid.nullbot.plugin.query.model.AaMetric;
 import com.zincoid.nullbot.plugin.query.model.AaModel;
 import com.zincoid.nullbot.plugin.query.service.AaService;
+import com.zincoid.nullbot.plugin.query.service.QueryException;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 

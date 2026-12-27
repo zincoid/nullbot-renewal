@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.plugin.gd.service;
 
-import com.zincoid.nullbot.plugin.gd.GdException;
-import com.zincoid.nullbot.plugin.gd.config.GdConfig;
 import com.zincoid.nullbot.core.module.http.HttpService;
+import com.zincoid.nullbot.plugin.gd.config.GdConfig;
+import com.zincoid.nullbot.plugin.gd.exception.GdException;
 import jdash.client.GDClient;
 import jdash.client.exception.ActionFailedException;
 import jdash.common.LevelSearchFilter;

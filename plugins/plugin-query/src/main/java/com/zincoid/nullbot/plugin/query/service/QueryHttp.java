@@ -2,7 +2,6 @@ package com.zincoid.nullbot.plugin.query.service;
 
 import com.zincoid.nullbot.core.module.http.HttpService;
 import com.zincoid.nullbot.core.platform.exception.BotException;
-import com.zincoid.nullbot.plugin.query.QueryException;
 import com.zincoid.nullbot.plugin.query.config.QueryConfig;
 
 import java.time.Duration;

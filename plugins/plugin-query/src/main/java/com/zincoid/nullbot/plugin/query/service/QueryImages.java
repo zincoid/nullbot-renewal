@@ -1,7 +1,6 @@
 package com.zincoid.nullbot.plugin.query.service;
 
 import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.plugin.query.QueryException;
 
 import java.io.IOException;
 import java.net.URI;

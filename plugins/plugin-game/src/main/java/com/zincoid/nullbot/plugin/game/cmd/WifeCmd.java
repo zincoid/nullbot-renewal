@@ -1,18 +1,17 @@
 package com.zincoid.nullbot.plugin.game.cmd;
 
-import com.zincoid.nullbot.plugin.game.GameText;
-import com.zincoid.nullbot.plugin.game.service.GameResources;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
-import com.zincoid.nullbot.core.bot.plugin.PluginContext;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.spi.model.UserInfo;
+import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.platform.persistence.enums.Access;
 import com.zincoid.nullbot.core.platform.persistence.enums.Language;
+import com.zincoid.nullbot.plugin.game.service.GameResources;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.model.MsgContent;
+import com.zincoid.nullbot.spi.model.UserInfo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -31,7 +30,7 @@ import java.util.concurrent.ThreadLocalRandom;
 @RequiredArgsConstructor
 public class WifeCmd implements Cmd {
 
-    private final PluginContext context;
+    private final UserService users;
     private final GameResources resources;
 
     private final Map<String, Pick> memberPicks = new ConcurrentHashMap<>();
@@ -131,7 +130,7 @@ public class WifeCmd implements Cmd {
     // ════ Helpers ═════════════════
 
     private void requireManager(CmdContext ctx, String userId) {
-        if (context.users().getAccess(userId).getValue() < Access.MANAGER.getValue())
+        if (users.getAccess(userId).getValue() < Access.MANAGER.getValue())
             throw ctx.warn(GameText.WIFE_NOT_ALLOWED);
     }
 

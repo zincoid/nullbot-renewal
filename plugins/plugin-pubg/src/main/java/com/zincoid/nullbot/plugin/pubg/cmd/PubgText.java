@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.plugin.pubg;
+package com.zincoid.nullbot.plugin.pubg.cmd;
 
 import com.zincoid.nullbot.core.module.i18n.LocalizedText;
 import lombok.Getter;
@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum PubgText implements LocalizedText {
+enum PubgText implements LocalizedText {
 
     AVAILABLE_MAPS("可用地图：%s", "Available maps: %s"),
     UNSUPPORTED_MAP("暂不支持该地图：%s", "Unsupported map: %s");

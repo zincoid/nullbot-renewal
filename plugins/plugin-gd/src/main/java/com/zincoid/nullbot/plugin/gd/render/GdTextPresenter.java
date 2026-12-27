@@ -1,13 +1,12 @@
 package com.zincoid.nullbot.plugin.gd.render;
 
-import com.zincoid.nullbot.plugin.gd.GdText;
+import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.plugin.gd.model.GddlB20View;
 import com.zincoid.nullbot.plugin.gd.model.LevelView;
 import com.zincoid.nullbot.plugin.gd.model.LocalB20View;
 import com.zincoid.nullbot.plugin.gd.model.SearchView;
 import com.zincoid.nullbot.plugin.gd.service.GdScore;
 import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 
 import java.util.Locale;
 

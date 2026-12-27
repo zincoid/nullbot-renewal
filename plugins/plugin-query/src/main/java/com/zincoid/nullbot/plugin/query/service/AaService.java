@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.zincoid.nullbot.core.module.http.HttpService;
 import com.zincoid.nullbot.core.platform.util.JsonUtils;
-import com.zincoid.nullbot.plugin.query.QueryException;
 import com.zincoid.nullbot.plugin.query.config.QueryConfig;
 import com.zincoid.nullbot.plugin.query.model.AaMetric;
 import com.zincoid.nullbot.plugin.query.model.AaModel;
