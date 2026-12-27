@@ -6,9 +6,9 @@ import com.zincoid.nullbot.console.dto.GroupCmdDisableCreate;
 import com.zincoid.nullbot.console.dto.PrivateCmdDisableCreate;
 import com.zincoid.nullbot.console.web.ConsoleValidation;
 import com.zincoid.nullbot.core.bot.BotCatalog;
-import com.zincoid.nullbot.core.module.setting.CmdDisableService;
+import com.zincoid.nullbot.core.module.rule.CmdDisableService;
+import com.zincoid.nullbot.core.module.rule.DurationParser;
 import com.zincoid.nullbot.core.platform.persistence.po.CmdDisable;
-import com.zincoid.nullbot.core.platform.util.DurationUtils;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -153,7 +153,7 @@ public class CmdDisableController {
     private static Duration parseDuration(String raw) {
         String value = ConsoleValidation.text(raw, 20, "duration");
         if (value == null) return null;
-        Duration duration = DurationUtils.parse(value);
+        Duration duration = DurationParser.parse(value);
         if (duration == null)
             throw BotException.invalid("Malformed duration: " + value);
         return duration;

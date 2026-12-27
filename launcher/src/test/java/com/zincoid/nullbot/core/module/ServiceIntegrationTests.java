@@ -17,12 +17,14 @@ import com.zincoid.nullbot.api.service.UserSettingOperations;
 import com.zincoid.nullbot.core.module.config.ConfigInitializer;
 import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.module.setting.GroupKeywordService;
-import com.zincoid.nullbot.core.module.setting.GroupRateLimiter;
+import com.zincoid.nullbot.core.module.rule.CmdDisableService;
+import com.zincoid.nullbot.core.module.rule.GroupKeywordService;
+import com.zincoid.nullbot.core.module.rule.GroupRateLimiter;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
+import com.zincoid.nullbot.core.platform.persistence.po.CmdDisable;
 import com.zincoid.nullbot.core.platform.persistence.po.Config;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +34,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -289,10 +292,42 @@ class ServiceIntegrationTests {
     }
 
     @Test
+    void groupAndPrivateRestrictionsAreIndependent(@Autowired CmdDisableService rules) {
+        var member = rules.addGroup("1", "1", "Echo", Duration.ofHours(1));
+        var group = rules.addGroup("1", CmdDisableService.WHOLE_GROUP, "Echo", null);
+        var user = rules.addPrivate("1", "Echo", null);
+
+        assertThat(rules.listGroup("1")).extracting(CmdDisable::getId).containsExactly(group.getId(), member.getId());
+        assertThat(rules.listPrivate("1")).extracting(CmdDisable::getId).containsExactly(user.getId());
+        assertThat(rules.addPrivate("1", "Echo", Duration.ofMinutes(1)).getExpiresAt()).isNull();
+        assertThat(rules.removeGroup("1", "1", "Echo")).isTrue();
+        assertThat(rules.removeGroup("1", "1", "Echo")).isFalse();
+        assertThat(rules.findPrivate("1", "Echo")).isEqualTo(user);
+        assertThat(rules.findGroup("1", CmdDisableService.WHOLE_GROUP, "Echo")).isEqualTo(group);
+    }
+
+    @Test
+    void expiredRuleCanBeRenewedAndMadePermanent(@Autowired CmdDisableService rules) {
+        var expired = rules.addPrivate("u", "Echo", Duration.ZERO);
+        assertThat(rules.listPrivate("u")).isEmpty();
+        assertThat(rules.findPrivate("u", "Echo")).isNull();
+
+        var renewed = rules.addPrivate("u", "Echo", Duration.ofMinutes(1));
+        assertThat(renewed.getId()).isEqualTo(expired.getId());
+        assertThat(rules.findPrivate("u", "Echo").getExpiresAt()).isNotNull();
+        rules.addPrivate("u", "Echo", null);
+        assertThat(rules.findPrivate("u", "Echo").getExpiresAt()).isNull();
+        assertThat(rules.removePrivate("u", "Echo")).isTrue();
+    }
+
+    @Test
     void keywordChangesStayInTheOwningGroup() {
         var rule = keywords.add("a", "hi", "Echo", List.of("first"));
         Long id = rule.getId();
         keywords.add("b", "hi", "Echo", List.of("second"));
+        assertThatThrownBy(() -> keywords.add("a", "hi", "Help", null))
+                .isInstanceOfSatisfying(BotException.class,
+                        error -> assertThat(error.kind()).isEqualTo(BotException.Kind.CONFLICT));
 
         expectNotFound(() -> keywords.update("b", id, "bye", "Help", null));
         expectNotFound(() -> keywords.setEnabled("b", id, false));

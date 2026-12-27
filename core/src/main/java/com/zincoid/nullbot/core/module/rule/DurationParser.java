@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.platform.util;
+package com.zincoid.nullbot.core.module.rule;
 
 import java.time.Duration;
 import java.util.Locale;
@@ -7,9 +7,9 @@ import java.util.Locale;
  * 时长解析工具：支持 {@code 30m}、{@code 2h}、{@code 7d}。
  * <p>Duration parsing utility: supports {@code 30m}, {@code 2h}, and {@code 7d}.</p>
  */
-public final class DurationUtils {
+public final class DurationParser {
 
-    private DurationUtils() {
+    private DurationParser() {
     }
 
     /**

@@ -1,10 +1,11 @@
-package com.zincoid.nullbot.core.module.setting;
+package com.zincoid.nullbot.core.module.rule;
 
 import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.LimitScope;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import io.github.bucket4j.Bucket;
-import lombok.RequiredArgsConstructor;
+import io.github.bucket4j.TimeMeter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -19,17 +20,26 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>Group rate limiter: token-bucket limiting driven by group settings.</p>
  */
 @Component
-@RequiredArgsConstructor
 public class GroupRateLimiter {
 
     private static final long SPAM_INTERVAL_NANOS = Duration.ofMillis(500).toNanos();
     private static final long CLEANUP_INTERVAL_NANOS = Duration.ofMinutes(1).toNanos();
 
     private final GroupSettingService groupSettingService;
+    private final TimeMeter clock;
     private final Map<String, GroupBuckets> groups = new ConcurrentHashMap<>();
-    private final AtomicLong lastCleanup = new AtomicLong(System.nanoTime());
+    private final AtomicLong lastCleanup;
 
-    // ════ Consume ═════════════════
+    @Autowired
+    public GroupRateLimiter(GroupSettingService groupSettingService) {
+        this(groupSettingService, TimeMeter.SYSTEM_NANOTIME);
+    }
+
+    GroupRateLimiter(GroupSettingService groupSettingService, TimeMeter clock) {
+        this.groupSettingService = groupSettingService;
+        this.clock = clock;
+        this.lastCleanup = new AtomicLong(clock.currentTimeNanos());
+    }
 
     /**
      * 尝试消费一个功能令牌。
@@ -53,13 +63,11 @@ public class GroupRateLimiter {
         groups.compute(groupId, (_, current) -> {
             GroupBuckets group = current != null && current.policy.equals(policy)
                     ? current : new GroupBuckets(policy);
-            allowed.set(group.tryConsume(key, System.nanoTime()));
+            allowed.set(group.tryConsume(key, clock));
             return group;
         });
         return allowed.get();
     }
-
-    // ════ Reset ═══════════════════
 
     /**
      * 清除该群缓存的令牌桶与防抖时间。
@@ -71,17 +79,13 @@ public class GroupRateLimiter {
         groups.remove(groupId);
     }
 
-    // ════ Helpers ═════════════════
-
     private void cleanup() {
-        long now = System.nanoTime();
+        long now = clock.currentTimeNanos();
         long last = lastCleanup.get();
         if (now - last < CLEANUP_INTERVAL_NANOS || !lastCleanup.compareAndSet(last, now)) return;
         groups.keySet().forEach(id -> groups.computeIfPresent(id,
                 (_, group) -> group.evictFullBuckets(now) ? null : group));
     }
-
-    // ════ Models ══════════════════
 
     private record Policy(LimitScope scope, int capacity, int refill, int interval) {
 
@@ -98,8 +102,9 @@ public class GroupRateLimiter {
             };
         }
 
-        Bucket newBucket() {
+        Bucket newBucket(TimeMeter clock) {
             return Bucket.builder()
+                    .withCustomTimePrecision(clock)
                     .addLimit(limit -> limit.capacity(capacity)
                             .refillGreedy(refill, Duration.ofMinutes(interval)))
                     .build();
@@ -120,10 +125,11 @@ public class GroupRateLimiter {
             this.policy = policy;
         }
 
-        boolean tryConsume(String key, long now) {
+        boolean tryConsume(String key, TimeMeter clock) {
+            long now = clock.currentTimeNanos();
             if (isSpam(now)) return false;
             lastProcess = now;
-            return buckets.computeIfAbsent(key, _ -> policy.newBucket()).tryConsume(1);
+            return buckets.computeIfAbsent(key, _ -> policy.newBucket(clock)).tryConsume(1);
         }
 
         boolean evictFullBuckets(long now) {

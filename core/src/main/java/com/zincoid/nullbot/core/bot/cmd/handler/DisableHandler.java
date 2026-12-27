@@ -1,12 +1,12 @@
 package com.zincoid.nullbot.core.bot.cmd.handler;
 
 import com.zincoid.nullbot.api.cmd.CmdContext;
-import com.zincoid.nullbot.spi.event.GroupEvent;
-import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.core.module.i18n.DurationText;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.module.setting.CmdDisableService;
+import com.zincoid.nullbot.core.module.rule.CmdDisableService;
 import com.zincoid.nullbot.core.platform.persistence.po.CmdDisable;
+import com.zincoid.nullbot.spi.event.GroupEvent;
+import com.zincoid.nullbot.spi.event.MsgEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;

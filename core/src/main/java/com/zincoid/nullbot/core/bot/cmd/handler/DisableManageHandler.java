@@ -6,8 +6,8 @@ import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.core.module.i18n.DurationText;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.identity.UserService;
-import com.zincoid.nullbot.core.module.setting.CmdDisableService;
-import com.zincoid.nullbot.core.platform.util.DurationUtils;
+import com.zincoid.nullbot.core.module.rule.CmdDisableService;
+import com.zincoid.nullbot.core.module.rule.DurationParser;
 import com.zincoid.nullbot.spi.event.GroupEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -135,7 +135,7 @@ public class DisableManageHandler implements CmdHandler {
     private static Duration parseDuration(CmdContext ctx, CmdArgs args) {
         String raw = args.getOpt("temp", null, null);
         if (raw == null) return null;
-        Duration duration = DurationUtils.parse(raw);
+        Duration duration = DurationParser.parse(raw);
         if (duration == null)
             throw ctx.warn(Text.DISABLE_MALFORMED_TEMP, raw);
         return duration;

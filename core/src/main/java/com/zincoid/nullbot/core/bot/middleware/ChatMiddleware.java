@@ -10,7 +10,7 @@ import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.identity.GroupService;
 import com.zincoid.nullbot.core.module.identity.UserService;
-import com.zincoid.nullbot.core.module.setting.GroupRateLimiter;
+import com.zincoid.nullbot.core.module.rule.GroupRateLimiter;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.GroupEvent;

@@ -4,7 +4,7 @@ import com.zincoid.nullbot.console.dto.GroupKeywordCreate;
 import com.zincoid.nullbot.console.dto.GroupKeywordUpdate;
 import com.zincoid.nullbot.console.dto.GroupKeywordView;
 import com.zincoid.nullbot.console.web.ConsoleValidation;
-import com.zincoid.nullbot.core.module.setting.GroupKeywordService;
+import com.zincoid.nullbot.core.module.rule.GroupKeywordService;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupKeyword;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
