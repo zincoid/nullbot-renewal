@@ -9,7 +9,7 @@ import com.zincoid.nullbot.core.module.setting.ChatAiSettingService;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageStatus;
 import com.zincoid.nullbot.core.platform.persistence.mapper.MessageMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
-import com.zincoid.nullbot.core.platform.util.ChatLocks;
+import com.zincoid.nullbot.core.platform.runtime.ChatLocks;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;

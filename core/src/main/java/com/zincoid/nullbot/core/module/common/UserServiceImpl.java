@@ -5,9 +5,9 @@ import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.api.model.UserView;
+import com.zincoid.nullbot.core.platform.persistence.PageUtils;
 import com.zincoid.nullbot.core.platform.persistence.mapper.UserMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.User;
-import com.zincoid.nullbot.core.platform.util.PageUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

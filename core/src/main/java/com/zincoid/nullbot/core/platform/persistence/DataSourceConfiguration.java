@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.platform.configuration;
+package com.zincoid.nullbot.core.platform.persistence;
 
 import com.zaxxer.hikari.HikariDataSource;
 import com.zincoid.nullbot.api.exception.BotException;

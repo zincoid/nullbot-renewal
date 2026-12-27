@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.platform.configuration;
+package com.zincoid.nullbot.core.platform.runtime;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

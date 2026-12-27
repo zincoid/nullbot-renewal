@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.platform.configuration;
+package com.zincoid.nullbot.core.platform.persistence;
 
 import lombok.Getter;
 import lombok.Setter;

@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.platform.util;
+package com.zincoid.nullbot.core.platform.runtime;
 
 import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;

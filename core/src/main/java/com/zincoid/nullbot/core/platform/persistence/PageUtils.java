@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.platform.util;
+package com.zincoid.nullbot.core.platform.persistence;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

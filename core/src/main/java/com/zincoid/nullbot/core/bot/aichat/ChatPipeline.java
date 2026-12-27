@@ -11,7 +11,7 @@ import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.setting.ChatAiSettingService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
-import com.zincoid.nullbot.core.platform.util.ChatLocks;
+import com.zincoid.nullbot.core.platform.runtime.ChatLocks;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;

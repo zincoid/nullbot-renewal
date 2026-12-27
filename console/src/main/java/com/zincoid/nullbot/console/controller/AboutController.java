@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.console.controller;
 
 import com.zincoid.nullbot.console.dto.AboutView;
-import com.zincoid.nullbot.core.platform.util.SystemInfo;
+import com.zincoid.nullbot.core.platform.runtime.SystemInfo;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringBootVersion;

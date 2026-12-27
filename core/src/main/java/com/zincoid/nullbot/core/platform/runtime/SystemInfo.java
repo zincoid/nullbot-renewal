@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.platform.util;
+package com.zincoid.nullbot.core.platform.runtime;
 
 /**
  * 运行时环境信息。

@@ -4,9 +4,9 @@ import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.api.model.QuoteInfo;
+import com.zincoid.nullbot.core.platform.persistence.PageUtils;
 import com.zincoid.nullbot.core.platform.persistence.mapper.QuoteMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Quote;
-import com.zincoid.nullbot.core.platform.util.PageUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

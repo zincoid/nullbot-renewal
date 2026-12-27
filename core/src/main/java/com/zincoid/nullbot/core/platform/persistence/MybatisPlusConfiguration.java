@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.platform.configuration;
+package com.zincoid.nullbot.core.platform.persistence;
 
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.autoconfigure.ConfigurationCustomizer;
@@ -8,8 +8,6 @@ import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.model.LimitScope;
-import com.zincoid.nullbot.core.platform.persistence.EnumValueTypeHandler;
-import com.zincoid.nullbot.core.platform.util.PageUtils;
 import org.apache.ibatis.mapping.DatabaseIdProvider;
 import org.apache.ibatis.mapping.VendorDatabaseIdProvider;
 import org.springframework.context.annotation.Bean;

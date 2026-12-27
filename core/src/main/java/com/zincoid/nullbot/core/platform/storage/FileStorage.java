@@ -1,8 +1,7 @@
-package com.zincoid.nullbot.core.module.file;
+package com.zincoid.nullbot.core.platform.storage;
 
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.util.MimeUtils;
-import com.zincoid.nullbot.core.platform.configuration.FileProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
