@@ -1,5 +1,6 @@
-package com.zincoid.nullbot.adapter.qq;
+package com.zincoid.nullbot.adapter.qq.gateway;
 
+import com.zincoid.nullbot.adapter.qq.QqIds;
 import com.zincoid.nullbot.spi.model.MsgDetail;
 
 /**

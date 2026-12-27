@@ -1,6 +1,7 @@
-package com.zincoid.nullbot.adapter.qq;
+package com.zincoid.nullbot.adapter.qq.gateway;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.zincoid.nullbot.adapter.qq.QqText;
 import com.zincoid.nullbot.adapter.qq.model.QqModels;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
@@ -16,8 +17,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * QQ 官方事件与 SPI 事件之间的转换。
- * <p>Converts QQ official events to and from SPI events.</p>
+ * 将 QQ 群聊和私聊消息转换为 SPI 事件。
+ * <p>Maps QQ group and private messages to SPI events.</p>
  */
 public final class QqMapper {
 
@@ -73,7 +74,8 @@ public final class QqMapper {
      */
     public static PrivateMsgEvent c2c(QqModels.C2cMessage data, String selfId, String shortId,
                                       String replyId) {
-        if (data == null || QqText.isBlank(data.id()) || QqText.isBlank(shortId) || QqText.isBlank(selfId)) return null;
+        if (data == null || QqText.isBlank(data.id())
+                || QqText.isBlank(shortId) || QqText.isBlank(selfId)) return null;
         QqModels.Author author = data.author();
         if (author == null) return null;
         String userId = QqText.firstNonBlank(author.userOpenid(), author.id());

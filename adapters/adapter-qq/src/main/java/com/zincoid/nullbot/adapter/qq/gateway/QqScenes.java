@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.adapter.qq;
+package com.zincoid.nullbot.adapter.qq.gateway;
 
 import com.fasterxml.jackson.databind.JsonNode;
 

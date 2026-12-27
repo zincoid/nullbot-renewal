@@ -1,25 +1,28 @@
-package com.zincoid.nullbot.adapter.qq;
+package com.zincoid.nullbot.adapter.qq.client;
 
+import com.zincoid.nullbot.adapter.qq.QqException;
+import com.zincoid.nullbot.adapter.qq.QqMessageIndex;
+import com.zincoid.nullbot.adapter.qq.QqProperties;
+import com.zincoid.nullbot.adapter.qq.QqTarget;
+import com.zincoid.nullbot.adapter.qq.QqText;
 import com.zincoid.nullbot.adapter.qq.api.QqApi;
 import com.zincoid.nullbot.adapter.qq.api.QqMedia;
 import com.zincoid.nullbot.adapter.qq.model.QqModels;
+import com.zincoid.nullbot.spi.SpiException;
 import com.zincoid.nullbot.spi.model.GroupInfo;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgDetail;
 import com.zincoid.nullbot.spi.model.MsgSegment;
 import com.zincoid.nullbot.spi.model.UserInfo;
 import com.zincoid.nullbot.spi.port.BotClient;
-import com.zincoid.nullbot.spi.SpiException;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * QQ 官方机器人出站端口。
- * <p>QQ official bot outbound port.</p>
- * <p>每个入站事件可携带事件上下文；所有输出使用主动消息，避免被动回复被平台自动 @；群聊提及使用 Markdown 标签。</p>
- * <p>Each inbound event may carry its context; all output uses active messages to avoid platform-added passive mentions; group mentions use Markdown tags.</p>
+ * QQ 机器人出站端口。主动发送消息以避免平台自动提及用户，群聊中的显式提及使用 Markdown 标签。
+ * <p>Sends active messages to avoid automatic mentions. Explicit group mentions use Markdown tags.</p>
  */
 @Slf4j
 public class QqClient implements BotClient {

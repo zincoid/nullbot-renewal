@@ -1,7 +1,12 @@
-package com.zincoid.nullbot.adapter.qq;
+package com.zincoid.nullbot.adapter.qq.gateway;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.zincoid.nullbot.adapter.qq.api.QqHttpClient;
+import com.zincoid.nullbot.adapter.qq.QqIds;
+import com.zincoid.nullbot.adapter.qq.QqJson;
+import com.zincoid.nullbot.adapter.qq.QqMessageIndex;
+import com.zincoid.nullbot.adapter.qq.QqTarget;
+import com.zincoid.nullbot.adapter.qq.QqText;
+import com.zincoid.nullbot.adapter.qq.client.QqClientFactory;
 import com.zincoid.nullbot.adapter.qq.model.QqModels;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.JoinEvent;
@@ -17,17 +22,15 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * QQ 官方入站事件路由。
- * <p>QQ official inbound event routing.</p>
- * <p>把群聊、C2C 与群成员事件转换为 SPI 事件，写入消息索引后交给 {@link BotServer}。</p>
- * <p>Converts group, C2C, and group member events to SPI events, records them in the message index, and passes them to {@link BotServer}.</p>
+ * 将群聊、私聊和群成员变动转换为 SPI 事件。消息先写入索引去重，再交给 {@link BotServer}。
+ * <p>Maps group, private, and membership events to SPI events.
+ * The message index filters duplicate messages before dispatch to {@link BotServer}.</p>
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class QqInbound {
 
-    private final QqHttpClient http;
     private final QqMessageIndex index;
     private final QqClientFactory clients;
     private final BotServer server;
@@ -43,7 +46,7 @@ public class QqInbound {
      */
     public void handleGroup(JsonNode node, String selfId, boolean atEvent) {
         if (QqText.isBlank(selfId)) return;
-        QqModels.GroupMessage data = http.read(node, QqModels.GroupMessage.class);
+        QqModels.GroupMessage data = QqJson.read(node, QqModels.GroupMessage.class);
         if (data == null || QqText.isBlank(data.id()) || QqText.isBlank(data.groupOpenid())) return;
         if (skip(data.author(), selfId)) return;
         String shortId = QqIds.shortId(data.id());
@@ -67,7 +70,7 @@ public class QqInbound {
      */
     public void handleC2c(JsonNode node, String selfId) {
         if (QqText.isBlank(selfId)) return;
-        QqModels.C2cMessage data = http.read(node, QqModels.C2cMessage.class);
+        QqModels.C2cMessage data = QqJson.read(node, QqModels.C2cMessage.class);
         if (data == null || QqText.isBlank(data.id()) || data.author() == null) return;
         if (skip(data.author(), selfId)) return;
         String userId = QqText.firstNonBlank(data.author().userOpenid(), data.author().id());
@@ -123,7 +126,7 @@ public class QqInbound {
 
     private QqModels.GroupMember member(JsonNode node, String selfId) {
         if (QqText.isBlank(selfId)) return null;
-        QqModels.GroupMember data = http.read(node, QqModels.GroupMember.class);
+        QqModels.GroupMember data = QqJson.read(node, QqModels.GroupMember.class);
         if (data == null || QqText.isBlank(data.groupOpenid())
                 || QqText.isBlank(data.memberOpenid())) return null;
         return data;

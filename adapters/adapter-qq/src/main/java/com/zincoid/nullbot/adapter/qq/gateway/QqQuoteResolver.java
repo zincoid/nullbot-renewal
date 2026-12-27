@@ -1,7 +1,10 @@
-package com.zincoid.nullbot.adapter.qq;
+package com.zincoid.nullbot.adapter.qq.gateway;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.zincoid.nullbot.adapter.qq.api.QqHttpClient;
+import com.zincoid.nullbot.adapter.qq.QqJson;
+import com.zincoid.nullbot.adapter.qq.QqMessageIndex;
+import com.zincoid.nullbot.adapter.qq.QqTarget;
+import com.zincoid.nullbot.adapter.qq.QqText;
 import com.zincoid.nullbot.adapter.qq.model.QqModels;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgDetail;
@@ -12,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * QQ 引用消息解析：优先回查消息索引中的原始详情，缺失时解析事件内联的 msg_elements。
- * <p>Resolves QQ quoted messages from the message index first, falling back to inline msg_elements.</p>
+ * 优先从消息索引读取引用消息，未命中时解析事件内联的 {@code msg_elements}。
+ * <p>Resolves quotes from the message index first, falling back to inline {@code msg_elements}.</p>
  */
 @Component
 @RequiredArgsConstructor
@@ -23,14 +26,13 @@ public class QqQuoteResolver {
     private static final int MAX_DEPTH = 4;
     private static final String UNKNOWN_USER = "quoted";
 
-    private final QqHttpClient http;
     private final QqMessageIndex index;
 
     // ════ Resolve ════════════════
 
     /**
-     * 解析一条被引用消息；内联解析的结果会写入索引。
-     * <p>Resolves a quoted message; inline results are recorded in the index.</p>
+     * 解析一条被引用消息，并将内联解析的结果写入索引。
+     * <p>Resolves a quoted message and records inline results in the index.</p>
      *
      * @param scene       the message scene
      * @param elements    the inline message elements
@@ -58,7 +60,7 @@ public class QqQuoteResolver {
 
     // ════ Parse ══════════════════
 
-    private QqQuote parse(JsonNode elements, String ref, String currentId, String selfId) {
+    private static QqQuote parse(JsonNode elements, String ref, String currentId, String selfId) {
         if (elements == null || !elements.isArray() || elements.isEmpty()) return null;
         JsonNode element = quoteElement(elements, ref);
         if (element == null) return null;
@@ -70,11 +72,11 @@ public class QqQuoteResolver {
         List<QqModels.Attachment> attachments = attachmentsOf(element.get("attachments"));
         MsgContent content = QqMapper.quotedContent(text, attachments, selfId);
         if (content.isEmpty()) return null;
-        QqModels.Author author = http.read(element.get("author"), QqModels.Author.class);
+        QqModels.Author author = QqJson.read(element.get("author"), QqModels.Author.class);
         if (author == null) {
             JsonNode container = quoteContainer(elements, 0);
             if (container != null)
-                author = http.read(container.get("author"), QqModels.Author.class);
+                author = QqJson.read(container.get("author"), QqModels.Author.class);
         }
         String userId = author == null ? "" : QqText.firstNonBlank(
                 author.memberOpenid(), QqText.firstNonBlank(author.userOpenid(), author.id()));
@@ -136,11 +138,11 @@ public class QqQuoteResolver {
         return attachments != null && attachments.isArray() && !attachments.isEmpty();
     }
 
-    private List<QqModels.Attachment> attachmentsOf(JsonNode node) {
+    private static List<QqModels.Attachment> attachmentsOf(JsonNode node) {
         if (node == null || !node.isArray()) return List.of();
         List<QqModels.Attachment> list = new ArrayList<>();
         for (JsonNode item : node) {
-            QqModels.Attachment attachment = http.read(item, QqModels.Attachment.class);
+            QqModels.Attachment attachment = QqJson.read(item, QqModels.Attachment.class);
             if (attachment != null) list.add(attachment);
         }
         return list;

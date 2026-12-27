@@ -1,10 +1,8 @@
 package com.zincoid.nullbot.adapter.qq.api;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zincoid.nullbot.adapter.qq.QqException;
+import com.zincoid.nullbot.adapter.qq.QqJson;
 import com.zincoid.nullbot.adapter.qq.QqProperties;
 import com.zincoid.nullbot.adapter.qq.QqText;
 import com.zincoid.nullbot.adapter.qq.model.QqModels;
@@ -22,10 +20,8 @@ import java.time.Duration;
 import java.time.Instant;
 
 /**
- * QQ 官方 HTTP 传输与 token 管理。
- * <p>QQ official HTTP transport and token management.</p>
- * <p>负责 JSON、鉴权、错误解析、token 刷新与媒体下载。</p>
- * <p>Handles JSON, authentication, error parsing, token refresh, and media downloads.</p>
+ * 处理 QQ HTTP 请求、访问令牌刷新、错误响应和媒体下载。
+ * <p>Handles QQ HTTP requests, access token refresh, error responses, and media downloads.</p>
  */
 @Slf4j
 @Component
@@ -36,7 +32,6 @@ public class QqHttpClient {
     private static final int TOKEN_MARGIN_SECONDS = 60;
 
     private final QqProperties properties;
-    private final ObjectMapper mapper;
     private final HttpClient http;
     private volatile Token token;
 
@@ -48,66 +43,10 @@ public class QqHttpClient {
      */
     public QqHttpClient(QqProperties properties) {
         this.properties = properties;
-        this.mapper = new ObjectMapper()
-                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-                .setSerializationInclusion(JsonInclude.Include.NON_NULL);
         this.http = HttpClient.newBuilder()
                 .connectTimeout(CONNECT_TIMEOUT)
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
-    }
-
-    // ════ JSON ════════════════════
-
-    /**
-     * 把对象序列化为 JSON。
-     * <p>Serializes an object to JSON.</p>
-     *
-     * @param value the object
-     * @return the JSON text
-     */
-    public String json(Object value) {
-        try {
-            return mapper.writeValueAsString(value);
-        } catch (IOException e) {
-            throw new QqException("Cannot encode QQ request", e);
-        }
-    }
-
-    /**
-     * 把 JSON 文本读取为指定类型。
-     * <p>Reads JSON text as the given type.</p>
-     *
-     * @param json the JSON text
-     * @param type the target type
-     * @param <T>  the target type
-     * @return the value, or null when the text is blank
-     */
-    public <T> T read(String json, Class<T> type) {
-        if (QqText.isBlank(json)) return null;
-        try {
-            return mapper.readValue(json, type);
-        } catch (IOException e) {
-            throw new QqException("Cannot decode QQ payload", e);
-        }
-    }
-
-    /**
-     * 把 JSON 树读取为指定类型。
-     * <p>Reads a JSON tree as the given type.</p>
-     *
-     * @param node the JSON tree
-     * @param type the target type
-     * @param <T>  the target type
-     * @return the value, or null when the tree is null
-     */
-    public <T> T read(JsonNode node, Class<T> type) {
-        if (node == null || node.isNull()) return null;
-        try {
-            return mapper.treeToValue(node, type);
-        } catch (IOException e) {
-            throw new QqException("Cannot decode QQ payload", e);
-        }
     }
 
     // ════ Token ═══════════════════
@@ -144,7 +83,7 @@ public class QqHttpClient {
                 new QqModels.TokenRequest(properties.getAppId(), properties.getAppSecret()));
         if (QqText.isBlank(body)) throw new QqException("Empty QQ token response");
         try {
-            JsonNode node = mapper.readTree(body);
+            JsonNode node = QqJson.readTree(body);
             if (node == null) throw new QqException("Empty QQ token response");
             String access = node.path("access_token").asText(null);
             if (QqText.isBlank(access)) {
@@ -262,7 +201,7 @@ public class QqHttpClient {
         } else {
             builder.header("Content-Type", "application/json; charset=utf-8")
                     .method(method, HttpRequest.BodyPublishers.ofString(
-                            json(body), StandardCharsets.UTF_8));
+                            QqJson.write(body), StandardCharsets.UTF_8));
         }
         try {
             HttpResponse<String> response = http.send(builder.build(),
@@ -271,7 +210,7 @@ public class QqHttpClient {
             String text = response.body();
             if (status < 200 || status >= 300) throw apiError(status, text);
             if (!QqText.isBlank(text)) {
-                JsonNode node = mapper.readTree(text);
+                JsonNode node = QqJson.readTree(text);
                 int code = errorCode(node);
                 if (code != 0) throw new QqException(status, code, errorMessage(node));
             }
@@ -288,7 +227,7 @@ public class QqHttpClient {
         HttpRequest request = HttpRequest.newBuilder(uri(url))
                 .timeout(REQUEST_TIMEOUT)
                 .header("Content-Type", "application/json; charset=utf-8")
-                .POST(HttpRequest.BodyPublishers.ofString(json(body), StandardCharsets.UTF_8))
+                .POST(HttpRequest.BodyPublishers.ofString(QqJson.write(body), StandardCharsets.UTF_8))
                 .build();
         try {
             HttpResponse<String> response = http.send(request,
@@ -307,16 +246,15 @@ public class QqHttpClient {
 
     // ════ Helpers ═════════════════
 
-    private <T> T parse(String text, Class<T> type) {
-        if (type == null || QqText.isBlank(text)) return null;
-        return read(text, type);
+    private static <T> T parse(String text, Class<T> type) {
+        return type == null ? null : QqJson.read(text, type);
     }
 
-    private QqException apiError(int status, String body) {
+    private static QqException apiError(int status, String body) {
         if (QqText.isBlank(body))
             return new QqException(status, 0, "QQ API error: " + status);
         try {
-            JsonNode node = mapper.readTree(body);
+            JsonNode node = QqJson.readTree(body);
             return new QqException(status, errorCode(node), errorMessage(node));
         } catch (IOException e) {
             return new QqException(status, 0, "QQ API error: " + status);

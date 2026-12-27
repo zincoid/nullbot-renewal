@@ -1,13 +1,14 @@
-package com.zincoid.nullbot.adapter.qq;
+package com.zincoid.nullbot.adapter.qq.client;
 
+import com.zincoid.nullbot.adapter.qq.QqMessageIndex;
+import com.zincoid.nullbot.adapter.qq.QqProperties;
+import com.zincoid.nullbot.adapter.qq.QqTarget;
 import com.zincoid.nullbot.adapter.qq.api.QqApi;
 import com.zincoid.nullbot.adapter.qq.api.QqMedia;
 import org.springframework.stereotype.Component;
 
 /**
- * QQ 出站客户端工厂。
- * <p>QQ outbound client factory.</p>
- * <p>统一创建携带事件上下文或生命周期上下文的 {@link QqClient}。</p>
+ * 为入站事件和账号生命周期创建 QQ 出站客户端。
  * <p>Creates {@link QqClient} instances with event or lifecycle context.</p>
  */
 @Component

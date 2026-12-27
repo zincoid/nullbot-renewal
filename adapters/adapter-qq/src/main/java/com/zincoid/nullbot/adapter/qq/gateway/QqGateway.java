@@ -1,8 +1,13 @@
-package com.zincoid.nullbot.adapter.qq;
+package com.zincoid.nullbot.adapter.qq.gateway;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.zincoid.nullbot.adapter.qq.QqException;
+import com.zincoid.nullbot.adapter.qq.QqJson;
+import com.zincoid.nullbot.adapter.qq.QqProperties;
+import com.zincoid.nullbot.adapter.qq.QqText;
 import com.zincoid.nullbot.adapter.qq.api.QqApi;
 import com.zincoid.nullbot.adapter.qq.api.QqHttpClient;
+import com.zincoid.nullbot.adapter.qq.client.QqClientFactory;
 import com.zincoid.nullbot.adapter.qq.model.QqModels;
 import com.zincoid.nullbot.spi.port.BotLifecycle;
 import jakarta.annotation.PostConstruct;
@@ -14,22 +19,23 @@ import org.springframework.stereotype.Component;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
+import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * QQ 官方机器人 WebSocket 网关。
- * <p>QQ official bot WebSocket gateway.</p>
- * <p>负责连接、Identify/Resume、心跳、重连与生命周期；入站事件交给 {@link QqInbound}。</p>
- * <p>Handles connections, Identify/Resume, heartbeats, reconnects, and lifecycle; inbound events are delegated to {@link QqInbound}.</p>
+ * 维护 QQ WebSocket 会话、心跳与账号生命周期，将入站事件交给 {@link QqInbound}。
+ * <p>Manages the QQ WebSocket session, heartbeats, and account lifecycle.
+ * Delegates inbound events to {@link QqInbound}.</p>
  */
 @Slf4j
 @Component
@@ -68,8 +74,8 @@ public class QqGateway {
     // ════ Lifecycle ═══════════════
 
     /**
-     * 启动网关线程；未配置凭据时跳过。
-     * <p>Starts the gateway thread; skipped when credentials are missing.</p>
+     * 配置了凭据时启动网关线程。
+     * <p>Starts the gateway thread when credentials are configured.</p>
      */
     @PostConstruct
     void start() {
@@ -173,7 +179,7 @@ public class QqGateway {
     private void handlePayload(String json) {
         QqModels.Payload payload;
         try {
-            payload = http.read(json, QqModels.Payload.class);
+            payload = QqJson.read(json, QqModels.Payload.class);
         } catch (RuntimeException e) {
             log.warn("QQ gateway payload decode failed: {}", e.getMessage());
             return;
@@ -222,7 +228,7 @@ public class QqGateway {
     }
 
     private void ready(JsonNode node) {
-        QqModels.ReadyData data = http.read(node, QqModels.ReadyData.class);
+        QqModels.ReadyData data = QqJson.read(node, QqModels.ReadyData.class);
         if (data == null || data.user() == null || QqText.isBlank(data.user().id())) {
             log.warn("QQ READY missing bot user");
             return;
@@ -306,7 +312,7 @@ public class QqGateway {
     }
 
     private void sendJson(Object payload) {
-        sendRaw(http.json(payload));
+        sendRaw(QqJson.write(payload));
     }
 
     private void sendRaw(String json) {
@@ -427,8 +433,7 @@ public class QqGateway {
         }
 
         @Override
-        public java.util.concurrent.CompletionStage<?> onText(WebSocket webSocket,
-                                                             CharSequence data, boolean last) {
+        public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
             buffer.append(data);
             if (last) {
                 String json = buffer.toString();
@@ -444,8 +449,7 @@ public class QqGateway {
         }
 
         @Override
-        public java.util.concurrent.CompletionStage<?> onClose(WebSocket webSocket,
-                                                              int statusCode, String reason) {
+        public CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason) {
             log.info("QQ gateway closed: code={}, reason={}", statusCode, reason);
             handleCloseCode(statusCode);
             offline();
@@ -466,8 +470,7 @@ public class QqGateway {
         }
 
         @Override
-        public java.util.concurrent.CompletionStage<?> onPing(WebSocket webSocket,
-                                                             java.nio.ByteBuffer message) {
+        public CompletionStage<?> onPing(WebSocket webSocket, ByteBuffer message) {
             try {
                 webSocket.sendPong(message);
             } catch (RuntimeException ignored) {
@@ -478,16 +481,13 @@ public class QqGateway {
         }
 
         @Override
-        public java.util.concurrent.CompletionStage<?> onPong(WebSocket webSocket,
-                                                             java.nio.ByteBuffer message) {
+        public CompletionStage<?> onPong(WebSocket webSocket, ByteBuffer message) {
             request(webSocket);
             return null;
         }
 
         @Override
-        public java.util.concurrent.CompletionStage<?> onBinary(WebSocket webSocket,
-                                                               java.nio.ByteBuffer data,
-                                                               boolean last) {
+        public CompletionStage<?> onBinary(WebSocket webSocket, ByteBuffer data, boolean last) {
             request(webSocket);
             return null;
         }
