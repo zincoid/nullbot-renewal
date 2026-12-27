@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.ai.message;
+package com.zincoid.nullbot.api.ai.message;
 
 import java.util.List;
 
@@ -8,7 +8,7 @@ import java.util.List;
  *
  * @param name    the sender name, nullable
  * @param content the message text
- * @param images  the image urls, never null
+ * @param images  the image URLs, never null
  */
 public record UserMsg(String name, String content, List<String> images) implements AiMsg {
 

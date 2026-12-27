@@ -1,11 +1,11 @@
 package com.zincoid.nullbot.core.bot.aichat.tool;
 
+import com.zincoid.nullbot.api.ai.tool.Tool;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
+import com.zincoid.nullbot.api.ai.tool.ToolHost;
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.bot.aichat.ChatText;
-import com.zincoid.nullbot.core.module.ai.tool.Tool;
-import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
-import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
-import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.platform.persistence.po.File;
 import com.zincoid.nullbot.core.platform.util.MimeUtils;
@@ -38,14 +38,14 @@ public class SendTool implements Tool {
     }
 
     @Override
-    public ToolRes run(ToolHost host, String json) {
+    public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
         String content = ChatText.clean(args.content);
         MsgContent.Builder builder = MsgContent.builder();
         if (!content.isBlank()) builder.text(content);
         boolean attached = args.file != null && attach(builder, args.file);
         if (content.isBlank() && !attached)
-            return ToolRes.error(args.file == null ? "Missing content or file" : "No valid media: " + args.file);
+            return ToolResult.error(args.file == null ? "Missing content or file" : "No valid media: " + args.file);
         if (args.reply != null && !args.reply.isBlank()) builder.reply(args.reply);
         return host.send(builder.build(), Boolean.TRUE.equals(args.last));
     }

@@ -1,11 +1,11 @@
 package com.zincoid.nullbot.core.bot.aichat.tool;
 
+import com.zincoid.nullbot.api.ai.tool.Tool;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
+import com.zincoid.nullbot.api.ai.tool.ToolHost;
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.util.JsonUtils;
-import com.zincoid.nullbot.core.module.ai.tool.Tool;
-import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
-import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
-import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
@@ -60,18 +60,18 @@ public class WebTool implements Tool {
     }
 
     @Override
-    public ToolRes run(ToolHost host, String json) {
+    public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
         if (args.url == null || args.url.isBlank())
-            return ToolRes.error("URL must not be empty");
+            return ToolResult.error("URL must not be empty");
         if (!args.url.startsWith("http://") && !args.url.startsWith("https://"))
-            return ToolRes.error("Unsupported URL scheme, only http/https is allowed");
+            return ToolResult.error("Unsupported URL scheme, only http/https is allowed");
         try {
             String text = extractText(fetchPage(args.url));
-            return ToolRes.success("Page content (%s):\n%s".formatted(args.url, text));
+            return ToolResult.success("Page content (%s):\n%s".formatted(args.url, text));
         } catch (Exception e) {
             log.warn("Web fetch failed: {}", e.getMessage());
-            return ToolRes.error("Failed to fetch webpage: " + e.getMessage());
+            return ToolResult.error("Failed to fetch webpage: " + e.getMessage());
         }
     }
 

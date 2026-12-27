@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.bot.aichat.tool;
 
+import com.zincoid.nullbot.api.ai.tool.Tool;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
+import com.zincoid.nullbot.api.ai.tool.ToolHost;
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.util.JsonUtils;
-import com.zincoid.nullbot.core.module.ai.tool.Tool;
-import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
-import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
-import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 import com.zincoid.nullbot.core.module.message.AttachmentService;
 import com.zincoid.nullbot.core.module.message.MessageService;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
@@ -35,11 +35,11 @@ public class ReadTool implements Tool {
     }
 
     @Override
-    public ToolRes run(ToolHost host, String json) {
+    public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
         Message msg = messageService.find(args.id);
         if (msg == null)
-            return ToolRes.error("Message not found: " + args.id);
+            return ToolResult.error("Message not found: " + args.id);
         String content = msg.getContent() == null
                 ? "(No content)" : msg.getContent();
         StringBuilder text = new StringBuilder()
@@ -52,7 +52,7 @@ public class ReadTool implements Tool {
         if (attachments.isEmpty()) text.append("\nAttachments: none");
         else text.append("\nAttachments: ").append(String.join(
                 ", ", attachments.stream().map(String::valueOf).toList()));
-        return ToolRes.success(text.toString());
+        return ToolResult.success(text.toString());
     }
 
     private record Args(String id) {

@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.ai.tool;
+package com.zincoid.nullbot.api.ai.tool;
 
 /**
  * 模型可调用的工具。
@@ -22,5 +22,5 @@ public interface Tool {
      * @param json the raw JSON arguments
      * @return the tool result
      */
-    ToolRes run(ToolHost host, String json);
+    ToolResult run(ToolHost host, String json);
 }

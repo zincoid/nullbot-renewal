@@ -3,14 +3,14 @@ package com.zincoid.nullbot.core.module.ai.model.openai;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonRawValue;
-import com.zincoid.nullbot.core.module.ai.message.AiMsg;
-import com.zincoid.nullbot.core.module.ai.message.AssistantMsg;
-import com.zincoid.nullbot.core.module.ai.message.SystemMsg;
-import com.zincoid.nullbot.core.module.ai.message.ToolMsg;
-import com.zincoid.nullbot.core.module.ai.message.UserMsg;
-import com.zincoid.nullbot.core.module.ai.model.ModelReq;
-import com.zincoid.nullbot.core.module.ai.tool.ToolCall;
-import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
+import com.zincoid.nullbot.api.ai.message.AiMsg;
+import com.zincoid.nullbot.api.ai.message.AssistantMsg;
+import com.zincoid.nullbot.api.ai.message.SystemMsg;
+import com.zincoid.nullbot.api.ai.message.ToolMsg;
+import com.zincoid.nullbot.api.ai.message.UserMsg;
+import com.zincoid.nullbot.api.ai.model.ModelRequest;
+import com.zincoid.nullbot.api.ai.tool.ToolCall;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
 import lombok.Builder;
 
 import java.util.ArrayList;
@@ -55,7 +55,7 @@ public record OpenAiReq(String model, List<Map<String, Object>> messages,
      * @param modelName the model name
      * @return the API request body
      */
-    public static OpenAiReq from(ModelReq req, String modelName) {
+    public static OpenAiReq from(ModelRequest req, String modelName) {
         OpenAiReqBuilder builder = OpenAiReq.builder()
                 .model(modelName)
                 .messages(req.messages().stream().map(OpenAiReq::toMap).toList())
@@ -111,7 +111,7 @@ public record OpenAiReq(String model, List<Map<String, Object>> messages,
         Map<String, Object> map = new HashMap<>();
         map.put("role", "tool");
         map.put("content", m.content());
-        map.put("tool_call_id", m.tcId());
+        map.put("tool_call_id", m.toolCallId());
         return map;
     }
 
@@ -152,9 +152,9 @@ public record OpenAiReq(String model, List<Map<String, Object>> messages,
         String reasoning = m.reasoning() == null || m.reasoning().isBlank()
                 ? REASONING_FALLBACK : m.reasoning();
         map.put("reasoning_content", reasoning);
-        List<ToolCall> tcs = m.tcs();
-        if (!tcs.isEmpty())
-            map.put("tool_calls", tcs.stream()
+        List<ToolCall> toolCalls = m.toolCalls();
+        if (!toolCalls.isEmpty())
+            map.put("tool_calls", toolCalls.stream()
                     .map(tc -> Map.of(
                             "id", tc.id(),
                             "type", "function",

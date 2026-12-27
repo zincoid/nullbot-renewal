@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.bot.aichat;
 
+import com.zincoid.nullbot.api.ai.message.AiMsg;
+import com.zincoid.nullbot.api.ai.model.Model;
+import com.zincoid.nullbot.api.ai.model.ModelRequest;
+import com.zincoid.nullbot.api.ai.model.ModelResponse;
 import com.zincoid.nullbot.api.model.Effort;
-import com.zincoid.nullbot.core.module.ai.message.AiMsg;
-import com.zincoid.nullbot.core.module.ai.model.Model;
-import com.zincoid.nullbot.core.module.ai.model.ModelReq;
-import com.zincoid.nullbot.core.module.ai.model.ModelRes;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -43,7 +43,7 @@ public class ChatGuard {
     public boolean check(String text) {
         if (text == null || text.isBlank()) return false;
         try {
-            ModelRes res = model.invoke(ModelReq.of(
+            ModelResponse res = model.invoke(ModelRequest.of(
                     List.of(AiMsg.system(PROMPT), AiMsg.user(text)),
                     Effort.LOW,
                     MAX_TOKENS));

@@ -1,17 +1,22 @@
 package com.zincoid.nullbot.core.module.ai.agent;
 
+import com.zincoid.nullbot.api.ai.message.AiMsg;
+import com.zincoid.nullbot.api.ai.model.Model;
+import com.zincoid.nullbot.api.ai.model.ModelRequest;
+import com.zincoid.nullbot.api.ai.model.ModelResponse;
+import com.zincoid.nullbot.api.ai.model.ModelUsage;
+import com.zincoid.nullbot.api.ai.tool.Tool;
+import com.zincoid.nullbot.api.ai.tool.ToolCall;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
+import com.zincoid.nullbot.api.ai.tool.ToolHost;
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.ai.context.ContextManager;
 import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
 import com.zincoid.nullbot.core.module.ai.memory.EpisodicMemory;
 import com.zincoid.nullbot.core.module.ai.memory.SemanticMemory;
 import com.zincoid.nullbot.core.module.ai.memory.WorkingMemory;
-import com.zincoid.nullbot.core.module.ai.message.AiMsg;
-import com.zincoid.nullbot.core.module.ai.model.Model;
-import com.zincoid.nullbot.core.module.ai.model.ModelReq;
-import com.zincoid.nullbot.core.module.ai.model.ModelRes;
-import com.zincoid.nullbot.core.module.ai.model.ModelUsage;
-import com.zincoid.nullbot.core.module.ai.tool.*;
+import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -117,22 +122,22 @@ public class ChatAgent {
             return ChatRes.unsent(conclude(work, options, null));
         ModelUsage usage = null;
         for (int i = 0; i < maxTcs; i++) {
-            ModelRes res = model.invoke(ModelReq.of(
+            ModelResponse res = model.invoke(ModelRequest.of(
                     work,
                     tools(options),
                     options.effort(),
                     options.maxTokens()
             ));
             usage = ModelUsage.plus(usage, res.usage());
-            if (res.tcs().isEmpty())
+            if (res.toolCalls().isEmpty())
                 return ChatRes.unsent(res.withUsage(usage));
-            log.info("Tool round {}: {} call(s)", i + 1, res.tcs().size());
-            work.add(AiMsg.assistant(res.tcs())
+            log.info("Tool round {}: {} call(s)", i + 1, res.toolCalls().size());
+            work.add(AiMsg.assistant(res.toolCalls())
                     .withReasoning(res.reasoning()));
             host.reasoning(res.reasoning());
             List<AiMsg> images = new ArrayList<>();
-            for (ToolCall tc : res.tcs()) {
-                ToolRes tr = execute(tc, host, options);
+            for (ToolCall tc : res.toolCalls()) {
+                ToolResult tr = execute(tc, host, options);
                 String content = tr.error()
                         ? "Error: " + tr.text() : tr.text();
                 work.add(AiMsg.tool(tc.id(), content));
@@ -165,31 +170,30 @@ public class ChatAgent {
                 .toList();
     }
 
-    private ModelRes conclude(List<AiMsg> work, ChatOptions options,
-                              ModelUsage usage) {
-        ModelRes res = model.invoke(ModelReq.of(
+    private ModelResponse conclude(List<AiMsg> work, ChatOptions options, ModelUsage usage) {
+        ModelResponse res = model.invoke(ModelRequest.of(
                 work, options.effort(), options.maxTokens()));
         return res.withUsage(ModelUsage.plus(usage, res.usage()));
     }
 
-    private ToolRes execute(ToolCall tc, ToolHost host, ChatOptions options) {
+    private ToolResult execute(ToolCall tc, ToolHost host, ChatOptions options) {
         if (!options.semanticMemoryEnabled()
                 && MEMORY_TOOL.equals(tc.name()))
-            return ToolRes.error("Memory is disabled");
+            return ToolResult.error("Memory is disabled");
         Tool tool = toolRegistry.get(tc.name());
         if (tool == null)
-            return ToolRes.error("Tool not found");
+            return ToolResult.error("Tool not found");
         try {
-            ToolRes res = tool.run(host, tc.args());
+            ToolResult res = tool.run(host, tc.args());
             log.info("Tool {}: {}", tc.name(), summary(res));
             return res;
         } catch (Exception e) {
             log.warn("Tool {} failed: {}", tc.name(), e.getMessage());
-            return ToolRes.error(e.getMessage());
+            return ToolResult.error(e.getMessage());
         }
     }
 
-    private static String summary(ToolRes res) {
+    private static String summary(ToolResult res) {
         String text = res.text() == null ? "" : res.text().replaceAll("\\s+", " ");
         if (text.length() > 200) text = "%s...".formatted(text.substring(0, 200));
         if (res.images().isEmpty()) return text;

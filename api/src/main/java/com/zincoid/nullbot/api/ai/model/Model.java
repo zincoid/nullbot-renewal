@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.ai.model;
+package com.zincoid.nullbot.api.ai.model;
 
 /**
  * 模型调用端口。
@@ -10,8 +10,8 @@ public interface Model {
      * 调用模型并返回结果。
      * <p>Invokes the model and returns the result.</p>
      *
-     * @param req the model request
+     * @param request the model request
      * @return the model response
      */
-    ModelRes invoke(ModelReq req);
+    ModelResponse invoke(ModelRequest request);
 }

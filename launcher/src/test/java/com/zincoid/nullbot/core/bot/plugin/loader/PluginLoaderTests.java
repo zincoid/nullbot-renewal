@@ -1,16 +1,16 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
+import com.zincoid.nullbot.api.ai.tool.Tool;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
+import com.zincoid.nullbot.api.ai.tool.ToolHost;
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
-import com.zincoid.nullbot.core.module.ai.tool.Tool;
-import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
-import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
-import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.core.platform.configuration.CmdProperties;
 import com.zincoid.nullbot.core.platform.configuration.PluginProperties;
@@ -269,8 +269,8 @@ class PluginLoaderTests {
         }
 
         @Override
-        public ToolRes run(ToolHost host, String json) {
-            return ToolRes.success("Trial");
+        public ToolResult run(ToolHost host, String json) {
+            return ToolResult.success("Trial");
         }
     }
 }

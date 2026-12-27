@@ -1,12 +1,12 @@
 package com.zincoid.nullbot.core.bot.aichat.tool;
 
+import com.zincoid.nullbot.api.ai.tool.Tool;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
+import com.zincoid.nullbot.api.ai.tool.ToolHost;
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.bot.BotCatalog;
-import com.zincoid.nullbot.core.module.ai.tool.Tool;
-import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
-import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
-import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.util.ChatIds;
@@ -41,7 +41,7 @@ public class HelpTool implements Tool {
     }
 
     @Override
-    public ToolRes run(ToolHost host, String json) {
+    public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json == null || json.isBlank() ? "{}" : json, Args.class);
         String command = clean(args.command());
         if (command != null) return commandHelp(host, command);
@@ -52,22 +52,22 @@ public class HelpTool implements Tool {
 
     // ════ Queries ═════════════════
 
-    private ToolRes overview() {
-        return ToolRes.success("Built-in commands: " + names(catalog.builtinCommands())
+    private ToolResult overview() {
+        return ToolResult.success("Built-in commands: " + names(catalog.builtinCommands())
                 + "\nLoaded plugins: " + names(catalog.pluginIds()));
     }
 
-    private ToolRes pluginCommands(String plugin) {
+    private ToolResult pluginCommands(String plugin) {
         return catalog.pluginCommands(plugin)
-                .map(commands -> ToolRes.success("Commands for " + plugin + ": " + names(commands)))
-                .orElseGet(() -> ToolRes.error("Plugin not loaded: " + plugin
+                .map(commands -> ToolResult.success("Commands for " + plugin + ": " + names(commands)))
+                .orElseGet(() -> ToolResult.error("Plugin not loaded: " + plugin
                         + ". Loaded plugins: " + names(catalog.pluginIds())));
     }
 
-    private ToolRes commandHelp(ToolHost host, String command) {
+    private ToolResult commandHelp(ToolHost host, String command) {
         return catalog.commandHelp(command, language(host.chatId()))
-                .map(ToolRes::success)
-                .orElseGet(() -> ToolRes.error("Command not found: " + command));
+                .map(ToolResult::success)
+                .orElseGet(() -> ToolResult.error("Command not found: " + command));
     }
 
     // ════ Helpers ═════════════════

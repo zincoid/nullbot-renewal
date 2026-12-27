@@ -1,20 +1,18 @@
-package com.zincoid.nullbot.core.module.ai.message;
+package com.zincoid.nullbot.api.ai.message;
 
-import com.zincoid.nullbot.core.module.ai.tool.ToolCall;
+import com.zincoid.nullbot.api.ai.tool.ToolCall;
 
 import java.util.List;
 
 /**
- * 模型对话消息：系统、用户、助手与工具四类消息。
- * <p>Model chat message: system, user, assistant, and tool messages.</p>
+ * 模型对话中的系统、用户、助手或工具消息。
+ * <p>A system, user, assistant, or tool message in a model conversation.</p>
  */
 public sealed interface AiMsg permits
         SystemMsg,
         UserMsg,
         AssistantMsg,
         ToolMsg {
-
-    // ════ Factories ══════════════
 
     /**
      * 创建系统消息。
@@ -44,7 +42,7 @@ public sealed interface AiMsg permits
      *
      * @param name    the sender name, nullable
      * @param content the message text
-     * @param images  the image urls, nullable
+     * @param images  the image URLs, nullable
      * @return the user message
      */
     static AiMsg user(String name, String content, List<String> images) {
@@ -66,22 +64,22 @@ public sealed interface AiMsg permits
      * 创建助手工具调用消息。
      * <p>Creates an assistant message with tool calls.</p>
      *
-     * @param tcs the tool calls
+     * @param toolCalls the tool calls
      * @return the assistant message
      */
-    static AssistantMsg assistant(List<ToolCall> tcs) {
-        return new AssistantMsg(null, tcs, null);
+    static AssistantMsg assistant(List<ToolCall> toolCalls) {
+        return new AssistantMsg(null, toolCalls, null);
     }
 
     /**
      * 创建工具结果消息。
      * <p>Creates a tool result message.</p>
      *
-     * @param tcId    the tool call id
-     * @param content the tool result text
+     * @param toolCallId the tool call identifier
+     * @param content    the tool result text
      * @return the tool message
      */
-    static AiMsg tool(String tcId, String content) {
-        return new ToolMsg(tcId, content);
+    static AiMsg tool(String toolCallId, String content) {
+        return new ToolMsg(toolCallId, content);
     }
 }

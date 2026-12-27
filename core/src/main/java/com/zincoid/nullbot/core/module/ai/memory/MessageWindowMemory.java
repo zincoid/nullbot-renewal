@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.module.ai.memory;
 
-import com.zincoid.nullbot.core.module.ai.message.AiMsg;
+import com.zincoid.nullbot.api.ai.message.AiMsg;
 import com.zincoid.nullbot.core.module.message.MessageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;

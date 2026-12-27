@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.bot.aichat;
 
-import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
-import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
+import com.zincoid.nullbot.api.ai.tool.ToolHost;
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
 
@@ -36,19 +36,19 @@ final class ChatToolHost implements ToolHost {
     }
 
     @Override
-    public ToolRes send(MsgContent content, boolean last) {
-        ToolRes res = actions.send(turn, content, reasoning);
+    public ToolResult send(MsgContent content, boolean last) {
+        ToolResult res = actions.send(turn, content, reasoning);
         if (last && !res.error()) finalSent = true;
         return res;
     }
 
     @Override
-    public ToolRes mute(String userId, int minutes) {
+    public ToolResult mute(String userId, int minutes) {
         return actions.mute(turn, userId, minutes);
     }
 
     @Override
-    public ToolRes recall(String messageId) {
+    public ToolResult recall(String messageId) {
         return actions.recall(turn, messageId);
     }
 }

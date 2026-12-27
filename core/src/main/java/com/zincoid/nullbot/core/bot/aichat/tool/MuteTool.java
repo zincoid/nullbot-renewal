@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.bot.aichat.tool;
 
+import com.zincoid.nullbot.api.ai.tool.Tool;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
+import com.zincoid.nullbot.api.ai.tool.ToolHost;
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.util.JsonUtils;
-import com.zincoid.nullbot.core.module.ai.tool.Tool;
-import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
-import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
-import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 import org.springframework.stereotype.Component;
 
 /**
@@ -25,12 +25,12 @@ public class MuteTool implements Tool {
     }
 
     @Override
-    public ToolRes run(ToolHost host, String json) {
+    public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
         if (args.user == null || args.user.isBlank())
-            return ToolRes.error("Missing user");
+            return ToolResult.error("Missing user");
         if (args.minutes == null)
-            return ToolRes.error("Missing minutes");
+            return ToolResult.error("Missing minutes");
         return host.mute(args.user, args.minutes);
     }
 

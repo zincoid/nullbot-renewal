@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.module.ai.memory;
 
-import com.zincoid.nullbot.core.module.ai.message.AiMsg;
+import com.zincoid.nullbot.api.ai.message.AiMsg;
 
 import java.util.List;
 

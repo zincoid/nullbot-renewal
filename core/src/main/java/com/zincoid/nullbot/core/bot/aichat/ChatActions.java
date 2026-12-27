@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.bot.aichat;
 
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.core.bot.account.BotMessenger;
-import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgSegment;
@@ -33,18 +33,18 @@ public class ChatActions {
      * @param reasoning the reasoning content stored in memory, nullable
      * @return the delivery result
      */
-    ToolRes send(ChatTurn turn, MsgContent message, String reasoning) {
+    ToolResult send(ChatTurn turn, MsgContent message, String reasoning) {
         if (message == null || message.segments().stream().allMatch(
                 segment -> segment instanceof MsgSegment.Text(String s) && s.isBlank()))
-            return ToolRes.error("Missing message content");
+            return ToolResult.error("Missing message content");
         try {
             String messageId = deliver(turn, message, reasoning);
-            return ToolRes.success(messageId == null
+            return ToolResult.success(messageId == null
                     ? "Message sent"
                     : "Message sent: id=" + messageId);
         } catch (RuntimeException e) {
             log.warn("Message delivery failed: chat={}, cause={}", turn.chatId(), e.getClass().getSimpleName());
-            return ToolRes.error("Failed to send message");
+            return ToolResult.error("Failed to send message");
         }
     }
 
@@ -73,11 +73,11 @@ public class ChatActions {
      * @param messageId platform message id
      * @return the tool result
      */
-    ToolRes recall(ChatTurn turn, String messageId) {
+    ToolResult recall(ChatTurn turn, String messageId) {
         if (messageId == null || messageId.isBlank())
-            return ToolRes.error("Missing message id");
+            return ToolResult.error("Missing message id");
         turn.session().client().recall(messageId);
-        return ToolRes.success("Message recalled: " + messageId);
+        return ToolResult.success("Message recalled: " + messageId);
     }
 
     // ════ Mute ════════════════════
@@ -91,17 +91,17 @@ public class ChatActions {
      * @param minutes duration in minutes, 0 to unmute
      * @return the tool result
      */
-    ToolRes mute(ChatTurn turn, String userId, int minutes) {
+    ToolResult mute(ChatTurn turn, String userId, int minutes) {
         if (turn.chatType() != ChatType.GROUP)
-            return ToolRes.error("Mute is only available in group chats");
+            return ToolResult.error("Mute is only available in group chats");
         if (userId == null || userId.isBlank())
-            return ToolRes.error("Missing user");
+            return ToolResult.error("Missing user");
         if (userId.equals(turn.event().selfId()))
-            return ToolRes.error("Cannot mute the bot");
+            return ToolResult.error("Cannot mute the bot");
         if (minutes < 0 || minutes > MAX_MUTE_MINUTES)
-            return ToolRes.error("Invalid minutes: " + minutes);
+            return ToolResult.error("Invalid minutes: " + minutes);
         turn.session().client().mute(turn.targetId(), userId, minutes * 60);
-        return ToolRes.success(minutes == 0
+        return ToolResult.success(minutes == 0
                 ? "Unmuted: " + userId
                 : "Muted: " + userId + " for " + minutes + " minute(s)");
     }

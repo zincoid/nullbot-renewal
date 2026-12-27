@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.module.ai.memory;
 
-import com.zincoid.nullbot.core.module.ai.model.Model;
-import com.zincoid.nullbot.core.module.ai.model.ModelRes;
+import com.zincoid.nullbot.api.ai.model.Model;
+import com.zincoid.nullbot.api.ai.model.ModelResponse;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.memory.MemoryService;
 import com.zincoid.nullbot.core.module.message.MessageService;
@@ -93,7 +93,7 @@ class RollingSummaryMemoryTests {
     private void compact(Runnable whileGenerating) {
         Model model = request -> {
             whileGenerating.run();
-            return ModelRes.text("summary", null, null);
+            return ModelResponse.text("summary", null, null);
         };
         new RollingSummaryMemory(model, store, usage, config).compact(CHAT);
     }

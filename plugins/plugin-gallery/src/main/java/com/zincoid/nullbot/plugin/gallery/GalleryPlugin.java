@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.plugin.gallery;
 
+import com.zincoid.nullbot.api.ai.tool.Tool;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
-import com.zincoid.nullbot.core.module.ai.tool.Tool;
 import com.zincoid.nullbot.plugin.gallery.cmd.AnimeCmd;
 import com.zincoid.nullbot.plugin.gallery.cmd.ZincoidCmd;
 import com.zincoid.nullbot.plugin.gallery.service.GalleryResources;

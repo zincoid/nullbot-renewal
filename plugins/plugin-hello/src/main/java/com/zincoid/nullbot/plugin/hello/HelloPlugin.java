@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.plugin.hello;
 
+import com.zincoid.nullbot.api.ai.tool.Tool;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
-import com.zincoid.nullbot.core.module.ai.tool.Tool;
 import com.zincoid.nullbot.plugin.hello.cmd.HelloCmd;
 import com.zincoid.nullbot.plugin.hello.tool.HelloTool;
 

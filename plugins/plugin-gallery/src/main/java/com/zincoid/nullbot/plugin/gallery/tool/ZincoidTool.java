@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.plugin.gallery.tool;
 
-import com.zincoid.nullbot.core.module.ai.tool.Tool;
-import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
-import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
-import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
+import com.zincoid.nullbot.api.ai.tool.Tool;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
+import com.zincoid.nullbot.api.ai.tool.ToolHost;
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.plugin.gallery.service.GalleryResources;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
@@ -30,15 +30,15 @@ public class ZincoidTool implements Tool {
     }
 
     @Override
-    public ToolRes run(ToolHost host, String json) {
+    public ToolResult run(ToolHost host, String json) {
         Path path;
         try {
             path = resources.random("zincoid");
-            if (path == null) return ToolRes.error("No Zincoid photos available");
+            if (path == null) return ToolResult.error("No Zincoid photos available");
             if (!Files.isReadable(path) || Files.size(path) == 0)
-                return ToolRes.error("Failed to read Zincoid photo");
+                return ToolResult.error("Failed to read Zincoid photo");
         } catch (IOException | UncheckedIOException | SecurityException e) {
-            return ToolRes.error("Failed to read Zincoid photo");
+            return ToolResult.error("Failed to read Zincoid photo");
         }
         return host.send(MsgContent.builder().image(path.toUri().toString()).build(), true);
     }

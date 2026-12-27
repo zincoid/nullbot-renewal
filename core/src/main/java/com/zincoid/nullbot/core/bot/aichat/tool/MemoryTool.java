@@ -1,11 +1,11 @@
 package com.zincoid.nullbot.core.bot.aichat.tool;
 
+import com.zincoid.nullbot.api.ai.tool.Tool;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
+import com.zincoid.nullbot.api.ai.tool.ToolHost;
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.module.ai.memory.SemanticMemory;
-import com.zincoid.nullbot.core.module.ai.tool.Tool;
-import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
-import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
-import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -41,37 +41,37 @@ public class MemoryTool implements Tool {
     }
 
     @Override
-    public ToolRes run(ToolHost host, String json) {
+    public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
         if (args.action == null || args.action.isBlank())
-            return ToolRes.error("Missing action");
+            return ToolResult.error("Missing action");
         String chatId = host.chatId();
         return switch (args.action) {
             case "add" -> add(chatId, args);
             case "delete" -> delete(chatId, args);
             case "search" -> search(chatId, args);
-            default -> ToolRes.error("Unsupported action: " + args.action);
+            default -> ToolResult.error("Unsupported action: " + args.action);
         };
     }
 
     // ════ Actions ═════════════════
 
-    private ToolRes add(String chatId, Args args) {
+    private ToolResult add(String chatId, Args args) {
         if (args.content == null || args.content.isBlank())
-            return ToolRes.error("Missing content");
-        return ToolRes.success("Memory saved: id="
+            return ToolResult.error("Missing content");
+        return ToolResult.success("Memory saved: id="
                 + semanticMemory.add(chatId, args.content).getId());
     }
 
-    private ToolRes delete(String chatId, Args args) {
+    private ToolResult delete(String chatId, Args args) {
         if (args.id == null)
-            return ToolRes.error("Missing id");
+            return ToolResult.error("Missing id");
         return semanticMemory.delete(chatId, args.id)
-                ? ToolRes.success("Memory deleted: id=" + args.id)
-                : ToolRes.error("Memory not found: id=" + args.id);
+                ? ToolResult.success("Memory deleted: id=" + args.id)
+                : ToolResult.error("Memory not found: id=" + args.id);
     }
 
-    private ToolRes search(String chatId, Args args) {
+    private ToolResult search(String chatId, Args args) {
         int limit = args.limit == null ? DEFAULT_LIMIT : args.limit;
         StringBuilder text = new StringBuilder();
         semanticMemory.search(chatId, args.keyword, limit).forEach(memory -> {
@@ -79,7 +79,7 @@ public class MemoryTool implements Tool {
             text.append("id=").append(memory.getId())
                     .append(": ").append(memory.getContent());
         });
-        return ToolRes.success(text.isEmpty()
+        return ToolResult.success(text.isEmpty()
                 ? "No memories found" : text.toString());
     }
 

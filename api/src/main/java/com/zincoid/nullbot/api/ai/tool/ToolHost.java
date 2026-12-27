@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.ai.tool;
+package com.zincoid.nullbot.api.ai.tool;
 
 import com.zincoid.nullbot.spi.model.MsgContent;
 
@@ -41,7 +41,7 @@ public interface ToolHost {
      * @param last    whether a successful send completes the turn
      * @return the delivery result
      */
-    ToolRes send(MsgContent content, boolean last);
+    ToolResult send(MsgContent content, boolean last);
 
     /**
      * 禁言或解除禁言当前群的成员。
@@ -51,7 +51,7 @@ public interface ToolHost {
      * @param minutes duration in minutes, 0 to unmute
      * @return the tool result
      */
-    ToolRes mute(String userId, int minutes);
+    ToolResult mute(String userId, int minutes);
 
     /**
      * 撤回一条消息。
@@ -60,5 +60,5 @@ public interface ToolHost {
      * @param messageId platform message id
      * @return the tool result
      */
-    ToolRes recall(String messageId);
+    ToolResult recall(String messageId);
 }

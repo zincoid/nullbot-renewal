@@ -1,6 +1,6 @@
-package com.zincoid.nullbot.core.module.ai.message;
+package com.zincoid.nullbot.api.ai.message;
 
-import com.zincoid.nullbot.core.module.ai.tool.ToolCall;
+import com.zincoid.nullbot.api.ai.tool.ToolCall;
 
 import java.util.List;
 
@@ -9,14 +9,14 @@ import java.util.List;
  * <p>Assistant message.</p>
  *
  * @param content   the message text, nullable when only tool calls are present
- * @param tcs       the tool calls, never null
+ * @param toolCalls the tool calls, never null
  * @param reasoning the reasoning content, nullable
  */
-public record AssistantMsg(String content, List<ToolCall> tcs, String reasoning)
+public record AssistantMsg(String content, List<ToolCall> toolCalls, String reasoning)
         implements AiMsg {
 
     public AssistantMsg {
-        tcs = tcs == null ? List.of() : List.copyOf(tcs);
+        toolCalls = toolCalls == null ? List.of() : List.copyOf(toolCalls);
     }
 
     /**
@@ -27,6 +27,6 @@ public record AssistantMsg(String content, List<ToolCall> tcs, String reasoning)
      * @return the assistant message copy
      */
     public AssistantMsg withReasoning(String reasoning) {
-        return new AssistantMsg(content, tcs, reasoning);
+        return new AssistantMsg(content, toolCalls, reasoning);
     }
 }

@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.core.module.ai.model.openai;
 
+import com.zincoid.nullbot.api.ai.model.Model;
+import com.zincoid.nullbot.api.ai.model.ModelRequest;
+import com.zincoid.nullbot.api.ai.model.ModelResponse;
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.module.ai.model.Model;
-import com.zincoid.nullbot.core.module.ai.model.ModelReq;
-import com.zincoid.nullbot.core.module.ai.model.ModelRes;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -25,9 +25,9 @@ public class OpenAiModel implements Model {
     private final RestClient client = buildClient();
 
     @Override
-    public ModelRes invoke(ModelReq req) {
+    public ModelResponse invoke(ModelRequest request) {
         OpenAiProvider.Provider provider = openAiProvider.current();
-        OpenAiReq apiReq = OpenAiReq.from(req, provider.model());
+        OpenAiReq apiReq = OpenAiReq.from(request, provider.model());
         OpenAiRes apiRes;
         try {
             apiRes = client.post()
@@ -46,7 +46,7 @@ public class OpenAiModel implements Model {
         }
         if (apiRes == null)
             throw BotException.external("AI empty response");
-        return apiRes.toModelRes();
+        return apiRes.toModelResponse();
     }
 
     /**

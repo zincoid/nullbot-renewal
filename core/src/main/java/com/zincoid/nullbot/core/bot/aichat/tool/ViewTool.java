@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.bot.aichat.tool;
 
+import com.zincoid.nullbot.api.ai.tool.Tool;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
+import com.zincoid.nullbot.api.ai.tool.ToolHost;
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.util.JsonUtils;
-import com.zincoid.nullbot.core.module.ai.tool.Tool;
-import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
-import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
-import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.module.message.AttachmentService;
 import com.zincoid.nullbot.core.module.render.ImageData;
@@ -40,22 +40,22 @@ public class ViewTool implements Tool {
     }
 
     @Override
-    public ToolRes run(ToolHost host, String json) {
+    public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
         boolean hasFile = args.file != null;
         boolean hasAttachment = args.attachment != null;
         if (hasFile == hasAttachment)
-            return ToolRes.error("Provide exactly one of file or attachment");
+            return ToolResult.error("Provide exactly one of file or attachment");
         if (hasFile) {
             File file = fileService.getById(args.file);
             if (file == null)
-                return ToolRes.error("File not found: " + args.file);
+                return ToolResult.error("File not found: " + args.file);
             return attach(file.getOriginal(), file.getSize(),
                     () -> fileService.read(file));
         }
         Attachment attachment = attachmentService.find(args.attachment);
         if (attachment == null)
-            return ToolRes.error("Attachment not found: " + args.attachment);
+            return ToolResult.error("Attachment not found: " + args.attachment);
         return attach(attachment.getOriginal(), attachment.getSize(),
                 () -> attachmentService.read(attachment));
     }
@@ -69,13 +69,13 @@ public class ViewTool implements Tool {
      * @param reader   reads the file bytes lazily, after the size check
      * @return the tool result with the image data URI
      */
-    private static ToolRes attach(String original, Long size, Supplier<byte[]> reader) {
+    private static ToolResult attach(String original, Long size, Supplier<byte[]> reader) {
         if (size != null && size > MAX_IMAGE_BYTES)
-            return ToolRes.error("Image too large");
+            return ToolResult.error("Image too large");
         String data = ImageData.imageDataUri(reader.get());
         if (data.isBlank())
-            return ToolRes.error("Not an image: " + original);
-        return ToolRes.success("Image attached: " + original, List.of(data));
+            return ToolResult.error("Not an image: " + original);
+        return ToolResult.success("Image attached: " + original, List.of(data));
     }
 
     private record Args(Long file, Long attachment) {

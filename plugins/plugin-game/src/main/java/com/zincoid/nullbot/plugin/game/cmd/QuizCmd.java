@@ -1,5 +1,9 @@
 package com.zincoid.nullbot.plugin.game.cmd;
 
+import com.zincoid.nullbot.api.ai.message.AiMsg;
+import com.zincoid.nullbot.api.ai.model.Model;
+import com.zincoid.nullbot.api.ai.model.ModelRequest;
+import com.zincoid.nullbot.api.ai.model.ModelResponse;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.api.cmd.CmdContext;
@@ -10,10 +14,6 @@ import com.zincoid.nullbot.api.input.InputResult;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.util.JsonUtils;
-import com.zincoid.nullbot.core.module.ai.message.AiMsg;
-import com.zincoid.nullbot.core.module.ai.model.Model;
-import com.zincoid.nullbot.core.module.ai.model.ModelReq;
-import com.zincoid.nullbot.core.module.ai.model.ModelRes;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
@@ -87,9 +87,9 @@ public class QuizCmd implements Cmd {
 
     private QuizData generate(CmdContext ctx, String topic) {
         String language = ctx.text(GameText.QUIZ_LANGUAGE_NAME);
-        ModelRes res;
+        ModelResponse res;
         try {
-            res = model.invoke(ModelReq.of(
+            res = model.invoke(ModelRequest.of(
                     List.of(AiMsg.system(PROMPT.formatted(topic, language))),
                     Effort.HIGH,
                     MAX_TOKENS));

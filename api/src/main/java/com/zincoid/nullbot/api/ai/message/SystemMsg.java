@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.ai.message;
+package com.zincoid.nullbot.api.ai.message;
 
 /**
  * 系统消息。

@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.core.module.ai.agent;
 
+import com.zincoid.nullbot.api.ai.model.ModelResponse;
+import com.zincoid.nullbot.api.ai.model.ModelUsage;
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.module.ai.model.ModelRes;
-import com.zincoid.nullbot.core.module.ai.model.ModelUsage;
 
 /**
  * 单次对话的结果：最终正文、推理内容、token 用量与本轮是否已发出最终消息。
@@ -20,7 +20,7 @@ public record ChatRes(String content, String reasoning, ModelUsage usage, boolea
             throw BotException.external("Empty AI response");
     }
 
-    public static ChatRes unsent(ModelRes res) {
+    public static ChatRes unsent(ModelResponse res) {
         return new ChatRes(res.content(), res.reasoning(), res.usage(), false);
     }
 

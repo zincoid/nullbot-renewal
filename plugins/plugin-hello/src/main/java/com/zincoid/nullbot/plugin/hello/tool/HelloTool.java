@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.plugin.hello.tool;
 
+import com.zincoid.nullbot.api.ai.tool.Tool;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
+import com.zincoid.nullbot.api.ai.tool.ToolHost;
+import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.util.JsonUtils;
-import com.zincoid.nullbot.core.module.ai.tool.Tool;
-import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
-import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
-import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 
 /**
  * 示例工具：通过 AI 工具调用返回问候。
@@ -20,14 +20,14 @@ public class HelloTool implements Tool {
     }
 
     @Override
-    public ToolRes run(ToolHost host, String json) {
+    public ToolResult run(ToolHost host, String json) {
         Args args = json == null || json.isBlank()
                 ? new Args(null)
                 : JsonUtils.parse(json, Args.class);
         String text = args.text == null || args.text.isBlank()
                 ? "Hello from the hello plugin."
                 : "Hello, " + args.text + "!";
-        return ToolRes.success(text);
+        return ToolResult.success(text);
     }
 
     private record Args(String text) {

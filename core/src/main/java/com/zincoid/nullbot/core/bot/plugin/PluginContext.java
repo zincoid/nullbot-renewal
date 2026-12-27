@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot.plugin;
 
-import com.zincoid.nullbot.core.module.ai.model.Model;
+import com.zincoid.nullbot.api.ai.model.Model;
 import com.zincoid.nullbot.core.module.common.GroupService;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.common.UserService;

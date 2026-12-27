@@ -1,9 +1,8 @@
-package com.zincoid.nullbot.core.module.ai.tool;
+package com.zincoid.nullbot.api.ai.tool;
 
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -21,20 +20,21 @@ import java.util.TreeSet;
  */
 public record ToolDefinition(String name, String description, ObjectNode parameters) {
 
-    private record ParamSpec(String name, String type, String description, Set<String> enumValues) {
-    }
-
     public static Builder builder(String name, String description) {
         return new Builder(name, description);
     }
 
-    @RequiredArgsConstructor
     public static class Builder {
 
         private final String name;
         private final String description;
         private final List<ParamSpec> params = new ArrayList<>();
         private final Set<String> required = new LinkedHashSet<>();
+
+        public Builder(String name, String description) {
+            this.name = name;
+            this.description = description;
+        }
 
         public Builder addString(String name, String desc) {
             return addString(name, desc, false);
@@ -101,5 +101,8 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
             }
             return new ToolDefinition(name, description, root);
         }
+    }
+
+    private record ParamSpec(String name, String type, String description, Set<String> enumValues) {
     }
 }

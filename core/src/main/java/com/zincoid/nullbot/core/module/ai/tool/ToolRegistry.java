@@ -1,5 +1,7 @@
 package com.zincoid.nullbot.core.module.ai.tool;
 
+import com.zincoid.nullbot.api.ai.tool.Tool;
+import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.api.exception.BotException;
 import org.springframework.stereotype.Component;
 

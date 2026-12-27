@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.ai.tool;
+package com.zincoid.nullbot.api.ai.tool;
 
 /**
  * 模型发起的一次工具调用。

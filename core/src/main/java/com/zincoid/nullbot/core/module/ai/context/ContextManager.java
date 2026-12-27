@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.module.ai.context;
 
-import com.zincoid.nullbot.core.module.ai.message.AiMsg;
+import com.zincoid.nullbot.api.ai.message.AiMsg;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

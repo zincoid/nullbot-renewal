@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.ai.model;
+package com.zincoid.nullbot.api.ai.model;
 
 /**
  * 模型用量：输入与输出 token 数。
@@ -9,6 +9,14 @@ package com.zincoid.nullbot.core.module.ai.model;
  */
 public record ModelUsage(Integer inputTokens, Integer outputTokens) {
 
+    /**
+     * 累加各轮用量，未上报的项保留已有计数。
+     * <p>Adds reported token counts, leaving a count null if neither round reported it.</p>
+     *
+     * @param first  the accumulated usage, nullable
+     * @param second the next round's usage, nullable
+     * @return the combined usage, or null if both inputs are null
+     */
     public static ModelUsage plus(ModelUsage first, ModelUsage second) {
         if (first == null) return second;
         if (second == null) return first;
