@@ -1,0 +1,108 @@
+package com.zincoid.nullbot.core.bot.cmd;
+
+import com.zincoid.nullbot.api.cmd.Cmd;
+import com.zincoid.nullbot.api.cmd.CmdMapping;
+import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.Language;
+import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdDispatcher;
+import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
+import com.zincoid.nullbot.core.module.common.UserService;
+import com.zincoid.nullbot.core.module.setting.GroupSettingService;
+import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
+import com.zincoid.nullbot.spi.model.GroupInfo;
+import com.zincoid.nullbot.spi.model.MsgContent;
+import com.zincoid.nullbot.spi.port.BotClient;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
+class CmdDispatcherTests {
+
+    private final BotClient client = mock(BotClient.class);
+
+    @Autowired
+    private CmdDispatcher dispatcher;
+    @Autowired
+    private CmdRegistry registry;
+
+    @Test
+    void groupAliasAndPrivateCommandReplyToTheirOrigin(@Autowired UserService users) {
+        assertThat(registry.get("回响")).isSameAs(registry.get("eChO"));
+        assertThat(registry.get("回响").name()).isEqualTo("Echo");
+        assertThat(registry.get("Echo").getAccess()).isEqualTo(Access.NORMAL);
+        dispatchGroup("echo-room", "#回响 hello world");
+        verify(client).sendGroupMsg("echo-room", MsgContent.of("hello world"));
+
+        users.updatePermissions("sender", Access.NORMAL, true, false);
+        dispatcher.dispatch(client, new PrivateMsgEvent(
+                "bot", "sender", "id", "Sender", MsgContent.of("#eChO ping"), false));
+        verify(client).sendPrivateMsg("sender", MsgContent.of("ping"));
+    }
+
+    @Test
+    void permissionChecksRunBeforeHelp() {
+        assertThat(registry.get("禁言").getAccess()).isEqualTo(Access.MANAGER);
+        dispatchGroup("restricted-room", "#Mute --help");
+        verify(client).sendGroupMsg("restricted-room", MsgContent.of("🚫 权限不足：需要 1，当前 0"));
+    }
+
+    @Test
+    void defaultCommandHelpAndUnsupportedEventsStayLocalized(@Autowired UserService users) {
+        var command = new EmptyCmd();
+        assertThat(command.getHelp(Language.ZH)).isEqualTo("暂无帮助");
+        assertThat(command.getHelp(Language.EN)).isEqualTo("No help available");
+
+        registry.register(List.of(command));
+        try {
+            dispatchGroup("empty-room", "#EmptyTest");
+            verify(client).sendGroupMsg("empty-room", MsgContent.of("⚠️ 警告：指令不支持群消息事件"));
+            users.updatePermissions("sender", Access.NORMAL, true, false);
+            dispatcher.dispatch(client, new PrivateMsgEvent(
+                    "bot", "sender", "id", "Sender", MsgContent.of("#EmptyTest"), false));
+            verify(client).sendPrivateMsg("sender", MsgContent.of("⚠️ 警告：指令不支持私聊消息事件"));
+        } finally {
+            registry.unregister(List.of(command));
+        }
+    }
+
+    @Test
+    void helpAndWarningsUseTheGroupLanguage(@Autowired GroupSettingService settings) {
+        settings.update(GroupSetting.builder().groupId("english-room").language(Language.EN).build());
+        dispatchGroup("english-room", "#Echo --help");
+        dispatchGroup("english-room", "#Echo");
+        dispatchGroup("chinese-room", "#Echo -H");
+        dispatchGroup("chinese-room", "#Echo");
+
+        Cmd echo = registry.get("Echo");
+        assertThat(echo.getHelp(Language.EN)).contains("Usage: Echo <text>");
+        assertThat(echo.getHelp(Language.ZH)).contains("用法：Echo <文本>");
+        verify(client).sendGroupMsg("english-room", MsgContent.of(echo.getHelp(Language.EN)));
+        verify(client).sendGroupMsg("english-room", MsgContent.of("⚠️ Warn: Missing argument"));
+        verify(client).sendGroupMsg("chinese-room", MsgContent.of(echo.getHelp(Language.ZH)));
+        verify(client).sendGroupMsg("chinese-room", MsgContent.of("⚠️ 警告：缺少参数"));
+    }
+
+    private void dispatchGroup(String groupId, String message) {
+        when(client.getGroupInfo(groupId)).thenReturn(new GroupInfo(groupId, "Room"));
+        dispatcher.dispatch(client, new GroupMsgEvent("bot", groupId, "sender", "id", "Sender",
+                MsgContent.of(message), false));
+    }
+
+    @CmdMapping("EmptyTest")
+    private static class EmptyCmd implements Cmd {
+    }
+}

@@ -1,14 +1,14 @@
 package com.zincoid.nullbot.core.bot.cmd.builtin.admin;
 
+import com.zincoid.nullbot.api.cmd.Cmd;
+import com.zincoid.nullbot.api.cmd.CmdArgs;
+import com.zincoid.nullbot.api.cmd.CmdContext;
+import com.zincoid.nullbot.api.cmd.CmdException;
+import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.bot.cmd.Cmd;
-import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
-import com.zincoid.nullbot.core.bot.cmd.CmdContext;
-import com.zincoid.nullbot.core.bot.cmd.CmdException;
-import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.i18n.Text;

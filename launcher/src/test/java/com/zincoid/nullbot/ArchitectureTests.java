@@ -51,9 +51,6 @@ class ArchitectureTests {
 
     // 仅允许随仓插件实际引用的宿主类型。每批公共契约提取时同步缩小范围。
     private static final Set<String> PLUGIN_CORE_TYPES = Set.of(
-            "core.bot.cmd.Cmd", "core.bot.cmd.CmdArgs", "core.bot.cmd.CmdContext",
-            "core.bot.cmd.CmdException", "core.bot.cmd.CmdMapping",
-            "core.bot.input.InputMode", "core.bot.input.InputResult",
             "core.bot.plugin.Plugin", "core.bot.plugin.PluginConfigProperties",
             "core.bot.plugin.PluginContext", "core.bot.plugin.PluginResources",
             "core.module.ai.message.AiMsg", "core.module.ai.model.Model",

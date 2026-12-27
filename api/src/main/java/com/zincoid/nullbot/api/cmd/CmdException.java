@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.bot.cmd;
+package com.zincoid.nullbot.api.cmd;
 
 /**
  * 指令流程控制信号：向用户发送提示或告警后中止指令，不采集调用栈。

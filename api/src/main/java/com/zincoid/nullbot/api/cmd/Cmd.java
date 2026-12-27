@@ -1,9 +1,10 @@
-package com.zincoid.nullbot.core.bot.cmd;
+package com.zincoid.nullbot.api.cmd;
 
+import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.spi.event.*;
-import com.zincoid.nullbot.core.module.i18n.Text;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 
 /**
  * 机器人指令：群聊消息与私聊消息各一个 run 槽位。
@@ -20,7 +21,7 @@ public interface Cmd {
      * @param args  the parsed arguments
      */
     default void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        throw ctx.warn(Text.CMD_UNSUPPORTED_GROUP_MSG);
+        throw ctx.warn(CmdText.CMD_UNSUPPORTED_GROUP_MSG);
     }
 
     /**
@@ -32,7 +33,7 @@ public interface Cmd {
      * @param args  the parsed arguments
      */
     default void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
-        throw ctx.warn(Text.CMD_UNSUPPORTED_PRIVATE_MSG);
+        throw ctx.warn(CmdText.CMD_UNSUPPORTED_PRIVATE_MSG);
     }
 
     /**
@@ -56,7 +57,7 @@ public interface Cmd {
      * @return the localized help text
      */
     default String getHelp(Language language) {
-        return Text.HELP_UNAVAILABLE.of(language);
+        return CmdText.HELP_UNAVAILABLE.of(language);
     }
 
     /**

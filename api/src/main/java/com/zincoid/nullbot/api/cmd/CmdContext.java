@@ -1,10 +1,10 @@
-package com.zincoid.nullbot.core.bot.cmd;
+package com.zincoid.nullbot.api.cmd;
 
 import com.zincoid.nullbot.api.i18n.LocalizedText;
+import com.zincoid.nullbot.api.input.InputMode;
+import com.zincoid.nullbot.api.input.InputOperations;
+import com.zincoid.nullbot.api.input.InputResult;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.bot.input.InputManager;
-import com.zincoid.nullbot.core.bot.input.InputMode;
-import com.zincoid.nullbot.core.bot.input.InputResult;
 import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -17,7 +17,7 @@ import java.util.List;
  * <p>Command execution context for sending messages and waiting for replies in the current chat.</p>
  *
  * @param client      the outbound port
- * @param inputs      the input manager
+ * @param inputs      the input operations provided by the host
  * @param event       the triggering message event
  * @param cmd         the bound command
  * @param params      the raw command parameters
@@ -26,7 +26,7 @@ import java.util.List;
  */
 public record CmdContext(
         BotClient client,
-        InputManager inputs,
+        InputOperations inputs,
         MsgEvent event,
         Cmd cmd,
         List<String> params,
@@ -69,9 +69,11 @@ public record CmdContext(
      * @param content the message content
      */
     public void send(MsgContent content) {
-        if (event instanceof GroupEvent e)
-            client.sendGroupMsg(e.groupId(), content);
-        else client.sendPrivateMsg(event.userId(), content);
+        if (event instanceof GroupEvent group) {
+            client.sendGroupMsg(group.groupId(), content);
+        } else {
+            client.sendPrivateMsg(event.userId(), content);
+        }
     }
 
     // ════ Input ═══════════════════
@@ -86,7 +88,7 @@ public record CmdContext(
      * @return the matched inputs, empty if none arrived
      */
     public List<InputResult> input(InputMode mode, String pattern, long timeout) {
-        return inputs.request(mode, event, pattern, timeout);
+        return input(mode, pattern, timeout, false);
     }
 
     /**

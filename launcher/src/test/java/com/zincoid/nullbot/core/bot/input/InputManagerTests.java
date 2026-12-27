@@ -1,6 +1,8 @@
 package com.zincoid.nullbot.core.bot.input;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.input.InputMode;
+import com.zincoid.nullbot.api.input.InputResult;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -68,10 +70,10 @@ class InputManagerTests {
     void replacementCompletesOnlyThePreviousWait() throws Exception {
         var previous = request(InputMode.GM, true);
         inputs.response(group("one", "a", "1"));
-        var next = workers.submit(() -> inputs.request(InputMode.GM, start, "[0-9]", 5));
+        var next = workers.submit(() -> inputs.request(InputMode.GM, start, "[0-9]", 5, false));
 
         assertThat(previous.get(2, TimeUnit.SECONDS)).containsExactly(new InputResult("a", "1"));
-        assertThatThrownBy(() -> inputs.request(InputMode.GM, start, ".", 0))
+        assertThatThrownBy(() -> inputs.request(InputMode.GM, start, ".", 0, false))
                 .isInstanceOf(BotException.class).hasMessageContaining("conflict");
         inputs.response(group("one", "a", "2"));
         inputs.cancelWait(InputMode.GM, start);
@@ -100,7 +102,7 @@ class InputManagerTests {
 
     @Test
     void timeoutRemovesTheWait() {
-        assertThat(inputs.request(InputMode.PS, start, ".", 0)).isEmpty();
+        assertThat(inputs.request(InputMode.PS, start, ".", 0, false)).isEmpty();
         assertThat(inputs.isWaiting(InputMode.PS, start)).isFalse();
         assertThat(inputs.response(group("one", "a", "1"))).isFalse();
     }

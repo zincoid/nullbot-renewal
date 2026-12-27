@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.bot.input;
+package com.zincoid.nullbot.api.input;
 
 /**
  * 一次匹配到的输入：发送者与消息文本。

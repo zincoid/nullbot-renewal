@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot.cmd.handler;
 
-import com.zincoid.nullbot.core.bot.cmd.CmdContext;
+import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;

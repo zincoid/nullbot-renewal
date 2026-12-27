@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.bot.cmd;
+package com.zincoid.nullbot.api.cmd;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

@@ -1,13 +1,13 @@
 package com.zincoid.nullbot.core.bot.cmd.builtin.admin;
 
+import com.zincoid.nullbot.api.cmd.Cmd;
+import com.zincoid.nullbot.api.cmd.CmdArgs;
+import com.zincoid.nullbot.api.cmd.CmdContext;
+import com.zincoid.nullbot.api.cmd.CmdMapping;
+import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.bot.cmd.Cmd;
-import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
-import com.zincoid.nullbot.core.bot.cmd.CmdContext;
-import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.core.module.i18n.Text;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -35,10 +35,10 @@ public class MuteCmd implements Cmd {
             targetId = event.content().atIds().getFirst();
             minutes = args.getInt(0);
         } else {
-            throw ctx.warn(args.isEmpty() ? Text.ARG_MISSING : Text.ARG_MALFORMED);
+            throw ctx.warn(args.isEmpty() ? CmdText.ARG_MISSING : CmdText.ARG_MALFORMED);
         }
         if (minutes < 0 || minutes > MAX_MUTE_MINUTES)
-            throw ctx.warn(Text.ARG_MALFORMED);
+            throw ctx.warn(CmdText.ARG_MALFORMED);
         if (targetId.equals(event.selfId())) return;
         ctx.client().mute(event.groupId(), targetId, minutes * 60);
         log.info("Mute applied: group={}, target={}, minutes={}",

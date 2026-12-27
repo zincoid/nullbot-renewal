@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
-import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
+import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdDispatcher;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRequest;
 import com.zincoid.nullbot.core.module.setting.GroupKeywordService;

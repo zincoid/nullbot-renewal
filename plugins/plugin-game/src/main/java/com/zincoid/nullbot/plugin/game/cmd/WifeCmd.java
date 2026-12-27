@@ -1,13 +1,13 @@
 package com.zincoid.nullbot.plugin.game.cmd;
 
+import com.zincoid.nullbot.api.cmd.Cmd;
+import com.zincoid.nullbot.api.cmd.CmdArgs;
+import com.zincoid.nullbot.api.cmd.CmdContext;
+import com.zincoid.nullbot.api.cmd.CmdMapping;
+import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.bot.cmd.Cmd;
-import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
-import com.zincoid.nullbot.core.bot.cmd.CmdContext;
-import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.module.common.UserService;
-import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.plugin.game.service.GameResources;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -105,7 +105,7 @@ public class WifeCmd implements Cmd {
 
     private void setAnime(CmdContext ctx, GroupMsgEvent event, String keyword) {
         if (keyword.isBlank())
-            throw ctx.warn(Text.ARG_MALFORMED);
+            throw ctx.warn(CmdText.ARG_MALFORMED);
         GameResources.Resource wife = resources.random(keyword);
         if (wife == null)
             throw ctx.info(GameText.WIFE_NO_RESULT);
@@ -137,7 +137,7 @@ public class WifeCmd implements Cmd {
     private static String optValue(CmdContext ctx, CmdArgs args, String name, String alias) {
         String value = args.getOpt(name, alias).trim();
         if (value.isEmpty() || "true".equals(value))
-            throw ctx.warn(Text.ARG_MALFORMED);
+            throw ctx.warn(CmdText.ARG_MALFORMED);
         return value;
     }
 

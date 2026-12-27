@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot.cmd.handler;
 
-import com.zincoid.nullbot.core.bot.cmd.CmdContext;
+import com.zincoid.nullbot.api.cmd.CmdContext;
 
 import java.util.Iterator;
 import java.util.List;

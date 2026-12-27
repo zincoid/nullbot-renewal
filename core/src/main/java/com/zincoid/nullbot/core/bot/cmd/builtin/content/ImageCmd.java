@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.core.bot.cmd.builtin.content;
 
+import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import org.springframework.stereotype.Component;

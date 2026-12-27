@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
+import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.bot.plugin.PluginConfigProperties;

@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.core.bot.cmd.dispatch;
 
+import com.zincoid.nullbot.api.cmd.Cmd;
+import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.bot.cmd.Cmd;
-import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.platform.configuration.CmdProperties;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;

@@ -1,13 +1,13 @@
 package com.zincoid.nullbot.core.bot.cmd.dispatch;
 
+import com.zincoid.nullbot.api.cmd.Cmd;
+import com.zincoid.nullbot.api.cmd.CmdContext;
+import com.zincoid.nullbot.api.cmd.CmdException;
+import com.zincoid.nullbot.api.input.InputOperations;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.account.BotRegistrar;
-import com.zincoid.nullbot.core.bot.cmd.Cmd;
-import com.zincoid.nullbot.core.bot.cmd.CmdContext;
-import com.zincoid.nullbot.core.bot.cmd.CmdException;
 import com.zincoid.nullbot.core.bot.cmd.handler.CmdChain;
 import com.zincoid.nullbot.core.bot.cmd.handler.CmdHandler;
-import com.zincoid.nullbot.core.bot.input.InputManager;
 import com.zincoid.nullbot.core.module.common.GroupService;
 import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
@@ -33,7 +33,7 @@ public class CmdDispatcher {
     private final CmdRegistry registry;
     private final CmdParser parser;
     private final List<CmdHandler> handlers;
-    private final InputManager inputs;
+    private final InputOperations inputs;
     private final LanguageService languageService;
     private final BotRegistrar botRegistrar;
     private final GroupService groupService;

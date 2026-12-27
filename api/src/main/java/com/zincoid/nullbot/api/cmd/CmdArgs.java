@@ -1,9 +1,8 @@
-package com.zincoid.nullbot.core.bot.cmd;
+package com.zincoid.nullbot.api.cmd;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.module.i18n.Text;
-import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,8 +14,6 @@ import java.util.Map;
  * 指令参数解析结果：选项与位置参数。
  * <p>Parsed command arguments: options and positional values.</p>
  */
-@Getter
-@SuppressWarnings("unused")
 public final class CmdArgs {
 
     private final List<String> raw;
@@ -53,12 +50,35 @@ public final class CmdArgs {
      * @param language the reply language
      */
     public static CmdArgs of(List<String> params, Language language) {
-        if (params.isEmpty())
-            return new CmdArgs(List.of(), Map.of(), List.of(), language);
+        if (params.isEmpty()) return new CmdArgs(List.of(), Map.of(), List.of(), language);
         Map<String, String> opt = new LinkedHashMap<>();
         List<String> pos = new ArrayList<>();
-        for (String p : params) if (!tryParseOpt(p, opt)) pos.add(p);
+        for (String param : params) {
+            if (!tryParseOpt(param, opt)) {
+                pos.add(param);
+            }
+        }
         return new CmdArgs(params, opt, pos, language);
+    }
+
+    public List<String> getRaw() {
+        return raw;
+    }
+
+    public Map<String, String> getOpt() {
+        return opt;
+    }
+
+    public List<String> getPos() {
+        return pos;
+    }
+
+    public Language getLanguage() {
+        return language;
+    }
+
+    public int getCursor() {
+        return cursor;
     }
 
     // ════ Option access ═══════════
@@ -260,17 +280,17 @@ public final class CmdArgs {
     }
 
     private CmdException missingArg() {
-        return CmdException.warn(Text.ARG_MISSING.of(language));
+        return CmdException.warn(CmdText.ARG_MISSING.of(language));
     }
 
     private CmdException formatError() {
-        return CmdException.warn(Text.ARG_MALFORMED.of(language));
+        return CmdException.warn(CmdText.ARG_MALFORMED.of(language));
     }
 
     private CmdException missingOpt(String name, String alias) {
         return CmdException.warn(alias != null
-                ? Text.ARG_MISSING_OPTION.of(language, name, alias)
-                : Text.ARG_MISSING_OPTION_ALIAS.of(language, name));
+                ? CmdText.ARG_MISSING_OPTION_WITH_ALIAS.of(language, name, alias)
+                : CmdText.ARG_MISSING_OPTION.of(language, name));
     }
 
     private static void checkOpt(String name, String alias) {

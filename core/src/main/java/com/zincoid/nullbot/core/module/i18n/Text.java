@@ -29,20 +29,12 @@ public enum Text implements LocalizedText {
     QUOTE_ALREADY_SAVED("语录已保存", "Quote already saved"),
     AI_GUARD_REFUSED("⚠️ 对话被拒绝", "⚠️ Conversation refused"),
 
-    // ════ Arguments ═══════════════
-
-    ARG_MISSING("缺少参数", "Missing argument"),
-    ARG_MALFORMED("参数格式错误", "Malformed argument"),
-    ARG_MISSING_OPTION("缺少选项：--%s / -%s", "Missing option: --%s / -%s"),
-    ARG_MISSING_OPTION_ALIAS("缺少选项：--%s", "Missing option: --%s"),
-
     // ════ Handlers ════════════════
 
     ACCESS_DENIED("🚫 权限不足：需要 %s，当前 %s", "🚫 Access denied: required %s, yours %s"),
     GROUP_ACCESS_DENIED("🚫 群权限不足：需要 %s，当前 %s", "🚫 Group access denied: required %s, current %s"),
     TOO_MANY_REQUESTS("⚠️ 请求过于频繁", "⚠️ Too many requests"),
     HELP_PRIVATE_UNAVAILABLE("⚠️ 私聊中无法查看帮助", "⚠️ Help is unavailable in private chat"),
-    HELP_UNAVAILABLE("暂无帮助", "No help available"),
     HELP_PLUGIN_NOT_FOUND("插件不存在：%s", "Plugin not found: %s"),
     HELP_PLUGIN_MISSING("缺少插件名", "Missing plugin name"),
     HELP_PLUGIN_HINT("查看插件指令：Help -p=插件名",
@@ -51,11 +43,6 @@ public enum Text implements LocalizedText {
     HELP_DETAIL("指令名 -H 查看详情", "Cmd -H for details"),
     CMD_WARN("⚠️ 警告：%s", "⚠️ Warn: %s"),
     CMD_ERROR("❌ 错误：%s", "❌ Error: %s"),
-
-    // ════ Unsupported events ══════
-
-    CMD_UNSUPPORTED_GROUP_MSG("指令不支持群消息事件", "Command does not support group message events"),
-    CMD_UNSUPPORTED_PRIVATE_MSG("指令不支持私聊消息事件", "Command does not support private message events"),
 
     // ════ Media ═══════════════════
 
@@ -111,22 +98,6 @@ public enum Text implements LocalizedText {
     PROMPT_UPDATED("提示词已更新", "Prompt updated"),
     PROMPT_RESET("提示词已重置", "Prompt reset"),
     PROMPT_UNKNOWN_OP("未知操作", "Unknown operation"),
-
-    // ════ Paging ══════════════════
-
-    PAGE_HEADER("[%s] 🔍 共 %d 个结果", "[%s] 🔍 %d results"),
-    PAGE_FOOTER("""
-            [第 %d/%d 页，每页 %d 条]
-            操作：Up / Down / End
-            选择：发送序号""", """
-            [Page %d/%d, %d per page]
-            Controls: Up / Down / End
-            Select: send the number"""),
-    PAGE_TOP("💦 已经到顶了", "💦 Already at the top"),
-    PAGE_BOTTOM("💦 已经到底了", "💦 Already at the bottom"),
-    PAGE_END("⛔️ 查询结束", "⛔️ Query ended"),
-    PAGE_TIMEOUT("⏳ 操作超时，查询结束", "⏳ Timed out; query ended"),
-    PAGE_INVALID("❌ 无效序号：%s", "❌ Invalid index: %s"),
 
     // ════ Durations ═══════════════
 

@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot.cmd.handler;
 
-import com.zincoid.nullbot.core.bot.cmd.CmdContext;
+import com.zincoid.nullbot.api.cmd.CmdContext;
 
 /**
  * 指令处理器链的一个环节。

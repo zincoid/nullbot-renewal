@@ -1,6 +1,9 @@
 package com.zincoid.nullbot.core.bot.input;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.input.InputMode;
+import com.zincoid.nullbot.api.input.InputOperations;
+import com.zincoid.nullbot.api.input.InputResult;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import lombok.extern.slf4j.Slf4j;
@@ -23,37 +26,13 @@ import java.util.regex.Pattern;
  */
 @Slf4j
 @Component
-public class InputManager {
+public class InputManager implements InputOperations {
 
     private final Map<WaitKey, InputEntry> entries = new ConcurrentHashMap<>();
 
     // ════ Request ═════════════════
 
-    /**
-     * 按指定模式等待原会话中的回复。
-     * <p>Waits for replies in the original chat using the specified mode.</p>
-     *
-     * @param mode    the wait mode
-     * @param event   the initiating message
-     * @param pattern the regular expression the message must match
-     * @param timeout the timeout in seconds
-     * @return the matched inputs, empty when none arrived
-     */
-    public List<InputResult> request(InputMode mode, MsgEvent event, String pattern, long timeout) {
-        return request(mode, event, pattern, timeout, false);
-    }
-
-    /**
-     * 按指定模式等待原会话中的回复，可允许后续等待覆盖本次等待。
-     * <p>Waits for replies in the original chat and optionally allows a later wait to replace this one.</p>
-     *
-     * @param mode      the wait mode
-     * @param event     the initiating message
-     * @param pattern   the regular expression the message must match
-     * @param timeout   the timeout in seconds
-     * @param coverable whether a later wait may replace this one
-     * @return the matched inputs, empty when none arrived
-     */
+    @Override
     public List<InputResult> request(InputMode mode, MsgEvent event, String pattern, long timeout, boolean coverable) {
         WaitKey key = WaitKey.of(mode, event);
         if (pattern == null) throw BotException.invalid("Missing key: pattern");
@@ -96,25 +75,12 @@ public class InputManager {
 
     // ════ Management ══════════════
 
-    /**
-     * 检查原会话中指定模式的等待是否仍在进行。
-     * <p>Checks for a pending wait in the specified mode and chat.</p>
-     *
-     * @param mode  the wait mode
-     * @param event the message identifying the chat and sender
-     * @return true when a wait is pending
-     */
+    @Override
     public boolean isWaiting(InputMode mode, MsgEvent event) {
         return entries.containsKey(WaitKey.of(mode, event));
     }
 
-    /**
-     * 取消原会话中指定模式的等待，使其返回已收到的输入。
-     * <p>Cancels the matching wait and returns collected inputs to the waiting caller.</p>
-     *
-     * @param mode  the wait mode
-     * @param event the message identifying the chat and sender
-     */
+    @Override
     public void cancelWait(InputMode mode, MsgEvent event) {
         finish(WaitKey.of(mode, event), null);
     }

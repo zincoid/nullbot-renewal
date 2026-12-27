@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.bot.input;
+package com.zincoid.nullbot.api.input;
 
 /**
  * 输入等待模式：PS 等待当前会话中的指定用户，GS 和 GM 接受群内任意成员的输入。

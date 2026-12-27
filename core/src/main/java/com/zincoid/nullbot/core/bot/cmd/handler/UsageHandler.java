@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot.cmd.handler;
 
-import com.zincoid.nullbot.core.bot.cmd.CmdContext;
+import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.spi.event.GroupEvent;

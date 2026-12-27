@@ -1,10 +1,11 @@
 package com.zincoid.nullbot.plugin.say.cmd;
 
+import com.zincoid.nullbot.api.cmd.Cmd;
+import com.zincoid.nullbot.api.cmd.CmdArgs;
+import com.zincoid.nullbot.api.cmd.CmdContext;
+import com.zincoid.nullbot.api.cmd.CmdMapping;
+import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.bot.cmd.Cmd;
-import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
-import com.zincoid.nullbot.core.bot.cmd.CmdContext;
-import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.render.PluginRenderer;
@@ -61,11 +62,11 @@ public class SayCmd implements Cmd {
     private static long quoteId(CmdContext ctx, CmdArgs args) {
         String value = args.getOpt("id", "i", "");
         if ("true".equals(value)) value = args.next("");
-        if (value.isBlank()) throw ctx.warn(Text.ARG_MISSING);
+        if (value.isBlank()) throw ctx.warn(CmdText.ARG_MISSING);
         try {
             return Long.parseLong(value);
         } catch (NumberFormatException ignored) {
-            throw ctx.warn(Text.ARG_MALFORMED);
+            throw ctx.warn(CmdText.ARG_MALFORMED);
         }
     }
 

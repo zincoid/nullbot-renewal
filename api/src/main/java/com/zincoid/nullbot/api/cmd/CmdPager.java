@@ -1,9 +1,9 @@
-package com.zincoid.nullbot.core.bot.cmd;
+package com.zincoid.nullbot.api.cmd;
 
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.bot.input.InputMode;
-import com.zincoid.nullbot.core.bot.input.InputResult;
-import com.zincoid.nullbot.core.module.i18n.Text;
+import com.zincoid.nullbot.api.i18n.CmdText;
+import com.zincoid.nullbot.api.input.InputMode;
+import com.zincoid.nullbot.api.input.InputResult;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -76,12 +76,12 @@ public final class CmdPager<T> {
         while (true) {
             List<InputResult> inputs = ctx.input(InputMode.PS, INPUT_PATTERN, timeout, coverable);
             if (inputs.isEmpty()) {
-                ctx.send(Text.PAGE_TIMEOUT);
+                ctx.send(CmdText.PAGE_TIMEOUT);
                 return;
             }
             String input = inputs.getFirst().message().trim();
             if (input.equalsIgnoreCase("end")) {
-                ctx.send(Text.PAGE_END);
+                ctx.send(CmdText.PAGE_END);
                 return;
             }
             if (input.equalsIgnoreCase("up")) {
@@ -89,7 +89,7 @@ public final class CmdPager<T> {
                     current--;
                     sendPage(ctx);
                 } else {
-                    ctx.send(Text.PAGE_TOP);
+                    ctx.send(CmdText.PAGE_TOP);
                 }
                 continue;
             }
@@ -98,7 +98,7 @@ public final class CmdPager<T> {
                     current++;
                     sendPage(ctx);
                 } else {
-                    ctx.send(Text.PAGE_BOTTOM);
+                    ctx.send(CmdText.PAGE_BOTTOM);
                 }
                 continue;
             }
@@ -106,16 +106,16 @@ public final class CmdPager<T> {
             try {
                 index = Integer.parseInt(input);
             } catch (NumberFormatException e) {
-                ctx.send(Text.PAGE_INVALID, input);
+                ctx.send(CmdText.PAGE_INVALID, input);
                 continue;
             }
             if (index > total) {
-                ctx.send(Text.PAGE_INVALID, input);
+                ctx.send(CmdText.PAGE_INVALID, input);
                 continue;
             }
             if (action != null) action.accept(values.get(index - 1));
             if (!continuous) {
-                ctx.send(Text.PAGE_END);
+                ctx.send(CmdText.PAGE_END);
                 return;
             }
         }
@@ -131,9 +131,9 @@ public final class CmdPager<T> {
             if (i > from) body.append('\n');
             body.append(i + 1).append(". ").append(renderer.apply(values.get(i)));
         }
-        ctx.send(ctx.text(Text.PAGE_HEADER, title, total)
+        ctx.send(ctx.text(CmdText.PAGE_HEADER, title, total)
                 + "\n" + body
-                + "\n\n" + ctx.text(Text.PAGE_FOOTER, current, pages, size));
+                + "\n\n" + ctx.text(CmdText.PAGE_FOOTER, current, pages, size));
     }
 
     /**
