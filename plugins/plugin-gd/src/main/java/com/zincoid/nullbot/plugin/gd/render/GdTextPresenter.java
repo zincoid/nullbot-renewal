@@ -1,14 +1,11 @@
 package com.zincoid.nullbot.plugin.gd.render;
 
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.plugin.gd.model.GddlB20View;
+import com.zincoid.nullbot.plugin.gd.model.B20View;
 import com.zincoid.nullbot.plugin.gd.model.LevelView;
-import com.zincoid.nullbot.plugin.gd.model.LocalB20View;
 import com.zincoid.nullbot.plugin.gd.model.SearchView;
 import com.zincoid.nullbot.plugin.gd.service.GdScore;
 import com.zincoid.nullbot.spi.model.MsgContent;
-
-import java.util.Locale;
 
 /**
  * GD 文本呈现器：当前以文字（关卡详情附带缩略图）输出视图。
@@ -42,51 +39,17 @@ public final class GdTextPresenter implements GdPresenter {
     }
 
     @Override
-    public MsgContent gddlB20(Language language, GddlB20View view) {
+    public MsgContent b20(Language language, B20View view) {
         StringBuilder body = new StringBuilder();
-        body.append(view.userName())
-                .append(" #").append(view.userId()).append('\n');
+        String label = GdFormat.b20Label(view, language);
+        if (view.local()) body.append(label).append(": ");
+        body.append(view.userName()).append(" #").append(view.userId()).append('\n');
         body.append(GdText.COMPLETED.of(language)).append(" ")
                 .append(view.beatenTotal()).append(" · ")
                 .append(GdText.IN_PROGRESS.of(language)).append(" ")
                 .append(view.beatingTotal()).append('\n');
-        body.append(GdText.GDDL_B20.of(language)).append(": ")
-                .append(format(view.score())).append('\n');
-        body.append(GdText.HIGHEST_TIER.of(language)).append(": ")
-                .append(view.highestTier()).append(" · ")
-                .append(GdText.SAMPLE.of(language)).append(": ")
-                .append(view.sample());
-        if (view.sample() < GdScore.B20_SIZE)
-            body.append(" (").append(GdText.FEWER_THAN_20.of(language)).append(")");
-        body.append('\n');
-        int limit = Math.min(view.limit(), view.top().size());
-        if (limit > 0) {
-            body.append(GdText.TOP_N.of(language, limit)).append(":\n");
-            for (int i = 0; i < limit; i++) {
-                GddlB20View.Play play = view.top().get(i);
-                body.append(i + 1).append(". ").append(play.name())
-                        .append(" (").append(play.levelId()).append(") — ")
-                        .append(GdText.TIER.of(language)).append(" ")
-                        .append(GdText.TIER_VALUE.of(language, play.tier(), play.rating()))
-                        .append(" · ").append(play.progress())
-                        .append("% · rt ").append(format(play.rt())).append('\n');
-            }
-        }
-        body.append(GdText.GDDL_B20_NOTE.of(language));
-        return MsgContent.of(body.toString());
-    }
-
-    @Override
-    public MsgContent localB20(Language language, LocalB20View view) {
-        StringBuilder body = new StringBuilder();
-        body.append(GdText.LOCAL_B20.of(language)).append(": ")
-                .append(view.userName()).append(" #").append(view.userId()).append('\n');
-        body.append(GdText.COMPLETED.of(language)).append(" ")
-                .append(view.beatenTotal()).append(" · ")
-                .append(GdText.IN_PROGRESS.of(language)).append(" ")
-                .append(view.beatingTotal()).append('\n');
-        body.append(GdText.LOCAL_B20.of(language)).append(": ")
-                .append(format(view.score())).append('\n');
+        body.append(label).append(": ")
+                .append(GdFormat.score(view.score())).append('\n');
         body.append(GdText.HIGHEST_TIER.of(language)).append(": ")
                 .append(view.highestTier()).append(" · ")
                 .append(GdText.SAMPLE.of(language)).append(": ")
@@ -96,20 +59,20 @@ public final class GdTextPresenter implements GdPresenter {
         if (view.unratedTotal() > 0)
             body.append(" · ").append(GdText.UNRATED_SKIPPED.of(language, view.unratedTotal()));
         body.append('\n');
-        int limit = Math.min(view.limit(), view.top().size());
+        int limit = view.top().size();
         if (limit > 0) {
             body.append(GdText.TOP_N.of(language, limit)).append(":\n");
             for (int i = 0; i < limit; i++) {
-                LocalB20View.Play play = view.top().get(i);
+                B20View.Play play = view.top().get(i);
                 body.append(i + 1).append(". ").append(play.name())
                         .append(" (").append(play.levelId()).append(") — ")
                         .append(GdText.TIER.of(language)).append(" ")
                         .append(GdText.TIER_VALUE.of(language, play.tier(), play.rating()))
                         .append(" · ").append(play.progress())
-                        .append("% · rt ").append(format(play.rt())).append('\n');
+                        .append("% · rt ").append(GdFormat.score(play.rt())).append('\n');
             }
         }
-        body.append(GdText.LOCAL_B20_NOTE.of(language));
+        body.append(GdFormat.b20Note(view, language));
         return MsgContent.of(body.toString());
     }
 
@@ -124,22 +87,22 @@ public final class GdTextPresenter implements GdPresenter {
                 .append(view.difficulty()).append(" · ⭐")
                 .append(view.stars()).append('\n');
         body.append(GdText.DOWNLOADS.of(language)).append(": ")
-                .append(number(view.downloads())).append(" · ")
+                .append(GdFormat.number(view.downloads())).append(" · ")
                 .append(GdText.LIKES.of(language)).append(": ")
-                .append(number(view.likes())).append('\n');
+                .append(GdFormat.number(view.likes())).append('\n');
         body.append(GdText.LENGTH.of(language)).append(": ")
                 .append(view.length()).append(" · ")
                 .append(GdText.OBJECTS.of(language)).append(": ")
-                .append(objectCount(view.objects())).append('\n');
+                .append(GdFormat.objectCount(view.objects())).append('\n');
         if (view.tier() != null) {
             body.append("GDDL: ").append(GdText.TIER.of(language)).append(" ")
                     .append(view.tier())
                     .append(" · ").append(GdText.RATING.of(language)).append(" ")
-                    .append(decimal(view.rating()))
+                    .append(GdFormat.decimal(view.rating()))
                     .append(" · ").append(GdText.ENJOYMENT.of(language)).append(" ")
-                    .append(decimal(view.enjoyment()));
+                    .append(GdFormat.decimal(view.enjoyment()));
             if (view.ratingCount() != null)
-                body.append(" · ").append(number(view.ratingCount())).append(" ")
+                body.append(" · ").append(GdFormat.number(view.ratingCount())).append(" ")
                         .append(GdText.RATINGS.of(language));
             if (view.aredlPosition() != null)
                 body.append(" · AREDL #").append(view.aredlPosition());
@@ -154,34 +117,9 @@ public final class GdTextPresenter implements GdPresenter {
             if (view.songId() != null) body.append(" · ID ").append(view.songId());
             body.append('\n');
         }
-        String description = clean(view.description());
+        String description = GdFormat.description(view.description(), 200);
         if (!description.isEmpty())
             body.append(GdText.DESCRIPTION.of(language)).append(": ").append(description);
         return body.toString().stripTrailing();
-    }
-
-    // ════ Helpers ═════════════════
-
-    private static String number(int value) {
-        return String.format(Locale.ROOT, "%,d", value);
-    }
-
-    private static String objectCount(int value) {
-        return number(value) + (value == LevelView.OBJECT_COUNT_CAP ? "+" : "");
-    }
-
-    private static String decimal(Double value) {
-        return value == null || value.isNaN() ? "-" : format(value);
-    }
-
-    private static String format(double value) {
-        return String.format(Locale.ROOT, "%.2f", value);
-    }
-
-    private static String clean(String value) {
-        if (value == null) return "";
-        String text = value.replaceAll("\\s+", " ").strip();
-        if (text.codePointCount(0, text.length()) <= 200) return text;
-        return text.substring(0, text.offsetByCodePoints(0, 200)) + "…";
     }
 }

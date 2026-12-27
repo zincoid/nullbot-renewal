@@ -36,19 +36,9 @@ public record QueryConfig(
         return new QueryConfig(
                 properties.get("aa.api-key", ""),
                 properties.get("saucenao.api-key", ""),
-                ttl(properties.get("aa.cache-ttl", ""), DEFAULT_CACHE_TTL),
-                ttl(properties.get("prts.cache-ttl", ""), DEFAULT_CACHE_TTL),
+                properties.getDurationSeconds("aa.cache-ttl", DEFAULT_CACHE_TTL, 30, Long.MAX_VALUE),
+                properties.getDurationSeconds("prts.cache-ttl", DEFAULT_CACHE_TTL, 30, Long.MAX_VALUE),
                 userAgent.isBlank() ? "NullBot-Query/1.0" : userAgent
         );
-    }
-
-    private static Duration ttl(String raw, Duration fallback) {
-        if (raw == null || raw.isBlank()) return fallback;
-        try {
-            long seconds = Long.parseLong(raw.trim());
-            return seconds >= 30 ? Duration.ofSeconds(seconds) : fallback;
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
     }
 }

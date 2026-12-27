@@ -1,12 +1,12 @@
 package com.zincoid.nullbot.plugin.query.service;
 
+import com.zincoid.nullbot.api.render.ImageData;
 import com.zincoid.nullbot.spi.model.MsgContent;
 
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Base64;
 
 /**
  * 查询插件图片读取工具：支持 base64、data URI、HTTP 与本地文件。
@@ -30,11 +30,11 @@ final class QueryImages {
             throw new QueryException("Missing image source");
         try {
             if (source.startsWith(MsgContent.BASE64_PREFIX))
-                return decode(source.substring(MsgContent.BASE64_PREFIX.length()));
+                return ImageData.decodeBase64(source.substring(MsgContent.BASE64_PREFIX.length()));
             if (source.startsWith("data:")) {
                 int comma = source.indexOf(',');
                 if (comma < 0) throw new QueryException("Malformed data URI");
-                return decode(source.substring(comma + 1));
+                return ImageData.decodeBase64(source.substring(comma + 1));
             }
             if (source.startsWith("http://") || source.startsWith("https://"))
                 return http.getBytes(source).body();
@@ -43,15 +43,6 @@ final class QueryImages {
             return Files.readAllBytes(Path.of(source));
         } catch (IOException e) {
             throw new QueryException("Image download failed", e);
-        }
-    }
-
-    private static byte[] decode(String value) {
-        String payload = value.replaceAll("\\s+", "");
-        try {
-            return Base64.getDecoder().decode(payload);
-        } catch (IllegalArgumentException e) {
-            return Base64.getUrlDecoder().decode(payload);
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.api.render;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.render.layout.SvgAlign;
 import com.zincoid.nullbot.api.render.layout.SvgCell;
 import com.zincoid.nullbot.api.render.layout.SvgColumn;
@@ -20,8 +21,20 @@ import java.util.List;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class RenderContractTests {
+
+    @Test
+    void inlineImagesSupportBothBase64AlphabetsAndRejectMixedPayloads() {
+        byte[] bytes = {(byte) 0xfb, (byte) 0xff};
+        assertThat(ImageData.decodeBase64(" +/8=\n")).isEqualTo(bytes);
+        assertThat(ImageData.decodeBase64("-\t_8")).isEqualTo(bytes);
+        assertThatThrownBy(() -> ImageData.decodeBase64("+_8="))
+                .isInstanceOfSatisfying(BotException.class,
+                        e -> assertThat(e.kind()).isEqualTo(BotException.Kind.INVALID))
+                .hasCauseInstanceOf(IllegalArgumentException.class);
+    }
 
     @Test
     void imageUrisRejectNonImagesWhileGenericUrisKeepTheirMimeType() {

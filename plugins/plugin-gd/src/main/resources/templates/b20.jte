@@ -1,5 +1,6 @@
 @param String user
 @param String userId
+@param boolean local
 @param String labelB20
 @param String score
 @param String avatar
@@ -24,7 +25,7 @@
     <rect width="960" height="${height}" fill="url(#glow)"/>
 
     <text x="40" y="50" font-family="JetBrains Maple Mono" font-weight="bold" font-size="14"
-          letter-spacing="2.4" fill="#C9CFD8"># GD / ONLINE B20_</text>
+          letter-spacing="2.4" fill="#C9CFD8"># GD / ${local ? "LOCAL" : "ONLINE"} B20_</text>
     @if(!avatar.isBlank())
         <image x="840" y="36" width="80" height="80" preserveAspectRatio="xMidYMid slice"
                clip-path="url(#avatarClip)" href="${avatar}"/>
@@ -54,6 +55,6 @@
 
     <text x="40" y="${height - 36}" font-family="JetBrains Maple Mono" font-size="14"
           fill="#C9CFD8">${note}</text>
-    <text x="904" y="${height - 36}" text-anchor="end" font-family="JetBrains Maple Mono"
-          font-weight="bold" font-size="12" letter-spacing="1.2" fill="#C9CFD8">GDDL / NULLBOT</text>
+    <text x="${local ? 903 : 904}" y="${height - 36}" text-anchor="end" font-family="JetBrains Maple Mono"
+          font-weight="bold" font-size="12" letter-spacing="1.2" fill="#C9CFD8">${local ? "LOCAL" : "GDDL"} / NULLBOT</text>
 </svg>

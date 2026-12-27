@@ -7,7 +7,7 @@ import com.zincoid.nullbot.api.cmd.CmdException;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.plugin.gd.exception.GdException;
-import com.zincoid.nullbot.plugin.gd.model.GddlB20View;
+import com.zincoid.nullbot.plugin.gd.model.B20View;
 import com.zincoid.nullbot.plugin.gd.render.GdPresenter;
 import com.zincoid.nullbot.plugin.gd.render.GdText;
 import com.zincoid.nullbot.plugin.gd.render.GdViewMapper;
@@ -124,8 +124,8 @@ public class GddlCmd implements Cmd {
         if (score.b20().sample() == 0)
             throw ctx.info(GdText.NO_RECORDS);
         byte[] avatar = gddl.avatar(current.id(), current.avatar());
-        GddlB20View view = GdViewMapper.gddlB20(score, all, avatar);
-        ctx.send(presenter.gddlB20(ctx.language(), view));
+        B20View view = GdViewMapper.gddlB20(score, all, avatar);
+        ctx.send(presenter.b20(ctx.language(), view));
         log.info("GD B20 sent: user={}, sample={}, score={}",
                 current.id(), view.sample(), String.format(Locale.ROOT, "%.2f", view.score()));
     }

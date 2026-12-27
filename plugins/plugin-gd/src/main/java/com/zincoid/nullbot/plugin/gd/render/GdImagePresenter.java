@@ -9,9 +9,8 @@ import com.zincoid.nullbot.api.render.layout.SvgColumn;
 import com.zincoid.nullbot.api.render.layout.SvgPositionedLine;
 import com.zincoid.nullbot.api.render.layout.SvgTable;
 import com.zincoid.nullbot.api.render.layout.SvgText;
-import com.zincoid.nullbot.plugin.gd.model.GddlB20View;
+import com.zincoid.nullbot.plugin.gd.model.B20View;
 import com.zincoid.nullbot.plugin.gd.model.LevelView;
-import com.zincoid.nullbot.plugin.gd.model.LocalB20View;
 import com.zincoid.nullbot.plugin.gd.model.SearchView;
 import com.zincoid.nullbot.plugin.gd.service.GdScore;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -86,7 +85,7 @@ public final class GdImagePresenter implements GdPresenter {
             int height = 190 + (rows.size() + 1) * 34 + 60;
             Map<String, Object> model = Map.ofEntries(
                     Map.entry("title", SvgText.escape(GdText.SEARCH_HEADING.of(
-                            language, truncate(view.query(), 24)))),
+                            language, GdFormat.truncate(view.query(), 24)))),
                     Map.entry("page", SvgText.escape(GdText.SEARCH_PAGE.of(
                             language, view.page()))),
                     Map.entry("cells", cells),
@@ -109,17 +108,17 @@ public final class GdImagePresenter implements GdPresenter {
             List<StatCard> stats = List.of(
                     new StatCard(464, 170,
                             statLabel(ICON_DOWNLOAD, GdText.DOWNLOADS, language),
-                            number(view.downloads()), COLOR_DOWNLOADS),
+                            GdFormat.number(view.downloads()), COLOR_DOWNLOADS),
                     new StatCard(702, 170,
                             statLabel(ICON_LIKES, GdText.LIKES, language),
-                            number(view.likes()), COLOR_LIKES),
+                            GdFormat.number(view.likes()), COLOR_LIKES),
                     new StatCard(464, 254,
                             statLabel(ICON_LENGTH, GdText.LENGTH, language),
                             SvgText.escape(SvgText.fit(view.length(), 180, 20)),
                             COLOR_LENGTH),
                     new StatCard(702, 254,
                             statLabel(ICON_OBJECTS, GdText.OBJECTS, language),
-                            objectCount(view.objects()), COLOR_OBJECTS)
+                            GdFormat.objectCount(view.objects()), COLOR_OBJECTS)
             );
             List<SvgPositionedLine> descriptionLines = description(view);
             Map<String, Object> model = Map.ofEntries(
@@ -144,76 +143,19 @@ public final class GdImagePresenter implements GdPresenter {
     }
 
     @Override
-    public MsgContent gddlB20(Language language, GddlB20View view) {
+    public MsgContent b20(Language language, B20View view) {
         try {
             List<List<String>> rows = new ArrayList<>();
             List<List<String>> cellColors = new ArrayList<>();
-            int limit = Math.min(view.limit(), view.top().size());
-            for (int i = 0; i < limit; i++) {
-                GddlB20View.Play play = view.top().get(i);
+            for (int i = 0; i < view.top().size(); i++) {
+                B20View.Play play = view.top().get(i);
                 rows.add(List.of(
                         String.format(Locale.ROOT, "%02d.", i + 1),
                         play.name(),
                         String.valueOf(play.levelId()),
                         GdText.TIER_VALUE.of(language, play.tier(), play.rating()),
                         play.progress() + "%",
-                        format(play.rt())));
-                cellColors.add(b20RowColors(play.tier()));
-            }
-            List<SvgColumn> columns = List.of(
-                    new SvgColumn("#", 40, SvgAlign.START),
-                    new SvgColumn(GdText.HEAD_LEVEL.of(language), 350, SvgAlign.START),
-                    new SvgColumn("ID", 130, SvgAlign.MIDDLE),
-                    new SvgColumn(GdText.TIER.of(language), 120, SvgAlign.MIDDLE),
-                    new SvgColumn(GdText.PROGRESS.of(language), 120, SvgAlign.MIDDLE),
-                    new SvgColumn("rt", 120, SvgAlign.END));
-            List<SvgCell> cells = SvgTable.build(
-                    40, 310, 346, 32, columns, rows, 14, 16, "#C9CFD8", "#E6E9EE",
-                    cellColors);
-            String stats1 = GdText.COMPLETED.of(language) + " " + view.beatenTotal()
-                    + " · " + GdText.IN_PROGRESS.of(language) + " " + view.beatingTotal();
-            String stats2 = GdText.HIGHEST_TIER.of(language) + " " + view.highestTier()
-                    + " · " + GdText.SAMPLE.of(language) + " " + view.sample();
-            if (view.sample() < GdScore.B20_SIZE)
-                stats2 += " (" + GdText.FEWER_THAN_20.of(language) + ")";
-            int height = 360 + (rows.size() + 1) * 32 + 50;
-            String userId = "#" + view.userId();
-            String userName = SvgText.fit(view.userName(),
-                    760 - SvgText.width(" " + userId, 20), 32);
-            Map<String, Object> model = Map.ofEntries(
-                    Map.entry("user", SvgText.escape(userName)),
-                    Map.entry("userId", SvgText.escape(userId)),
-                    Map.entry("labelB20", SvgText.escape(GdText.GDDL_B20.of(language))),
-                    Map.entry("score", format(view.score())),
-                    Map.entry("stats1", SvgText.escape(stats1)),
-                    Map.entry("stats2", SvgText.escape(stats2)),
-                    Map.entry("cells", cells),
-                    Map.entry("avatar", ImageData.square(view.avatar(), 160)),
-                    Map.entry("note", SvgText.escape(GdText.GDDL_B20_NOTE.of(language))),
-                    Map.entry("height", height)
-            );
-            return image(renderer.template("gddl-b20.jte", model));
-        } catch (RuntimeException e) {
-            log.warn("GD B20 card render failed; falling back to text", e);
-            return fallback.gddlB20(language, view);
-        }
-    }
-
-    @Override
-    public MsgContent localB20(Language language, LocalB20View view) {
-        try {
-            List<List<String>> rows = new ArrayList<>();
-            List<List<String>> cellColors = new ArrayList<>();
-            int limit = Math.min(view.limit(), view.top().size());
-            for (int i = 0; i < limit; i++) {
-                LocalB20View.Play play = view.top().get(i);
-                rows.add(List.of(
-                        String.format(Locale.ROOT, "%02d.", i + 1),
-                        play.name(),
-                        String.valueOf(play.levelId()),
-                        GdText.TIER_VALUE.of(language, play.tier(), play.rating()),
-                        play.progress() + "%",
-                        format(play.rt())));
+                        GdFormat.score(play.rt())));
                 cellColors.add(b20RowColors(play.tier()));
             }
             List<SvgColumn> columns = List.of(
@@ -241,19 +183,20 @@ public final class GdImagePresenter implements GdPresenter {
             Map<String, Object> model = Map.ofEntries(
                     Map.entry("user", SvgText.escape(userName)),
                     Map.entry("userId", SvgText.escape(userId)),
-                    Map.entry("labelB20", SvgText.escape(GdText.LOCAL_B20.of(language))),
-                    Map.entry("score", format(view.score())),
+                    Map.entry("local", view.local()),
+                    Map.entry("labelB20", SvgText.escape(GdFormat.b20Label(view, language))),
+                    Map.entry("score", GdFormat.score(view.score())),
                     Map.entry("stats1", SvgText.escape(stats1)),
                     Map.entry("stats2", SvgText.escape(stats2)),
                     Map.entry("cells", cells),
                     Map.entry("avatar", ImageData.square(view.avatar(), 160)),
-                    Map.entry("note", SvgText.escape(GdText.LOCAL_B20_NOTE.of(language))),
+                    Map.entry("note", SvgText.escape(GdFormat.b20Note(view, language))),
                     Map.entry("height", height)
             );
-            return image(renderer.template("local-b20.jte", model));
+            return image(renderer.template("b20.jte", model));
         } catch (RuntimeException e) {
-            log.warn("GD local B20 card render failed; falling back to text", e);
-            return fallback.localB20(language, view);
+            log.warn("GD {}B20 card render failed; falling back to text", view.local() ? "local " : "", e);
+            return fallback.b20(language, view);
         }
     }
 
@@ -272,7 +215,7 @@ public final class GdImagePresenter implements GdPresenter {
     }
 
     private static List<SvgPositionedLine> description(LevelView view) {
-        List<String> wrapped = wrap(clean(view.description(), 400), 456, 15, 4);
+        List<String> wrapped = wrap(GdFormat.description(view.description(), 400), 456, 15, 4);
         List<SvgPositionedLine> lines = new ArrayList<>(wrapped.size());
         for (int i = 0; i < wrapped.size(); i++) {
             lines.add(new SvgPositionedLine(
@@ -293,18 +236,18 @@ public final class GdImagePresenter implements GdPresenter {
         }
         StringBuilder extra = new StringBuilder();
         if (view.ratingCount() != null)
-            extra.append(number(view.ratingCount())).append(' ')
+            extra.append(GdFormat.number(view.ratingCount())).append(' ')
                     .append(GdText.RATINGS.of(language));
         if (view.aredlPosition() != null) {
             if (!extra.isEmpty()) extra.append(" · ");
             extra.append("AREDL #").append(view.aredlPosition());
         }
-        String enjoyment = decimal(view.enjoyment());
+        String enjoyment = GdFormat.decimal(view.enjoyment());
         if (!"-".equals(enjoyment)) enjoyment += "/10";
         List<GddlPart> mainParts = new ArrayList<>();
         double x = 190;
         x = addGddlPart(mainParts, GdText.RATING.of(language), x, true, false, "#8F98A3");
-        x = addGddlPart(mainParts, decimal(view.rating()), x + 4, false, true, "#F2F3F5");
+        x = addGddlPart(mainParts, GdFormat.decimal(view.rating()), x + 4, false, true, "#F2F3F5");
         x = addGddlPart(mainParts, "·", x + 10, false, false, "#8F98A3");
         x = addGddlPart(mainParts, GdText.ENJOYMENT.of(language), x + 10, true, false, "#8F98A3");
         addGddlPart(mainParts, enjoyment, x + 4, false, true, "#F2F3F5");
@@ -418,32 +361,5 @@ public final class GdImagePresenter implements GdPresenter {
      * @param color  the text color
      */
     public record GddlPart(String text, double x, boolean bold, boolean italic, String color) {
-    }
-
-    private static String number(int value) {
-        return String.format(Locale.ROOT, "%,d", value);
-    }
-
-    private static String objectCount(int value) {
-        return number(value) + (value == LevelView.OBJECT_COUNT_CAP ? "+" : "");
-    }
-
-    private static String decimal(Double value) {
-        return value == null || value.isNaN() ? "-" : format(value);
-    }
-
-    private static String format(double value) {
-        return String.format(Locale.ROOT, "%.2f", value);
-    }
-
-    private static String clean(String value, int max) {
-        if (value == null) return "";
-        return truncate(value.replaceAll("\\s+", " ").strip(), max);
-    }
-
-    private static String truncate(String value, int max) {
-        if (value == null) return "";
-        if (value.codePointCount(0, value.length()) <= max) return value;
-        return value.substring(0, value.offsetByCodePoints(0, max)) + "…";
     }
 }

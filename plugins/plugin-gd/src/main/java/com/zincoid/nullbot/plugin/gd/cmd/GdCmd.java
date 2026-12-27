@@ -11,7 +11,7 @@ import com.zincoid.nullbot.api.input.InputResult;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.plugin.gd.exception.GdException;
 import com.zincoid.nullbot.plugin.gd.model.LevelView;
-import com.zincoid.nullbot.plugin.gd.model.LocalB20View;
+import com.zincoid.nullbot.plugin.gd.model.B20View;
 import com.zincoid.nullbot.plugin.gd.model.SearchView;
 import com.zincoid.nullbot.plugin.gd.render.GdPresenter;
 import com.zincoid.nullbot.plugin.gd.render.GdText;
@@ -193,8 +193,8 @@ public class GdCmd implements Cmd {
         }
         if (userName == null || userName.isBlank()) userName = userId;
 
-        LocalB20View view = GdViewMapper.localB20(result, all, avatar, userName);
-        ctx.send(presenter.localB20(ctx.language(), view));
+        B20View view = GdViewMapper.localB20(result, all, avatar, userName);
+        ctx.send(presenter.b20(ctx.language(), view));
         log.info("GD local B20 sent: user={}, sample={}, score={}",
                 userId, view.sample(), String.format(Locale.ROOT, "%.2f", view.score()));
     }

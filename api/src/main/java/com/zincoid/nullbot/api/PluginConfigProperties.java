@@ -5,6 +5,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Properties;
 
 /**
@@ -72,6 +73,27 @@ public final class PluginConfigProperties {
         if (value == null || value.isBlank()) return defaultValue;
         try {
             return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
+    }
+
+    /**
+     * 读取按秒配置的时长。缺失、格式错误或超出闭区间时返回默认值。
+     * <p>Reads a duration in seconds, using the default for missing, invalid or out-of-range values.</p>
+     *
+     * @param key          the configuration key
+     * @param defaultValue the fallback duration
+     * @param min          the minimum number of seconds, inclusive
+     * @param max          the maximum number of seconds, inclusive
+     * @return the configured duration or the fallback
+     */
+    public Duration getDurationSeconds(String key, Duration defaultValue, long min, long max) {
+        String value = properties.getProperty(key);
+        if (value == null || value.isBlank()) return defaultValue;
+        try {
+            long seconds = Long.parseLong(value.trim());
+            return seconds >= min && seconds <= max ? Duration.ofSeconds(seconds) : defaultValue;
         } catch (NumberFormatException e) {
             return defaultValue;
         }

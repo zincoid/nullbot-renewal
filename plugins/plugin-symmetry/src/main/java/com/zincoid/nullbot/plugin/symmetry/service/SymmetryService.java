@@ -2,6 +2,7 @@ package com.zincoid.nullbot.plugin.symmetry.service;
 
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.http.HttpService;
+import com.zincoid.nullbot.api.render.ImageData;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
 
@@ -15,7 +16,6 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.Base64;
 import javax.imageio.ImageIO;
 
 /**
@@ -61,27 +61,32 @@ public final class SymmetryService {
     private byte[] fetch(String source) {
         try {
             if (source.startsWith(MsgContent.BASE64_PREFIX))
-                return decodeBase64(source.substring(MsgContent.BASE64_PREFIX.length()));
+                return ImageData.decodeBase64(source.substring(MsgContent.BASE64_PREFIX.length()));
             if (source.startsWith("data:")) {
                 int comma = source.indexOf(',');
                 if (comma < 0) throw new SymmetryException("Malformed data URI");
-                return decodeBase64(source.substring(comma + 1));
+                return ImageData.decodeBase64(source.substring(comma + 1));
             }
-            if (source.startsWith("http://") || source.startsWith("https://")) {
-                HttpService.Response response = http.get(source, OPTIONS);
-                if (response.status() != 200)
-                    throw new SymmetryException("HTTP " + response.status());
-                return response.body();
-            }
+            if (source.startsWith("http://") || source.startsWith("https://")) return download(source);
             if (source.startsWith("file:"))
                 return Files.readAllBytes(Path.of(URI.create(source)));
             return Files.readAllBytes(Path.of(source));
-        } catch (IOException | BotException e) {
+        } catch (IOException e) {
             throw new SymmetryException("Image download failed", e);
         } catch (SymmetryException e) {
             throw e;
         } catch (RuntimeException e) {
             throw new SymmetryException("Malformed image source", e);
+        }
+    }
+
+    private byte[] download(String source) {
+        try {
+            HttpService.Response response = http.get(source, OPTIONS);
+            if (response.status() != 200) throw new SymmetryException("HTTP " + response.status());
+            return response.body();
+        } catch (BotException e) {
+            throw new SymmetryException("Image download failed", e);
         }
     }
 
@@ -92,15 +97,6 @@ public final class SymmetryService {
             return image;
         } catch (IOException e) {
             throw new SymmetryException("Image decoding failed", e);
-        }
-    }
-
-    private static byte[] decodeBase64(String value) {
-        String payload = value.replaceAll("\\s+", "");
-        try {
-            return Base64.getDecoder().decode(payload);
-        } catch (IllegalArgumentException e) {
-            return Base64.getUrlDecoder().decode(payload);
         }
     }
 

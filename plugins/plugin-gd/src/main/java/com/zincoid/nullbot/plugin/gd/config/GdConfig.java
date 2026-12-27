@@ -59,19 +59,18 @@ public record GdConfig(
         String gddlBase = properties.get("gddl.api-base", DEFAULT_GDDL_BASE);
         String gddlAvatarBase = properties.get("gddl.avatar-base", DEFAULT_GDDL_AVATAR_BASE);
         String thumbnailBase = properties.get("thumbnail.base", DEFAULT_THUMBNAIL_BASE);
-        Duration connectTimeout = seconds(properties.get("http.connect-timeout", ""),
+        Duration connectTimeout = properties.getDurationSeconds("http.connect-timeout",
                 DEFAULT_CONNECT_TIMEOUT, 1, 120);
-        Duration requestTimeout = seconds(properties.get("http.request-timeout", ""),
+        Duration requestTimeout = properties.getDurationSeconds("http.request-timeout",
                 DEFAULT_REQUEST_TIMEOUT, 1, 300);
-        int retries = retries(properties.get("http.retries", ""), DEFAULT_RETRIES);
+        int retries = properties.getInt("http.retries", DEFAULT_RETRIES);
         String proxy = properties.get("http.proxy", "").trim();
-        Duration cacheTtl = ttl(properties.get("cache-ttl", ""), DEFAULT_CACHE_TTL);
-        Duration tierCacheTtl = seconds(properties.get("gddl.tier-cache-ttl", ""),
+        Duration cacheTtl = properties.getDurationSeconds("cache-ttl", DEFAULT_CACHE_TTL, 30, Long.MAX_VALUE);
+        Duration tierCacheTtl = properties.getDurationSeconds("gddl.tier-cache-ttl",
                 DEFAULT_TIER_CACHE_TTL, 60, Duration.ofDays(30).toSeconds());
-        Duration unratedCacheTtl = seconds(properties.get("gddl.unrated-cache-ttl", ""),
+        Duration unratedCacheTtl = properties.getDurationSeconds("gddl.unrated-cache-ttl",
                 DEFAULT_UNRATED_CACHE_TTL, 60, Duration.ofDays(7).toSeconds());
-        double tierExponent = exponent(properties.get("score.tier-exponent", ""),
-                DEFAULT_TIER_EXPONENT);
+        double tierExponent = properties.getDouble("score.tier-exponent", DEFAULT_TIER_EXPONENT);
         return new GdConfig(
                 userAgent.isBlank() ? "NullBot-GD/1.0" : userAgent,
                 trimSlash(gddlBase, DEFAULT_GDDL_BASE),
@@ -79,56 +78,16 @@ public record GdConfig(
                 ensureSlash(thumbnailBase, DEFAULT_THUMBNAIL_BASE),
                 connectTimeout,
                 requestTimeout,
-                retries,
+                retries >= 0 && retries <= 5 ? retries : DEFAULT_RETRIES,
                 proxy,
                 cacheTtl,
                 tierCacheTtl,
                 unratedCacheTtl,
-                tierExponent
+                tierExponent >= 1.0 && tierExponent <= 3.0 ? tierExponent : DEFAULT_TIER_EXPONENT
         );
     }
 
     // ════ Helpers ═════════════════
-
-    private static Duration ttl(String raw, Duration fallback) {
-        if (raw == null || raw.isBlank()) return fallback;
-        try {
-            long seconds = Long.parseLong(raw.trim());
-            return seconds >= 30 ? Duration.ofSeconds(seconds) : fallback;
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
-    }
-
-    private static Duration seconds(String raw, Duration fallback, long min, long max) {
-        if (raw == null || raw.isBlank()) return fallback;
-        try {
-            long value = Long.parseLong(raw.trim());
-            return value >= min && value <= max ? Duration.ofSeconds(value) : fallback;
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
-    }
-
-    private static int retries(String raw, int fallback) {
-        if (raw == null || raw.isBlank()) return fallback;
-        try {
-            int value = Integer.parseInt(raw.trim());
-            return value >= 0 && value <= 5 ? value : fallback;
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
-    }
-
-    private static double exponent(String raw, double fallback) {
-        if (raw == null || raw.isBlank()) return fallback;
-        try {
-            double value = Double.parseDouble(raw.trim());
-            return value >= 1.0 && value <= 3.0 ? value : fallback;
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
-    }
 
     private static String trimSlash(String raw, String fallback) {
         String value = raw == null ? "" : raw.trim();

@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.plugin.gd.render;
 
-import com.zincoid.nullbot.plugin.gd.model.GddlB20View;
+import com.zincoid.nullbot.plugin.gd.model.B20View;
 import com.zincoid.nullbot.plugin.gd.model.LevelView;
-import com.zincoid.nullbot.plugin.gd.model.LocalB20View;
 import com.zincoid.nullbot.plugin.gd.model.SearchView;
 import com.zincoid.nullbot.plugin.gd.service.GdProgressService.LocalB20Result;
+import com.zincoid.nullbot.plugin.gd.service.GdScore;
 import com.zincoid.nullbot.plugin.gd.service.GddlService.GddlB20Result;
 import com.zincoid.nullbot.plugin.gd.service.GddlService.GddlLevel;
 import jdash.common.DemonDifficulty;
@@ -95,29 +95,10 @@ public final class GdViewMapper {
      * @param avatar the GDDL avatar image bytes, nullable
      * @return the GDDL B20 view
      */
-    public static GddlB20View gddlB20(GddlB20Result score, boolean all, byte[] avatar) {
-        List<GddlB20View.Play> top = score.b20().top().stream()
-                .map(scored -> new GddlB20View.Play(
-                        scored.play().levelId(),
-                        scored.play().name(),
-                        scored.play().rating(),
-                        scored.play().progress(),
-                        scored.rt()
-                ))
-                .toList();
-        int limit = all ? top.size() : Math.min(5, top.size());
-        return new GddlB20View(
-                score.userId(),
-                score.userName(),
-                score.beatenTotal(),
-                score.beatingTotal(),
-                score.b20().score(),
-                score.highestTier(),
-                score.b20().sample(),
-                top,
-                limit,
-                avatar
-        );
+    public static B20View gddlB20(GddlB20Result score, boolean all, byte[] avatar) {
+        return new B20View(false, String.valueOf(score.userId()), score.userName(), avatar,
+                score.beatenTotal(), score.beatingTotal(), 0, score.b20().score(),
+                score.highestTier(), score.b20().sample(), rows(score.b20().top(), all));
     }
 
     /**
@@ -130,35 +111,23 @@ public final class GdViewMapper {
      * @param userName the chat user name
      * @return the local rank view
      */
-    public static LocalB20View localB20(LocalB20Result result, boolean all,
-                                        byte[] avatar, String userName) {
-        List<LocalB20View.Play> top = result.top().stream()
-                .map(scored -> new LocalB20View.Play(
-                        scored.play().levelId(),
-                        scored.play().name(),
-                        scored.play().rating(),
-                        scored.play().progress(),
-                        scored.rt()
-                ))
-                .toList();
-        int limit = all ? top.size() : Math.min(5, top.size());
-        return new LocalB20View(
-                result.userId(),
-                userName,
-                avatar,
-                result.beatenTotal(),
-                result.beatingTotal(),
-                result.ratedTotal(),
-                result.unratedTotal(),
-                result.score(),
-                result.highestTier(),
-                result.sample(),
-                top,
-                limit
-        );
+    public static B20View localB20(LocalB20Result result, boolean all, byte[] avatar, String userName) {
+        return new B20View(true, result.userId(), userName, avatar,
+                result.beatenTotal(), result.beatingTotal(), result.unratedTotal(), result.score(),
+                result.highestTier(), result.sample(), rows(result.top(), all));
     }
 
     // ════ Helpers ═════════════════
+
+    private static List<B20View.Play> rows(List<GdScore.Scored> top, boolean all) {
+        return top.stream().limit(all ? top.size() : 5)
+                .map(scored -> {
+                    GdScore.Play play = scored.play();
+                    return new B20View.Play(play.levelId(), play.name(), play.tier(),
+                            play.rating(), play.progress(), scored.rt());
+                })
+                .toList();
+    }
 
     private static String difficultyLabel(GDLevel level) {
         if (level.isDemon()) {

@@ -18,12 +18,36 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.fail;
 
 class ApiContractTests {
+
+    @Test
+    void pluginDurationsKeepInclusiveBoundsAndUseFallbackForInvalidInput(@TempDir Path dir) throws IOException {
+        Files.writeString(dir.resolve("config.properties"), """
+                short=29
+                min=30
+                max=120
+                long=121
+                large=3000000000
+                overflow=9223372036854775808
+                invalid=2m
+                blank=
+                """);
+        var config = PluginConfigProperties.load(dir);
+        Duration fallback = Duration.ofSeconds(60);
+        assertThat(config.getDurationSeconds("min", fallback, 30, 120)).isEqualTo(Duration.ofSeconds(30));
+        assertThat(config.getDurationSeconds("max", fallback, 30, 120)).isEqualTo(Duration.ofSeconds(120));
+        assertThat(config.getDurationSeconds("large", fallback, 30, Long.MAX_VALUE))
+                .isEqualTo(Duration.ofSeconds(3_000_000_000L));
+        for (String key : new String[]{"short", "long", "overflow", "invalid", "blank", "absent"}) {
+            assertThat(config.getDurationSeconds(key, fallback, 30, 120)).as(key).isEqualTo(fallback);
+        }
+    }
 
     @Test
     void exceptionFactoriesDistinguishFailureKinds() {

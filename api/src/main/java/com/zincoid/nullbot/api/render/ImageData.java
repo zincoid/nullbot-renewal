@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.api.render;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.util.MimeUtils;
 
 import javax.imageio.ImageIO;
@@ -20,6 +21,26 @@ public final class ImageData {
     private static final System.Logger LOG = System.getLogger(ImageData.class.getName());
 
     private ImageData() {
+    }
+
+    /**
+     * 解码标准或 URL 安全的 Base64 图片数据，忽略空白字符。
+     * <p>Decodes standard or URL-safe Base64 image data, ignoring whitespace.</p>
+     *
+     * @param value the Base64 payload without a URI prefix
+     * @return the decoded bytes
+     * @throws BotException if the payload is missing or invalid
+     */
+    public static byte[] decodeBase64(String value) {
+        if (value == null) throw BotException.invalid("Missing Base64 image data");
+        String payload = value.replaceAll("\\s+", "");
+        Base64.Decoder decoder = payload.indexOf('-') >= 0 || payload.indexOf('_') >= 0
+                ? Base64.getUrlDecoder() : Base64.getDecoder();
+        try {
+            return decoder.decode(payload);
+        } catch (IllegalArgumentException e) {
+            throw BotException.invalid("Invalid Base64 image data: " + e.getMessage(), e);
+        }
     }
 
     /**

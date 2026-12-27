@@ -1,15 +1,14 @@
 package com.zincoid.nullbot.plugin.gd.render;
 
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.plugin.gd.model.GddlB20View;
+import com.zincoid.nullbot.plugin.gd.model.B20View;
 import com.zincoid.nullbot.plugin.gd.model.LevelView;
-import com.zincoid.nullbot.plugin.gd.model.LocalB20View;
 import com.zincoid.nullbot.plugin.gd.model.SearchView;
 import com.zincoid.nullbot.spi.model.MsgContent;
 
 /**
- * GD 输出呈现器：把视图转换为消息内容，便于之后替换为图片卡片。
- * <p>GD output presenter: turns views into message content, so it can later be replaced by image cards.</p>
+ * 将 GD 视图呈现为图片或文本消息。
+ * <p>Presents GD views as images or text messages.</p>
  */
 public interface GdPresenter {
 
@@ -34,22 +33,12 @@ public interface GdPresenter {
     MsgContent level(Language language, LevelView view);
 
     /**
-     * 呈现 GDDL B20 排行。
-     * <p>Presents the GDDL B20 rank.</p>
+     * 呈现 GDDL 或本地 B20 排行。
+     * <p>Presents a GDDL or local B20 ranking.</p>
      *
      * @param language the reply language
-     * @param view     the GDDL B20 view
+     * @param view     the ranking view
      * @return the message content
      */
-    MsgContent gddlB20(Language language, GddlB20View view);
-
-    /**
-     * 呈现本地 B20 排行。
-     * <p>Presents the local B20 rank.</p>
-     *
-     * @param language the reply language
-     * @param view     the local B20 view
-     * @return the message content
-     */
-    MsgContent localB20(Language language, LocalB20View view);
+    MsgContent b20(Language language, B20View view);
 }
