@@ -20,14 +20,14 @@ public class HelpHandler implements CmdHandler {
     @Override
     public void handle(CmdContext ctx, CmdChain chain) {
         List<String> params = ctx.params();
-        if (!params.isEmpty() && ("--help".equals(params.getFirst()) || "-H".equals(params.getFirst()))) {
-            if (ctx.event() instanceof GroupMsgEvent) {
-                ctx.send(ctx.cmd().getHelp(ctx.language()));
-            } else if (ctx.event() instanceof PrivateMsgEvent) {
-                ctx.send(Text.HELP_PRIVATE_UNAVAILABLE);
-            }
+        String first = params.isEmpty() ? "" : params.getFirst();
+        if (!"--help".equals(first) && !"-H".equals(first)) {
+            chain.next();
             return;
         }
-        chain.doHandle(ctx);
+        switch (ctx.event()) {
+            case GroupMsgEvent _ -> ctx.send(ctx.cmd().getHelp(ctx.language()));
+            case PrivateMsgEvent _ -> ctx.send(Text.HELP_PRIVATE_UNAVAILABLE);
+        }
     }
 }

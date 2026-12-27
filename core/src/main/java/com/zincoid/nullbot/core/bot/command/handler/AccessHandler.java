@@ -30,7 +30,7 @@ public class AccessHandler implements CmdHandler {
     @Override
     public void handle(CmdContext ctx, CmdChain chain) {
         if (!ctx.checkAccess()) {
-            chain.doHandle(ctx);
+            chain.next();
             return;
         }
         Access required = ctx.cmd().getAccess();
@@ -38,7 +38,7 @@ public class AccessHandler implements CmdHandler {
         boolean allowed = event instanceof GroupEvent e
                 ? checkGroup(ctx, required, e.groupId(), event.userId())
                 : checkUser(ctx, required, event.userId());
-        if (allowed) chain.doHandle(ctx);
+        if (allowed) chain.next();
     }
 
     // ════ Helpers ═════════════════

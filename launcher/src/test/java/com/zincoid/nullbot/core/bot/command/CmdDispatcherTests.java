@@ -1,6 +1,8 @@
 package com.zincoid.nullbot.core.bot.command;
 
 import com.zincoid.nullbot.api.cmd.Cmd;
+import com.zincoid.nullbot.api.cmd.CmdArgs;
+import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Access;
@@ -14,9 +16,12 @@ import com.zincoid.nullbot.core.bot.command.handler.HelpHandler;
 import com.zincoid.nullbot.core.bot.command.handler.RateLimitHandler;
 import com.zincoid.nullbot.core.bot.command.handler.RunHandler;
 import com.zincoid.nullbot.core.bot.command.handler.UsageHandler;
+import com.zincoid.nullbot.core.bot.middleware.KeywordMiddleware;
+import com.zincoid.nullbot.core.bot.middleware.MiddlewareChain;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import com.zincoid.nullbot.core.module.identity.UserService;
 import com.zincoid.nullbot.core.module.rule.CmdDisableService;
+import com.zincoid.nullbot.core.module.rule.GroupKeywordService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.spi.SpiException;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
@@ -89,6 +94,52 @@ class CmdDispatcherTests {
     }
 
     @Test
+    void privateHelpDoesNotRunTheCommandOrIncrementUsage(
+            @Autowired UserService users, @Autowired CmdUsageService usage) {
+        dispatchGroup("registration", "#Echo --help");
+        users.updatePermissions("sender", Access.NORMAL, true, false);
+        long before = usage.total("sender");
+        dispatcher.dispatch(client, new PrivateMsgEvent(
+                "bot", "sender", "id", "Sender", MsgContent.of("#Echo -H"), false));
+
+        verify(client).sendPrivateMsg("sender", MsgContent.of("⚠️ 私聊中无法查看帮助"));
+        assertThat(usage.total("sender")).isEqualTo(before);
+    }
+
+    @Test
+    void keywordsKeepTheirAccessPolicyAndPassAllResolvedArguments(
+            @Autowired GroupKeywordService keywords, @Autowired KeywordMiddleware middleware) {
+        var command = new RestrictedCmd();
+        registry.register(List.of(command));
+        try {
+            String group = "keyword-room";
+            dispatchGroup(group, "#RestrictedTest first");
+            verify(client).sendGroupMsg(group, MsgContent.of("🚫 权限不足：需要 2，当前 0"));
+            keywords.add(group, "hello", "RestrictedTest", List.of("{userId}", "--room={groupId}", "last"));
+            var event = new GroupMsgEvent("bot", group, "sender", "id", "Sender", MsgContent.of("hello"), false);
+            middleware.handle(client, event, new MiddlewareChain(List.of()));
+
+            verify(client).sendGroupMsg(group, MsgContent.of("sender/keyword-room/last"));
+        } finally {
+            registry.unregister(List.of(command));
+        }
+    }
+
+    @Test
+    void aPermanentDisableUsesTheSameStateInTheConfirmationAndNotice(@Autowired UserService users) {
+        String group = "disabled-room";
+        dispatchGroup(group, "#Echo --help");
+        users.updatePermissions("sender", Access.MANAGER, null, null);
+        dispatchGroup(group, "#Echo --ban");
+        verify(client).sendGroupMsg(group, MsgContent.of("✅ 已禁用 Echo（整群，永久）"));
+        dispatchGroup(group, "#Echo blocked");
+        verify(client).sendGroupMsg(group, MsgContent.of("🚫 该指令在本群已被禁用（永久）"));
+        dispatchGroup(group, "#Echo --unban");
+        dispatchGroup(group, "#Echo allowed");
+        verify(client).sendGroupMsg(group, MsgContent.of("allowed"));
+    }
+
+    @Test
     void permissionChecksRunBeforeHelp() {
         assertThat(registry.get("禁言").getAccess()).isEqualTo(Access.MANAGER);
         dispatchGroup("restricted-room", "#Mute --help");
@@ -150,6 +201,20 @@ class CmdDispatcherTests {
         when(client.getGroupInfo(groupId)).thenReturn(new GroupInfo(groupId, "Room"));
         dispatcher.dispatch(client, new GroupMsgEvent("bot", groupId, "sender", "id", "Sender",
                 MsgContent.of(message), false));
+    }
+
+    @CmdMapping("RestrictedTest")
+    private static class RestrictedCmd implements Cmd {
+
+        @Override
+        public Access getAccess() {
+            return Access.ADMIN;
+        }
+
+        @Override
+        public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
+            ctx.send(args.next() + "/" + args.getOpt("room", null) + "/" + args.next());
+        }
     }
 
     @CmdMapping("EmptyTest")

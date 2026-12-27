@@ -1,31 +1,33 @@
 package com.zincoid.nullbot.core.bot.command.handler;
 
+import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.api.cmd.CmdContext;
 
 import java.util.Iterator;
 import java.util.List;
 
 /**
- * 基于迭代器的 {@link CmdHandler} 责任链。
- * <p>Iterator-based chain of responsibility over {@link CmdHandler} stages.</p>
+ * 每次指令执行独立持有处理器迭代器和参数游标。
+ * <p>Each command invocation owns its handler iterator and argument cursor.</p>
  */
 public class CmdChain {
 
-    private final Iterator<CmdHandler> iterator;
+    private final Iterator<CmdHandler> handlers;
+    private final CmdContext context;
+    private CmdArgs args;
 
-    public CmdChain(List<CmdHandler> handlers) {
-        this.iterator = handlers.iterator();
+    public CmdChain(List<CmdHandler> handlers, CmdContext context) {
+        this.handlers = handlers.iterator();
+        this.context = context;
     }
 
-    /**
-     * 执行链条中的下一个处理器。
-     * <p>Runs the next handler of the chain.</p>
-     *
-     * @param ctx the command context
-     */
-    public void doHandle(CmdContext ctx) {
-        if (iterator.hasNext()) {
-            iterator.next().handle(ctx, this);
-        }
+    public void next() {
+        if (handlers.hasNext()) handlers.next().handle(context, this);
+    }
+
+    // 权限和帮助处理器无需解析参数。执行前的处理器只检查选项，不移动游标。
+    CmdArgs args() {
+        if (args == null) args = CmdArgs.of(context.params(), context.language());
+        return args;
     }
 }

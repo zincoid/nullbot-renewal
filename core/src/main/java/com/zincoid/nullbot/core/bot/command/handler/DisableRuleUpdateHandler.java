@@ -35,17 +35,15 @@ public class DisableRuleUpdateHandler implements CmdHandler {
 
     @Override
     public void handle(CmdContext ctx, CmdChain chain) {
-        CmdArgs args = CmdArgs.of(ctx.params(), ctx.language());
+        CmdArgs args = chain.args();
         boolean ban = args.hasOpt("ban", "B");
         boolean unban = args.hasOpt("unban", "U");
         if (!ban && !unban) {
-            chain.doHandle(ctx);
+            chain.next();
             return;
         }
-        if (ban && unban)
-            throw ctx.warn(Text.DISABLE_CONFLICT);
-        if (!args.isEmpty())
-            throw ctx.warn(Text.DISABLE_UNEXPECTED_ARG, args.peek());
+        if (ban && unban) throw ctx.warn(Text.DISABLE_CONFLICT);
+        if (!args.isEmpty()) throw ctx.warn(Text.DISABLE_UNEXPECTED_ARG, args.peek());
         Target target = target(ctx, args);
         if (!checkPermission(ctx, target)) return;
         String cmd = ctx.cmd().name();
@@ -65,11 +63,7 @@ public class DisableRuleUpdateHandler implements CmdHandler {
             storedExpiry = cmdDisableService.addPrivate(
                     target.userId(), cmd, duration).getExpiresAt();
         }
-        String state = storedExpiry == null
-                ? Text.DISABLE_PERMANENT.of(ctx.language())
-                : Text.DISABLE_REMAINING.of(ctx.language(),
-                        DurationText.format(ctx.language(),
-                                Duration.between(LocalDateTime.now(), storedExpiry)));
+        String state = DurationText.disableState(ctx.language(), storedExpiry);
         ctx.send(Text.DISABLE_ADDED, cmd, targetLabel(ctx, target), state);
     }
 

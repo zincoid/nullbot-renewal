@@ -12,9 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
-
 /**
  * 禁用拦截处理器：在执行前拦截被禁用的指令。
  * <p>Disable handler: blocks disabled commands before execution.</p>
@@ -27,21 +24,20 @@ public class DisableRuleCheckHandler implements CmdHandler {
 
     private final CmdDisableService cmdDisableService;
 
-    // ════ Handle ══════════════════
-
     @Override
     public void handle(CmdContext ctx, CmdChain chain) {
         CmdDisable rule = effective(ctx.event(), ctx.cmd().name());
         if (rule == null) {
-            chain.doHandle(ctx);
+            chain.next();
             return;
         }
         log.info("Command disabled: cmd={}, user={}, expires={}",
                 ctx.cmd().name(), ctx.event().userId(), rule.getExpiresAt());
-        notify(ctx, rule);
+        Text text = CmdDisableService.WHOLE_GROUP.equals(rule.getUserId())
+                ? Text.DISABLE_NOTICE_GROUP
+                : Text.DISABLE_NOTICE_USER;
+        ctx.send(text, DurationText.disableState(ctx.language(), rule.getExpiresAt()));
     }
-
-    // ════ Effective ═══════════════
 
     private CmdDisable effective(MsgEvent event, String cmd) {
         if (event instanceof GroupEvent e) {
@@ -50,19 +46,5 @@ public class DisableRuleCheckHandler implements CmdHandler {
             return cmdDisableService.findGroup(e.groupId(), CmdDisableService.WHOLE_GROUP, cmd);
         }
         return cmdDisableService.findPrivate(event.userId(), cmd);
-    }
-
-    // ════ Notify ══════════════════
-
-    private void notify(CmdContext ctx, CmdDisable rule) {
-        String state = rule.getExpiresAt() == null
-                ? Text.DISABLE_PERMANENT.of(ctx.language())
-                : Text.DISABLE_REMAINING.of(ctx.language(),
-                        DurationText.format(ctx.language(),
-                                Duration.between(LocalDateTime.now(), rule.getExpiresAt())));
-        Text text = CmdDisableService.WHOLE_GROUP.equals(rule.getUserId())
-                ? Text.DISABLE_NOTICE_GROUP
-                : Text.DISABLE_NOTICE_USER;
-        ctx.send(text, state);
     }
 }

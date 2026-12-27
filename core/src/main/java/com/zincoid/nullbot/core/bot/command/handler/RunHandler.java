@@ -1,6 +1,5 @@
 package com.zincoid.nullbot.core.bot.command.handler;
 
-import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
@@ -16,20 +15,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class RunHandler implements CmdHandler {
 
-    // ════ Handle ══════════════════
-
     @Override
     public void handle(CmdContext ctx, CmdChain chain) {
-        CmdArgs args = CmdArgs.of(ctx.params(), ctx.language());
-        dispatch(ctx, args);
-    }
-
-    // ════ Helpers ═════════════════
-
-    private void dispatch(CmdContext ctx, CmdArgs args) {
         switch (ctx.event()) {
-            case GroupMsgEvent e -> ctx.cmd().run(ctx, e, args);
-            case PrivateMsgEvent e -> ctx.cmd().run(ctx, e, args);
+            case GroupMsgEvent event -> ctx.cmd().run(ctx, event, chain.args());
+            case PrivateMsgEvent event -> ctx.cmd().run(ctx, event, chain.args());
         }
     }
 }

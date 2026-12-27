@@ -34,6 +34,6 @@ public class UsageHandler implements CmdHandler {
             targetId = event.userId();
         }
         cmdUsageService.increase(chatType, targetId, event.userId(), cmd);
-        chain.doHandle(ctx);
+        chain.next();
     }
 }

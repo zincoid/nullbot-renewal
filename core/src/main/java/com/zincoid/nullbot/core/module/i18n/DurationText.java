@@ -3,6 +3,7 @@ package com.zincoid.nullbot.core.module.i18n;
 import com.zincoid.nullbot.api.model.Language;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 
 /**
  * 时长文案工具：把时长格式化为中英文单位。
@@ -11,6 +12,20 @@ import java.time.Duration;
 public final class DurationText {
 
     private DurationText() {
+    }
+
+    /**
+     * 根据实际到期时间显示永久禁用或剩余时长。
+     * <p>Formats a permanent restriction or its remaining duration.</p>
+     *
+     * @param language  reply language
+     * @param expiresAt expiration time, or null for a permanent restriction
+     * @return localized status
+     */
+    public static String disableState(Language language, LocalDateTime expiresAt) {
+        if (expiresAt == null) return Text.DISABLE_PERMANENT.of(language);
+        Duration remaining = Duration.between(LocalDateTime.now(), expiresAt);
+        return Text.DISABLE_REMAINING.of(language, format(language, remaining));
     }
 
     /**

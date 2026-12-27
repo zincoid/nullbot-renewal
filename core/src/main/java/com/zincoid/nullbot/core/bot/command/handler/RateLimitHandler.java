@@ -3,9 +3,7 @@ package com.zincoid.nullbot.core.bot.command.handler;
 import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.rule.GroupRateLimiter;
-import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.MsgEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
@@ -23,22 +21,15 @@ public class RateLimitHandler implements CmdHandler {
 
     private final GroupRateLimiter groupRateLimiter;
 
-    // ════ Handle ══════════════════
-
     @Override
     public void handle(CmdContext ctx, CmdChain chain) {
-        MsgEvent event = ctx.event();
-        if (event instanceof GroupEvent e && !check(ctx, e.groupId(), event.userId())) return;
-        chain.doHandle(ctx);
-    }
-
-    // ════ Helpers ═════════════════
-
-    private boolean check(CmdContext ctx, String groupId, String userId) {
-        String cmd = ctx.cmd().name();
-        if (groupRateLimiter.tryConsume(groupId, userId, cmd)) return true;
-        log.info("Rate limit exceeded: group={}, user={}, cmd={}", groupId, userId, cmd);
-        if (ctx.event() instanceof GroupMsgEvent) ctx.send(Text.TOO_MANY_REQUESTS);
-        return false;
+        if (ctx.event() instanceof GroupMsgEvent event
+                && !groupRateLimiter.tryConsume(event.groupId(), event.userId(), ctx.cmd().name())) {
+            log.info("Rate limit exceeded: group={}, user={}, cmd={}",
+                    event.groupId(), event.userId(), ctx.cmd().name());
+            ctx.send(Text.TOO_MANY_REQUESTS);
+            return;
+        }
+        chain.next();
     }
 }

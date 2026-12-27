@@ -79,7 +79,7 @@ public class CmdDispatcher {
         );
         log.info("Command start: {}", req.name());
         try {
-            new CmdChain(handlers).doHandle(ctx);
+            new CmdChain(handlers, ctx).next();
         } catch (CmdException e) {
             switch (e.kind()) {
                 case INFO -> {

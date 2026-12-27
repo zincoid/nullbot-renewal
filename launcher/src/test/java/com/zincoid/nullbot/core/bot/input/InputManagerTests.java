@@ -101,6 +101,20 @@ class InputManagerTests {
     }
 
     @Test
+    void interruptedWaitIsRemovedAndPreservesTheInterruptFlag() throws Exception {
+        var result = workers.submit(() -> {
+            Thread.currentThread().interrupt();
+            assertThatThrownBy(() -> inputs.request(InputMode.PS, start, ".", 5, false))
+                    .isInstanceOf(BotException.class)
+                    .hasCauseInstanceOf(InterruptedException.class);
+            return Thread.currentThread().isInterrupted();
+        });
+
+        assertThat(result.get(2, TimeUnit.SECONDS)).isTrue();
+        assertThat(inputs.isWaiting(InputMode.PS, start)).isFalse();
+    }
+
+    @Test
     void timeoutRemovesTheWait() {
         assertThat(inputs.request(InputMode.PS, start, ".", 0, false)).isEmpty();
         assertThat(inputs.isWaiting(InputMode.PS, start)).isFalse();

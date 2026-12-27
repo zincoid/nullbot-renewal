@@ -67,9 +67,11 @@ public class InputManager implements InputOperations {
         String message = event.content().text();
         if (message.isBlank()) return false;
         boolean responded = deliver(InputMode.PS, event, message);
-        if (!(event instanceof GroupMsgEvent)) return responded;
-        if (deliver(InputMode.GS, event, message)) responded = true;
-        if (deliver(InputMode.GM, event, message)) responded = true;
+        if (event instanceof GroupMsgEvent) {
+            // 同一条消息可以同时满足三种等待，不能短路。
+            responded |= deliver(InputMode.GS, event, message);
+            responded |= deliver(InputMode.GM, event, message);
+        }
         return responded;
     }
 
@@ -117,8 +119,9 @@ public class InputManager implements InputOperations {
             current.finish();
             return null;
         });
-        if (accepted.get()) log.info("Input received: {}, user={}", key, event.userId());
-        return accepted.get();
+        if (!accepted.get()) return false;
+        log.info("Input received: {}, user={}", key, event.userId());
+        return true;
     }
 
     // ════ Records ═════════════════
