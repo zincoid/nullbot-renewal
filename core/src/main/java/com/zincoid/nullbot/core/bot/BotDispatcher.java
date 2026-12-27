@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.bot;
 
 import com.zincoid.nullbot.core.bot.account.BotHolder;
-import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdDispatcher;
+import com.zincoid.nullbot.core.bot.command.CmdDispatcher;
 import com.zincoid.nullbot.core.bot.middleware.Middleware;
 import com.zincoid.nullbot.core.bot.middleware.MiddlewareChain;
 import com.zincoid.nullbot.core.module.identity.GroupService;

@@ -5,7 +5,7 @@ import com.zincoid.nullbot.api.PluginConfigProperties;
 import com.zincoid.nullbot.api.PluginResources;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
+import com.zincoid.nullbot.core.bot.command.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.PluginProperties;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
 import jakarta.annotation.PreDestroy;

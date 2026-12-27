@@ -4,7 +4,7 @@ import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.console.dto.PluginConfigView;
 import com.zincoid.nullbot.console.dto.PluginDataResult;
 import com.zincoid.nullbot.console.dto.PluginDataView;
-import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
+import com.zincoid.nullbot.core.bot.command.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.PluginProperties;
 import com.zincoid.nullbot.core.bot.plugin.loader.PluginContextFactory;
 import com.zincoid.nullbot.core.bot.plugin.loader.PluginLoader;

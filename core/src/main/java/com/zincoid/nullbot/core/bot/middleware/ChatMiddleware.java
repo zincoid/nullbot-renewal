@@ -4,7 +4,7 @@ import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.account.BotRegistrar;
 import com.zincoid.nullbot.core.bot.aichat.ChatPipeline;
-import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdParser;
+import com.zincoid.nullbot.core.bot.command.CmdParser;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.i18n.Text;

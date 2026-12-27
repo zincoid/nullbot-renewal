@@ -2,7 +2,7 @@ package com.zincoid.nullbot.core.bot;
 
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
+import com.zincoid.nullbot.core.bot.command.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.loader.PluginLoader;
 import com.zincoid.nullbot.core.bot.plugin.loader.PluginStatus;
 import lombok.RequiredArgsConstructor;
