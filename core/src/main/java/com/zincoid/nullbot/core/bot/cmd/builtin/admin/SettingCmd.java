@@ -3,9 +3,7 @@ package com.zincoid.nullbot.core.bot.cmd.builtin.admin;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.api.cmd.CmdContext;
-import com.zincoid.nullbot.api.cmd.CmdException;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
-import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.GroupSettings;
@@ -98,7 +96,7 @@ public class SettingCmd implements Cmd {
             }
             default -> throw ctx.warn(Text.SETTING_UNKNOWN_LIMIT, name);
         }
-        save(update.build());
+        groupSettingService.update(update.build());
         ctx.send(Text.SETTING_UPDATED, message);
     }
 
@@ -146,7 +144,7 @@ public class SettingCmd implements Cmd {
             }
             default -> throw ctx.warn(Text.SETTING_UNKNOWN_AI, name);
         }
-        save(update.build());
+        groupSettingService.update(update.build());
         ctx.send(Text.SETTING_UPDATED, message);
     }
 
@@ -156,7 +154,7 @@ public class SettingCmd implements Cmd {
         Language language = Language.fromLabel(raw);
         if (language == null)
             throw ctx.warn(Text.SETTING_UNKNOWN_LANGUAGE, raw);
-        save(GroupSettings.builder(groupId).language(language).build());
+        groupSettingService.update(GroupSettings.builder(groupId).language(language).build());
         ctx.send(Text.SETTING_UPDATED, ctx.text(Text.SETTING_LANGUAGE, language.getLabel()));
     }
 
@@ -176,13 +174,13 @@ public class SettingCmd implements Cmd {
             }
             default -> throw ctx.warn(Text.SETTING_UNKNOWN_NOTICE, name);
         }
-        save(update.build());
+        groupSettingService.update(update.build());
         ctx.send(Text.SETTING_UPDATED, ctx.text(message, enabled));
     }
 
     private void updateAntiRecall(CmdContext ctx, String groupId, CmdArgs args) {
         boolean enabled = bool(ctx, args.next());
-        save(GroupSettings.builder(groupId).antiRecallEnabled(enabled).build());
+        groupSettingService.update(GroupSettings.builder(groupId).antiRecallEnabled(enabled).build());
         ctx.send(Text.SETTING_UPDATED, ctx.text(Text.SETTING_ANTI_RECALL, enabled));
     }
 
@@ -210,14 +208,6 @@ public class SettingCmd implements Cmd {
     }
 
     // ════ Helpers ═════════════════
-
-    private void save(GroupSettings setting) {
-        try {
-            groupSettingService.update(setting);
-        } catch (BotException e) {
-            throw CmdException.warn(e.getMessage());
-        }
-    }
 
     private static boolean bool(CmdContext ctx, String raw) {
         return switch (raw.toLowerCase(Locale.ROOT)) {

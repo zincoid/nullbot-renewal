@@ -2,6 +2,7 @@ package com.zincoid.nullbot.core.bot.cmd;
 
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.Language;
@@ -9,6 +10,7 @@ import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdDispatcher;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
 import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
+import com.zincoid.nullbot.spi.SpiException;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.GroupInfo;
@@ -77,6 +79,21 @@ class CmdDispatcherTests {
         } finally {
             registry.unregister(List.of(command));
         }
+    }
+
+    @Test
+    void failureRepliesKeepTheCauseAndUseTheGroupLanguage(@Autowired GroupSettingService settings) {
+        settings.update(GroupSettings.builder("error-en").language(Language.EN).build());
+        when(client.sendGroupMsg("error-en", MsgContent.of("ping")))
+                .thenThrow(SpiException.failure("adapter detail"));
+        when(client.sendGroupMsg("error-zh", MsgContent.of("ping")))
+                .thenThrow(BotException.internal("host detail"));
+
+        dispatchGroup("error-en", "#Echo ping");
+        dispatchGroup("error-zh", "#Echo ping");
+
+        verify(client).sendGroupMsg("error-en", MsgContent.of("❌ Error: adapter detail"));
+        verify(client).sendGroupMsg("error-zh", MsgContent.of("❌ 错误：host detail"));
     }
 
     @Test

@@ -21,6 +21,7 @@ import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.fail;
 
 class ApiContractTests {
 
@@ -91,6 +92,13 @@ class ApiContractTests {
         AtomicFiles.copy(new ByteArrayInputStream("updated".getBytes(StandardCharsets.UTF_8)), target);
 
         assertThat(target).hasContent("updated");
+    }
+
+    @Test
+    void filesystemRootIsAnInvalidWriteTarget(@TempDir Path dir) {
+        assertThatThrownBy(() -> AtomicFiles.write(dir.getRoot(), _ -> fail("Writer must not run")))
+                .isInstanceOfSatisfying(BotException.class,
+                        e -> assertThat(e.kind()).isEqualTo(Kind.INVALID));
     }
 
     @Test

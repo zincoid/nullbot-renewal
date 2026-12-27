@@ -66,7 +66,10 @@ public class ConfigCmd implements Cmd {
         try {
             configService.update(conf, value);
         } catch (BotException e) {
-            throw CmdException.warn(e.getMessage());
+            if (e.kind() == BotException.Kind.INVALID || e.kind() == BotException.Kind.NOT_FOUND) {
+                throw CmdException.warn(e.getMessage());
+            }
+            throw e;
         }
     }
 

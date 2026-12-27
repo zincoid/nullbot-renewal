@@ -26,6 +26,7 @@ public final class AtomicFiles {
      *
      * @param target the target file
      * @param writer the operation that writes the temporary file
+     * @throws BotException if an argument is missing or the target resolves to a filesystem root
      * @throws IOException when the file cannot be written or moved
      */
     public static void write(Path target, TempWriter writer) throws IOException {
@@ -34,7 +35,7 @@ public final class AtomicFiles {
 
         Path file = target.toAbsolutePath().normalize();
         Path dir = file.getParent();
-        if (dir == null) throw new IOException("Invalid target: " + target);
+        if (dir == null) throw BotException.invalid("Invalid target: " + target);
         Files.createDirectories(dir);
 
         Path temp = Files.createTempFile(dir, ".write-", ".tmp");
@@ -53,6 +54,7 @@ public final class AtomicFiles {
      *
      * @param source the input stream
      * @param target the target file
+     * @throws BotException if an argument is missing or the target resolves to a filesystem root
      * @throws IOException when the file cannot be written or moved
      */
     public static void copy(InputStream source, Path target) throws IOException {
