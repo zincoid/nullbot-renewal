@@ -1,6 +1,5 @@
 package com.zincoid.nullbot.core.module.setting;
 
-import com.baomidou.mybatisplus.spring.service.IService;
 import com.zincoid.nullbot.core.platform.persistence.po.CmdDisable;
 
 import java.time.Duration;
@@ -10,7 +9,7 @@ import java.util.List;
  * 指令禁用服务：维护群聊与私聊的禁用规则。
  * <p>Command disable service: maintains command-disable rules for group and private chats.</p>
  */
-public interface CmdDisableService extends IService<CmdDisable> {
+public interface CmdDisableService {
 
     /**
      * 群规则中表示整群的用户 ID 哨兵。

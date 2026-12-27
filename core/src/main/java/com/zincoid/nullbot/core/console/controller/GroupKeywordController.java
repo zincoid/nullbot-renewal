@@ -5,7 +5,6 @@ import com.zincoid.nullbot.core.console.dto.GroupKeywordUpdate;
 import com.zincoid.nullbot.core.console.dto.GroupKeywordView;
 import com.zincoid.nullbot.core.console.util.ConsoleValidation;
 import com.zincoid.nullbot.core.module.setting.GroupKeywordService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupKeyword;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -85,11 +84,10 @@ public class GroupKeywordController {
     public GroupKeywordView update(@PathVariable String groupId,
                                    @PathVariable Long id,
                                    @Valid @RequestBody GroupKeywordUpdate body) {
-        rule(groupId, id);
         String keyword = body.keyword().trim();
         String cmd = body.cmd().trim();
         List<String> args = args(body.args());
-        return GroupKeywordView.of(groupKeywordService.update(id, keyword, cmd, args));
+        return GroupKeywordView.of(groupKeywordService.update(groupId, id, keyword, cmd, args));
     }
 
     // ════ Enable ══════════════════
@@ -104,8 +102,7 @@ public class GroupKeywordController {
      */
     @PostMapping("/{id}/enable")
     public ResponseEntity<Void> enable(@PathVariable String groupId, @PathVariable Long id) {
-        rule(groupId, id);
-        groupKeywordService.enable(id);
+        groupKeywordService.setEnabled(groupId, id, true);
         return ResponseEntity.noContent().build();
     }
 
@@ -119,8 +116,7 @@ public class GroupKeywordController {
      */
     @PostMapping("/{id}/disable")
     public ResponseEntity<Void> disable(@PathVariable String groupId, @PathVariable Long id) {
-        rule(groupId, id);
-        groupKeywordService.disable(id);
+        groupKeywordService.setEnabled(groupId, id, false);
         return ResponseEntity.noContent().build();
     }
 
@@ -136,19 +132,11 @@ public class GroupKeywordController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String groupId, @PathVariable Long id) {
-        rule(groupId, id);
-        groupKeywordService.delete(id);
+        groupKeywordService.delete(groupId, id);
         return ResponseEntity.noContent().build();
     }
 
     // ════ Helpers ═════════════════
-
-    private GroupKeyword rule(String groupId, Long id) {
-        GroupKeyword rule = groupKeywordService.getById(id);
-        if (rule == null || !groupId.equals(rule.getGroupId()))
-            throw BotException.notFound("Keyword not found: " + id);
-        return rule;
-    }
 
     private static List<String> args(List<String> raw) {
         if (raw == null) return null;

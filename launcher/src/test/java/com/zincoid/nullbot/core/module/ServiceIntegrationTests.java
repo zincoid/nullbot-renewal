@@ -2,10 +2,12 @@ package com.zincoid.nullbot.core.module;
 
 import com.zincoid.nullbot.core.module.common.GroupService;
 import com.zincoid.nullbot.core.module.common.UserService;
+import com.zincoid.nullbot.core.module.setting.GroupKeywordService;
 import com.zincoid.nullbot.core.module.setting.GroupRateLimiter;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
+import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
@@ -17,8 +19,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -27,6 +31,8 @@ class ServiceIntegrationTests {
 
     @Autowired
     private GroupService groups;
+    @Autowired
+    private GroupKeywordService keywords;
     @Autowired
     private UserService users;
     @Autowired
@@ -103,5 +109,33 @@ class ServiceIntegrationTests {
                 new AiUsageService.Rank("group_chat", 1, 12, 5),
                 new AiUsageService.Rank("compact", 1, 20, 3));
         assertThat(stats.topGroups()).containsExactly(new AiUsageService.Rank("g", 2, 32, 8));
+    }
+
+    @Test
+    void keywordChangesStayInTheOwningGroup() {
+        var rule = keywords.add("a", "hi", "Echo", List.of("first"));
+        Long id = rule.getId();
+        keywords.add("b", "hi", "Echo", List.of("second"));
+
+        expectNotFound(() -> keywords.update("b", id, "bye", "Help", null));
+        expectNotFound(() -> keywords.setEnabled("b", id, false));
+        expectNotFound(() -> keywords.delete("b", id));
+
+        assertThat(keywords.listEnabled("a")).containsExactly(rule);
+        keywords.setEnabled("a", id, false);
+        assertThat(keywords.listEnabled("a")).isEmpty();
+        keywords.update("a", id, "hi", "Help", null);
+        var updated = keywords.listAll("a").getFirst();
+        assertThat(updated.getCmd()).isEqualTo("Help");
+        assertThat(updated.getArgs()).isEmpty();
+        assertThat(updated.getEnabled()).isFalse();
+        keywords.delete("a", id);
+        assertThat(keywords.listAll("a")).isEmpty();
+        assertThat(keywords.listAll("b")).hasSize(1);
+    }
+
+    private static void expectNotFound(Runnable change) {
+        assertThatThrownBy(change::run).isInstanceOfSatisfying(BotException.class,
+                error -> assertThat(error.kind()).isEqualTo(BotException.Kind.NOT_FOUND));
     }
 }

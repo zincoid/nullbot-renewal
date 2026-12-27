@@ -42,14 +42,7 @@ public class GroupKeywordServiceImpl extends ServiceImpl<GroupKeywordMapper, Gro
 
     @Override
     public GroupKeyword add(String groupId, String keyword, String cmd, List<String> args) {
-        if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
-        if (keyword == null || keyword.isBlank()) throw BotException.invalid("Missing key: keyword");
-        if (cmd == null || cmd.isBlank()) throw BotException.invalid("Missing key: cmd");
-        boolean exists = lambdaQuery()
-                .eq(GroupKeyword::getGroupId, groupId)
-                .eq(GroupKeyword::getKeyword, keyword)
-                .exists();
-        if (exists) throw BotException.conflict("Keyword exists: " + keyword);
+        validateRule(groupId, null, keyword, cmd);
         GroupKeyword rule = GroupKeyword.builder()
                 .groupId(groupId)
                 .keyword(keyword)
@@ -65,26 +58,25 @@ public class GroupKeywordServiceImpl extends ServiceImpl<GroupKeywordMapper, Gro
     // ════ Update ══════════════════
 
     @Override
-    public GroupKeyword update(Long id, String keyword, String cmd, List<String> args) {
-        if (id == null) throw BotException.invalid("Missing key: id");
-        if (keyword == null || keyword.isBlank()) throw BotException.invalid("Missing key: keyword");
-        if (cmd == null || cmd.isBlank()) throw BotException.invalid("Missing key: cmd");
-        GroupKeyword rule = getById(id);
+    public GroupKeyword update(String groupId, Long id, String keyword, String cmd, List<String> args) {
+        requireKey(groupId, id);
+        GroupKeyword rule = lambdaQuery()
+                .eq(GroupKeyword::getGroupId, groupId)
+                .eq(GroupKeyword::getId, id)
+                .one();
         if (rule == null) throw BotException.notFound("Keyword not found: " + id);
-        boolean exists = lambdaQuery()
-                .eq(GroupKeyword::getGroupId, rule.getGroupId())
-                .eq(GroupKeyword::getKeyword, keyword)
-                .ne(GroupKeyword::getId, id)
-                .exists();
-        if (exists) throw BotException.conflict("Keyword exists: " + keyword);
+        validateRule(groupId, id, keyword, cmd);
         List<String> normalizedArgs = args == null || args.isEmpty() ? List.of() : args;
         GroupKeyword update = GroupKeyword.builder()
-                .id(id)
                 .keyword(keyword)
                 .cmd(cmd)
                 .args(normalizedArgs)
                 .build();
-        if (!updateById(update)) throw BotException.notFound("Keyword not found: " + id);
+        boolean updated = lambdaUpdate()
+                .eq(GroupKeyword::getGroupId, groupId)
+                .eq(GroupKeyword::getId, id)
+                .update(update);
+        if (!updated) throw BotException.notFound("Keyword not found: " + id);
         rule.setKeyword(keyword);
         rule.setCmd(cmd);
         rule.setArgs(normalizedArgs);
@@ -95,31 +87,42 @@ public class GroupKeywordServiceImpl extends ServiceImpl<GroupKeywordMapper, Gro
     // ════ Delete ══════════════════
 
     @Override
-    public void delete(Long id) {
-        if (id == null) throw BotException.invalid("Missing key: id");
-        if (!removeById(id)) throw BotException.notFound("Keyword not found: " + id);
+    public void delete(String groupId, Long id) {
+        requireKey(groupId, id);
+        boolean removed = lambdaUpdate()
+                .eq(GroupKeyword::getGroupId, groupId)
+                .eq(GroupKeyword::getId, id)
+                .remove();
+        if (!removed) throw BotException.notFound("Keyword not found: " + id);
         log.info("Keyword deleted: {}", id);
     }
 
-    // ════ Enabled ═════════════════
-
     @Override
-    public void enable(Long id) {
-        setEnabled(id, true);
-    }
-
-    @Override
-    public void disable(Long id) {
-        setEnabled(id, false);
-    }
-
-    private void setEnabled(Long id, boolean enabled) {
-        if (id == null) throw BotException.invalid("Missing key: id");
+    public void setEnabled(String groupId, Long id, boolean enabled) {
+        requireKey(groupId, id);
         boolean updated = lambdaUpdate()
+                .eq(GroupKeyword::getGroupId, groupId)
                 .eq(GroupKeyword::getId, id)
                 .set(GroupKeyword::getEnabled, enabled)
                 .update();
         if (!updated) throw BotException.notFound("Keyword not found: " + id);
         log.info("Keyword {}: {}", enabled ? "enabled" : "disabled", id);
+    }
+
+    private static void requireKey(String groupId, Long id) {
+        if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
+        if (id == null) throw BotException.invalid("Missing key: id");
+    }
+
+    private void validateRule(String groupId, Long id, String keyword, String cmd) {
+        if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
+        if (keyword == null || keyword.isBlank()) throw BotException.invalid("Missing key: keyword");
+        if (cmd == null || cmd.isBlank()) throw BotException.invalid("Missing key: cmd");
+        boolean exists = lambdaQuery()
+                .eq(GroupKeyword::getGroupId, groupId)
+                .eq(GroupKeyword::getKeyword, keyword)
+                .ne(id != null, GroupKeyword::getId, id)
+                .exists();
+        if (exists) throw BotException.conflict("Keyword exists: " + keyword);
     }
 }
