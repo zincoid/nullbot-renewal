@@ -34,12 +34,15 @@ public final class ImageData {
     public static byte[] decodeBase64(String value) {
         if (value == null) throw BotException.invalid("Missing Base64 image data");
         String payload = value.replaceAll("\\s+", "");
-        Base64.Decoder decoder = payload.indexOf('-') >= 0 || payload.indexOf('_') >= 0
-                ? Base64.getUrlDecoder() : Base64.getDecoder();
         try {
-            return decoder.decode(payload);
-        } catch (IllegalArgumentException e) {
-            throw BotException.invalid("Invalid Base64 image data: " + e.getMessage(), e);
+            return Base64.getDecoder().decode(payload);
+        } catch (IllegalArgumentException ignored) {
+            // 指令会直接展示最后一次解码失败的原因。
+            try {
+                return Base64.getUrlDecoder().decode(payload);
+            } catch (IllegalArgumentException e) {
+                throw BotException.invalid(e.getMessage(), e);
+            }
         }
     }
 

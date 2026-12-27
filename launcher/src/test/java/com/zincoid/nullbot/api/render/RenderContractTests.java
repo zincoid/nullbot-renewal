@@ -22,8 +22,20 @@ import java.util.List;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 class RenderContractTests {
+
+    @Test
+    void malformedImagesKeepTheLastDecoderDetailForCommandReplies() {
+        String payload = "AA+!";
+        Throwable expected = catchThrowable(() -> Base64.getUrlDecoder().decode(payload));
+
+        assertThatThrownBy(() -> ImageData.decodeBase64(payload))
+                .isInstanceOf(BotException.class)
+                .hasMessage(expected.getMessage())
+                .hasCauseInstanceOf(IllegalArgumentException.class);
+    }
 
     @Test
     void inlineImagesSupportBothBase64AlphabetsAndRejectMixedPayloads() {
