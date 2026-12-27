@@ -24,6 +24,10 @@
         <module>plugin-symmetry</module>
     </modules>
 
+    <properties>
+        <nullbot.plugins.output>${project.basedir}/../../workspace/plugins</nullbot.plugins.output>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>com.zincoid.nullbot</groupId>
@@ -43,6 +47,11 @@
             <plugins>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-shade-plugin</artifactId>
+                    <version>3.6.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-antrun-plugin</artifactId>
                     <executions>
                         <execution>
@@ -53,9 +62,8 @@
                             </goals>
                             <configuration>
                                 <target>
-                                    <mkdir dir="${project.basedir}/../../workspace/plugins"/>
                                     <copy file="${project.build.directory}/${project.build.finalName}.jar"
-                                          tofile="${project.basedir}/../../workspace/plugins/${project.build.finalName}.jar"/>
+                                          todir="${nullbot.plugins.output}"/>
                                 </target>
                             </configuration>
                         </execution>

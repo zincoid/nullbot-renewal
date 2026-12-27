@@ -109,6 +109,18 @@
                     <groupId>gg.jte</groupId>
                     <artifactId>jte-maven-plugin</artifactId>
                     <version>${jte.version}</version>
+                    <configuration>
+                        <sourceDirectory>${project.basedir}/src/main/resources/templates</sourceDirectory>
+                        <targetDirectory>${project.build.directory}/generated-sources/jte</targetDirectory>
+                        <contentType>Plain</contentType>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>generate</goal>
+                            </goals>
+                        </execution>
+                    </executions>
                 </plugin>
             </plugins>
         </pluginManagement>
