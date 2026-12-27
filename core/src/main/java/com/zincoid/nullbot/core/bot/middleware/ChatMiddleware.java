@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.account.BotRegistrar;
 import com.zincoid.nullbot.core.bot.aichat.ChatPipeline;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdParser;
@@ -10,7 +11,6 @@ import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.setting.GroupRateLimiter;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.GroupEvent;

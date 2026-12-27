@@ -1,7 +1,13 @@
 package com.zincoid.nullbot.core.platform.configuration;
 
 import com.baomidou.mybatisplus.annotation.DbType;
+import com.baomidou.mybatisplus.autoconfigure.ConfigurationCustomizer;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
+import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.BizType;
+import com.zincoid.nullbot.api.model.Effort;
+import com.zincoid.nullbot.api.model.Language;
+import com.zincoid.nullbot.core.platform.persistence.EnumValueTypeHandler;
 import com.zincoid.nullbot.core.platform.util.PageUtils;
 import org.apache.ibatis.mapping.DatabaseIdProvider;
 import org.apache.ibatis.mapping.VendorDatabaseIdProvider;
@@ -11,11 +17,28 @@ import org.springframework.context.annotation.Configuration;
 import java.util.Properties;
 
 /**
- * MyBatis-Plus 配置：分页拦截器与数据库厂商标识。
- * <p>MyBatis-Plus configuration: pagination interceptor and vendor database id.</p>
+ * 配置公共枚举映射、分页与数据库方言。
+ * <p>Configures public enum mappings, pagination and database dialects.</p>
  */
 @Configuration
 public class MybatisPlusConfiguration {
+
+    /**
+     * 仅为公共枚举注册数值映射，内部枚举继续使用 MyBatis-Plus 的映射规则。
+     * <p>Registers numeric mappings for public enums while retaining MyBatis-Plus defaults for internal enums.</p>
+     *
+     * @return the type handler customizer
+     */
+    @Bean
+    public ConfigurationCustomizer publicEnumMappings() {
+        return configuration -> {
+            var registry = configuration.getTypeHandlerRegistry();
+            registry.register(Access.class, new EnumValueTypeHandler<>(Access::getValue, Access::fromValue));
+            registry.register(BizType.class, new EnumValueTypeHandler<>(BizType::getValue, BizType::fromValue));
+            registry.register(Effort.class, new EnumValueTypeHandler<>(Effort::getValue, Effort::fromValue));
+            registry.register(Language.class, new EnumValueTypeHandler<>(Language::getValue, Language::fromValue));
+        };
+    }
 
     /**
      * 注册分页拦截器，按数据库类型选择方言并限制单页最大条数。

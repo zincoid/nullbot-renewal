@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.module.setting;
 
+import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
-import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
 import com.zincoid.nullbot.core.platform.util.ChatIds;

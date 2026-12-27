@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.plugin.gd.render;
 
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.plugin.gd.model.GddlB20View;
 import com.zincoid.nullbot.plugin.gd.model.LevelView;
 import com.zincoid.nullbot.plugin.gd.model.LocalB20View;

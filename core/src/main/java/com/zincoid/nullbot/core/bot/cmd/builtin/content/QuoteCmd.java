@@ -1,5 +1,7 @@
 package com.zincoid.nullbot.core.bot.cmd.builtin.content;
 
+import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
@@ -8,8 +10,6 @@ import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.platform.persistence.enums.Access;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.persistence.po.Quote;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.module.i18n;
 
+import com.zincoid.nullbot.api.i18n.LocalizedText;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 

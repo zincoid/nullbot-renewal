@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.core.module.ai.model;
 
+import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.core.module.ai.message.AiMsg;
 import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
-import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
 
 import java.util.List;
 

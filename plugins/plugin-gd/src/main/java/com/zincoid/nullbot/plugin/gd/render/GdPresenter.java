@@ -1,11 +1,11 @@
 package com.zincoid.nullbot.plugin.gd.render;
 
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.plugin.gd.model.GddlB20View;
 import com.zincoid.nullbot.plugin.gd.model.LevelView;
 import com.zincoid.nullbot.plugin.gd.model.LocalB20View;
 import com.zincoid.nullbot.plugin.gd.model.SearchView;
 import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 
 /**
  * GD 输出呈现器：把视图转换为消息内容，便于之后替换为图片卡片。

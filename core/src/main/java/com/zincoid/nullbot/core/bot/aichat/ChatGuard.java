@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.bot.aichat;
 
+import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.core.module.ai.message.AiMsg;
 import com.zincoid.nullbot.core.module.ai.model.Model;
 import com.zincoid.nullbot.core.module.ai.model.ModelReq;
 import com.zincoid.nullbot.core.module.ai.model.ModelRes;
-import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

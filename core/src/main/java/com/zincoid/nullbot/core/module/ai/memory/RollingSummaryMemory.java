@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.module.ai.memory;
 
+import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
 import com.zincoid.nullbot.core.module.ai.context.TextPacket;
 import com.zincoid.nullbot.core.module.ai.message.AiMsg;
@@ -12,7 +13,6 @@ import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
-import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.Memory;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;

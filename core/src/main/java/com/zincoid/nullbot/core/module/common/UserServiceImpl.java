@@ -3,7 +3,7 @@ package com.zincoid.nullbot.core.module.common;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.platform.persistence.enums.Access;
+import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.core.platform.persistence.mapper.UserMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.User;
 import com.zincoid.nullbot.core.platform.util.PageUtils;

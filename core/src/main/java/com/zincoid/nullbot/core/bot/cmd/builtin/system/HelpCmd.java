@@ -1,5 +1,7 @@
 package com.zincoid.nullbot.core.bot.cmd.builtin.system;
 
+import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.BotCatalog;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
@@ -12,8 +14,6 @@ import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.render.RenderService;
-import com.zincoid.nullbot.core.platform.persistence.enums.Access;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

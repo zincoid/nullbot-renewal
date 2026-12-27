@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.bot.cmd.builtin.system;
 
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
@@ -7,7 +8,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.module.http.HttpService;
 import com.zincoid.nullbot.core.module.render.RenderService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.util.MimeUtils;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;

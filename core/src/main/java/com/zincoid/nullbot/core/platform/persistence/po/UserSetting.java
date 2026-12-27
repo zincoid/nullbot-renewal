@@ -3,7 +3,7 @@ package com.zincoid.nullbot.core.platform.persistence.po;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
+import com.zincoid.nullbot.api.model.Effort;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

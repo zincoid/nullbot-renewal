@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.console.dto;
 
-import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
+import com.zincoid.nullbot.api.model.Effort;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.platform.persistence.enums.LimitScope;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;

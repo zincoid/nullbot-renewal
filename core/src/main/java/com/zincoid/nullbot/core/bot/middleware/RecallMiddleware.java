@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.GroupRecallEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -9,7 +10,6 @@ import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.message.AttachmentService;
 import com.zincoid.nullbot.core.module.message.MessageService;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;

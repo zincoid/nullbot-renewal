@@ -2,7 +2,7 @@ package com.zincoid.nullbot.core.module.setting;
 
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
+import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.core.platform.persistence.mapper.UserSettingMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
 import lombok.extern.slf4j.Slf4j;

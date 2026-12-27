@@ -2,6 +2,11 @@ package com.zincoid.nullbot.api;
 
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.exception.BotException.Kind;
+import com.zincoid.nullbot.api.i18n.LocalizedText;
+import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.BizType;
+import com.zincoid.nullbot.api.model.Effort;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.util.AtomicFiles;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import org.junit.jupiter.api.Test;
@@ -46,6 +51,35 @@ class ApiContractTests {
                     assertThat(error.kind()).isEqualTo(Kind.INVALID);
                     assertThat(error.getCause()).isInstanceOf(IOException.class);
                 });
+    }
+
+    @Test
+    void enumLabelsIgnoreCaseAndSurroundingWhitespace() {
+        assertThat(Access.RESTRICTED.getLabel()).isEqualTo("restricted");
+        assertThat(BizType.fromLabel(" MeMe ")).isEqualTo(BizType.MEME);
+        assertThat(Effort.fromLabel(" XHigh ")).isEqualTo(Effort.XHIGH);
+        assertThat(Language.fromLabel(" EN ")).isEqualTo(Language.EN);
+        assertThat(Language.fromLabel("unknown")).isNull();
+    }
+
+    @Test
+    void localizedTextSelectsAndFormatsTheTemplate() {
+        LocalizedText text = new LocalizedText() {
+            @Override
+            public String getZh() {
+                return "得分 %.1f";
+            }
+
+            @Override
+            public String getEn() {
+                return "Score %.1f";
+            }
+        };
+
+        assertThat(text.of(Language.AUTO)).isEqualTo(text.getZh());
+        assertThat(text.of(null)).isEqualTo(text.getZh());
+        assertThat(text.of(Language.ZH, 2.5)).isEqualTo("得分 2.5");
+        assertThat(text.of(Language.EN, 2.5)).isEqualTo("Score 2.5");
     }
 
     @Test

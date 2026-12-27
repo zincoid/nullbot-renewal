@@ -62,13 +62,12 @@ class ArchitectureTests {
             "core.module.ai.tool.ToolHost", "core.module.ai.tool.ToolRes",
             "core.module.common.QuoteService", "core.module.common.UserService",
             "core.module.config.Conf", "core.module.config.ConfigService", "core.module.http.HttpService",
-            "core.module.i18n.LocalizedText", "core.module.i18n.Text",
+            "core.module.i18n.Text",
             "core.module.render.ImageData", "core.module.render.PluginRenderer",
             "core.module.render.svg.layout.SvgAlign", "core.module.render.svg.layout.SvgCell",
             "core.module.render.svg.layout.SvgColumn", "core.module.render.svg.layout.SvgPositionedLine",
             "core.module.render.svg.layout.SvgTable", "core.module.render.svg.layout.SvgText",
-            "core.platform.persistence.enums.Access", "core.platform.persistence.enums.Effort",
-            "core.platform.persistence.enums.Language", "core.platform.persistence.po.Quote"
+            "core.platform.persistence.po.Quote"
     );
 
     private final XPath xpath = XPathFactory.newDefaultInstance().newXPath();
@@ -91,7 +90,8 @@ class ArchitectureTests {
         for (MavenModule module : modules.values()) {
             String source = module.id();
             Set<String> expected = switch (source) {
-                case "api" -> Set.of("spi", "com.fasterxml.jackson.core:jackson-databind");
+                case "api" -> Set.of("spi", "com.fasterxml.jackson.core:jackson-annotations",
+                        "com.fasterxml.jackson.core:jackson-databind");
                 case "core" -> Set.of("api", "spi");
                 case "adapters" -> Set.of("spi");
                 case "launcher" -> Set.of("core");

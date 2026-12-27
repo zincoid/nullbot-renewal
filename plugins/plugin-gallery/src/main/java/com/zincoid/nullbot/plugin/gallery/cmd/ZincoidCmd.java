@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.plugin.gallery.cmd;
 
+import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.plugin.gallery.service.GalleryResources;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
-import com.zincoid.nullbot.core.platform.persistence.enums.Access;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 
 /**
  * Zincoid 图片指令：从图库插件数据目录的 zincoid 分类中随机发送一张图片。

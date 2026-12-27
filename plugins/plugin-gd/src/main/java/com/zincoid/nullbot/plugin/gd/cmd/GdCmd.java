@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.plugin.gd.cmd;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
@@ -8,7 +9,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdException;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.bot.input.InputMode;
 import com.zincoid.nullbot.core.bot.input.InputResult;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.plugin.gd.exception.GdException;
 import com.zincoid.nullbot.plugin.gd.model.LevelView;
 import com.zincoid.nullbot.plugin.gd.model.LocalB20View;

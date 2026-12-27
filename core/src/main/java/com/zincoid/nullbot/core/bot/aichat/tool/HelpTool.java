@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.bot.aichat.tool;
 
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.bot.BotCatalog;
 import com.zincoid.nullbot.core.module.ai.tool.Tool;
@@ -8,7 +9,6 @@ import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.util.ChatIds;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

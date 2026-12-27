@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.plugin.query.model;
 
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
+import com.zincoid.nullbot.api.model.Language;
 
 /**
  * AA 查询项。

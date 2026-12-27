@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.bot;
 
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.loader.PluginLoader;
 import com.zincoid.nullbot.core.bot.plugin.loader.PluginStatus;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;

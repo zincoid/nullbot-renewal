@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.console.dto;
 
-import com.zincoid.nullbot.core.platform.persistence.enums.Access;
+import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.core.platform.persistence.po.User;
 
 /**

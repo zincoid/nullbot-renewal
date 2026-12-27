@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.plugin.pubg.cmd;
 
-import com.zincoid.nullbot.core.module.i18n.LocalizedText;
+import com.zincoid.nullbot.api.i18n.LocalizedText;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 

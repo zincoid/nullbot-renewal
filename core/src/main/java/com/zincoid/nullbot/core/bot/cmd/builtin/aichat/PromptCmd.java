@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.bot.cmd.builtin.aichat;
 
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
@@ -11,7 +12,6 @@ import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.message.MessageService;
 import com.zincoid.nullbot.core.module.setting.UserSettingService;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
 import com.zincoid.nullbot.core.platform.util.ChatIds;
 import lombok.RequiredArgsConstructor;

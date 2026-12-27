@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.console.dto;
 
-import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
+import com.zincoid.nullbot.api.model.Effort;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 

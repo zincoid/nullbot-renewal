@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.platform.persistence.po;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.zincoid.nullbot.core.platform.persistence.enums.Access;
+import com.zincoid.nullbot.api.model.Access;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

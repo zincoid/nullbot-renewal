@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.bot.cmd.handler;
 
+import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.spi.event.GroupEvent;
@@ -7,7 +8,6 @@ import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.i18n.DurationText;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.setting.CmdDisableService;
-import com.zincoid.nullbot.core.platform.persistence.enums.Access;
 import com.zincoid.nullbot.core.platform.util.DurationUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

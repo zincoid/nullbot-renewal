@@ -1,6 +1,8 @@
 package com.zincoid.nullbot.plugin.game.cmd;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.model.Effort;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
@@ -12,8 +14,6 @@ import com.zincoid.nullbot.core.module.ai.message.AiMsg;
 import com.zincoid.nullbot.core.module.ai.model.Model;
 import com.zincoid.nullbot.core.module.ai.model.ModelReq;
 import com.zincoid.nullbot.core.module.ai.model.ModelRes;
-import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;

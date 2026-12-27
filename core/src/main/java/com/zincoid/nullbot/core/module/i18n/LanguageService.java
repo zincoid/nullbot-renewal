@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.core.module.i18n;
 
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

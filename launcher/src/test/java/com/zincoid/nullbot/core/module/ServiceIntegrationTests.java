@@ -1,6 +1,8 @@
 package com.zincoid.nullbot.core.module;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.model.Effort;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.module.common.GroupService;
 import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.setting.GroupKeywordService;
@@ -11,8 +13,6 @@ import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
-import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import com.zincoid.nullbot.core.platform.persistence.po.User;
 import org.junit.jupiter.api.Test;

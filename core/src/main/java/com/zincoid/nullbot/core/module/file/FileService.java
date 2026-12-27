@@ -2,7 +2,7 @@ package com.zincoid.nullbot.core.module.file;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.IService;
-import com.zincoid.nullbot.core.platform.persistence.enums.BizType;
+import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.core.platform.persistence.po.File;
 import org.springframework.web.multipart.MultipartFile;
 

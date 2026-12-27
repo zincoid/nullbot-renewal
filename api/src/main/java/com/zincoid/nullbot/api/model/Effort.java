@@ -1,15 +1,12 @@
-package com.zincoid.nullbot.core.platform.persistence.enums;
+package com.zincoid.nullbot.api.model;
 
-import com.baomidou.mybatisplus.annotation.EnumValue;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import lombok.Getter;
 
 /**
  * 推理强度，持久化与序列化均为数字：0=MINIMAL 到 6=ULTRA。
  * <p>Reasoning effort persisted and serialized as a number: 0=MINIMAL through 6=ULTRA.</p>
  */
-@Getter
 public enum Effort {
 
     MINIMAL(0, "minimal"),
@@ -20,7 +17,6 @@ public enum Effort {
     MAX(5, "max"),
     ULTRA(6, "ultra");
 
-    @EnumValue
     private final Integer value;
     private final String label;
 
@@ -34,19 +30,25 @@ public enum Effort {
         return value;
     }
 
+    public String getLabel() {
+        return label;
+    }
+
     @JsonCreator
     public static Effort fromValue(Integer value) {
         if (value == null) return null;
-        for (Effort effort : values())
+        for (Effort effort : values()) {
             if (effort.value.equals(value)) return effort;
+        }
         return null;
     }
 
     public static Effort fromLabel(String label) {
         if (label == null) return null;
         String normalized = label.trim();
-        for (Effort effort : values())
+        for (Effort effort : values()) {
             if (effort.label.equalsIgnoreCase(normalized)) return effort;
+        }
         return null;
     }
 }

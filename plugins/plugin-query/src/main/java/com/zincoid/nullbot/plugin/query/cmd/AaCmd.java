@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.plugin.query.cmd;
 
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.plugin.query.config.QueryConfig;
 import com.zincoid.nullbot.plugin.query.model.AaMetric;
 import com.zincoid.nullbot.plugin.query.model.AaModel;

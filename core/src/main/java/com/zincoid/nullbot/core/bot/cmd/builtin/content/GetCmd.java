@@ -1,6 +1,8 @@
 package com.zincoid.nullbot.core.bot.cmd.builtin.content;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.model.BizType;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
@@ -10,8 +12,6 @@ import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.platform.persistence.enums.BizType;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.persistence.po.File;
 import com.zincoid.nullbot.core.platform.persistence.po.Quote;
 import lombok.RequiredArgsConstructor;

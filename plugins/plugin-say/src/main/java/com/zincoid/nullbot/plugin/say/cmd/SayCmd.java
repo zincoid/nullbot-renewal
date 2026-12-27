@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.plugin.say.cmd;
 
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
@@ -7,7 +8,6 @@ import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.render.PluginRenderer;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.persistence.po.Quote;
 import com.zincoid.nullbot.plugin.say.render.QuoteCard;
 import com.zincoid.nullbot.plugin.say.service.AvatarService;

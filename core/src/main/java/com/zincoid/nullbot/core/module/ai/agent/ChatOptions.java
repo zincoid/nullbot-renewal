@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.module.ai.agent;
 
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
+import com.zincoid.nullbot.api.model.Effort;
 
 /**
  * 单次对话的调用参数：推理强度、输出上限、工具轮数上限与记忆开关。

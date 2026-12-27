@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.core.bot.cmd;
 
+import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.spi.event.*;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.platform.persistence.enums.Access;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 
 /**
  * 机器人指令：群聊消息与私聊消息各一个 run 槽位。

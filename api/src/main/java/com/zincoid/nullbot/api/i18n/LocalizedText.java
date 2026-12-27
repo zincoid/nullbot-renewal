@@ -1,6 +1,6 @@
-package com.zincoid.nullbot.core.module.i18n;
+package com.zincoid.nullbot.api.i18n;
 
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
+import com.zincoid.nullbot.api.model.Language;
 
 import java.util.Locale;
 

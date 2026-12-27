@@ -1,5 +1,7 @@
 package com.zincoid.nullbot.core.bot.cmd;
 
+import com.zincoid.nullbot.api.i18n.LocalizedText;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.input.InputManager;
 import com.zincoid.nullbot.core.bot.input.InputMode;
 import com.zincoid.nullbot.core.bot.input.InputResult;
@@ -7,8 +9,6 @@ import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.port.BotClient;
-import com.zincoid.nullbot.core.module.i18n.LocalizedText;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 
 import java.util.List;
 
