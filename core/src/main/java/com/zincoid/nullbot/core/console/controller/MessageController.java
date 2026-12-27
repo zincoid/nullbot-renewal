@@ -1,8 +1,6 @@
 package com.zincoid.nullbot.core.console.controller;
 
-import com.zincoid.nullbot.core.bot.BotHolder;
-import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.spi.port.BotClient;
+import com.zincoid.nullbot.core.bot.account.BotHolder;
 import com.zincoid.nullbot.core.console.dto.AttachmentView;
 import com.zincoid.nullbot.core.console.dto.ChatView;
 import com.zincoid.nullbot.core.console.dto.MessageSend;
@@ -19,6 +17,7 @@ import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import com.zincoid.nullbot.core.platform.util.ChatIds;
+import com.zincoid.nullbot.spi.model.MsgContent;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -137,16 +136,15 @@ public class MessageController {
         String targetId = ChatIds.rawId(chatId);
         if (type == null || targetId == null || targetId.isBlank())
             throw BotException.invalid("Unknown chat: " + chatId);
-        String selfId = botHolder.onlineId();
-        BotClient client = botHolder.getClient();
-        if (selfId == null || client == null)
+        BotHolder.Session session = botHolder.current();
+        if (session == null)
             throw BotException.unavailable("Bot offline");
         String messageId = type == ChatType.GROUP
-                ? client.sendGroupMsg(targetId, MsgContent.of(content))
-                : client.sendPrivateMsg(targetId, MsgContent.of(content));
+                ? session.client().sendGroupMsg(targetId, MsgContent.of(content))
+                : session.client().sendPrivateMsg(targetId, MsgContent.of(content));
         if (messageId == null || messageId.isBlank())
             throw BotException.external("Missing message id");
-        boolean stored = recordSent(chatId, messageId, selfId, content);
+        boolean stored = recordSent(chatId, messageId, session.selfId(), content);
         log.info("Console message sent: chat={}, id={}, stored={}", chatId, messageId, stored);
         return new MessageSendView(messageId, stored);
     }

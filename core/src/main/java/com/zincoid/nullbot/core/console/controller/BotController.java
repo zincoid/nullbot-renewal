@@ -1,9 +1,8 @@
 package com.zincoid.nullbot.core.console.controller;
 
-import com.zincoid.nullbot.core.bot.BotHolder;
-import com.zincoid.nullbot.spi.model.UserInfo;
-import com.zincoid.nullbot.spi.port.BotClient;
+import com.zincoid.nullbot.core.bot.account.BotHolder;
 import com.zincoid.nullbot.core.console.dto.BotView;
+import com.zincoid.nullbot.spi.model.UserInfo;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,15 +33,14 @@ public class BotController {
      */
     @GetMapping
     public BotView bot() {
-        String selfId = botHolder.onlineId();
-        BotClient client = botHolder.getClient();
-        if (selfId == null || client == null) return new BotView(false, null, null, null);
+        BotHolder.Session session = botHolder.current();
+        if (session == null) return new BotView(false, null, null, null);
         try {
-            UserInfo info = client.getLoginInfo();
+            UserInfo info = session.client().getLoginInfo();
             return new BotView(true, info.userId(), info.nickname(), info.avatar());
         } catch (RuntimeException e) {
-            log.warn("Bot info unavailable: {}", selfId, e);
-            return new BotView(true, selfId, selfId, null);
+            log.warn("Bot info unavailable: {}", session.selfId(), e);
+            return new BotView(true, session.selfId(), session.selfId(), null);
         }
     }
 }

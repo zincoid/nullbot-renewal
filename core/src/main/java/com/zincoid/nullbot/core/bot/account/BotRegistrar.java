@@ -1,11 +1,11 @@
-package com.zincoid.nullbot.core.bot;
+package com.zincoid.nullbot.core.bot.account;
 
+import com.zincoid.nullbot.core.module.common.GroupService;
+import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.port.BotClient;
-import com.zincoid.nullbot.core.module.common.GroupService;
-import com.zincoid.nullbot.core.module.common.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class BotRegistrar {
 
+    private final BotNames botNames;
     private final GroupService groupService;
     private final UserService userService;
 
@@ -32,11 +33,11 @@ public class BotRegistrar {
     public void ensure(BotClient client, BotEvent event) {
         if (event == null || client == null) return;
         if (event instanceof GroupEvent e)
-            groupService.register(e.groupId(), BotClients.groupName(client, e.groupId()));
+            groupService.register(e.groupId(), botNames.groupName(client, e.groupId()));
         String name = event instanceof MsgEvent e
                 && e.nickname() != null && !e.nickname().isBlank()
                 ? e.nickname()
-                : BotClients.userName(client, event.userId());
+                : botNames.userName(client, event.userId());
         userService.register(event.userId(), name);
     }
 }

@@ -1,14 +1,14 @@
 package com.zincoid.nullbot.core.console.service;
 
-import com.zincoid.nullbot.core.bot.BotClients;
-import com.zincoid.nullbot.core.bot.BotHolder;
-import com.zincoid.nullbot.spi.port.BotClient;
+import com.zincoid.nullbot.core.bot.account.BotHolder;
+import com.zincoid.nullbot.core.bot.account.BotNames;
 import com.zincoid.nullbot.core.module.common.GroupService;
 import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.po.Group;
 import com.zincoid.nullbot.core.platform.persistence.po.User;
 import com.zincoid.nullbot.core.platform.util.ChatIds;
+import com.zincoid.nullbot.spi.port.BotClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +24,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ChatNameService {
 
+    private final BotNames botNames;
     private final GroupService groupService;
     private final UserService userService;
     private final BotHolder botHolder;
@@ -44,7 +45,8 @@ public class ChatNameService {
         userNames(rawIds(chatIds, ChatType.PRIVATE))
                 .forEach((id, name) -> names.put(ChatIds.ofPrivate(id), name));
 
-        BotClient client = botHolder.getClient();
+        BotHolder.Session session = botHolder.current();
+        BotClient client = session == null ? null : session.client();
         for (String chatId : chatIds)
             names.put(chatId, displayName(chatId, names.get(chatId), client));
         return names;
@@ -91,13 +93,13 @@ public class ChatNameService {
                 .toList();
     }
 
-    private static String displayName(String chatId, String stored, BotClient client) {
+    private String displayName(String chatId, String stored, BotClient client) {
         String rawId = ChatIds.rawId(chatId);
         if (rawId == null || rawId.isBlank()) return chatId;
         if (stored != null && !stored.isBlank() && !stored.equals(rawId)) return stored;
         if (client == null) return rawId;
         return ChatIds.type(chatId) == ChatType.GROUP
-                ? BotClients.groupName(client, rawId)
-                : BotClients.userName(client, rawId);
+                ? botNames.groupName(client, rawId)
+                : botNames.userName(client, rawId);
     }
 }

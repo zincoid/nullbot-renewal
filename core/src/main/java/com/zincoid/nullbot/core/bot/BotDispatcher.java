@@ -1,15 +1,16 @@
 package com.zincoid.nullbot.core.bot;
 
-import com.zincoid.nullbot.core.bot.cmd.CmdDispatcher;
+import com.zincoid.nullbot.core.bot.account.BotHolder;
+import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdDispatcher;
 import com.zincoid.nullbot.core.bot.middleware.Middleware;
 import com.zincoid.nullbot.core.bot.middleware.MiddlewareChain;
+import com.zincoid.nullbot.core.module.common.GroupService;
+import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.port.BotClient;
 import com.zincoid.nullbot.spi.port.BotServer;
-import com.zincoid.nullbot.core.module.common.GroupService;
-import com.zincoid.nullbot.core.module.common.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -43,8 +44,8 @@ public class BotDispatcher implements BotServer {
     @Override
     public void handle(BotClient client, BotEvent event) {
         try {
-            String online = botHolder.onlineId();
-            if (online == null || !online.equals(event.selfId())) {
+            BotHolder.Session session = botHolder.current();
+            if (session == null || !session.selfId().equals(event.selfId())) {
                 log.debug("Event ignored: self={}", event.selfId());
                 return;
             }

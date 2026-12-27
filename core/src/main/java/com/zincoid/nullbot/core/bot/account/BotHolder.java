@@ -1,20 +1,20 @@
-package com.zincoid.nullbot.core.bot;
+package com.zincoid.nullbot.core.bot.account;
 
+import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.spi.port.BotClient;
 import com.zincoid.nullbot.spi.port.BotLifecycle;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * 机器人账号持有器：持有当前在线的唯一账号及其出站端口。
+ * 机器人账号持有器，维护当前在线的唯一账号及其出站端口。
  * <p>Bot account holder: holds the single online account and its outbound port.</p>
  */
 @Slf4j
 @Component
 public class BotHolder implements BotLifecycle {
 
-    private Entry entry;
+    private Session entry;
 
     /**
      * 记录账号上线；已有在线账号时拒绝新的账号。
@@ -27,7 +27,7 @@ public class BotHolder implements BotLifecycle {
     public synchronized void online(String selfId, BotClient client) {
         if (entry != null)
             throw BotException.conflict("Bot already online: " + entry.selfId());
-        entry = new Entry(selfId, client);
+        entry = new Session(selfId, client);
         log.info("Bot online: {}", selfId);
     }
 
@@ -52,35 +52,15 @@ public class BotHolder implements BotLifecycle {
     }
 
     /**
-     * 获取当前在线账号的出站端口。
-     * <p>Returns the outbound port of the online account.</p>
+     * 一次读取账号与出站端口，避免切换账号时混用两次查询的结果。
+     * <p>Reads the account and outbound port together across login transitions.</p>
      *
-     * @return the outbound port, or null when offline
+     * @return the current session, or null when offline
      */
-    public synchronized BotClient getClient() {
-        return entry == null ? null : entry.client();
+    public synchronized Session current() {
+        return entry;
     }
 
-    /**
-     * 当前是否有账号在线。
-     * <p>Whether an account is currently online.</p>
-     *
-     * @return true when an account is online
-     */
-    public synchronized boolean isOnline() {
-        return entry != null;
-    }
-
-    /**
-     * 当前在线账号 ID。
-     * <p>The id of the online account.</p>
-     *
-     * @return the online account id, or null when offline
-     */
-    public synchronized String onlineId() {
-        return entry == null ? null : entry.selfId();
-    }
-
-    private record Entry(String selfId, BotClient client) {
+    public record Session(String selfId, BotClient client) {
     }
 }

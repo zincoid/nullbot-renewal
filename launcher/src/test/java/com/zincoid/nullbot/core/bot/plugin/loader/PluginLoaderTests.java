@@ -2,7 +2,7 @@ package com.zincoid.nullbot.core.bot.plugin.loader;
 
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
-import com.zincoid.nullbot.core.bot.cmd.CmdRegistry;
+import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.core.module.ai.tool.Tool;

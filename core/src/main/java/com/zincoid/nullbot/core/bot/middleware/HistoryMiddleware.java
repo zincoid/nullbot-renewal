@@ -1,6 +1,12 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
-import com.zincoid.nullbot.core.bot.BotClients;
+import com.zincoid.nullbot.core.bot.account.BotNames;
+import com.zincoid.nullbot.core.module.message.AttachmentService;
+import com.zincoid.nullbot.core.module.message.MessageService;
+import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
+import com.zincoid.nullbot.core.platform.persistence.po.Message;
+import com.zincoid.nullbot.core.platform.util.ChatIds;
+import com.zincoid.nullbot.core.platform.util.UserLabels;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.GroupPokeEvent;
@@ -10,12 +16,6 @@ import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivatePokeEvent;
 import com.zincoid.nullbot.spi.model.MsgSegment;
 import com.zincoid.nullbot.spi.port.BotClient;
-import com.zincoid.nullbot.core.module.message.AttachmentService;
-import com.zincoid.nullbot.core.module.message.MessageService;
-import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
-import com.zincoid.nullbot.core.platform.persistence.po.Message;
-import com.zincoid.nullbot.core.platform.util.ChatIds;
-import com.zincoid.nullbot.core.platform.util.UserLabels;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
@@ -35,6 +35,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class HistoryMiddleware implements Middleware {
 
+    private final BotNames botNames;
     private final MessageService messageService;
     private final AttachmentService attachmentService;
 
@@ -120,7 +121,7 @@ public class HistoryMiddleware implements Middleware {
                 .chatId(chatId)
                 .userId(event.userId())
                 .role(MessageRole.USER)
-                .nickname(BotClients.userName(client, event.userId()))
+                .nickname(botNames.userName(client, event.userId()))
                 .content("[Rubbed you]")
                 .build());
     }
@@ -134,9 +135,9 @@ public class HistoryMiddleware implements Middleware {
      * @param userId the mentioned platform user id
      * @return the rendered mention
      */
-    private static String atText(BotClient client, String selfId, String userId) {
+    private String atText(BotClient client, String selfId, String userId) {
         if (userId.equals(selfId)) return "@you";
-        return "@" + UserLabels.of(BotClients.userName(client, userId), userId);
+        return "@" + UserLabels.of(botNames.userName(client, userId), userId);
     }
 
     /**

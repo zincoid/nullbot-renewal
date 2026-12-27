@@ -1,17 +1,20 @@
-package com.zincoid.nullbot.core.bot.cmd;
+package com.zincoid.nullbot.core.bot.cmd.dispatch;
 
-import com.zincoid.nullbot.core.bot.BotRegistrar;
+import com.zincoid.nullbot.core.bot.account.BotRegistrar;
+import com.zincoid.nullbot.core.bot.cmd.Cmd;
+import com.zincoid.nullbot.core.bot.cmd.CmdContext;
+import com.zincoid.nullbot.core.bot.cmd.CmdException;
 import com.zincoid.nullbot.core.bot.cmd.handler.CmdChain;
 import com.zincoid.nullbot.core.bot.cmd.handler.CmdHandler;
 import com.zincoid.nullbot.core.bot.input.InputManager;
-import com.zincoid.nullbot.spi.event.GroupEvent;
-import com.zincoid.nullbot.spi.event.MsgEvent;
-import com.zincoid.nullbot.spi.port.BotClient;
 import com.zincoid.nullbot.core.module.common.GroupService;
 import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.platform.persistence.enums.Language;
+import com.zincoid.nullbot.spi.event.GroupEvent;
+import com.zincoid.nullbot.spi.event.MsgEvent;
+import com.zincoid.nullbot.spi.port.BotClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

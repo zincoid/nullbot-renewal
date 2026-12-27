@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.bot.cmd;
+package com.zincoid.nullbot.core.bot.cmd.dispatch;
 
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;

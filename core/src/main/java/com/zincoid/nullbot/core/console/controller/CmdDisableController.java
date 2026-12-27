@@ -1,7 +1,6 @@
 package com.zincoid.nullbot.core.console.controller;
 
-import com.zincoid.nullbot.core.bot.cmd.Cmd;
-import com.zincoid.nullbot.core.bot.cmd.CmdRegistry;
+import com.zincoid.nullbot.core.bot.BotCatalog;
 import com.zincoid.nullbot.core.console.dto.CmdDisableView;
 import com.zincoid.nullbot.core.console.dto.GroupCmdDisableCreate;
 import com.zincoid.nullbot.core.console.dto.PrivateCmdDisableCreate;
@@ -37,7 +36,7 @@ import java.util.List;
 public class CmdDisableController {
 
     private final CmdDisableService cmdDisableService;
-    private final CmdRegistry cmdRegistry;
+    private final BotCatalog catalog;
 
     // ════ Group ═══════════════════
 
@@ -147,9 +146,8 @@ public class CmdDisableController {
 
     private String command(String raw) {
         String name = ConsoleValidation.required(raw, 100, "cmd");
-        Cmd cmd = cmdRegistry.get(name);
-        if (cmd == null) throw BotException.invalid("Unknown command: " + name);
-        return cmd.name();
+        return catalog.commandName(name)
+                .orElseThrow(() -> BotException.invalid("Unknown command: " + name));
     }
 
     private static Duration parseDuration(String raw) {

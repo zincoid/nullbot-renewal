@@ -1,7 +1,8 @@
-package com.zincoid.nullbot.core.bot;
+package com.zincoid.nullbot.core.bot.account;
 
 import com.zincoid.nullbot.spi.port.BotClient;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.Collections;
@@ -10,31 +11,29 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * 机器人出站端口辅助：查询名称并做 TTL 缓存，失败时回退为 ID。
- * <p>Helpers for the bot outbound port: look up names through a TTL cache and fall back to ids.</p>
+ * 缓存平台返回的昵称和群名，查询失败时回退为 ID。
+ * <p>Caches user and group names and falls back to ids on lookup failure.</p>
  */
 @Slf4j
-public final class BotClients {
+@Component
+public final class BotNames {
 
     private static final long USER_TTL_MILLIS = Duration.ofHours(1).toMillis();
     private static final long GROUP_TTL_MILLIS = Duration.ofHours(12).toMillis();
     private static final int MAX_ENTRIES = 2048;
 
-    private static final Map<String, Cached> USER_NAMES = lru();
-    private static final Map<String, Cached> GROUP_NAMES = lru();
-
-    private BotClients() {
-    }
+    private final Map<String, Cached> users = lru();
+    private final Map<String, Cached> groups = lru();
 
     // ════ Name ════════════════════
 
-    public static String userName(BotClient client, String userId) {
-        return name(USER_NAMES, userId, USER_TTL_MILLIS,
+    public String userName(BotClient client, String userId) {
+        return name(users, userId, USER_TTL_MILLIS,
                 () -> client.getUserInfo(userId).nickname());
     }
 
-    public static String groupName(BotClient client, String groupId) {
-        return name(GROUP_NAMES, groupId, GROUP_TTL_MILLIS,
+    public String groupName(BotClient client, String groupId) {
+        return name(groups, groupId, GROUP_TTL_MILLIS,
                 () -> client.getGroupInfo(groupId).name());
     }
 

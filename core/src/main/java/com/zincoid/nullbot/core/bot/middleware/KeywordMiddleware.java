@@ -1,13 +1,13 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
-import com.zincoid.nullbot.core.bot.cmd.CmdDispatcher;
-import com.zincoid.nullbot.core.bot.cmd.CmdRequest;
+import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdDispatcher;
+import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRequest;
+import com.zincoid.nullbot.core.module.setting.GroupKeywordService;
+import com.zincoid.nullbot.core.platform.persistence.po.GroupKeyword;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.port.BotClient;
-import com.zincoid.nullbot.core.module.setting.GroupKeywordService;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupKeyword;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;

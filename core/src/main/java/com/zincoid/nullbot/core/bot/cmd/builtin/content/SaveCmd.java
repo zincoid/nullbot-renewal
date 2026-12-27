@@ -1,15 +1,10 @@
 package com.zincoid.nullbot.core.bot.cmd.builtin.content;
 
-import com.zincoid.nullbot.core.bot.BotClients;
+import com.zincoid.nullbot.core.bot.account.BotNames;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.spi.model.MsgDetail;
-import com.zincoid.nullbot.spi.model.MsgSegment;
-import com.zincoid.nullbot.spi.port.BotClient;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.module.i18n.Text;
@@ -18,6 +13,11 @@ import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.persistence.po.File;
 import com.zincoid.nullbot.core.platform.persistence.po.Quote;
 import com.zincoid.nullbot.core.platform.util.UserLabels;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.model.MsgContent;
+import com.zincoid.nullbot.spi.model.MsgDetail;
+import com.zincoid.nullbot.spi.model.MsgSegment;
+import com.zincoid.nullbot.spi.port.BotClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -34,6 +34,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SaveCmd implements Cmd {
 
+    private final BotNames botNames;
     private final FileService fileService;
     private final QuoteService quoteService;
 
@@ -115,7 +116,7 @@ public class SaveCmd implements Cmd {
         log.info("Quote saved: {}", quote.getId());
     }
 
-    private static String text(MsgContent content, BotClient client) {
+    private String text(MsgContent content, BotClient client) {
         StringBuilder text = new StringBuilder();
         for (MsgSegment segment : content.segments()) {
             if (segment instanceof MsgSegment.Text(String s))
@@ -126,8 +127,8 @@ public class SaveCmd implements Cmd {
         return text.toString();
     }
 
-    private static String atText(String userId, BotClient client) {
-        return "@" + UserLabels.of(BotClients.userName(client, userId), userId);
+    private String atText(String userId, BotClient client) {
+        return "@" + UserLabels.of(botNames.userName(client, userId), userId);
     }
 
     // ════ Help ════════════════════

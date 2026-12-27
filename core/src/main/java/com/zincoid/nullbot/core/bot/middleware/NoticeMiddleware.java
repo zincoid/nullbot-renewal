@@ -1,14 +1,14 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
-import com.zincoid.nullbot.core.bot.BotClients;
-import com.zincoid.nullbot.spi.event.BotEvent;
-import com.zincoid.nullbot.spi.event.JoinEvent;
-import com.zincoid.nullbot.spi.event.LeaveEvent;
-import com.zincoid.nullbot.spi.port.BotClient;
+import com.zincoid.nullbot.core.bot.account.BotNames;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.core.platform.persistence.enums.Language;
+import com.zincoid.nullbot.spi.event.BotEvent;
+import com.zincoid.nullbot.spi.event.JoinEvent;
+import com.zincoid.nullbot.spi.event.LeaveEvent;
+import com.zincoid.nullbot.spi.port.BotClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
@@ -24,6 +24,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class NoticeMiddleware implements Middleware {
 
+    private final BotNames botNames;
     private final GroupSettingService groupSettingService;
     private final LanguageService languageService;
 
@@ -70,7 +71,7 @@ public class NoticeMiddleware implements Middleware {
      */
     private void notice(BotClient client, String groupId, String userId, Text text) {
         Language language = languageService.group(groupId);
-        String nickname = BotClients.userName(client, userId);
+        String nickname = botNames.userName(client, userId);
         client.sendGroupMsg(groupId, text.of(language, nickname, userId));
         log.info("Member notice: group={}, user={}, type={}", groupId, userId, text.name());
     }
