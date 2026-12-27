@@ -7,8 +7,7 @@ import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.input.InputMode;
 import com.zincoid.nullbot.api.input.InputResult;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.module.config.Conf;
-import com.zincoid.nullbot.core.module.config.ConfigService;
+import com.zincoid.nullbot.api.service.ConfigOperations;
 import com.zincoid.nullbot.plugin.game.service.GameResources;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -35,6 +34,7 @@ import javax.imageio.ImageIO;
 @RequiredArgsConstructor
 public class GuessCmd implements Cmd {
 
+    private static final String PREFIX_KEY = "cmd_prefix";
     private static final int WAIT_TIMEOUT_SECONDS = 99;
     private static final int MAX_RETRIES = 10;
     private static final int MAX_CROP_ATTEMPTS = 100;
@@ -43,7 +43,7 @@ public class GuessCmd implements Cmd {
     private static final double TRANSPARENT_RATIO = 0.75;
     private static final List<String> ALIASES = List.of("Guess", "猜");
 
-    private final ConfigService config;
+    private final ConfigOperations config;
     private final GameResources resources;
 
     private final Map<String, Guess> games = new ConcurrentHashMap<>();
@@ -53,7 +53,7 @@ public class GuessCmd implements Cmd {
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String groupId = event.groupId();
-        String prefix = config.getString(Conf.CMD_PREFIX);
+        String prefix = config.getString(PREFIX_KEY);
         if (args.hasOpt("forfeit", "f")) {
             if (!games.containsKey(groupId))
                 throw ctx.info(GameText.GUESS_NOT_PLAYING);
@@ -224,7 +224,7 @@ public class GuessCmd implements Cmd {
 
     @Override
     public String getHelp(Language language) {
-        String prefix = config.getString(Conf.CMD_PREFIX);
+        String prefix = config.getString(PREFIX_KEY);
         return (language == Language.EN ? """
                 Guess
                 Plays a multiplayer image-guessing game.

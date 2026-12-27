@@ -6,11 +6,11 @@ import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.model.MsgContent;
+import com.zincoid.nullbot.api.model.QuoteInfo;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.platform.persistence.po.Quote;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -36,13 +36,13 @@ public class QuoteCmd implements Cmd {
                 .stream().findFirst().orElse(null);
         if (userId == null && args.hasNext())
             userId = args.next();
-        Quote quote = userId == null
+        QuoteInfo quote = userId == null
                 ? quoteService.random()
                 : quoteService.random(userId);
         if (quote == null)
             throw ctx.info(Text.NO_QUOTES);
         ctx.send(quoteService.format(quote));
-        log.info("Quote sent: {}", quote.getId());
+        log.info("Quote sent: {}", quote.id());
     }
 
     // ════ Cmd ═════════════════════

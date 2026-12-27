@@ -3,16 +3,16 @@ package com.zincoid.nullbot.core.bot.plugin.loader;
 import com.zincoid.nullbot.api.ai.model.Model;
 import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.api.render.PluginRenderer;
+import com.zincoid.nullbot.api.service.ConfigOperations;
+import com.zincoid.nullbot.api.service.FileOperations;
 import com.zincoid.nullbot.api.service.GroupOperations;
 import com.zincoid.nullbot.api.service.GroupSettingOperations;
 import com.zincoid.nullbot.api.service.LanguageResolver;
+import com.zincoid.nullbot.api.service.QuoteOperations;
 import com.zincoid.nullbot.api.service.UserOperations;
 import com.zincoid.nullbot.api.service.UserSettingOperations;
 import com.zincoid.nullbot.core.bot.plugin.PluginConfigProperties;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
-import com.zincoid.nullbot.core.module.common.QuoteService;
-import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.module.render.JteSvgRenderer;
 import com.zincoid.nullbot.core.module.render.svg.SvgRasterizer;
 import lombok.RequiredArgsConstructor;
@@ -28,14 +28,14 @@ import java.nio.file.Path;
 @RequiredArgsConstructor
 public class PluginContextFactory {
 
-    private final FileService files;
-    private final ConfigService config;
+    private final FileOperations files;
+    private final ConfigOperations config;
     private final Model model;
     private final UserOperations users;
     private final GroupOperations groups;
     private final UserSettingOperations userSettings;
     private final GroupSettingOperations groupSettings;
-    private final QuoteService quotes;
+    private final QuoteOperations quotes;
     private final LanguageResolver languages;
     private final HttpService http;
     private final SvgRasterizer rasterizer;

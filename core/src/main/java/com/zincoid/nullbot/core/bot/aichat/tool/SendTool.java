@@ -4,11 +4,11 @@ import com.zincoid.nullbot.api.ai.tool.Tool;
 import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.api.ai.tool.ToolHost;
 import com.zincoid.nullbot.api.ai.tool.ToolResult;
+import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.api.util.MimeUtils;
 import com.zincoid.nullbot.core.bot.aichat.ChatText;
 import com.zincoid.nullbot.core.module.file.FileService;
-import com.zincoid.nullbot.core.platform.persistence.po.File;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -51,10 +51,10 @@ public class SendTool implements Tool {
     }
 
     private boolean attach(MsgContent.Builder builder, long id) {
-        File file = fileService.getById(id);
+        FileInfo file = fileService.find(id);
         if (file == null) return false;
-        String mime = MimeUtils.mime(file.getStored());
-        if (mime == null) mime = MimeUtils.mime(file.getOriginal());
+        String mime = MimeUtils.mime(file.stored());
+        if (mime == null) mime = MimeUtils.mime(file.original());
         if (mime == null) return false;
         if (mime.startsWith("image/")) builder.image(fileService.uri(file));
         else if (mime.startsWith("video/")) builder.video(fileService.uri(file));

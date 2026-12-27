@@ -2,14 +2,13 @@ package com.zincoid.nullbot.core.console.controller;
 
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.BizType;
+import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.core.console.dto.FileUpdate;
 import com.zincoid.nullbot.core.console.dto.FileView;
 import com.zincoid.nullbot.core.console.util.ConsoleDownloads;
 import com.zincoid.nullbot.core.console.util.ConsoleValidation;
 import com.zincoid.nullbot.core.module.file.FileService;
-import com.zincoid.nullbot.core.platform.persistence.po.File;
-import com.zincoid.nullbot.core.platform.util.PageUtils;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +26,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -63,7 +64,7 @@ public class FileController {
             @RequestParam(defaultValue = "1") long page,
             @RequestParam(defaultValue = "20") long size) {
         BizType bizType = type == null ? null : bizType(type);
-        return PageUtils.view(fileService.page(bizType, keyword, page, size), FileView::of);
+        return fileService.page(bizType, keyword, page, size).map(FileView::of);
     }
 
     // ════ Upload ══════════════════
@@ -85,8 +86,13 @@ public class FileController {
         BizType bizType = bizType(type);
         MultipartFile upload = ConsoleValidation.requiredFile(file);
         String text = ConsoleValidation.text(description, 255, "description");
-        File saved = fileService.save(UPLOADER, bizType, upload, text);
-        return ResponseEntity.status(HttpStatus.CREATED).body(FileView.of(saved));
+        String original = upload.getOriginalFilename();
+        try (InputStream input = upload.getInputStream()) {
+            FileInfo saved = fileService.save(UPLOADER, bizType, original, input, text);
+            return ResponseEntity.status(HttpStatus.CREATED).body(FileView.of(saved));
+        } catch (IOException e) {
+            throw BotException.internal("Failed to read upload: " + original, e);
+        }
     }
 
     // ════ Update ══════════════════
@@ -101,13 +107,9 @@ public class FileController {
      */
     @PutMapping("/{id}")
     public FileView update(@PathVariable Long id, @Valid @RequestBody FileUpdate body) {
-        File file = file(id);
         String original = body.original().trim();
         String description = ConsoleValidation.text(body.description(), 255, "description");
-        fileService.update(id, original, description);
-        file.setOriginal(original);
-        file.setDescription(description);
-        return FileView.of(file);
+        return FileView.of(fileService.update(id, original, description));
     }
 
     // ════ Content ═════════════════
@@ -121,11 +123,12 @@ public class FileController {
      */
     @GetMapping("/{id}/content")
     public ResponseEntity<Resource> content(@PathVariable Long id) {
-        File file = file(id);
+        FileInfo file = fileService.find(id);
+        if (file == null) throw BotException.notFound("File not found: " + id);
         Path path = fileService.path(file);
         if (!Files.isRegularFile(path))
             throw BotException.notFound("File content not found: " + id);
-        return ConsoleDownloads.attachment(path, file.getOriginal(), file.getStored());
+        return ConsoleDownloads.attachment(path, file.original(), file.stored());
     }
 
     // ════ Delete ══════════════════
@@ -139,18 +142,11 @@ public class FileController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        File file = file(id);
-        fileService.delete(file.getId());
+        fileService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     // ════ Helpers ═════════════════
-
-    private File file(Long id) {
-        File file = fileService.getById(id);
-        if (file == null) throw BotException.notFound("File not found: " + id);
-        return file;
-    }
 
     private static BizType bizType(Integer value) {
         BizType type = BizType.fromValue(value);

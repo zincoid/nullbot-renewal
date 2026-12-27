@@ -5,13 +5,13 @@ import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.BizType;
+import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.model.Language;
+import com.zincoid.nullbot.api.model.QuoteInfo;
 import com.zincoid.nullbot.core.bot.account.BotNames;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.platform.persistence.po.File;
-import com.zincoid.nullbot.core.platform.persistence.po.Quote;
 import com.zincoid.nullbot.core.platform.util.UserLabels;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -94,11 +94,11 @@ public class SaveCmd implements Cmd {
     // ════ Helpers ═════════════════
 
     private void media(CmdContext ctx, List<MsgSegment.Media> media, String userId, MediaRule rule) {
-        List<File> saved = media.stream()
-                .map(item -> fileService.save(userId, rule.type(), item.url(), item.file()))
+        List<FileInfo> saved = media.stream()
+                .map(item -> fileService.saveFromUrl(userId, rule.type(), item.url(), item.file()))
                 .toList();
-        saved.forEach(file -> log.info("Content saved: {}", file.getId()));
-        if (saved.size() == 1) ctx.send(rule.savedOne(), saved.getFirst().getId());
+        saved.forEach(file -> log.info("Content saved: {}", file.id()));
+        if (saved.size() == 1) ctx.send(rule.savedOne(), saved.getFirst().id());
         else ctx.send(rule.savedMany(), saved.size());
     }
 
@@ -111,9 +111,9 @@ public class SaveCmd implements Cmd {
             throw ctx.warn(Text.NO_TEXT_CONTENT);
         if (quoteService.isFormatted(text))
             throw ctx.warn(Text.QUOTE_ALREADY_SAVED);
-        Quote quote = quoteService.add(detail.userId(), detail.nickname(), text);
-        ctx.send(Text.QUOTE_SAVED, quote.getId());
-        log.info("Quote saved: {}", quote.getId());
+        QuoteInfo quote = quoteService.add(detail.userId(), detail.nickname(), text);
+        ctx.send(Text.QUOTE_SAVED, quote.id());
+        log.info("QuoteInfo saved: {}", quote.id());
     }
 
     private String text(MsgContent content, BotClient client) {

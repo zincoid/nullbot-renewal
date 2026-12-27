@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.core.console.dto;
 
 import com.zincoid.nullbot.api.model.BizType;
+import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.util.MimeUtils;
-import com.zincoid.nullbot.core.platform.persistence.po.File;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
 
@@ -39,16 +39,16 @@ public record FileView(
      * @param file the file record
      * @return the view
      */
-    public static FileView of(File file) {
+    public static FileView of(FileInfo file) {
         return new FileView(
-                file.getId(),
-                file.getUserId(),
-                file.getOriginal(),
-                file.getDescription(),
-                file.getSize(),
-                file.getType(),
+                file.id(),
+                file.userId(),
+                file.original(),
+                file.description(),
+                file.size(),
+                file.type(),
                 contentType(file),
-                file.getCreatedAt());
+                file.createdAt());
     }
 
     /**
@@ -58,11 +58,11 @@ public record FileView(
      * @param file the file record
      * @return the content type
      */
-    private static String contentType(File file) {
-        String mime = MimeUtils.mime(file.getStored());
-        if (mime == null) mime = MimeUtils.mime(file.getOriginal());
+    private static String contentType(FileInfo file) {
+        String mime = MimeUtils.mime(file.stored());
+        if (mime == null) mime = MimeUtils.mime(file.original());
         if (mime != null) return mime;
-        return MediaTypeFactory.getMediaType(file.getStored())
+        return MediaTypeFactory.getMediaType(file.stored())
                 .orElse(MediaType.APPLICATION_OCTET_STREAM)
                 .toString();
     }

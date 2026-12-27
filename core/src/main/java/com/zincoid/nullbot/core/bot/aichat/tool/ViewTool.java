@@ -4,12 +4,12 @@ import com.zincoid.nullbot.api.ai.tool.Tool;
 import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.api.ai.tool.ToolHost;
 import com.zincoid.nullbot.api.ai.tool.ToolResult;
+import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.render.ImageData;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.module.message.AttachmentService;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
-import com.zincoid.nullbot.core.platform.persistence.po.File;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -47,10 +47,10 @@ public class ViewTool implements Tool {
         if (hasFile == hasAttachment)
             return ToolResult.error("Provide exactly one of file or attachment");
         if (hasFile) {
-            File file = fileService.getById(args.file);
+            FileInfo file = fileService.find(args.file);
             if (file == null)
                 return ToolResult.error("File not found: " + args.file);
-            return attach(file.getOriginal(), file.getSize(),
+            return attach(file.original(), file.size(),
                     () -> fileService.read(file));
         }
         Attachment attachment = attachmentService.find(args.attachment);

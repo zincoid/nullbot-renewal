@@ -6,12 +6,12 @@ import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.BizType;
+import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.platform.persistence.po.File;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -49,10 +49,10 @@ public class DeleteCmd implements Cmd {
     // ════ Helpers ═════════════════
 
     private void media(CmdContext ctx, long id, BizType expected, Text deleted) {
-        File file = fileService.getById(id);
+        FileInfo file = fileService.find(id);
         if (file == null)
             throw ctx.warn(Text.FILE_NOT_FOUND, id);
-        if (file.getType() != expected)
+        if (file.type() != expected)
             throw ctx.warn(Text.TYPE_MISMATCH, id);
         fileService.delete(id);
         ctx.send(deleted, id);
@@ -60,7 +60,7 @@ public class DeleteCmd implements Cmd {
     }
 
     private void quote(CmdContext ctx, long id) {
-        if (quoteService.getById(id) == null)
+        if (quoteService.find(id) == null)
             throw ctx.warn(Text.QUOTE_NOT_FOUND, id);
         quoteService.delete(id);
         ctx.send(Text.QUOTE_DELETED, id);

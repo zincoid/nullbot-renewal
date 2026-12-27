@@ -6,11 +6,11 @@ import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.BizType;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.model.MsgContent;
+import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.platform.persistence.po.File;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -34,10 +34,10 @@ abstract class RandCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        File file = fileService.random(type);
+        FileInfo file = fileService.random(type);
         if (file == null) throw ctx.info(emptyText);
         ctx.send(content(file));
-        log.info("Media sent: {}", file.getId());
+        log.info("Media sent: {}", file.id());
     }
 
     // ════ Cmd ═════════════════════
@@ -49,12 +49,12 @@ abstract class RandCmd implements Cmd {
 
     // ════ Helpers ═════════════════
 
-    private MsgContent content(File file) {
-        return switch (file.getType()) {
+    private MsgContent content(FileInfo file) {
+        return switch (file.type()) {
             case IMAGE -> MsgContent.builder().image(fileService.uri(file)).build();
             case AUDIO -> MsgContent.builder().voice(fileService.uri(file)).build();
             case VIDEO -> MsgContent.builder().video(fileService.uri(file)).build();
-            default -> throw BotException.internal("Not media: " + file.getType());
+            default -> throw BotException.internal("Not media: " + file.type());
         };
     }
 }

@@ -2,6 +2,7 @@ package com.zincoid.nullbot.core.module.config;
 
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.model.ConfigInfo;
 import com.zincoid.nullbot.core.platform.persistence.mapper.ConfigMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Config;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +18,35 @@ import java.util.Objects;
 @Slf4j
 @Service
 public class ConfigServiceImpl extends ServiceImpl<ConfigMapper, Config> implements ConfigService {
+
+    // ════ Plugin API ══════════════
+
+    @Override
+    public ConfigInfo get(String key) {
+        Config entry = get(Conf.require(key));
+        if (entry == null) return null;
+        return new ConfigInfo(entry.getKey(), entry.getValue(), entry.getDescription(), entry.getUpdatedAt());
+    }
+
+    @Override
+    public String getString(String key) {
+        return getString(Conf.require(key));
+    }
+
+    @Override
+    public int getInt(String key) {
+        return getInt(Conf.require(key));
+    }
+
+    @Override
+    public void update(String key, String value) {
+        update(Conf.require(key), value);
+    }
+
+    @Override
+    public void delete(String key) {
+        delete(Conf.require(key));
+    }
 
     // ════ Get ═════════════════════
 

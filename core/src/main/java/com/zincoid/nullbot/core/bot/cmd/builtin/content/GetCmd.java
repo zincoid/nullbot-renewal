@@ -6,14 +6,14 @@ import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.BizType;
+import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.model.MsgContent;
+import com.zincoid.nullbot.api.model.QuoteInfo;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.platform.persistence.po.File;
-import com.zincoid.nullbot.core.platform.persistence.po.Quote;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -51,26 +51,26 @@ public class GetCmd implements Cmd {
     // ════ Helpers ═════════════════
 
     private void media(CmdContext ctx, long id, BizType expected) {
-        File file = fileService.getById(id);
+        FileInfo file = fileService.find(id);
         if (file == null)
             throw ctx.warn(Text.FILE_NOT_FOUND, id);
-        if (file.getType() != expected)
+        if (file.type() != expected)
             throw ctx.warn(Text.TYPE_MISMATCH, id);
         ctx.send(content(file));
         log.info("Content sent: {}", id);
     }
 
-    private MsgContent content(File file) {
-        return switch (file.getType()) {
+    private MsgContent content(FileInfo file) {
+        return switch (file.type()) {
             case IMAGE -> MsgContent.builder().image(fileService.uri(file)).build();
             case AUDIO -> MsgContent.builder().voice(fileService.uri(file)).build();
             case VIDEO -> MsgContent.builder().video(fileService.uri(file)).build();
-            default -> throw BotException.internal("Not media: " + file.getType());
+            default -> throw BotException.internal("Not media: " + file.type());
         };
     }
 
     private void quote(CmdContext ctx, long id) {
-        Quote quote = quoteService.getById(id);
+        QuoteInfo quote = quoteService.find(id);
         if (quote == null)
             throw ctx.warn(Text.QUOTE_NOT_FOUND, id);
         ctx.send(quoteService.format(quote));

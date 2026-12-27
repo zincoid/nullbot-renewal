@@ -6,10 +6,10 @@ import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.model.Language;
+import com.zincoid.nullbot.api.model.QuoteInfo;
 import com.zincoid.nullbot.api.render.PluginRenderer;
-import com.zincoid.nullbot.core.module.common.QuoteService;
+import com.zincoid.nullbot.api.service.QuoteOperations;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.platform.persistence.po.Quote;
 import com.zincoid.nullbot.plugin.say.render.QuoteCard;
 import com.zincoid.nullbot.plugin.say.service.AvatarService;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
@@ -26,7 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class SayCmd implements Cmd {
 
-    private final QuoteService quotes;
+    private final QuoteOperations quotes;
     private final PluginRenderer renderer;
     private final AvatarService avatars;
 
@@ -34,25 +34,25 @@ public class SayCmd implements Cmd {
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        Quote quote = quote(ctx, event.content(), args);
-        String avatar = avatars.dataUri(ctx.client(), quote.getUserId());
+        QuoteInfo quote = quote(ctx, event.content(), args);
+        String avatar = avatars.dataUri(ctx.client(), quote.userId());
         byte[] png = QuoteCard.render(renderer, quote, avatar);
         ctx.send(MsgContent.builder().imageBase64(png).build());
-        log.info("Say sent: quote={}", quote.getId());
+        log.info("Say sent: quote={}", quote.id());
     }
 
     // ════ Helpers ═════════════════
 
-    private Quote quote(CmdContext ctx, MsgContent content, CmdArgs args) {
+    private QuoteInfo quote(CmdContext ctx, MsgContent content, CmdArgs args) {
         if (args.hasOpt("id", "i")) {
             long id = quoteId(ctx, args);
-            Quote quote = quotes.getById(id);
+            QuoteInfo quote = quotes.find(id);
             if (quote == null) throw ctx.info(Text.QUOTE_NOT_FOUND, id);
             return quote;
         }
         String userId = content.atIds().stream().findFirst().orElse(null);
         if (userId == null && args.hasNext()) userId = args.next();
-        Quote quote = userId == null
+        QuoteInfo quote = userId == null
                 ? quotes.random()
                 : quotes.random(userId);
         if (quote == null) throw ctx.info(Text.NO_QUOTES);

@@ -2,18 +2,18 @@ package com.zincoid.nullbot.core.module.file;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.api.model.BizType;
+import com.zincoid.nullbot.api.model.FileInfo;
+import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.core.platform.persistence.mapper.FileMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.File;
 import com.zincoid.nullbot.core.platform.util.PageUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -37,110 +37,111 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements Fi
     // ════ Save ════════════════════
 
     @Override
-    public File save(String userId, BizType type, String url, String original) {
+    public FileInfo saveFromUrl(String userId, BizType type, String url, String original) {
         validate(userId, type);
         try (InputStream in = http.open(url)) {
-            return store(userId, original, in, type, null);
+            return store(userId, type, original, in, null);
         } catch (IOException e) {
             throw BotException.internal("Failed to close download body", e);
         }
     }
 
     @Override
-    public File save(String userId, BizType type, MultipartFile file, String description) {
+    public FileInfo save(String userId, BizType type, String original, InputStream input, String description) {
         validate(userId, type);
-        if (file == null) throw BotException.invalid("Missing key: file");
-        String name = file.getOriginalFilename();
-        try (InputStream in = file.getInputStream()) {
-            return store(userId, name, in, type, description);
-        } catch (IOException e) {
-            throw BotException.internal("Failed to read upload: " + name, e);
-        }
+        if (input == null) throw BotException.invalid("Missing key: input");
+        return store(userId, type, original, input, description);
     }
 
-    // ════ List ════════════════════
+    // ════ Query ═══════════════════
 
     @Override
-    public List<File> search(BizType type, String keyword, int limit) {
+    public FileInfo find(long id) {
+        return info(getById(id));
+    }
+
+    @Override
+    public List<FileInfo> search(BizType type, String keyword, int limit) {
         if (type == null) throw BotException.invalid("Missing key: type");
         int size = Math.max(1, limit);
-        return baseMapper.selectList(query(type, keyword).last("LIMIT " + size));
+        return baseMapper.selectList(query(type, keyword).last("LIMIT " + size))
+                .stream()
+                .map(FileServiceImpl::info)
+                .toList();
     }
 
     @Override
-    public Page<File> page(BizType type, String keyword, long page, long size) {
-        return baseMapper.selectPage(PageUtils.of(page, size), query(type, keyword));
+    public PageView<FileInfo> page(BizType type, String keyword, long page, long size) {
+        var result = baseMapper.selectPage(PageUtils.of(page, size), query(type, keyword));
+        return PageUtils.view(result, FileServiceImpl::info);
+    }
+
+    @Override
+    public FileInfo random(BizType type) {
+        if (type == null) throw BotException.invalid("Missing key: type");
+        long count = lambdaQuery().eq(File::getType, type).count();
+        if (count == 0) return null;
+        long offset = ThreadLocalRandom.current().nextLong(count);
+        File file = lambdaQuery()
+                .eq(File::getType, type)
+                .last("LIMIT 1 OFFSET " + offset)
+                .one();
+        return info(file);
     }
 
     // ════ Read ════════════════════
 
     @Override
-    public byte[] read(File file) {
+    public byte[] read(FileInfo file) {
         if (file == null) throw BotException.invalid("Missing key: file");
         try {
-            return fileStorage.read(file.getStored());
+            return fileStorage.read(file.stored());
         } catch (IOException e) {
-            throw BotException.internal("Failed to read file: " + file.getStored(), e);
+            throw BotException.internal("Failed to read file: " + file.stored(), e);
         }
     }
 
     @Override
-    public Path path(File file) {
+    public Path path(FileInfo file) {
         if (file == null) throw BotException.invalid("Missing key: file");
-        return fileStorage.path(file.getStored());
+        return fileStorage.path(file.stored());
     }
 
     @Override
-    public String uri(File file) {
+    public String uri(FileInfo file) {
         if (file == null) throw BotException.invalid("Missing key: file");
-        return fileStorage.uri(file.getStored());
+        return fileStorage.uri(file.stored());
     }
 
-    // ════ Random ══════════════════
+    // ════ Records ═════════════════
 
     @Override
-    public File random(BizType type) {
-        if (type == null) throw BotException.invalid("Missing key: type");
-        long count = lambdaQuery().eq(File::getType, type).count();
-        if (count == 0) return null;
-        long offset = ThreadLocalRandom.current().nextLong(count);
-        return lambdaQuery()
-                .eq(File::getType, type)
-                .last("LIMIT 1 OFFSET " + offset)
-                .one();
-    }
-
-    // ════ Update ══════════════════
-
-    @Override
-    public void update(Long id, String original, String description) {
-        if (original == null || original.isBlank())
-            throw BotException.invalid("Missing filename: " + id);
+    public FileInfo update(Long id, String original, String description) {
+        if (original == null || original.isBlank()) throw BotException.invalid("Missing filename: " + id);
         boolean updated = lambdaUpdate()
                 .eq(File::getId, id)
                 .set(File::getOriginal, original)
                 .set(File::getDescription, description)
                 .update();
-        if (!updated) throw BotException.notFound("File not found: " + id);
+        FileInfo file = updated ? find(id) : null;
+        if (file == null) throw BotException.notFound("File not found: " + id);
+        return file;
     }
-
-    // ════ Delete ══════════════════
 
     @Override
     public void delete(Long id) {
         File file = getById(id);
-        if (file == null) throw BotException.notFound("File not found: " + id);
-        if (!removeById(id)) throw BotException.notFound("File not found: " + id);
+        if (file == null || !removeById(id)) throw BotException.notFound("File not found: " + id);
         fileStorage.deleteQuietly(file.getStored());
         log.info("File deleted: {}", id);
     }
 
-    // ════ Core ════════════════════
+    // ════ Storage ═════════════════
 
-    private File store(String userId, String original, InputStream in, BizType type, String description) {
+    private FileInfo store(String userId, BizType type, String original, InputStream input, String description) {
         FileStorage.StoredFile saved;
         try {
-            saved = fileStorage.save(original, in);
+            saved = fileStorage.save(original, input);
         } catch (IOException e) {
             throw BotException.internal("Failed to store file: " + original, e);
         }
@@ -160,10 +161,14 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements Fi
             throw BotException.internal("Failed to save file record: " + saved.original(), e);
         }
         log.info("File saved: {}", file.getId());
-        return file;
+        return info(file);
     }
 
-    // ════ Helpers ═════════════════
+    private static FileInfo info(File file) {
+        if (file == null) return null;
+        return new FileInfo(file.getId(), file.getUserId(), file.getOriginal(), file.getStored(),
+                file.getDescription(), file.getSize(), file.getType(), file.getCreatedAt());
+    }
 
     private static void validate(String userId, BizType type) {
         if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");

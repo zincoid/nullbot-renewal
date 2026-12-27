@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.plugin.say.render;
 
+import com.zincoid.nullbot.api.model.QuoteInfo;
 import com.zincoid.nullbot.api.render.PluginRenderer;
 import com.zincoid.nullbot.api.render.layout.SvgText;
-import com.zincoid.nullbot.core.platform.persistence.po.Quote;
 
 import java.text.BreakIterator;
 import java.util.ArrayList;
@@ -32,8 +32,8 @@ public final class QuoteCard {
      * @param avatar   the avatar data URI, or blank
      * @return the PNG bytes
      */
-    public static byte[] render(PluginRenderer renderer, Quote quote, String avatar) {
-        String text = quote.getText().strip();
+    public static byte[] render(PluginRenderer renderer, QuoteInfo quote, String avatar) {
+        String text = quote.text().strip();
         if (!text.startsWith("“")) text = "“" + text;
         if (!text.endsWith("”")) text += "”";
         List<String> lines = wrap(text);
@@ -42,8 +42,8 @@ public final class QuoteCard {
             int last = lines.size() - 1;
             lines.set(last, truncated(lines.get(last)));
         }
-        String author = quote.getNickname() == null ? "" : quote.getNickname();
-        if (quote.getId() != null) author += " (" + quote.getUserId() + ")";
+        String author = quote.nickname() == null ? "" : quote.nickname();
+        if (quote.id() != null) author += " (" + quote.userId() + ")";
         return renderer.template("say.jte", Map.of(
                 "avatar", avatar,
                 "lines", lines.stream().map(line -> SvgText.fontSegments(line, TEXT_FAMILY)).toList(),

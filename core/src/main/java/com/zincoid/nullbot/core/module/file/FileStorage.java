@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.module.file;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.util.MimeUtils;
 import com.zincoid.nullbot.core.platform.configuration.FileProperties;
 import lombok.RequiredArgsConstructor;
@@ -7,13 +8,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.stereotype.Component;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.SequenceInputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -49,10 +48,11 @@ public class FileStorage {
         Path root = root();
         Path target = root.resolve(stored);
         Files.createDirectories(root);
-        try (InputStream body = new SequenceInputStream(new ByteArrayInputStream(header), in)) {
-            long size = Files.copy(body, target, StandardCopyOption.REPLACE_EXISTING);
+        try (OutputStream output = Files.newOutputStream(target)) {
+            output.write(header);
+            long size = header.length + in.transferTo(output);
             return new StoredFile(stored, corrected, size);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             try {
                 Files.deleteIfExists(target);
             } catch (IOException ignored) {
@@ -84,6 +84,10 @@ public class FileStorage {
      * @return the stored file path
      */
     public Path path(String stored) {
+        if (stored == null || stored.isBlank() || stored.equals(".") || stored.equals("..")
+                || stored.contains("/") || stored.contains("\\") || stored.contains(":")) {
+            throw BotException.invalid("Invalid stored filename");
+        }
         return root().resolve(stored);
     }
 

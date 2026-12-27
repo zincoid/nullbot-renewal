@@ -5,9 +5,9 @@ import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.api.ai.tool.ToolHost;
 import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.model.BizType;
+import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.module.file.FileService;
-import com.zincoid.nullbot.core.platform.persistence.po.File;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -49,13 +49,13 @@ public class SearchTool implements Tool {
         BizType type = BizType.fromLabel(args.type);
         if (type == null) return ToolResult.error("Unknown type: " + args.type);
         int limit = args.limit == null ? DEFAULT_LIMIT : Math.clamp(args.limit, 1, MAX_LIMIT);
-        List<File> files = fileService.search(type, args.keyword, limit);
+        List<FileInfo> files = fileService.search(type, args.keyword, limit);
         if (files.isEmpty()) return ToolResult.success("No files found");
         StringBuilder text = new StringBuilder("Files: ");
-        for (File file : files) {
-            text.append("\n- id=").append(file.getId())
-                    .append(", name=").append(file.getOriginal());
-            String description = file.getDescription();
+        for (FileInfo file : files) {
+            text.append("\n- id=").append(file.id())
+                    .append(", name=").append(file.original());
+            String description = file.description();
             if (description != null && !description.isBlank())
                 text.append(", description=").append(description);
         }

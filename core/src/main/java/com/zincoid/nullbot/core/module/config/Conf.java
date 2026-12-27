@@ -38,6 +38,14 @@ public enum Conf {
         this.secret = secret;
     }
 
+    static Conf require(String key) {
+        if (key == null || key.isBlank()) throw BotException.invalid("Missing config key");
+        for (Conf conf : values()) {
+            if (conf.key.equalsIgnoreCase(key)) return conf;
+        }
+        throw BotException.notFound("Unknown config key: " + key);
+    }
+
     String normalize(String value) {
         if (value == null) return null;
         switch (this) {

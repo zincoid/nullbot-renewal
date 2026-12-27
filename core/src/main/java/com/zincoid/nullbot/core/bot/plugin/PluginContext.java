@@ -3,14 +3,14 @@ package com.zincoid.nullbot.core.bot.plugin;
 import com.zincoid.nullbot.api.ai.model.Model;
 import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.api.render.PluginRenderer;
+import com.zincoid.nullbot.api.service.ConfigOperations;
+import com.zincoid.nullbot.api.service.FileOperations;
 import com.zincoid.nullbot.api.service.GroupOperations;
 import com.zincoid.nullbot.api.service.GroupSettingOperations;
 import com.zincoid.nullbot.api.service.LanguageResolver;
+import com.zincoid.nullbot.api.service.QuoteOperations;
 import com.zincoid.nullbot.api.service.UserOperations;
 import com.zincoid.nullbot.api.service.UserSettingOperations;
-import com.zincoid.nullbot.core.module.common.QuoteService;
-import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.module.file.FileService;
 
 import java.nio.file.Path;
 
@@ -90,7 +90,7 @@ public interface PluginContext {
      *
      * @return the quote service
      */
-    QuoteService quotes();
+    QuoteOperations quotes();
 
     /**
      * 文件记录与磁盘存储服务。
@@ -98,7 +98,7 @@ public interface PluginContext {
      *
      * @return the file service
      */
-    FileService files();
+    FileOperations files();
 
     /**
      * 配置存储服务。
@@ -106,7 +106,7 @@ public interface PluginContext {
      *
      * @return the config service
      */
-    ConfigService config();
+    ConfigOperations config();
 
     // ════ Capabilities ════════════
 

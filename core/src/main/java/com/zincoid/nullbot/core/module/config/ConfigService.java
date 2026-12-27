@@ -1,13 +1,14 @@
 package com.zincoid.nullbot.core.module.config;
 
 import com.baomidou.mybatisplus.spring.service.IService;
+import com.zincoid.nullbot.api.service.ConfigOperations;
 import com.zincoid.nullbot.core.platform.persistence.po.Config;
 
 /**
  * 配置存储服务：读取、更新与删除配置项。
  * <p>Configuration store service: read, update and delete configuration entries.</p>
  */
-public interface ConfigService extends IService<Config> {
+public interface ConfigService extends ConfigOperations, IService<Config> {
 
     // ════ Get ═════════════════════
 
