@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.console.dto;
 
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.platform.persistence.po.Config;
 
 import java.time.LocalDateTime;
@@ -36,7 +36,7 @@ public record ConfigView(
      * @param config the stored entry, nullable
      * @return the view
      */
-    public static ConfigView of(Conf conf, Config config) {
+    public static ConfigView of(ConfigKey conf, Config config) {
         boolean stored = config != null;
         String value = stored && config.getValue() != null ? config.getValue() : conf.getDefaultValue();
         return new ConfigView(

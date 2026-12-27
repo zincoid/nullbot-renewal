@@ -6,10 +6,10 @@ import com.zincoid.nullbot.api.cmd.CmdException;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
+import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
-import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import org.junit.jupiter.api.Test;
@@ -32,8 +32,8 @@ class AdminCmdTests {
         ConfigService configs = mock(ConfigService.class);
         var command = new ConfigCmd(configs);
         var failure = BotException.unavailable("backend detail");
-        doThrow(BotException.invalid("Expected zh or en")).when(configs).update(Conf.DEFAULT_LANGUAGE, "xx");
-        doThrow(failure).when(configs).update(Conf.DEFAULT_LANGUAGE, "en");
+        doThrow(BotException.invalid("Expected zh or en")).when(configs).update(ConfigKey.DEFAULT_LANGUAGE, "xx");
+        doThrow(failure).when(configs).update(ConfigKey.DEFAULT_LANGUAGE, "en");
 
         assertThatThrownBy(() -> command.run(ctx, event, CmdArgs.of(List.of("default_language", "xx"))))
                 .isInstanceOfSatisfying(CmdException.class,

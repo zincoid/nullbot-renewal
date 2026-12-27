@@ -8,10 +8,10 @@ import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.i18n.Text;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -37,7 +37,7 @@ public class ConfigCmd implements Cmd {
             ctx.send(list(ctx));
             return;
         }
-        Conf conf = conf(ctx, args.next());
+        ConfigKey conf = conf(ctx, args.next());
         if (!args.hasNext()) {
             ctx.send(conf.getKey() + " = " + display(ctx, conf, configService.getString(conf)));
             return;
@@ -56,13 +56,13 @@ public class ConfigCmd implements Cmd {
 
     private String list(CmdContext ctx) {
         StringBuilder text = new StringBuilder(ctx.text(Text.CONFIG_HEADER));
-        for (Conf conf : Conf.values())
+        for (ConfigKey conf : ConfigKey.values())
             text.append("\n").append(conf.getKey()).append(" = ")
                     .append(display(ctx, conf, configService.getString(conf)));
         return text.toString();
     }
 
-    private void save(Conf conf, String value) {
+    private void save(ConfigKey conf, String value) {
         try {
             configService.update(conf, value);
         } catch (BotException e) {
@@ -73,19 +73,19 @@ public class ConfigCmd implements Cmd {
         }
     }
 
-    private void reset(Conf conf) {
+    private void reset(ConfigKey conf) {
         save(conf, conf.getDefaultValue());
     }
 
-    private static Conf conf(CmdContext ctx, String raw) {
-        for (Conf conf : Conf.values())
+    private static ConfigKey conf(CmdContext ctx, String raw) {
+        for (ConfigKey conf : ConfigKey.values())
             if (conf.getKey().equalsIgnoreCase(raw) || conf.name().equalsIgnoreCase(raw))
                 return conf;
         throw ctx.warn(Text.CONFIG_UNKNOWN_KEY, raw);
     }
 
-    private static String display(CmdContext ctx, Conf conf, String value) {
-        if (conf == Conf.AI_PROVIDER_API_KEY && value != null && !value.isBlank()) return "****";
+    private static String display(CmdContext ctx, ConfigKey conf, String value) {
+        if (conf == ConfigKey.AI_PROVIDER_API_KEY && value != null && !value.isBlank()) return "****";
         return value == null || value.isEmpty() ? ctx.text(Text.CONFIG_EMPTY) : value;
     }
 
@@ -98,8 +98,8 @@ public class ConfigCmd implements Cmd {
 
     @Override
     public String getHelp(Language language) {
-        String keys = Arrays.stream(Conf.values())
-                .map(Conf::getKey)
+        String keys = Arrays.stream(ConfigKey.values())
+                .map(ConfigKey::getKey)
                 .collect(Collectors.joining(", "));
         return language == Language.EN ? """
                 Config

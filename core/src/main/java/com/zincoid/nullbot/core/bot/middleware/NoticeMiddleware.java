@@ -2,9 +2,9 @@ package com.zincoid.nullbot.core.bot.middleware;
 
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.account.BotNames;
+import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.JoinEvent;
 import com.zincoid.nullbot.spi.event.LeaveEvent;

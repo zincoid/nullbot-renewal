@@ -1,62 +1,108 @@
 package com.zincoid.nullbot.core.module.config;
 
-import com.baomidou.mybatisplus.spring.service.IService;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.model.ConfigInfo;
 import com.zincoid.nullbot.api.service.ConfigOperations;
+import com.zincoid.nullbot.core.platform.persistence.mapper.ConfigMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Config;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
 
 /**
- * 配置存储服务：读取、更新与删除配置项。
- * <p>Configuration store service: read, update and delete configuration entries.</p>
+ * 管理全局配置的存储值和默认值。
+ * <p>Manages stored and default values for global settings.</p>
  */
-public interface ConfigService extends ConfigOperations, IService<Config> {
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ConfigService implements ConfigOperations {
 
-    // ════ Get ═════════════════════
+    private final ConfigMapper configMapper;
 
-    /**
-     * 返回配置项的原始存储记录。
-     * <p>Returns the raw stored entry of the configuration.</p>
-     *
-     * @param conf configuration entry
-     * @return the stored entry, or null when absent
-     */
-    Config get(Conf conf);
+    // ════ Plugin API ══════════════
 
-    /**
-     * 返回配置项的生效值。
-     * <p>Returns the effective value of the configuration entry.</p>
-     *
-     * @param conf configuration entry
-     * @return the stored value, or the default value of the entry when absent
-     */
-    String getString(Conf conf);
+    @Override
+    public ConfigInfo get(String key) {
+        Config entry = get(ConfigKey.require(key));
+        if (entry == null) return null;
+        return new ConfigInfo(entry.getKey(), entry.getValue(), entry.getDescription(), entry.getUpdatedAt());
+    }
 
-    /**
-     * 返回配置项的生效值并转换为整数。
-     * <p>Returns the effective value of the configuration entry as an integer.</p>
-     *
-     * @param conf configuration entry
-     * @return the stored value as an integer, or the converted default value when absent
-     */
-    int getInt(Conf conf);
+    @Override
+    public String getString(String key) {
+        return getString(ConfigKey.require(key));
+    }
 
-    // ════ Update ══════════════════
+    @Override
+    public int getInt(String key) {
+        return getInt(ConfigKey.require(key));
+    }
 
-    /**
-     * 更新既有配置项的值。
-     * <p>Updates the value of an existing configuration entry.</p>
-     *
-     * @param conf  configuration entry
-     * @param value new value, null clears the stored value
-     */
-    void update(Conf conf, String value);
+    @Override
+    public void update(String key, String value) {
+        update(ConfigKey.require(key), value);
+    }
 
-    // ════ Delete ══════════════════
+    @Override
+    public void delete(String key) {
+        delete(ConfigKey.require(key));
+    }
 
-    /**
-     * 删除配置项，之后读取回退默认值。
-     * <p>Deletes the configuration entry; later reads fall back to the default value.</p>
-     *
-     * @param conf configuration entry
-     */
-    void delete(Conf conf);
+    // ════ Configuration ═══════════
+
+    public List<Config> storedEntries() {
+        return configMapper.selectList(null);
+    }
+
+    public Config get(ConfigKey key) {
+        if (key == null) throw BotException.invalid("Missing key: conf");
+        return configMapper.selectOne(Wrappers.lambdaQuery(Config.class).eq(Config::getKey, key.getKey()));
+    }
+
+    public String getString(ConfigKey key) {
+        Config config = get(key);
+        return config == null || config.getValue() == null
+                ? key.getDefaultValue()
+                : config.getValue();
+    }
+
+    public int getInt(ConfigKey key) {
+        return key.parseInt(getString(key));
+    }
+
+    public void update(ConfigKey key, String value) {
+        Config config = get(key);
+        if (config == null) throw BotException.notFound("Config not found: " + key.getKey());
+        value = key.normalize(value);
+        if (Objects.equals(value, config.getValue())) return;
+        configMapper.update(Wrappers.lambdaUpdate(Config.class)
+                .eq(Config::getKey, key.getKey())
+                .set(Config::getValue, value)
+                .set(Config::getUpdatedAt, LocalDateTime.now()));
+        log.info("Config updated: {}", key.getKey());
+    }
+
+    public void delete(ConfigKey key) {
+        Config config = get(key);
+        if (config == null) throw BotException.notFound("Config not found: " + key.getKey());
+        configMapper.deleteById(config.getId());
+        log.info("Config deleted: {}", key.getKey());
+    }
+
+    void initializeIfMissing(ConfigKey key) {
+        if (configMapper.exists(Wrappers.lambdaQuery(Config.class).eq(Config::getKey, key.getKey()))) return;
+        configMapper.insert(Config.builder()
+                .key(key.getKey())
+                .value(key.getDefaultValue())
+                .description(key.getDescription())
+                .updatedAt(LocalDateTime.now())
+                .build());
+        log.info("Config seeded: {}", key.getKey());
+    }
 }

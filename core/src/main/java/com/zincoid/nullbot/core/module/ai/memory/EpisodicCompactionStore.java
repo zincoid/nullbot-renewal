@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.core.module.ai.memory;
 
+import com.zincoid.nullbot.core.module.config.ChatAiSettingsResolver;
 import com.zincoid.nullbot.core.module.memory.MemoryService;
 import com.zincoid.nullbot.core.module.message.MessageService;
-import com.zincoid.nullbot.core.module.setting.ChatAiSettingService;
 import com.zincoid.nullbot.core.platform.persistence.po.Memory;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ class EpisodicCompactionStore {
 
     private final MessageService messages;
     private final MemoryService memories;
-    private final ChatAiSettingService settings;
+    private final ChatAiSettingsResolver settings;
     private final TransactionTemplate transactions;
 
     Memory current(String chatId) {
@@ -31,7 +31,7 @@ class EpisodicCompactionStore {
 
     Source claim(String chatId) {
         return messages.callLocked(chatId, () -> {
-            if (!settings.get(chatId).episodicMemory()) return null;
+            if (!settings.resolve(chatId).episodicMemory()) return null;
             List<Message> read = messages.getRead(chatId);
             if (read.isEmpty()) return null;
             int count = Math.max(1, read.size() / 2);
@@ -51,7 +51,7 @@ class EpisodicCompactionStore {
      */
     boolean commit(String chatId, Memory previous, List<Message> batch, String summary) {
         return messages.callLocked(chatId, () -> Boolean.TRUE.equals(transactions.execute(status -> {
-            if (!settings.get(chatId).episodicMemory() || !Objects.equals(previous, current(chatId)))
+            if (!settings.resolve(chatId).episodicMemory() || !Objects.equals(previous, current(chatId)))
                 return false;
             if (!batch.equals(messages.getRead(chatId, batch.size()))) return false;
             List<String> ids = batch.stream().map(Message::getId).toList();

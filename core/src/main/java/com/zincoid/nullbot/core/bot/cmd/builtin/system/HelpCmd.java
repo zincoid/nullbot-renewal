@@ -7,13 +7,13 @@ import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.BotCatalog;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
-import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.render.RenderService;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
+import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -87,7 +87,7 @@ public class HelpCmd implements Cmd {
                 %1$sPrompt -r  恢复默认提示词
 
                 设置或重置提示词会清空当前私聊历史。""";
-        ctx.send(help.formatted(configService.getString(Conf.CMD_PREFIX)));
+        ctx.send(help.formatted(configService.getString(ConfigKey.CMD_PREFIX)));
     }
 
     private void sendImage(CmdContext ctx, String heading, String title,

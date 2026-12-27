@@ -14,7 +14,8 @@ import com.zincoid.nullbot.api.service.GroupSettingOperations;
 import com.zincoid.nullbot.api.service.LanguageResolver;
 import com.zincoid.nullbot.api.service.UserOperations;
 import com.zincoid.nullbot.api.service.UserSettingOperations;
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigInitializer;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.setting.GroupKeywordService;
 import com.zincoid.nullbot.core.module.setting.GroupRateLimiter;
@@ -22,8 +23,10 @@ import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
+import com.zincoid.nullbot.core.platform.persistence.po.Config;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -140,6 +143,23 @@ class ServiceIntegrationTests {
     }
 
     @Test
+    void startupRestoresMissingKeysAndLeavesCustomizedValuesUntouched(
+            @Autowired ConfigService config, @Autowired ConfigInitializer initializer) {
+        config.update(ConfigKey.CMD_PREFIX, "!");
+        config.delete(ConfigKey.AI_CHAT_MAX_TOKENS);
+        assertThat(config.get(ConfigKey.AI_CHAT_MAX_TOKENS)).isNull();
+        assertThat(config.getInt(ConfigKey.AI_CHAT_MAX_TOKENS)).isEqualTo(1024);
+
+        initializer.run(new DefaultApplicationArguments());
+        initializer.run(new DefaultApplicationArguments());
+
+        assertThat(config.getString("CMD_PREFIX")).isEqualTo("!");
+        assertThat(config.get(ConfigKey.AI_CHAT_MAX_TOKENS).getValue()).isEqualTo("1024");
+        assertThat(config.storedEntries()).extracting(Config::getKey)
+                .containsOnlyOnce(ConfigKey.CMD_PREFIX.getKey(), ConfigKey.AI_CHAT_MAX_TOKENS.getKey());
+    }
+
+    @Test
     void onlyGroupDefaultsArePersistedOnFirstRead(
             @Autowired UserSettingOperations userSettings, @Autowired JdbcTemplate database) {
         String id = "default-settings";
@@ -219,11 +239,11 @@ class ServiceIntegrationTests {
             @Autowired ConfigService config,
             @Autowired JdbcTemplate database) {
         String id = "language-fallback";
-        database.update("UPDATE config SET value = ? WHERE key = ?", "invalid", Conf.DEFAULT_LANGUAGE.getKey());
+        database.update("UPDATE config SET value = ? WHERE key = ?", "invalid", ConfigKey.DEFAULT_LANGUAGE.getKey());
         assertThat(languages.defaultLanguage()).isEqualTo(Language.ZH);
         assertThat(languages.group(id)).isEqualTo(Language.ZH);
 
-        config.update(Conf.DEFAULT_LANGUAGE, "en");
+        config.update(ConfigKey.DEFAULT_LANGUAGE, "en");
         assertThat(languages.defaultLanguage()).isEqualTo(Language.EN);
         assertThat(languages.group(id)).isEqualTo(Language.EN);
         settings.update(GroupSettings.builder(id).language(Language.ZH).build());

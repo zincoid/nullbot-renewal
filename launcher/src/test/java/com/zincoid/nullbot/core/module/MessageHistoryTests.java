@@ -1,11 +1,11 @@
 package com.zincoid.nullbot.core.module;
 
 import com.zincoid.nullbot.api.model.GroupSettings;
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
+import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import com.zincoid.nullbot.core.module.message.AttachmentService;
 import com.zincoid.nullbot.core.module.message.MessageService;
-import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageStatus;
 import com.zincoid.nullbot.core.platform.persistence.mapper.AttachmentMapper;
@@ -41,7 +41,7 @@ class MessageHistoryTests {
 
     @Test
     void trimsOnlyOverflowAndDeletesItsAttachments() {
-        config.update(Conf.MESSAGE_HISTORY_MAX_LENGTH, "2");
+        config.update(ConfigKey.MESSAGE_HISTORY_MAX_LENGTH, "2");
         messages.record(message("a", "g:one"));
         messages.record(message("b", "g:one"));
         messages.record(message("other", "p:one"));
@@ -63,7 +63,7 @@ class MessageHistoryTests {
 
     @Test
     void handlesTiedTimestampsAndBacklogsLargerThanOneDeleteBatch() {
-        config.update(Conf.MESSAGE_HISTORY_MAX_LENGTH, "3");
+        config.update(ConfigKey.MESSAGE_HISTORY_MAX_LENGTH, "3");
         LocalDateTime time = LocalDateTime.of(2020, 1, 1, 0, 0);
         for (int i = 0; i < 300; i++) {
             Message old = message("m%03d".formatted(i), "g:backlog");
@@ -91,7 +91,7 @@ class MessageHistoryTests {
         settings.update(GroupSettings.builder("protected").aiEpisodicMemoryEnabled(true).build());
         for (String id : List.of("a", "b", "c")) messages.record(message(id, chat));
         messages.markRead(List.of("b"));
-        config.update(Conf.MESSAGE_HISTORY_MAX_LENGTH, "1");
+        config.update(ConfigKey.MESSAGE_HISTORY_MAX_LENGTH, "1");
 
         messages.record(message("d", chat));
 

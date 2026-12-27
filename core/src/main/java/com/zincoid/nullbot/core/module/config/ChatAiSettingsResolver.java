@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.setting;
+package com.zincoid.nullbot.core.module.config;
 
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.GroupSettings;
@@ -14,12 +14,10 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class ChatAiSettingService {
+public class ChatAiSettingsResolver {
 
     private final GroupSettingService groups;
     private final UserSettingService users;
-
-    // ════ Resolve ═════════════════
 
     /**
      * 读取会话的 AI 设置，未知会话默认关闭记忆。
@@ -28,7 +26,7 @@ public class ChatAiSettingService {
      * @param chatId the composite chat id
      * @return the settings snapshot
      */
-    public Profile get(String chatId) {
+    public Profile resolve(String chatId) {
         ChatType type = ChatIds.type(chatId);
         String id = ChatIds.rawId(chatId);
         if (type == null || id == null || id.isBlank()) return Profile.DEFAULT;
@@ -47,8 +45,6 @@ public class ChatAiSettingService {
         };
     }
 
-    // ════ Records ═════════════════
-
     /**
      * 会话级 AI 设置。
      * <p>Chat-specific AI settings.</p>
@@ -59,7 +55,8 @@ public class ChatAiSettingService {
      * @param episodicMemory whether summaries are enabled
      * @param semanticMemory whether long-term facts are enabled
      */
-    public record Profile(String prompt, Effort effort, boolean guard, boolean episodicMemory, boolean semanticMemory) {
+    public record Profile(
+            String prompt, Effort effort, boolean guard, boolean episodicMemory, boolean semanticMemory) {
 
         private static final Profile DEFAULT = new Profile(null, Effort.HIGH, true, false, false);
     }

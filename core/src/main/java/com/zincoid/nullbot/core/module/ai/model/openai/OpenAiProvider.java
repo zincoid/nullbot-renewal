@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.module.ai.model.openai;
 
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -23,9 +23,9 @@ public class OpenAiProvider {
      * @return the provider configuration
      */
     public Provider current() {
-        String apiUrl = configService.getString(Conf.AI_PROVIDER_API_URL);
-        String apiKey = configService.getString(Conf.AI_PROVIDER_API_KEY);
-        String model = configService.getString(Conf.AI_PROVIDER_MODEL);
+        String apiUrl = configService.getString(ConfigKey.AI_PROVIDER_API_URL);
+        String apiKey = configService.getString(ConfigKey.AI_PROVIDER_API_KEY);
+        String model = configService.getString(ConfigKey.AI_PROVIDER_MODEL);
         if (blank(apiUrl) || blank(apiKey) || blank(model))
             throw BotException.unavailable("AI provider not configured");
         return new Provider(apiUrl, apiKey, model);

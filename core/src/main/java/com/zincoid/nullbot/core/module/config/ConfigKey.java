@@ -4,11 +4,11 @@ import com.zincoid.nullbot.api.exception.BotException;
 import lombok.Getter;
 
 /**
- * 配置键字典：数据库值优先，条目缺失时回退默认值。
- * <p>Configuration key dictionary: the database value wins; the default value is the fallback when the entry is missing.</p>
+ * 全局配置的键名、默认值和校验规则。
+ * <p>Keys, defaults and validation rules for global settings.</p>
  */
 @Getter
-public enum Conf {
+public enum ConfigKey {
 
     CMD_PREFIX("cmd_prefix", "#", "Command prefix"),
     DEFAULT_LANGUAGE("default_language", "zh", "Default reply language (zh/en)"),
@@ -19,7 +19,8 @@ public enum Conf {
     AI_CHAT_MAX_TOKENS("ai_chat_max_tokens", "1024", "Max output tokens per AI chat request"),
     AI_CHAT_MAX_TOOL_CALLS("ai_chat_max_tool_calls", "5", "Max tool call rounds per AI chat request"),
     AI_COMPACT_OUTPUT_MAX_TOKENS("ai_compact_output_max_tokens", "2048", "Max output tokens for episodic compaction"),
-    AI_COMPACT_INPUT_MAX_LENGTH("ai_compact_input_max_length", "4096", "Max new-message characters for one episodic compaction"),
+    AI_COMPACT_INPUT_MAX_LENGTH("ai_compact_input_max_length", "4096",
+            "Max new-message characters for one episodic compaction"),
     AI_DEFAULT_PROMPT("ai_default_prompt", "You are a helpful assistant.", "Default chat system prompt");
 
     private final String key;
@@ -27,20 +28,20 @@ public enum Conf {
     private final String description;
     private final boolean secret;
 
-    Conf(String key, String defaultValue, String description) {
+    ConfigKey(String key, String defaultValue, String description) {
         this(key, defaultValue, description, false);
     }
 
-    Conf(String key, String defaultValue, String description, boolean secret) {
+    ConfigKey(String key, String defaultValue, String description, boolean secret) {
         this.key = key;
         this.defaultValue = defaultValue;
         this.description = description;
         this.secret = secret;
     }
 
-    static Conf require(String key) {
+    static ConfigKey require(String key) {
         if (key == null || key.isBlank()) throw BotException.invalid("Missing config key");
-        for (Conf conf : values()) {
+        for (ConfigKey conf : values()) {
             if (conf.key.equalsIgnoreCase(key)) return conf;
         }
         throw BotException.notFound("Unknown config key: " + key);

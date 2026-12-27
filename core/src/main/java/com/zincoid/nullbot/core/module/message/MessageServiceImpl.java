@@ -3,9 +3,9 @@ package com.zincoid.nullbot.core.module.message;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ChatAiSettingsResolver;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.module.setting.ChatAiSettingService;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageStatus;
 import com.zincoid.nullbot.core.platform.persistence.mapper.MessageMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
@@ -37,7 +37,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     private final ConfigService configService;
     private final AttachmentService attachmentService;
     private final ApplicationEventPublisher eventPublisher;
-    private final ChatAiSettingService settings;
+    private final ChatAiSettingsResolver settings;
 
     // ════ Query ═══════════════════
 
@@ -96,7 +96,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
 
     @Override
     public int windowSize() {
-        int size = configService.getInt(Conf.MESSAGE_HISTORY_MAX_LENGTH);
+        int size = configService.getInt(ConfigKey.MESSAGE_HISTORY_MAX_LENGTH);
         if (size <= 0) throw BotException.invalid("Malformed value: " + size);
         return size;
     }
@@ -238,7 +238,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
             List<Message> excess = baseMapper.overflow(chatId, offset, DELETE_BATCH_SIZE);
             if (excess.isEmpty()) return false;
             boolean blocked = excess.stream().anyMatch(message -> message.getStatus() == MessageStatus.READ)
-                    && settings.get(chatId).episodicMemory();
+                    && settings.resolve(chatId).episodicMemory();
             List<String> ids = excess.stream()
                     .takeWhile(message -> !blocked || message.getStatus() != MessageStatus.READ)
                     .map(Message::getId)

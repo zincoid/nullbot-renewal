@@ -4,7 +4,7 @@ import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.console.dto.GroupSettingUpdate;
 import com.zincoid.nullbot.console.dto.GroupSettingView;
 import com.zincoid.nullbot.console.web.ConsoleValidation;
-import com.zincoid.nullbot.core.module.setting.GroupSettingService;
+import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

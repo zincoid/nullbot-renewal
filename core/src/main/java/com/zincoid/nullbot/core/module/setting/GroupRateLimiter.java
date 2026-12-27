@@ -2,6 +2,7 @@ package com.zincoid.nullbot.core.module.setting;
 
 import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.LimitScope;
+import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import io.github.bucket4j.Bucket;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

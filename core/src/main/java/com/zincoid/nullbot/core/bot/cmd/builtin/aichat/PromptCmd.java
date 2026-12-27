@@ -6,12 +6,12 @@ import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.model.UserSettings;
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
+import com.zincoid.nullbot.core.module.config.UserSettingService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.module.message.MessageService;
-import com.zincoid.nullbot.core.module.setting.UserSettingService;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import lombok.RequiredArgsConstructor;
@@ -62,7 +62,7 @@ public class PromptCmd implements Cmd {
     private void view(CmdContext ctx, String userId) {
         String prompt = userSettingService.get(userId).privateAiPrompt();
         if (prompt == null || prompt.isBlank())
-            prompt = configService.getString(Conf.AI_DEFAULT_PROMPT);
+            prompt = configService.getString(ConfigKey.AI_DEFAULT_PROMPT);
         ctx.send(Text.PROMPT_VIEW, prompt);
     }
 

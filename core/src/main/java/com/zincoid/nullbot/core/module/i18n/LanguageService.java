@@ -2,9 +2,9 @@ package com.zincoid.nullbot.core.module.i18n;
 
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.service.LanguageResolver;
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.module.setting.GroupSettingService;
+import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +21,7 @@ public class LanguageService implements LanguageResolver {
 
     @Override
     public Language defaultLanguage() {
-        Language language = Language.fromLabel(configService.getString(Conf.DEFAULT_LANGUAGE));
+        Language language = Language.fromLabel(configService.getString(ConfigKey.DEFAULT_LANGUAGE));
         return language == Language.EN ? Language.EN : Language.ZH;
     }
 

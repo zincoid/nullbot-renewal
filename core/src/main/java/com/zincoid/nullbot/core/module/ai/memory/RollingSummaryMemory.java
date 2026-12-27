@@ -8,7 +8,7 @@ import com.zincoid.nullbot.api.ai.model.ModelUsage;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
 import com.zincoid.nullbot.core.module.ai.context.TextPacket;
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.module.identity.UserLabels;
@@ -81,11 +81,11 @@ public class RollingSummaryMemory implements EpisodicMemory {
             EpisodicCompactionStore.Source source = store.claim(chatId);
             if (source == null) return;
             Batch batch = input(source.previous(), source.messages(),
-                    configService.getInt(Conf.AI_COMPACT_INPUT_MAX_LENGTH));
+                    configService.getInt(ConfigKey.AI_COMPACT_INPUT_MAX_LENGTH));
             ModelResponse res = model.invoke(ModelRequest.of(
                     List.of(AiMsg.system(COMPACT_PROMPT), AiMsg.user(batch.text())),
                     Effort.LOW,
-                    configService.getInt(Conf.AI_COMPACT_OUTPUT_MAX_TOKENS)
+                    configService.getInt(ConfigKey.AI_COMPACT_OUTPUT_MAX_TOKENS)
             ));
             recordUsage(chatId, res.usage());
             String content = res.content();

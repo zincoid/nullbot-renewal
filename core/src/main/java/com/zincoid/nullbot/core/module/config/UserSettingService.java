@@ -1,37 +1,34 @@
-package com.zincoid.nullbot.core.module.setting;
+package com.zincoid.nullbot.core.module.config;
 
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.UserSettings;
+import com.zincoid.nullbot.api.service.UserSettingOperations;
+import com.zincoid.nullbot.core.platform.persistence.CommittedCache;
 import com.zincoid.nullbot.core.platform.persistence.mapper.UserSettingMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
- * {@link UserSettingService} 的默认实现。
- * <p>Default implementation of {@link UserSettingService}.</p>
+ * 读取用户设置并按需更新指定字段。
+ * <p>Reads user settings and updates the supplied fields.</p>
  */
 @Slf4j
 @Service
-public class UserSettingServiceImpl extends ServiceImpl<UserSettingMapper, UserSetting>
-        implements UserSettingService {
+@RequiredArgsConstructor
+public class UserSettingService implements UserSettingOperations {
 
-    private final Map<String, UserSettings> cache = new ConcurrentHashMap<>();
-
-    // ════ Get ═════════════════════
+    private final UserSettingMapper userSettingMapper;
+    private final CommittedCache<String, UserSettings> cache = new CommittedCache<>();
 
     @Override
     public UserSettings get(String userId) {
         if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
-        return cache.computeIfAbsent(userId, this::load);
+        return cache.get(userId, this::load);
     }
-
-    // ════ Update ══════════════════
 
     @Override
     public void update(UserSettings changes) {
@@ -46,24 +43,27 @@ public class UserSettingServiceImpl extends ServiceImpl<UserSettingMapper, UserS
                 .privateAiEpisodicMemoryEnabled(changes.privateAiEpisodicMemoryEnabled())
                 .privateAiSemanticMemoryEnabled(changes.privateAiSemanticMemoryEnabled())
                 .build();
-        UserSetting existing = lambdaQuery().eq(UserSetting::getUserId, userId).one();
+        UserSetting existing = find(userId);
         if (existing == null) {
-            save(row);
+            userSettingMapper.insert(row);
             log.info("User setting created: {}", userId);
         } else {
             row.setId(existing.getId());
-            updateById(row);
+            if (userSettingMapper.updateById(row) == 0 && userSettingMapper.selectById(row.getId()) == null) {
+                throw BotException.internal("User setting not found: " + userId);
+            }
             log.info("User setting updated: {}", userId);
         }
-        UserSetting stored = getById(row.getId());
-        if (stored == null) throw BotException.internal("User setting not found: " + userId);
-        cache.put(userId, snapshot(stored));
+        cache.invalidate(userId);
     }
 
-    // ════ Helpers ═════════════════
+    private UserSetting find(String userId) {
+        return userSettingMapper.selectOne(Wrappers.lambdaQuery(UserSetting.class)
+                .eq(UserSetting::getUserId, userId));
+    }
 
     private UserSettings load(String userId) {
-        UserSetting setting = lambdaQuery().eq(UserSetting::getUserId, userId).one();
+        UserSetting setting = find(userId);
         if (setting != null) return snapshot(setting);
         return UserSettings.builder(userId)
                 .privateAiEffort(Effort.HIGH)

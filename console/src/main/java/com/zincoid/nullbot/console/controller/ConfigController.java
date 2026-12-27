@@ -3,7 +3,7 @@ package com.zincoid.nullbot.console.controller;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.console.dto.ConfigUpdate;
 import com.zincoid.nullbot.console.dto.ConfigView;
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.platform.persistence.po.Config;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -45,9 +45,9 @@ public class ConfigController {
      */
     @GetMapping
     public List<ConfigView> list() {
-        Map<String, Config> stored = configService.list().stream()
+        Map<String, Config> stored = configService.storedEntries().stream()
                 .collect(Collectors.toMap(Config::getKey, Function.identity()));
-        return Arrays.stream(Conf.values())
+        return Arrays.stream(ConfigKey.values())
                 .map(conf -> ConfigView.of(conf, stored.get(conf.getKey())))
                 .toList();
     }
@@ -76,7 +76,7 @@ public class ConfigController {
      */
     @PutMapping("/{key}")
     public ConfigView update(@PathVariable String key, @Valid @RequestBody ConfigUpdate body) {
-        Conf conf = conf(key);
+        ConfigKey conf = conf(key);
         configService.update(conf, body.value());
         return view(conf);
     }
@@ -90,19 +90,19 @@ public class ConfigController {
      */
     @PostMapping("/{key}/reset")
     public ConfigView reset(@PathVariable String key) {
-        Conf conf = conf(key);
+        ConfigKey conf = conf(key);
         configService.update(conf, conf.getDefaultValue());
         return view(conf);
     }
 
     // ════ Helpers ═════════════════
 
-    private ConfigView view(Conf conf) {
+    private ConfigView view(ConfigKey conf) {
         return ConfigView.of(conf, configService.get(conf));
     }
 
-    private static Conf conf(String raw) {
-        for (Conf conf : Conf.values())
+    private static ConfigKey conf(String raw) {
+        for (ConfigKey conf : ConfigKey.values())
             if (conf.getKey().equalsIgnoreCase(raw) || conf.name().equalsIgnoreCase(raw))
                 return conf;
         throw BotException.notFound("Unknown config key: " + raw);

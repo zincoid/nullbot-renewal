@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot.cmd.dispatch;
 
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -55,7 +55,7 @@ public class CmdParser {
     // ════ Helpers ═════════════════
 
     private int match(String text) {
-        String prefix = configService.getString(Conf.CMD_PREFIX);
+        String prefix = configService.getString(ConfigKey.CMD_PREFIX);
         if (prefix == null || prefix.isEmpty() || !text.startsWith(prefix)) return -1;
         return prefix.length();
     }

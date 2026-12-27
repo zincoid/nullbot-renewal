@@ -1,39 +1,36 @@
-package com.zincoid.nullbot.core.module.setting;
+package com.zincoid.nullbot.core.module.config;
 
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.model.LimitScope;
+import com.zincoid.nullbot.api.service.GroupSettingOperations;
+import com.zincoid.nullbot.core.platform.persistence.CommittedCache;
 import com.zincoid.nullbot.core.platform.persistence.mapper.GroupSettingMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
- * {@link GroupSettingService} 的默认实现。
- * <p>Default implementation of {@link GroupSettingService}.</p>
+ * 读取群设置并按需更新指定字段。
+ * <p>Reads group settings and updates the supplied fields.</p>
  */
 @Slf4j
 @Service
-public class GroupSettingServiceImpl extends ServiceImpl<GroupSettingMapper, GroupSetting>
-        implements GroupSettingService {
+@RequiredArgsConstructor
+public class GroupSettingService implements GroupSettingOperations {
 
-    private final Map<String, GroupSettings> cache = new ConcurrentHashMap<>();
-
-    // ════ Get ═════════════════════
+    private final GroupSettingMapper groupSettingMapper;
+    private final CommittedCache<String, GroupSettings> cache = new CommittedCache<>();
 
     @Override
     public GroupSettings get(String groupId) {
         if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
-        return cache.computeIfAbsent(groupId, this::load);
+        return cache.get(groupId, this::load);
     }
-
-    // ════ Update ══════════════════
 
     @Override
     public void update(GroupSettings changes) {
@@ -59,24 +56,27 @@ public class GroupSettingServiceImpl extends ServiceImpl<GroupSettingMapper, Gro
                 .aiEpisodicMemoryEnabled(changes.aiEpisodicMemoryEnabled())
                 .aiSemanticMemoryEnabled(changes.aiSemanticMemoryEnabled())
                 .build();
-        GroupSetting existing = lambdaQuery().eq(GroupSetting::getGroupId, groupId).one();
+        GroupSetting existing = find(groupId);
         if (existing == null) {
-            save(row);
+            groupSettingMapper.insert(row);
             log.info("Group setting created: {}", groupId);
         } else {
             row.setId(existing.getId());
-            updateById(row);
+            if (groupSettingMapper.updateById(row) == 0 && groupSettingMapper.selectById(row.getId()) == null) {
+                throw BotException.internal("Group setting not found: " + groupId);
+            }
             log.info("Group setting updated: {}", groupId);
         }
-        GroupSetting stored = getById(row.getId());
-        if (stored == null) throw BotException.internal("Group setting not found: " + groupId);
-        cache.put(groupId, snapshot(stored));
+        cache.invalidate(groupId);
     }
 
-    // ════ Helpers ═════════════════
+    private GroupSetting find(String groupId) {
+        return groupSettingMapper.selectOne(Wrappers.lambdaQuery(GroupSetting.class)
+                .eq(GroupSetting::getGroupId, groupId));
+    }
 
     private GroupSettings load(String groupId) {
-        GroupSetting setting = lambdaQuery().eq(GroupSetting::getGroupId, groupId).one();
+        GroupSetting setting = find(groupId);
         if (setting != null) return snapshot(setting);
         setting = GroupSetting.builder()
                 .groupId(groupId)
@@ -96,7 +96,7 @@ public class GroupSettingServiceImpl extends ServiceImpl<GroupSettingMapper, Gro
                 .aiEpisodicMemoryEnabled(false)
                 .aiSemanticMemoryEnabled(false)
                 .build();
-        save(setting);
+        groupSettingMapper.insert(setting);
         log.info("Group setting created: {}", groupId);
         return snapshot(setting);
     }

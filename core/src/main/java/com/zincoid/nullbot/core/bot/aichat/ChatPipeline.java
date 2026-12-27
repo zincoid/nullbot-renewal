@@ -6,9 +6,9 @@ import com.zincoid.nullbot.core.module.ai.agent.ChatAgent;
 import com.zincoid.nullbot.core.module.ai.agent.ChatOptions;
 import com.zincoid.nullbot.core.module.ai.agent.ChatRes;
 import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
-import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ChatAiSettingsResolver;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.module.setting.ChatAiSettingService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.runtime.ChatLocks;
@@ -35,7 +35,7 @@ public class ChatPipeline {
 
     private final ChatAgent chatAgent;
     private final ConfigService configService;
-    private final ChatAiSettingService settings;
+    private final ChatAiSettingsResolver settings;
     private final AiUsageService aiUsageService;
     private final ChatGuard chatGuard;
     private final ChatImages chatImages;
@@ -66,7 +66,7 @@ public class ChatPipeline {
      * @return true when the AI turn ran, false when the message was blocked by the injection guard
      */
     private boolean run(ChatTurn turn) {
-        ChatAiSettingService.Profile profile = settings.get(turn.chatId());
+        ChatAiSettingsResolver.Profile profile = settings.resolve(turn.chatId());
         if (turn.event() instanceof MsgEvent e
                 && profile.guard() && chatGuard.check(e.content().text())) {
             log.info("Injection blocked: chat={}", turn.chatId());
@@ -75,7 +75,7 @@ public class ChatPipeline {
         ChatOptions options = options(profile);
         List<ContextPacket> promptContext = ChatPrompt.context(
                 turn.event(), turn.source(), profile.prompt(),
-                configService.getString(Conf.AI_DEFAULT_PROMPT));
+                configService.getString(ConfigKey.AI_DEFAULT_PROMPT));
         List<ContextPacket> imageContext = chatImages.context(turn.session().client(), turn.event());
         ToolHost host = new ChatToolHost(turn, chatActions);
         return locks.call(turn.chatId(), () -> {
@@ -103,11 +103,11 @@ public class ChatPipeline {
      * @param profile the chat profile
      * @return the agent options
      */
-    private ChatOptions options(ChatAiSettingService.Profile profile) {
+    private ChatOptions options(ChatAiSettingsResolver.Profile profile) {
         return new ChatOptions(
                 profile.effort(),
-                configService.getInt(Conf.AI_CHAT_MAX_TOKENS),
-                configService.getInt(Conf.AI_CHAT_MAX_TOOL_CALLS),
+                configService.getInt(ConfigKey.AI_CHAT_MAX_TOKENS),
+                configService.getInt(ConfigKey.AI_CHAT_MAX_TOOL_CALLS),
                 profile.episodicMemory(),
                 profile.semanticMemory());
     }
