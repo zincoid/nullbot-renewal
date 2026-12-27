@@ -5,16 +5,20 @@ import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.setting.GroupKeywordService;
 import com.zincoid.nullbot.core.module.setting.GroupRateLimiter;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
+import com.zincoid.nullbot.core.module.setting.UserSettingService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
+import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
+import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import com.zincoid.nullbot.core.platform.persistence.po.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -76,7 +80,26 @@ class ServiceIntegrationTests {
     }
 
     @Test
-    void settingChangesTakeEffectEvenWhenMadeThroughPluginApi() {
+    void onlyGroupDefaultsArePersistedOnFirstRead(
+            @Autowired UserSettingService userSettings, @Autowired JdbcTemplate database) {
+        String id = "default-settings";
+        GroupSetting group = settings.get(id);
+        var user = userSettings.get(id);
+
+        assertThat(group.getLanguage()).isEqualTo(Language.AUTO);
+        assertThat(group.getAiEffort()).isEqualTo(Effort.HIGH);
+        assertThat(user.getPrivateAiEffort()).isEqualTo(Effort.HIGH);
+        assertThat(user.getId()).isNull();
+        assertThat(database.queryForObject(
+                "SELECT id FROM group_setting WHERE group_id = ?", Long.class, id))
+                .isEqualTo(group.getId());
+        assertThat(database.queryForObject(
+                "SELECT COUNT(*) FROM user_setting WHERE user_id = ?", Integer.class, id))
+                .isZero();
+    }
+
+    @Test
+    void changingGroupPolicyReplacesTheRateLimitBucket() {
         String group = "rate-test";
         settings.update(GroupSetting.builder().groupId(group).limitCapacity(1).build());
         assertThat(limiter.tryConsume(group, "u", "Echo")).isTrue();

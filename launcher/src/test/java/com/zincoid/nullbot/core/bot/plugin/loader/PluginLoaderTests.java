@@ -10,9 +10,11 @@ import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
+import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.core.platform.configuration.CmdProperties;
 import com.zincoid.nullbot.core.platform.configuration.PluginProperties;
 import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -80,6 +83,18 @@ class PluginLoaderTests {
         assertThat(tools.getDefinitions()).isEmpty();
         assertThat(dir.resolve("trial/lifecycle.txt")).hasContent("start stop start stop");
         assertNoTempFiles();
+    }
+
+    @Test
+    @Transactional
+    void pluginUpdatesRefreshCachedGroupSettings(@Autowired GroupSettingService settings) throws IOException {
+        assertThat(settings.get("plugin-settings").getLimitEnabled()).isTrue();
+
+        PluginStatus status = install("settings.jar", SettingsPlugin.class);
+
+        assertThat(status.state()).as("Plugin startup error: %s", status.error())
+                .isEqualTo(PluginStatus.State.LOADED);
+        assertThat(settings.get("plugin-settings").getLimitEnabled()).isFalse();
     }
 
     @Test
@@ -206,6 +221,21 @@ class PluginLoaderTests {
         @Override
         public List<Tool> tools() {
             return List.of(new TrialTool());
+        }
+    }
+
+    public static class SettingsPlugin implements Plugin {
+        @Override
+        public String id() {
+            return "settings";
+        }
+
+        @Override
+        public void start(PluginContext context) {
+            context.groupSettings().update(GroupSetting.builder()
+                    .groupId("plugin-settings")
+                    .limitEnabled(false)
+                    .build());
         }
     }
 
