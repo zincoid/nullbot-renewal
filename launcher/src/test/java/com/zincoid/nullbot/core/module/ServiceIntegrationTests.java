@@ -4,7 +4,9 @@ import com.zincoid.nullbot.core.module.common.GroupService;
 import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.setting.GroupRateLimiter;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
-import com.zincoid.nullbot.core.module.system.CmdUsageService;
+import com.zincoid.nullbot.core.module.usage.AiUsageService;
+import com.zincoid.nullbot.core.module.usage.CmdUsageService;
+import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import com.zincoid.nullbot.core.platform.persistence.po.User;
@@ -33,6 +35,8 @@ class ServiceIntegrationTests {
     private GroupRateLimiter limiter;
     @Autowired
     private CmdUsageService usage;
+    @Autowired
+    private AiUsageService aiUsage;
 
     @Test
     void registeringAgainPreservesPermissionsAndRefreshesNames() {
@@ -85,5 +89,19 @@ class ServiceIntegrationTests {
 
         assertThat(usage.total("u")).isEqualTo(2);
         assertThat(usage.stats(today, today, 10).total()).isEqualTo(2);
+    }
+
+    @Test
+    void aiUsageIncludesCompactionAndKeepsTheSourceBreakdown() {
+        LocalDate today = LocalDate.now();
+        aiUsage.increase(ChatType.GROUP, "g", "u", AiSource.GROUP_CHAT, 12, 5);
+        aiUsage.increase(ChatType.GROUP, "g", AiSource.COMPACT, 20, 3);
+
+        var stats = aiUsage.stats(today, today, 10);
+        assertThat(aiUsage.total()).isEqualTo(new AiUsageService.Total(2, 32, 8));
+        assertThat(stats.triggers()).containsExactlyInAnyOrder(
+                new AiUsageService.Rank("group_chat", 1, 12, 5),
+                new AiUsageService.Rank("compact", 1, 20, 3));
+        assertThat(stats.topGroups()).containsExactly(new AiUsageService.Rank("g", 2, 32, 8));
     }
 }

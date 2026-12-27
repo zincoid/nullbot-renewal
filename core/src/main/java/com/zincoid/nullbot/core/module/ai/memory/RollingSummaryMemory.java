@@ -9,7 +9,7 @@ import com.zincoid.nullbot.core.module.ai.model.ModelRes;
 import com.zincoid.nullbot.core.module.ai.model.ModelUsage;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.module.system.AiUsageService;
+import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.enums.Effort;

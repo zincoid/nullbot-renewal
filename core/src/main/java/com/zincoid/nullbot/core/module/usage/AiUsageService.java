@@ -1,0 +1,188 @@
+package com.zincoid.nullbot.core.module.usage;
+
+import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
+import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
+import com.zincoid.nullbot.core.platform.persistence.mapper.AiUsageMapper;
+import com.zincoid.nullbot.core.platform.persistence.row.AiUsageRankRow;
+import com.zincoid.nullbot.core.platform.persistence.row.AiUsageSummaryRow;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+
+/**
+ * AI 使用记录服务：按天累加 AI 调用的次数与 token。
+ * <p>AI usage service: accumulates daily AI invocation counts and tokens.</p>
+ */
+@Service
+@RequiredArgsConstructor
+public class AiUsageService {
+
+    private static final String SYSTEM_USER = "System";
+
+    private final AiUsageMapper mapper;
+
+    /**
+     * 将一次带触发用户的 AI 调用累加到当天的统计。
+     * <p>Adds one AI invocation with a triggering user to the current day's statistics.</p>
+     *
+     * @param chatType     chat type
+     * @param targetId     raw group or user platform id
+     * @param userId       triggering platform user id
+     * @param source       invocation source
+     * @param inputTokens  input token count, nullable
+     * @param outputTokens output token count, nullable
+     */
+    public void increase(ChatType chatType, String targetId, String userId, AiSource source,
+                         Integer inputTokens, Integer outputTokens) {
+        if (chatType == null) throw BotException.invalid("Missing key: chatType");
+        if (targetId == null || targetId.isBlank()) throw BotException.invalid("Missing key: targetId");
+        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
+        if (source == null) throw BotException.invalid("Missing key: source");
+        mapper.increase(LocalDate.now(), chatType, targetId, userId,
+                source, inputTokens, outputTokens);
+    }
+
+    /**
+     * 将一次无触发用户的 AI 调用累加到当天的统计。
+     * <p>Adds one AI invocation without a triggering user to the current day's statistics.</p>
+     *
+     * @param chatType     chat type
+     * @param targetId     raw group or user platform id
+     * @param source       invocation source
+     * @param inputTokens  input token count, nullable
+     * @param outputTokens output token count, nullable
+     */
+    public void increase(ChatType chatType, String targetId, AiSource source,
+                         Integer inputTokens, Integer outputTokens) {
+        increase(chatType, targetId, SYSTEM_USER, source, inputTokens, outputTokens);
+    }
+
+    /**
+     * 统计全量 AI 用量。
+     * <p>Counts the all-time AI usage.</p>
+     *
+     * @return the all-time AI usage
+     */
+    public Total total() {
+        AiUsageSummaryRow row = mapper.total();
+        return row == null
+                ? new Total(0, 0, 0)
+                : new Total(count(row.getTotal()), count(row.getInputTokens()),
+                        count(row.getOutputTokens()));
+    }
+
+    /**
+     * 汇总指定日期范围内的 AI 用量。
+     * <p>Summarizes AI usage in the date range.</p>
+     *
+     * @param start inclusive start date
+     * @param end   inclusive end date
+     * @param limit maximum size of each ranking
+     * @return the AI usage statistics
+     */
+    public Stats stats(LocalDate start, LocalDate end, int limit) {
+        if (start == null || end == null) throw BotException.invalid("Missing key: range");
+        if (start.isAfter(end)) throw BotException.invalid("Invalid range: " + start + " > " + end);
+        int top = Math.clamp(limit, 1, 50);
+        AiUsageSummaryRow summary = mapper.summary(start, end);
+        List<Daily> daily = mapper.daily(start, end).stream()
+                .map(row -> new Daily(
+                        row.getDay(),
+                        count(row.getCount()),
+                        count(row.getInputTokens()),
+                        count(row.getOutputTokens())))
+                .toList();
+        List<Rank> triggers = mapper.triggers(start, end).stream()
+                .map(row -> rank(
+                        sourceKey(row.getSource()),
+                        row.getCount(),
+                        row.getInputTokens(),
+                        row.getOutputTokens()))
+                .toList();
+        List<Rank> topGroups = ranks(mapper.groups(start, end, top));
+        List<Rank> topUsers = ranks(mapper.users(start, end, top));
+        long total = summary == null ? 0 : count(summary.getTotal());
+        long inputTokens = summary == null ? 0 : count(summary.getInputTokens());
+        long outputTokens = summary == null ? 0 : count(summary.getOutputTokens());
+        long users = summary == null ? 0 : count(summary.getUsers());
+        long groups = summary == null ? 0 : count(summary.getGroups());
+        return new Stats(total, inputTokens, outputTokens, users, groups, daily, triggers, topGroups, topUsers);
+    }
+
+    /**
+     * 单日 AI 用量。
+     * <p>AI usage of a single day.</p>
+     *
+     * @param day          the date
+     * @param count        the AI call count
+     * @param inputTokens  the input token count
+     * @param outputTokens the output token count
+     */
+    public record Daily(LocalDate day, long count, long inputTokens, long outputTokens) {
+    }
+
+    /**
+     * AI 用量排行项。
+     * <p>AI usage ranking entry.</p>
+     *
+     * @param key          the source label, group id, or user id
+     * @param count        the AI call count
+     * @param inputTokens  the input token count
+     * @param outputTokens the output token count
+     */
+    public record Rank(String key, long count, long inputTokens, long outputTokens) {
+    }
+
+    /**
+     * AI 用量统计结果。
+     * <p>AI usage statistics result.</p>
+     *
+     * @param total        total AI call count
+     * @param inputTokens  total input token count
+     * @param outputTokens total output token count
+     * @param users        distinct active users
+     * @param groups       distinct active groups, excluding private chat
+     * @param daily        daily usage rows with data
+     * @param triggers     invocation source ranking
+     * @param topGroups    top groups
+     * @param topUsers     top users
+     */
+    public record Stats(long total, long inputTokens, long outputTokens, long users, long groups,
+                        List<Daily> daily, List<Rank> triggers,
+                        List<Rank> topGroups, List<Rank> topUsers) {
+    }
+
+    /**
+     * 全量 AI 用量。
+     * <p>All-time AI usage.</p>
+     *
+     * @param count        the total AI call count
+     * @param inputTokens  the total input token count
+     * @param outputTokens the total output token count
+     */
+    public record Total(long count, long inputTokens, long outputTokens) {
+    }
+
+    // ════ Helpers ═════════════════
+
+    private static List<Rank> ranks(List<AiUsageRankRow> rows) {
+        return rows.stream()
+                .map(row -> rank(row.getKey(), row.getCount(), row.getInputTokens(), row.getOutputTokens()))
+                .toList();
+    }
+
+    private static Rank rank(String key, Long count, Long inputTokens, Long outputTokens) {
+        return new Rank(key, count(count), count(inputTokens), count(outputTokens));
+    }
+
+    private static String sourceKey(AiSource source) {
+        return source == null ? null : source.getLabel();
+    }
+
+    private static long count(Long value) {
+        return value == null ? 0 : value;
+    }
+}

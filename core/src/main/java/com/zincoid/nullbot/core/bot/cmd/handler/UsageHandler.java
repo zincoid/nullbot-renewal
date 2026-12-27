@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.bot.cmd.handler;
 
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
+import com.zincoid.nullbot.core.module.usage.CmdUsageService;
+import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
-import com.zincoid.nullbot.core.module.system.CmdUsageService;
-import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
