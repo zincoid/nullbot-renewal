@@ -1,10 +1,8 @@
 package com.zincoid.nullbot.core.bot.command.builtin.content;
 
 import com.zincoid.nullbot.api.cmd.CmdMapping;
-import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.module.content.FileService;
-import com.zincoid.nullbot.core.module.i18n.Text;
 import org.springframework.stereotype.Component;
 
 /**
@@ -16,7 +14,7 @@ import org.springframework.stereotype.Component;
 public class VideoCmd extends RandCmd {
 
     public VideoCmd(FileService fileService) {
-        super(fileService, BizType.VIDEO, Text.NO_VIDEOS);
+        super(fileService, MediaType.VIDEO);
     }
 
     // ════ Cmd ═════════════════════

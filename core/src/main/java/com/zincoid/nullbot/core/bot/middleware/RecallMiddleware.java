@@ -8,7 +8,6 @@ import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
-import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.GroupRecallEvent;
@@ -78,8 +77,7 @@ public class RecallMiddleware implements Middleware {
         Language language = languageService.group(event.groupId());
         MsgContent.Builder msg = MsgContent.builder().text(Text.ANTI_RECALL_DETECTED.of(
                 language, message.getNickname(), message.getUserId(), message.getContent()));
-        for (Attachment attachment : attachmentService.listByMessageId(message.getId()))
-            msg.image(attachmentService.uri(attachment));
+        attachmentService.urisByMessageId(message.getId()).forEach(msg::image);
         client.sendGroupMsg(event.groupId(), msg.build());
         log.info("Anti-recall: group={}, user={}, message={}",
                 event.groupId(), event.userId(), event.messageId());

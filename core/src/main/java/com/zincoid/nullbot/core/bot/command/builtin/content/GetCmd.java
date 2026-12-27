@@ -4,9 +4,7 @@ import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
-import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.i18n.CmdText;
-import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.model.QuoteInfo;
@@ -14,7 +12,6 @@ import com.zincoid.nullbot.core.module.content.FileService;
 import com.zincoid.nullbot.core.module.content.QuoteService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -34,51 +31,25 @@ public class GetCmd implements Cmd {
     private final FileService fileService;
     private final QuoteService quoteService;
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String type = args.next().toLowerCase(Locale.ROOT);
         long id = args.nextLong();
-        switch (type) {
-            case "img" -> media(ctx, id, BizType.IMAGE);
-            case "aud" -> media(ctx, id, BizType.AUDIO);
-            case "vid" -> media(ctx, id, BizType.VIDEO);
-            case "quot" -> quote(ctx, id);
-            default -> throw ctx.warn(Text.UNKNOWN_TYPE, type);
+        if ("quot".equals(type)) {
+            QuoteInfo quote = quoteService.find(id);
+            if (quote == null) throw ctx.warn(CmdText.QUOTE_NOT_FOUND, id);
+            ctx.send(quoteService.format(quote));
+            log.info("Quote sent: {}", id);
+            return;
         }
-    }
 
-    // ════ Helpers ═════════════════
-
-    private void media(CmdContext ctx, long id, BizType expected) {
+        MediaType media = MediaType.parse(ctx, type);
         FileInfo file = fileService.find(id);
-        if (file == null)
-            throw ctx.warn(Text.FILE_NOT_FOUND, id);
-        if (file.type() != expected)
-            throw ctx.warn(Text.TYPE_MISMATCH, id);
-        ctx.send(content(file));
+        if (file == null) throw ctx.warn(Text.FILE_NOT_FOUND, id);
+        if (file.type() != media.type) throw ctx.warn(Text.TYPE_MISMATCH, id);
+        ctx.send(media.content(fileService.uri(file)));
         log.info("Content sent: {}", id);
     }
-
-    private MsgContent content(FileInfo file) {
-        return switch (file.type()) {
-            case IMAGE -> MsgContent.builder().image(fileService.uri(file)).build();
-            case AUDIO -> MsgContent.builder().voice(fileService.uri(file)).build();
-            case VIDEO -> MsgContent.builder().video(fileService.uri(file)).build();
-            default -> throw BotException.internal("Not media: " + file.type());
-        };
-    }
-
-    private void quote(CmdContext ctx, long id) {
-        QuoteInfo quote = quoteService.find(id);
-        if (quote == null)
-            throw ctx.warn(CmdText.QUOTE_NOT_FOUND, id);
-        ctx.send(quoteService.format(quote));
-        log.info("Quote sent: {}", id);
-    }
-
-    // ════ Cmd ═════════════════════
 
     @Override
     public String getHelp(Language language) {

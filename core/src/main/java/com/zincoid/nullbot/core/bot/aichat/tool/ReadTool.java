@@ -8,12 +8,11 @@ import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.module.content.AttachmentService;
 import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.identity.UserLabels;
-import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 消息查看工具：按消息 ID 返回正文与附件 ID。
@@ -40,19 +39,13 @@ public class ReadTool implements Tool {
         Message msg = messageService.find(args.id);
         if (msg == null)
             return ToolResult.error("Message not found: " + args.id);
-        String content = msg.getContent() == null
-                ? "(No content)" : msg.getContent();
-        StringBuilder text = new StringBuilder()
-                .append("[id=").append(msg.getId()).append("] ")
-                .append(UserLabels.of(msg.getNickname(), msg.getUserId())).append(": ")
-                .append(content);
-        List<Long> attachments = attachmentService.listByMessageId(msg.getId()).stream()
-                .map(Attachment::getId)
-                .toList();
-        if (attachments.isEmpty()) text.append("\nAttachments: none");
-        else text.append("\nAttachments: ").append(String.join(
-                ", ", attachments.stream().map(String::valueOf).toList()));
-        return ToolResult.success(text.toString());
+        String content = msg.getContent() == null ? "(No content)" : msg.getContent();
+        String ids = attachmentService.idsByMessageId(msg.getId()).stream()
+                .map(String::valueOf)
+                .collect(Collectors.joining(", "));
+        String text = "[id=%s] %s: %s\nAttachments: %s".formatted(
+                msg.getId(), UserLabels.of(msg.getNickname(), msg.getUserId()), content, ids.isEmpty() ? "none" : ids);
+        return ToolResult.success(text);
     }
 
     private record Args(String id) {

@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.core.module;
 
 import com.zincoid.nullbot.api.model.GroupSettings;
+import com.zincoid.nullbot.core.bot.aichat.tool.ReadTool;
 import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
@@ -60,6 +61,29 @@ class MessageHistoryTests {
                     .toList();
             for (var attempt : attempts) assertThat(attempt.get(5, TimeUnit.SECONDS)).isOne();
         }
+    }
+
+    @Test
+    void attachmentLookupsPreserveIdOrderAndMessageScope() {
+        messages.record(message("a", "g:one"));
+        messages.record(message("b", "g:one"));
+        attach("a");
+        attach("b");
+        attachmentMapper.insert(Attachment.builder().messageId("a").userId("u")
+                .original("next.png").stored("next.png").size(17L).createdAt(LocalDateTime.now()).build());
+
+        var rows = attachments.listByMessageId("a");
+        Long first = rows.getFirst().getId();
+        Long last = rows.getLast().getId();
+        assertThat(first).isLessThan(last);
+        assertThat(attachments.idsByMessageId("a")).containsExactly(first, last);
+        assertThat(attachments.urisByMessageId("a")).extracting(uri -> uri.substring(uri.lastIndexOf('/') + 1))
+                .containsExactly("test-a.png", "next.png");
+        assertThat(attachments.urisByMessageId("absent")).isEmpty();
+
+        var tool = new ReadTool(messages, attachments);
+        assertThat(tool.run(null, "{\"id\":\"a\"}").text())
+                .isEqualTo("[id=a] User(u): Message a\nAttachments: " + first + ", " + last);
     }
 
     @Test

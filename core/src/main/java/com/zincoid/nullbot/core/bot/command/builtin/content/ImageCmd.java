@@ -1,8 +1,6 @@
 package com.zincoid.nullbot.core.bot.command.builtin.content;
 
 import com.zincoid.nullbot.api.cmd.CmdMapping;
-import com.zincoid.nullbot.api.i18n.CmdText;
-import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.module.content.FileService;
 import org.springframework.stereotype.Component;
@@ -16,7 +14,7 @@ import org.springframework.stereotype.Component;
 public class ImageCmd extends RandCmd {
 
     public ImageCmd(FileService fileService) {
-        super(fileService, BizType.IMAGE, CmdText.NO_IMAGES);
+        super(fileService, MediaType.IMAGE);
     }
 
     // ════ Cmd ═════════════════════

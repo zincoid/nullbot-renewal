@@ -133,10 +133,23 @@ public class FileService implements FileOperations {
 
     @Override
     public void delete(Long id) {
+        delete(id, null);
+    }
+
+    /**
+     * 按 ID 删除文件，可限定收藏类型。类型不匹配时保留记录和文件。
+     * <p>Deletes a file only when it matches the optional collection type.</p>
+     *
+     * @param id       file id
+     * @param expected required collection type, or null for any type
+     */
+    public void delete(Long id, BizType expected) {
         File file = fileMapper.selectById(id);
-        if (file == null || fileMapper.deleteById(id) == 0) {
-            throw BotException.notFound("File not found: " + id);
+        if (file == null) throw BotException.notFound("File not found: " + id);
+        if (expected != null && file.getType() != expected) {
+            throw BotException.conflict("File type mismatch: " + id);
         }
+        if (fileMapper.deleteById(id) == 0) throw BotException.notFound("File not found: " + id);
         fileStorage.deleteAfterCommit(file.getStored());
         log.info("File deleted: {}", id);
     }

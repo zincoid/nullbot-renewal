@@ -12,7 +12,6 @@ import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
-import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -43,7 +42,7 @@ public class HistoryCmd implements Cmd {
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String chatId = ChatIds.ofGroup(event.groupId());
         if (args.hasOpt("reset", "r") || args.hasOpt("clear", "c")) {
-            reset(ctx, chatId);
+            ctx.send(Text.HISTORY_CLEARED, messageService.clear(chatId));
             return;
         }
         if (!args.getOpt().isEmpty())
@@ -71,10 +70,6 @@ public class HistoryCmd implements Cmd {
                 .start(ctx);
     }
 
-    private void reset(CmdContext ctx, String chatId) {
-        ctx.send(Text.HISTORY_CLEARED, messageService.clear(chatId));
-    }
-
     // ════ Helpers ═════════════════
 
     private static String summary(CmdContext ctx, Message message) {
@@ -85,8 +80,7 @@ public class HistoryCmd implements Cmd {
         String text = speaker(ctx, message) + ": "
                 + (message.getContent() == null ? "" : message.getContent());
         MsgContent.Builder content = MsgContent.builder().text(text);
-        for (Attachment attachment : attachmentService.listByMessageId(message.getId()))
-            content.image(attachmentService.uri(attachment));
+        attachmentService.urisByMessageId(message.getId()).forEach(content::image);
         ctx.send(content.build());
     }
 

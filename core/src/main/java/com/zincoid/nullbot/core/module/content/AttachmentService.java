@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.module.content;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.http.HttpService;
@@ -81,21 +82,27 @@ public class AttachmentService {
         }
     }
 
-    public String uri(Attachment attachment) {
-        if (attachment == null) throw BotException.invalid("Missing key: attachment");
-        return fileStorage.uri(attachment.getStored());
-    }
-
     public Path path(Attachment attachment) {
         if (attachment == null) throw BotException.invalid("Missing key: attachment");
         return fileStorage.path(attachment.getStored());
     }
 
     public List<Attachment> listByMessageId(String messageId) {
-        if (messageId == null || messageId.isBlank()) throw BotException.invalid("Missing key: messageId");
-        return attachmentMapper.selectList(Wrappers.lambdaQuery(Attachment.class)
-                .eq(Attachment::getMessageId, messageId)
-                .orderByAsc(Attachment::getId));
+        return attachmentMapper.selectList(byMessage(messageId));
+    }
+
+    public List<Long> idsByMessageId(String messageId) {
+        return attachmentMapper.<Number>selectObjs(byMessage(messageId).select(Attachment::getId))
+                .stream()
+                .map(Number::longValue)
+                .toList();
+    }
+
+    public List<String> urisByMessageId(String messageId) {
+        return attachmentMapper.<String>selectObjs(byMessage(messageId).select(Attachment::getStored))
+                .stream()
+                .map(fileStorage::uri)
+                .toList();
     }
 
     public Map<String, Long> countByMessageIds(Collection<String> messageIds) {
@@ -122,5 +129,12 @@ public class AttachmentService {
         attachmentMapper.deleteByIds(attachments.stream().map(Attachment::getId).toList());
         attachments.forEach(attachment -> fileStorage.deleteAfterCommit(attachment.getStored()));
         log.debug("Attachments deleted: count={}", attachments.size());
+    }
+
+    private static LambdaQueryWrapper<Attachment> byMessage(String messageId) {
+        if (messageId == null || messageId.isBlank()) throw BotException.invalid("Missing key: messageId");
+        return Wrappers.lambdaQuery(Attachment.class)
+                .eq(Attachment::getMessageId, messageId)
+                .orderByAsc(Attachment::getId);
     }
 }
