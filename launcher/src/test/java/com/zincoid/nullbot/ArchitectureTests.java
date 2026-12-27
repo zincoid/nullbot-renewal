@@ -56,7 +56,8 @@ class ArchitectureTests {
     void discoverModules() throws Exception {
         Path repo = Files.isRegularFile(Path.of("launcher/pom.xml")) ? Path.of(".") : Path.of("..");
         readModule(repo.toAbsolutePath().normalize(), null);
-        assertThat(modules).containsKeys("spi", "api", "core", "adapters", "launcher", "plugins");
+        assertThat(modules).containsKeys(
+                "spi", "api", "core", "console", "adapters", "launcher", "plugins");
     }
 
     // ════ Maven ═══════════════════
@@ -72,8 +73,9 @@ class ArchitectureTests {
                 case "api" -> Set.of("spi", "com.fasterxml.jackson.core:jackson-annotations",
                         "com.fasterxml.jackson.core:jackson-databind");
                 case "core" -> Set.of("api", "spi");
+                case "console" -> Set.of("core");
                 case "adapters" -> Set.of("spi");
-                case "launcher" -> Set.of("core");
+                case "launcher" -> Set.of("core", "console");
                 case "plugins" -> Set.of("api", "org.slf4j:slf4j-api", "org.projectlombok:lombok");
                 default -> Set.of();
             };
@@ -113,6 +115,25 @@ class ArchitectureTests {
             assertThat(direct).as("%s dependencies", source).containsExactlyInAnyOrderElementsOf(expected);
             assertThat(profiles).as("%s profiles", source)
                     .containsExactlyInAnyOrderElementsOf(source.equals("launcher") ? adapters : Set.of());
+        }
+    }
+
+    @Test
+    void consoleOwnsWebDependenciesAndStaticAssets() throws Exception {
+        for (String id : List.of("core", "console")) {
+            MavenModule module = modules.get(id);
+            boolean console = id.equals("console");
+            for (String dependency : List.of("spring-boot-starter-webmvc", "spring-boot-starter-validation",
+                    "springdoc-openapi-starter-webmvc-ui")) {
+                String path = "/project/dependencies/dependency[artifactId='" + dependency + "']";
+                assertThat(xpath.evaluateExpression(path, module.pom(), Boolean.class))
+                        .as("%s -> %s", id, dependency).isEqualTo(console);
+            }
+            Path assets = module.dir().resolve("src/main/resources/static/console/ui");
+            for (String page : List.of("index.html", "login.html")) {
+                Path file = assets.resolve(page);
+                assertThat(Files.isRegularFile(file)).as(file.toString()).isEqualTo(console);
+            }
         }
     }
 
@@ -281,7 +302,9 @@ class ArchitectureTests {
 
     private static boolean allowed(String source, String target) {
         if (within(source, "api")) return within(target, "api") || within(target, "spi");
-        if (within(target, "api")) return within(source, "core") || source.startsWith("plugin.");
+        if (within(target, "api")) {
+            return within(source, "core") || within(source, "console") || source.startsWith("plugin.");
+        }
         if (within(source, "core.platform")) return within(target, "core.platform");
         if (within(target, "spi")) return true;
         if (within(source, "spi")) return false;
@@ -291,8 +314,10 @@ class ArchitectureTests {
         if (within(target, "core.platform.persistence.mapper") || within(target, "core.platform.persistence.row")) {
             return false;
         }
-        if (within(source, "core.bot") && within(target, "core.console")) return false;
-        if (within(source, "core") || within(source, "launcher")) return within(target, "core");
+        if (within(source, "core")) return within(target, "core");
+        if (within(source, "console") || within(source, "launcher")) {
+            return within(target, "core") || within(target, "console");
+        }
         if (source.startsWith("adapter.") || source.startsWith("plugin.")) {
             String[] parts = source.split("\\.", 3);
             return within(target, parts[0] + "." + parts[1]);

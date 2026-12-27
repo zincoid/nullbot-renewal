@@ -19,6 +19,7 @@
         <module>spi</module>
         <module>api</module>
         <module>core</module>
+        <module>console</module>
         <module>adapters</module>
         <module>launcher</module>
         <module>plugins</module>
