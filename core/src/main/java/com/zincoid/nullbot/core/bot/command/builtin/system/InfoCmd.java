@@ -5,7 +5,7 @@ import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.module.render.RenderService;
+import com.zincoid.nullbot.core.platform.render.JteSvgRenderer;
 import com.zincoid.nullbot.core.platform.runtime.SystemInfo;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
@@ -36,14 +36,14 @@ public class InfoCmd implements Cmd {
 
     private final ObjectProvider<BuildProperties> builds;
     private final String name;
-    private final RenderService renderService;
+    private final JteSvgRenderer renderer;
 
     public InfoCmd(ObjectProvider<BuildProperties> builds,
                    @Value("${spring.application.name:NullBot}") String name,
-                   RenderService renderService) {
+                   JteSvgRenderer renderer) {
         this.builds = builds;
         this.name = name;
-        this.renderService = renderService;
+        this.renderer = renderer;
     }
 
     // ════ Run ═════════════════════
@@ -64,7 +64,7 @@ public class InfoCmd implements Cmd {
         String buildTime = build == null || build.getTime() == null
                 ? "-"
                 : TIME.format(build.getTime().atZone(ZoneId.systemDefault()));
-        byte[] png = renderService.template("info.jte", Map.of(
+        byte[] png = renderer.template("info.jte", Map.of(
                 "app", name,
                 "version", version,
                 "build", buildTime,

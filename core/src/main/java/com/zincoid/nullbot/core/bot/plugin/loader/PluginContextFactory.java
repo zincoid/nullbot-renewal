@@ -13,8 +13,8 @@ import com.zincoid.nullbot.api.service.LanguageResolver;
 import com.zincoid.nullbot.api.service.QuoteOperations;
 import com.zincoid.nullbot.api.service.UserOperations;
 import com.zincoid.nullbot.api.service.UserSettingOperations;
-import com.zincoid.nullbot.core.module.render.JteSvgRenderer;
-import com.zincoid.nullbot.core.module.render.svg.SvgRasterizer;
+import com.zincoid.nullbot.core.platform.render.JteSvgRenderer;
+import com.zincoid.nullbot.core.platform.render.SvgRasterizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

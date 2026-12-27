@@ -1,5 +1,7 @@
 package com.zincoid.nullbot;
 
+import com.baomidou.mybatisplus.extension.repository.IRepository;
+import com.sun.source.tree.ClassTree;
 import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.ImportTree;
 import com.sun.source.tree.MemberSelectTree;
@@ -21,6 +23,7 @@ import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathFactory;
 import javax.xml.xpath.XPathNodes;
 import java.io.IOException;
+import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -51,13 +54,16 @@ class ArchitectureTests {
 
     private final XPath xpath = XPathFactory.newDefaultInstance().newXPath();
     private final Map<String, MavenModule> modules = new TreeMap<>();
+    private final Set<String> businessTypes = new TreeSet<>();
+    private Map<String, Set<String>> references;
 
     @BeforeAll
-    void discoverModules() throws Exception {
+    void discoverModulesAndSources() throws Exception {
         Path repo = Files.isRegularFile(Path.of("launcher/pom.xml")) ? Path.of(".") : Path.of("..");
         readModule(repo.toAbsolutePath().normalize(), null);
         assertThat(modules).containsKeys(
                 "spi", "api", "core", "console", "adapters", "launcher", "plugins");
+        references = productionReferences();
     }
 
     // ════ Maven ═══════════════════
@@ -199,8 +205,35 @@ class ArchitectureTests {
     }
 
     @Test
-    void productionDependenciesRespectModuleBoundariesAndHaveNoPackageCycles() throws IOException {
-        Map<String, Set<String>> references = productionReferences();
+    void corePackagesFollowBusinessAndTechnicalBoundaries() {
+        assertThat(references).doesNotContainKeys("core", "core.module", "core.platform");
+        assertThat(childPackages("core")).containsExactlyInAnyOrder("bot", "module", "platform");
+        assertThat(childPackages("core.module"))
+                .containsExactlyInAnyOrder("ai", "config", "content", "identity", "i18n", "rule", "usage");
+        assertThat(childPackages("core.platform"))
+                .containsExactlyInAnyOrder("http", "persistence", "render", "runtime", "storage");
+        assertThat(childPackages("core.bot"))
+                .containsExactlyInAnyOrder("account", "aichat", "command", "input", "middleware", "plugin");
+        assertThat(childPackages("core.bot.command")).containsExactlyInAnyOrder("builtin", "handler");
+        assertThat(childPackages("core.module.content")).isEmpty();
+        assertThat(childPackages("core.module.ai.memory")).isEmpty();
+    }
+
+    @Test
+    void businessServicesAreConcreteAndDoNotExposeGenericCrud() throws ClassNotFoundException {
+        assertThat(businessTypes).isNotEmpty();
+        for (String name : businessTypes) {
+            Class<?> type = Class.forName(name, false, getClass().getClassLoader());
+            assertThat(IRepository.class.isAssignableFrom(type)).as("%s exposes MyBatis CRUD", name).isFalse();
+            assertThat(name).doesNotEndWith("ServiceImpl");
+            if (name.endsWith("Service")) {
+                assertThat(Modifier.isAbstract(type.getModifiers())).as("%s must be concrete", name).isFalse();
+            }
+        }
+    }
+
+    @Test
+    void productionDependenciesRespectModuleBoundariesAndHaveNoPackageCycles() {
         Map<String, Set<String>> graph = new TreeMap<>();
         List<String> violations = new ArrayList<>();
         references.forEach((source, targets) -> {
@@ -219,9 +252,22 @@ class ArchitectureTests {
                 }
             }
         });
-        Set<String> visited = new HashSet<>();
-        for (String name : graph.keySet()) {
-            checkCycles(name, graph, visited, new LinkedHashSet<>(), violations);
+        Map<String, Set<String>> domains = new TreeMap<>();
+        graph.forEach((source, targets) -> {
+            if (!within(source, "core.module")) return;
+            String domain = domainOf(source);
+            Set<String> dependencies = domains.computeIfAbsent(domain, _ -> new TreeSet<>());
+            targets.stream()
+                    .filter(target -> within(target, "core.module"))
+                    .map(ArchitectureTests::domainOf)
+                    .filter(target -> !target.equals(domain))
+                    .forEach(dependencies::add);
+        });
+        for (var dependencies : List.of(graph, domains)) {
+            Set<String> visited = new HashSet<>();
+            for (String name : dependencies.keySet()) {
+                checkCycles(name, dependencies, visited, new LinkedHashSet<>(), violations);
+            }
         }
         assertThat(violations).as("Unexpected dependencies and package cycles").isEmpty();
     }
@@ -281,6 +327,14 @@ class ArchitectureTests {
                 String pkg = unit.getPackageName().toString();
                 assertThat(within(pkg, GROUP)).as("%s package: %s", file, pkg).isTrue();
                 String source = pkg.equals(GROUP) ? "launcher" : pkg.substring(ROOT.length());
+                assertThat(file.getParent().endsWith(pkg.replace('.', '/'))).as("%s package path", file).isTrue();
+                if (within(source, "core.module")) {
+                    for (var declaration : unit.getTypeDecls()) {
+                        if (declaration instanceof ClassTree type) {
+                            businessTypes.add(pkg + "." + type.getSimpleName());
+                        }
+                    }
+                }
                 String namespace = sources.get(file);
                 assertThat(within(source, namespace)).as("%s should belong to %s", file, namespace).isTrue();
                 Set<String> targets = references.computeIfAbsent(source, _ -> new TreeSet<>());
@@ -300,19 +354,34 @@ class ArchitectureTests {
         return references;
     }
 
+    private Set<String> childPackages(String parent) {
+        Set<String> names = new TreeSet<>();
+        for (String pkg : references.keySet()) {
+            if (!pkg.startsWith(parent + ".")) continue;
+            String child = pkg.substring(parent.length() + 1);
+            names.add(child.split("\\.", 2)[0]);
+        }
+        return names;
+    }
+
+    private static String domainOf(String pkg) {
+        int end = pkg.indexOf('.', "core.module.".length());
+        return end == -1 ? pkg : pkg.substring(0, end);
+    }
+
     private static boolean allowed(String source, String target) {
         if (within(source, "api")) return within(target, "api") || within(target, "spi");
         if (within(target, "api")) {
             return within(source, "core") || within(source, "console") || source.startsWith("plugin.");
+        }
+        if (within(target, "core.platform.persistence.mapper") || within(target, "core.platform.persistence.row")) {
+            return within(source, "core.module") || within(source, "core.platform.persistence");
         }
         if (within(source, "core.platform")) return within(target, "core.platform");
         if (within(target, "spi")) return true;
         if (within(source, "spi")) return false;
         if (within(source, "core.module")) {
             return within(target, "core.module") || within(target, "core.platform");
-        }
-        if (within(target, "core.platform.persistence.mapper") || within(target, "core.platform.persistence.row")) {
-            return false;
         }
         if (within(source, "core")) return within(target, "core");
         if (within(source, "console") || within(source, "launcher")) {

@@ -10,7 +10,7 @@ import com.zincoid.nullbot.core.bot.BotCatalog;
 import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.module.render.RenderService;
+import com.zincoid.nullbot.core.platform.render.JteSvgRenderer;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -32,7 +32,7 @@ import java.util.Map;
 public class HelpCmd implements Cmd {
 
     private final BotCatalog catalog;
-    private final RenderService renderService;
+    private final JteSvgRenderer renderer;
     private final ConfigService configService;
 
     // ════ Run ═════════════════════
@@ -94,7 +94,7 @@ public class HelpCmd implements Cmd {
                            List<String> names, String footerLabel, String footer, String hint) {
         int rows = Math.max(1, (names.size() + 3) / 4);
         int height = 170 + rows * 26 + (footer.isBlank() ? 20 : 70);
-        byte[] png = renderService.template("help.jte", Map.of(
+        byte[] png = renderer.template("help.jte", Map.of(
                 "heading", heading,
                 "title", title,
                 "count", names.size() + (names.size() == 1 ? " COMMAND" : " COMMANDS"),

@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.render.svg;
+package com.zincoid.nullbot.core.platform.render;
 
 import com.zincoid.nullbot.api.exception.BotException;
 import io.brunoborges.jairosvg.JairoSVG;
@@ -7,17 +7,16 @@ import org.springframework.stereotype.Component;
 import java.awt.RenderingHints;
 
 /**
- * 基于 JairoSVG 的纯 Java SVG 栅格化实现；JairoSVG 内部有共享缓存，因此串行执行。
- * <p>Pure-Java SVG rasterizer backed by JairoSVG; rasterization is serialized because JairoSVG keeps shared caches.</p>
+ * 串行调用 JairoSVG，将 SVG 转为 PNG 并保护底层共享缓存。
+ * <p>Serializes SVG to PNG conversion to protect JairoSVG’s shared caches.</p>
  */
 @Component
-public class JairoSvgRasterizer implements SvgRasterizer {
+public class SvgRasterizer {
 
-    @Override
     public synchronized byte[] png(String svg) {
         if (svg == null || svg.isBlank()) throw BotException.invalid("Missing key: svg");
         try {
-            // Fractional metrics keeps monospaced advances consistent; integer metrics round some glyphs to 8/10px.
+            // Fractional metrics keep monospaced glyph advances consistent.
             return JairoSVG.builder()
                     .renderingHint(RenderingHints.KEY_FRACTIONALMETRICS,
                             RenderingHints.VALUE_FRACTIONALMETRICS_ON)

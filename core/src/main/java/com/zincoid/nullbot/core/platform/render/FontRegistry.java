@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.render.svg;
+package com.zincoid.nullbot.core.platform.render;
 
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.render.layout.SvgText;
