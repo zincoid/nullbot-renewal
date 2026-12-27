@@ -4,7 +4,7 @@ import com.zincoid.nullbot.api.ai.model.ModelUsage;
 import com.zincoid.nullbot.api.ai.tool.ToolHost;
 import com.zincoid.nullbot.core.module.ai.agent.ChatAgent;
 import com.zincoid.nullbot.core.module.ai.agent.ChatOptions;
-import com.zincoid.nullbot.core.module.ai.agent.ChatRes;
+import com.zincoid.nullbot.core.module.ai.agent.ChatResult;
 import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
 import com.zincoid.nullbot.core.module.config.ChatAiSettingsResolver;
 import com.zincoid.nullbot.core.module.config.ConfigKey;
@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -41,11 +42,9 @@ public class ChatPipeline {
     private final ChatImages chatImages;
     private final ChatActions chatActions;
 
-    // ════ Chat ════════════════════
-
     /**
      * 按触发事件执行一次 AI 回复，被注入防护拦截时返回 false。
-     * <p>Runs one AI reply for the triggering event; returns false when the injection guard blocks it.</p>
+     * <p>Runs a chat turn unless the injection guard blocks the message.</p>
      *
      * @param client the outbound port
      * @param event  the triggering event
@@ -53,48 +52,26 @@ public class ChatPipeline {
      * @return true when the AI turn ran, false when the message was blocked by the injection guard
      */
     public boolean chat(BotClient client, BotEvent event, AiSource source) {
-        return run(ChatTurn.of(client, event, source));
-    }
-
-    // ════ Core ════════════════════
-
-    /**
-     * 执行一次会话：校验注入、组装上下文，锁定会话后调用模型并写回回复。
-     * <p>Runs one conversation: checks injection, builds the context, then locks the chat to invoke the model and store the reply.</p>
-     *
-     * @param turn the turn data
-     * @return true when the AI turn ran, false when the message was blocked by the injection guard
-     */
-    private boolean run(ChatTurn turn) {
+        ChatTurn turn = ChatTurn.of(client, event, source);
         ChatAiSettingsResolver.Profile profile = settings.resolve(turn.chatId());
-        if (turn.event() instanceof MsgEvent e
-                && profile.guard() && chatGuard.check(e.content().text())) {
+        if (event instanceof MsgEvent message && profile.guard() && chatGuard.check(message.content().text())) {
             log.info("Injection blocked: chat={}", turn.chatId());
             return false;
         }
         ChatOptions options = options(profile);
-        List<ContextPacket> promptContext = ChatPrompt.context(
-                turn.event(), turn.source(), profile.prompt(),
-                configService.getString(ConfigKey.AI_DEFAULT_PROMPT));
-        List<ContextPacket> imageContext = chatImages.context(turn.session().client(), turn.event());
+        List<ContextPacket> context = new ArrayList<>(ChatPrompt.context(
+                event, source, profile.prompt(), configService.getString(ConfigKey.AI_DEFAULT_PROMPT)));
+        context.addAll(chatImages.context(client, event));
         ToolHost host = new ChatToolHost(turn, chatActions);
         return locks.call(turn.chatId(), () -> {
-            ChatRes res = chatAgent.chat(turn.chatId())
-                    .options(options)
-                    .context(promptContext)
-                    .context(imageContext)
-                    .tool(host)
-                    .call();
-            recordUsage(turn, res.usage());
-            if (res.finalSent()) return true;
-            String cleaned = ChatText.clean(res.content());
-            if (!cleaned.isBlank())
-                chatActions.deliver(turn, MsgContent.of(cleaned), res.reasoning());
+            ChatResult result = chatAgent.chat(options, host, context);
+            recordUsage(turn, result.usage());
+            if (result.finalSent()) return true;
+            String cleaned = ChatText.clean(result.content());
+            if (!cleaned.isBlank()) chatActions.deliver(turn, MsgContent.of(cleaned), result.reasoning());
             return true;
         });
     }
-
-    // ════ Helpers ═════════════════
 
     /**
      * 读取单次对话的调用参数。

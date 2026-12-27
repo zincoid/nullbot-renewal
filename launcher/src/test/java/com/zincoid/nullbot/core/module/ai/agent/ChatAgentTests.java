@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.core.module.ai.agent;
 
 import com.zincoid.nullbot.api.ai.message.AiMsg;
+import com.zincoid.nullbot.api.ai.message.UserMsg;
 import com.zincoid.nullbot.api.ai.model.Model;
 import com.zincoid.nullbot.api.ai.model.ModelResponse;
 import com.zincoid.nullbot.api.ai.model.ModelUsage;
@@ -9,8 +10,11 @@ import com.zincoid.nullbot.api.ai.tool.ToolCall;
 import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.api.ai.tool.ToolHost;
 import com.zincoid.nullbot.api.ai.tool.ToolResult;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.core.module.ai.context.ContextManager;
+import com.zincoid.nullbot.core.module.ai.context.ImagePacket;
+import com.zincoid.nullbot.core.module.ai.context.TextPacket;
 import com.zincoid.nullbot.core.module.ai.memory.EpisodicMemory;
 import com.zincoid.nullbot.core.module.ai.memory.SemanticMemory;
 import com.zincoid.nullbot.core.module.ai.memory.WorkingMemory;
@@ -21,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -50,7 +55,7 @@ class ChatAgentTests {
             };
         };
 
-        ChatRes result = chat(model);
+        ChatResult result = chat(model, 3);
 
         assertThat(rounds.getFirst()).containsExactly(AiMsg.user("Find images"));
         assertThat(rounds.get(1)).containsExactly(
@@ -65,7 +70,7 @@ class ChatAgentTests {
                         AiMsg.tool("call-2", "Error: No more pages"));
         verify(host).reasoning("search");
         verify(host).reasoning("next");
-        assertThat(result).isEqualTo(new ChatRes("Done", "summary", new ModelUsage(25, 5), false));
+        assertThat(result).isEqualTo(new ChatResult("Done", "summary", new ModelUsage(25, 5), false));
     }
 
     @Test
@@ -75,22 +80,89 @@ class ChatAgentTests {
         when(host.finalSent()).thenReturn(true);
         ModelUsage usage = new ModelUsage(9, 2);
 
-        ChatRes result = chat(request -> ModelResponse.tool(List.of(call), null, usage));
+        ChatResult result = chat(request -> ModelResponse.tool(List.of(call), null, usage), 3);
 
         verify(tool).run(host, call.args());
-        assertThat(result).isEqualTo(ChatRes.sent(usage));
+        assertThat(result).isEqualTo(ChatResult.sent(usage));
     }
 
-    private ChatRes chat(Model model) {
+    @Test
+    void disabledToolsDoNotAddTheLimitPrompt() {
+        ChatResult result = chat(request -> {
+            assertThat(request.tools()).isEmpty();
+            assertThat(request.messages()).containsExactly(AiMsg.user("Find images"));
+            return ModelResponse.text("Direct", null, null);
+        }, 0);
+
+        assertThat(result).isEqualTo(new ChatResult("Direct", null, null, false));
+    }
+
+    @Test
+    void finalRoundOmitsToolsAndKeepsResultsBeforeImages() {
+        var image = new ToolCall("image", "lookup", "{}");
+        var memory = new ToolCall("blocked", "memory", "{}");
+        var unknown = new ToolCall("unknown", "missing", "{}");
+        var calls = List.of(image, memory, unknown);
+        var urls = List.of("https://example.org/image");
+        when(tool.run(host, "{}")).thenReturn(ToolResult.success("OK", urls));
+
+        ChatResult result = chat(request -> {
+            if (!request.tools().isEmpty()) return ModelResponse.tool(calls, "plan", new ModelUsage(8, 2));
+            assertThat(request.messages()).hasSize(7).startsWith(
+                    AiMsg.user("Find images"), AiMsg.assistant(calls).withReasoning("plan"),
+                    AiMsg.tool("image", "OK"), AiMsg.tool("blocked", "Error: Memory is disabled"),
+                    AiMsg.tool("unknown", "Error: Tool not found"),
+                    AiMsg.user(null, "Image(s) from tool \"lookup\"", urls));
+            assertThat(request.messages().getLast()).isInstanceOfSatisfying(UserMsg.class,
+                    prompt -> assertThat(prompt.content()).contains("maximum number of tool call rounds"));
+            return ModelResponse.text("Answer", "final", new ModelUsage(12, 3));
+        }, 1);
+
+        verify(tool).run(host, "{}");
+        assertThat(result).isEqualTo(new ChatResult("Answer", "final", new ModelUsage(20, 5), false));
+    }
+
+    @Test
+    void contextAndMemoryAreCombinedForTheHostChat() {
+        when(host.chatId()).thenReturn("p:42");
+        WorkingMemory working = mock(WorkingMemory.class);
+        EpisodicMemory episodic = mock(EpisodicMemory.class);
+        SemanticMemory semantic = mock(SemanticMemory.class);
+        when(working.read("p:42")).thenReturn(List.of(AiMsg.user("question")));
+        when(episodic.context("p:42")).thenReturn(List.of(new TextPacket("summary")));
+        when(semantic.context("p:42")).thenReturn(List.of(new TextPacket("facts")));
+        var definition = ToolDefinition.builder("memory", "Store a fact").build();
         when(tool.definition()).thenReturn(definition);
+        Model model = request -> {
+            assertThat(request.messages()).containsExactly(
+                    AiMsg.system("prompt\n\nsummary\n\nfacts"), AiMsg.user("question"),
+                    AiMsg.user(null, "photo", List.of("image")));
+            assertThat(request.tools()).containsExactly(definition);
+            return ModelResponse.text("Answer", null, null);
+        };
+        var agent = new ChatAgent(model, working, episodic, semantic,
+                new ToolRegistry(List.of(tool)), new ContextManager());
+
+        agent.chat(new ChatOptions(Effort.MEDIUM, 256, 1, true, true), host,
+                List.of(new TextPacket("prompt"), new ImagePacket("image", "photo")));
+    }
+
+    @Test
+    void emptyRepliesRemainExternalErrors() {
+        assertThatThrownBy(() -> chat(_ -> ModelResponse.text(" ", null, null), 0))
+                .isInstanceOfSatisfying(BotException.class,
+                        error -> assertThat(error.kind()).isEqualTo(BotException.Kind.EXTERNAL))
+                .hasMessage("Empty AI response");
+    }
+
+    private ChatResult chat(Model model, int maxToolCalls) {
+        when(tool.definition()).thenReturn(definition);
+        when(host.chatId()).thenReturn("test");
         WorkingMemory workingMemory = mock(WorkingMemory.class);
         when(workingMemory.read("test")).thenReturn(List.of(AiMsg.user("Find images")));
         ChatAgent agent = new ChatAgent(model, workingMemory,
                 mock(EpisodicMemory.class), mock(SemanticMemory.class),
                 new ToolRegistry(List.of(tool)), new ContextManager());
-        return agent.chat("test")
-                .options(new ChatOptions(Effort.MEDIUM, 256, 3, false, false))
-                .tool(host)
-                .call();
+        return agent.chat(new ChatOptions(Effort.MEDIUM, 256, maxToolCalls, false, false), host, List.of());
     }
 }

@@ -10,7 +10,6 @@ import com.zincoid.nullbot.api.ai.tool.ToolCall;
 import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.api.ai.tool.ToolHost;
 import com.zincoid.nullbot.api.ai.tool.ToolResult;
-import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.ai.context.ContextManager;
 import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
 import com.zincoid.nullbot.core.module.ai.memory.EpisodicMemory;
@@ -46,149 +45,80 @@ public class ChatAgent {
     private final ToolRegistry toolRegistry;
     private final ContextManager contextManager;
 
-    // ════ Chat ════════════════════
-
     /**
-     * 创建一次对话的链式调用。
-     * <p>Creates a fluent call for one conversation.</p>
+     * 读取会话记忆并执行工具轮次，达到上限后只请求最终回复。
+     * <p>Loads chat memory and runs tool rounds, requesting only a final reply at the limit.</p>
      *
-     * @param chatId the chat identifier whose history is loaded
-     * @return the fluent call
+     * @param options model and memory options
+     * @param host    tool host for the current chat
+     * @param context prompt and image packets
+     * @return the reply or confirmation that a tool already sent it
      */
-    public Call chat(String chatId) {
-        return new Call(chatId);
-    }
-
-    /**
-     * 单次对话的链式调用：绑定参数后通过 {@link #call()} 执行。
-     * <p>Fluent call of one conversation: binds the arguments and runs through {@link #call()}.</p>
-     */
-    public final class Call {
-
-        private final String chatId;
-        private final List<ContextPacket> context = new ArrayList<>();
-        private ChatOptions options;
-        private ToolHost host;
-
-        private Call(String chatId) {
-            this.chatId = chatId;
-        }
-
-        public Call options(ChatOptions options) {
-            this.options = options;
-            return this;
-        }
-
-        public Call context(List<ContextPacket> packets) {
-            if (packets != null) context.addAll(packets);
-            return this;
-        }
-
-        public Call tool(ToolHost host) {
-            this.host = host;
-            return this;
-        }
-
-        public ChatRes call() {
-            if (options == null) throw BotException.invalid("Missing options");
-            if (host == null) throw BotException.invalid("Missing tool host");
-            return ChatAgent.this.run(chatId, options, host, List.copyOf(context));
-        }
-    }
-
-    // ════ Run ═════════════════════
-
-    /**
-     * 执行一次对话，由链式调用进入。
-     * <p>Runs one conversation, entered from the fluent call.</p>
-     *
-     * @param chatId  the chat identifier whose history is loaded
-     * @param options the chat options
-     * @param host    the tool host
-     * @param context the context packets of the conversation
-     * @return the conversation result
-     */
-    private ChatRes run(String chatId, ChatOptions options, ToolHost host,
-                        List<ContextPacket> context) {
-        int maxTcs = options.maxToolCalls();
+    public ChatResult chat(ChatOptions options, ToolHost host, List<ContextPacket> context) {
+        String chatId = host.chatId();
         List<AiMsg> history = workingMemory.read(chatId);
         List<ContextPacket> packets = new ArrayList<>(context);
-        if (options.episodicMemoryEnabled())
-            packets.addAll(episodicMemory.context(chatId));
-        if (options.semanticMemoryEnabled())
-            packets.addAll(semanticMemory.context(chatId));
-        List<AiMsg> work = contextManager.build(history, packets);
-        if (maxTcs <= 0)
-            return ChatRes.unsent(conclude(work, options, null));
+        if (options.episodicMemoryEnabled()) packets.addAll(episodicMemory.context(chatId));
+        if (options.semanticMemoryEnabled()) packets.addAll(semanticMemory.context(chatId));
+        List<AiMsg> messages = contextManager.build(history, packets);
+
         ModelUsage usage = null;
-        for (int i = 0; i < maxTcs; i++) {
-            ModelResponse res = model.invoke(ModelRequest.of(
-                    work,
-                    tools(options),
-                    options.effort(),
-                    options.maxTokens()
-            ));
-            usage = ModelUsage.plus(usage, res.usage());
-            if (res.toolCalls().isEmpty())
-                return ChatRes.unsent(res.withUsage(usage));
-            log.info("Tool round {}: {} call(s)", i + 1, res.toolCalls().size());
-            work.add(AiMsg.assistant(res.toolCalls())
-                    .withReasoning(res.reasoning()));
-            host.reasoning(res.reasoning());
-            List<AiMsg> images = new ArrayList<>();
-            for (ToolCall tc : res.toolCalls()) {
-                ToolResult tr = execute(tc, host, options);
-                String content = tr.error()
-                        ? "Error: " + tr.text() : tr.text();
-                work.add(AiMsg.tool(tc.id(), content));
-                if (tr.images().isEmpty()) continue;
-                images.add(AiMsg.user(
-                        null,
-                        "Image(s) from tool \"%s\"".formatted(tc.name()),
-                        tr.images()
-                ));
+        for (int round = 0; ; round++) {
+            boolean finalRound = round == options.maxToolCalls();
+            if (finalRound && round > 0) {
+                log.warn("Tool call limit reached: {}", round);
+                messages.add(AiMsg.user(TOOL_LIMIT_PROMPT));
             }
+            ModelResponse response = model.invoke(ModelRequest.of(
+                    messages, finalRound ? List.of() : tools(options), options.effort(), options.maxTokens()));
+            usage = ModelUsage.plus(usage, response.usage());
+            if (finalRound || response.toolCalls().isEmpty()) return ChatResult.reply(response, usage);
+
+            log.info("Tool round {}: {} call(s)", round + 1, response.toolCalls().size());
+            runTools(response, host, options, messages);
             if (host.finalSent()) {
                 log.info("Tool loop ended: final message sent");
-                return ChatRes.sent(usage);
+                return ChatResult.sent(usage);
             }
-            work.addAll(images);
         }
-        log.warn("Tool call limit reached: {}", maxTcs);
-        work.add(AiMsg.user(TOOL_LIMIT_PROMPT));
-        return ChatRes.unsent(conclude(work, options, usage));
     }
-
-    // ════ Helpers ═════════════════
 
     private List<ToolDefinition> tools(ChatOptions options) {
         List<ToolDefinition> definitions = toolRegistry.getDefinitions();
         if (options.semanticMemoryEnabled()) return definitions;
         return definitions.stream()
-                .filter(definition ->
-                        !MEMORY_TOOL.equals(definition.name()))
+                .filter(definition -> !MEMORY_TOOL.equals(definition.name()))
                 .toList();
     }
 
-    private ModelResponse conclude(List<AiMsg> work, ChatOptions options, ModelUsage usage) {
-        ModelResponse res = model.invoke(ModelRequest.of(
-                work, options.effort(), options.maxTokens()));
-        return res.withUsage(ModelUsage.plus(usage, res.usage()));
+    private void runTools(ModelResponse response, ToolHost host, ChatOptions options, List<AiMsg> messages) {
+        messages.add(AiMsg.assistant(response.toolCalls()).withReasoning(response.reasoning()));
+        host.reasoning(response.reasoning());
+        // 工具结果须紧跟调用消息，图片等全部结果写入后再追加。
+        List<AiMsg> images = new ArrayList<>();
+        for (ToolCall call : response.toolCalls()) {
+            ToolResult result = execute(call, host, options);
+            String text = result.error() ? "Error: " + result.text() : result.text();
+            messages.add(AiMsg.tool(call.id(), text));
+            if (!result.images().isEmpty()) {
+                images.add(AiMsg.user(null, "Image(s) from tool \"%s\"".formatted(call.name()), result.images()));
+            }
+        }
+        messages.addAll(images);
     }
 
-    private ToolResult execute(ToolCall tc, ToolHost host, ChatOptions options) {
-        if (!options.semanticMemoryEnabled()
-                && MEMORY_TOOL.equals(tc.name()))
+    private ToolResult execute(ToolCall call, ToolHost host, ChatOptions options) {
+        if (!options.semanticMemoryEnabled() && MEMORY_TOOL.equals(call.name())) {
             return ToolResult.error("Memory is disabled");
-        Tool tool = toolRegistry.get(tc.name());
-        if (tool == null)
-            return ToolResult.error("Tool not found");
+        }
+        Tool tool = toolRegistry.get(call.name());
+        if (tool == null) return ToolResult.error("Tool not found");
         try {
-            ToolResult res = tool.run(host, tc.args());
-            log.info("Tool {}: {}", tc.name(), summary(res));
-            return res;
+            ToolResult result = tool.run(host, call.args());
+            log.info("Tool {}: {}", call.name(), summary(result));
+            return result;
         } catch (Exception e) {
-            log.warn("Tool {} failed: {}", tc.name(), e.getMessage());
+            log.warn("Tool {} failed: {}", call.name(), e.getMessage());
             return ToolResult.error(e.getMessage());
         }
     }
