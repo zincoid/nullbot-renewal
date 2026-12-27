@@ -40,7 +40,8 @@ plugins/plugin-demo/
 
 如果 `DemoCmd` 无需构造参数，插件也不需要初始化资源，`DemoPlugin` 只需实现 `id()` 和 `cmds()`，后者返回 `List.of(new DemoCmd())`。
 
-- 双语文案 `DemoText` 和自定义异常 `DemoException` 按需放在插件根包。
+- 根包放入口，负责从宿主获取依赖并组装插件。指令专用的双语文案 `DemoText` 放在 `cmd`，多个展示方式共用的文案可放在 `render`。
+- 服务抛出的 `DemoException` 与服务放在一起，由指令将失败原因翻译成用户能读懂的文案。
 - 按需创建 `config`、`service`、`model`、`render`、`tool`、`store`（插件自有持久化）等包。
 - 每个插件目录附带 `README.md`，根 README 只保留插件索引。
 
@@ -123,7 +124,7 @@ public class DemoPlugin implements Plugin {
 - 启动成功后，如果宿主收集或注册指令与工具失败，就会调用 `stop()`。停用、重载或卸载插件时也会调用 `stop()`，插件应在其中释放资源。
 - 宿主在注册时记录指令名和工具定义。查看插件列表或帮助目录时直接使用这份快照。需要更新名称或定义时，重载插件即可。
 - 在 `start()` 中完成初始化，`cmds()` 和 `tools()` 只负责提供指令与工具实例。
-- 指令通过构造器接收 `PluginContext`、服务等依赖，不直接依赖整个插件实例。
+- 在入口按需取出 `PluginContext` 中的服务，指令通过构造器接收实际需要的配置、渲染器或业务服务。
 
 ## 版本与兼容
 
@@ -457,7 +458,7 @@ core 内置字体为 JetBrains Maple Mono NF（默认，OFL）与 Noto Emoji（O
 
 插件可把默认配置放在 `src/main/resources/config.properties`；宿主会在 `start()` 前自动复制到数据目录，目标已存在时不覆盖。默认配置应使用空密钥/安全占位值。
 
-简单配置可像 [HelloCmd](plugins/plugin-hello/src/main/java/com/zincoid/nullbot/plugin/hello/cmd/HelloCmd.java) 一样，直接通过 `context.properties()` 读取。
+示例插件在 `HelloPlugin.start` 中将 `context.properties()` 传给 [HelloCmd](plugins/plugin-hello/src/main/java/com/zincoid/nullbot/plugin/hello/cmd/HelloCmd.java)。指令按键读取这份配置快照。修改文件后重载插件，新的快照才会生效。
 
 ```java
 String value = context.properties().get("demo.key", "default");

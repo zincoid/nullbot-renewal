@@ -1,11 +1,11 @@
 package com.zincoid.nullbot.plugin.hello;
 
-import com.zincoid.nullbot.plugin.hello.cmd.HelloCmd;
-import com.zincoid.nullbot.plugin.hello.tool.HelloTool;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.core.module.ai.tool.Tool;
+import com.zincoid.nullbot.plugin.hello.cmd.HelloCmd;
+import com.zincoid.nullbot.plugin.hello.tool.HelloTool;
 
 import java.util.List;
 
@@ -15,7 +15,7 @@ import java.util.List;
  */
 public class HelloPlugin implements Plugin {
 
-    private volatile PluginContext context;
+    private volatile List<Cmd> commands = List.of();
 
     @Override
     public String id() {
@@ -24,7 +24,7 @@ public class HelloPlugin implements Plugin {
 
     @Override
     public List<Cmd> cmds() {
-        return List.of(new HelloCmd(context, id(), version()));
+        return commands;
     }
 
     @Override
@@ -34,11 +34,12 @@ public class HelloPlugin implements Plugin {
 
     @Override
     public void start(PluginContext context) {
-        this.context = context;
+        String subtitle = id() + " " + version();
+        commands = List.of(new HelloCmd(context.properties(), context.renderer(), subtitle));
     }
 
     @Override
     public void stop() {
-        this.context = null;
+        commands = List.of();
     }
 }

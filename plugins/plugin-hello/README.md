@@ -8,8 +8,8 @@
 
 `#Hello`（别名 `#你好`），群聊指令，权限 normal。
 
-- 默认回复 `Hello from plugin! Data: <hello.data>`；
-- `--image` / `-i`：渲染示例图片卡片。
+- 中文回复为 `示例插件向你问好！数据：<hello.data>`，英文回复为 `Hello from plugin! Data: <hello.data>`。
+- 加上 `--image` 或 `-i` 可渲染对应语言的图片卡片。
 
 ## 配置
 
@@ -17,7 +17,7 @@
 
 | 键 | 默认值 | 说明 |
 | --- | --- | --- |
-| `hello.data` | `hello-plugin-test` | 默认回复中 `Data:` 后的值 |
+| `hello.data` | `hello-plugin-test` | 文字回复中展示的数据 |
 
 修改后需重载插件。
 

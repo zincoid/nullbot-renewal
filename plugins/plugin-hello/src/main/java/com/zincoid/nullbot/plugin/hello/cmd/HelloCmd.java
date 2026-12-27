@@ -4,10 +4,11 @@ import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
-import com.zincoid.nullbot.core.bot.plugin.PluginContext;
+import com.zincoid.nullbot.core.bot.plugin.PluginConfigProperties;
+import com.zincoid.nullbot.core.module.render.PluginRenderer;
+import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,53 +23,32 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class HelloCmd implements Cmd {
 
-    private static final String DATA_KEY = "hello.data";
-    private static final String DEFAULT_DATA_VALUE = "hello-plugin-default";
-
-    private final PluginContext context;
-    private final String pluginId;
-    private final String version;
-
-    // ════ Run ═════════════════════
+    private final PluginConfigProperties properties;
+    private final PluginRenderer renderer;
+    private final String subtitle;
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         log.info("Hello plugin!");
         if (args.hasOpt("image", "i")) {
-            send(ctx);
-            return;
+            sendCard(ctx);
+        } else {
+            ctx.send(HelloText.GREETING, properties.get("hello.data", "hello-plugin-default"));
         }
-        ctx.send("Hello from plugin! Data: "
-                + context.properties().get(DATA_KEY, DEFAULT_DATA_VALUE));
     }
 
-    // ════ Image ═══════════════════
-
-    private void send(CmdContext ctx) {
-        byte[] png = context.renderer().template("hello.jte", Map.of(
-                "title", "Hello from plugin!",
-                "subtitle", pluginId + " " + version
+    private void sendCard(CmdContext ctx) {
+        byte[] png = renderer.template("hello.jte", Map.of(
+                "title", ctx.text(HelloText.CARD_TITLE),
+                "subtitle", subtitle,
+                "english", ctx.language() == Language.EN
         ));
-        ctx.send(MsgContent.builder()
-                .imageBase64(png)
-                .build());
+        ctx.send(MsgContent.builder().imageBase64(png).build());
         log.info("Hello image sent: bytes={}", png.length);
     }
 
-    // ════ Cmd ═════════════════════
-
     @Override
     public String getHelp(Language language) {
-        return language == Language.EN ? """
-                Hello
-                Sends a hello message, or an image card with --image.
-                Usage: Hello [--image|-i]
-                Aliases: 你好
-                Access: >=0(normal)""" : """
-                Hello
-                发送示例消息；使用 --image 输出图片卡片。
-                用法：Hello [--image|-i]
-                别名：你好
-                权限：>=0(normal)""";
+        return HelloText.HELP.of(language);
     }
 }
