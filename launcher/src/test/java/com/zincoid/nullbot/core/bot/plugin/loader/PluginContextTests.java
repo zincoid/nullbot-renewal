@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayInputStream;
@@ -146,6 +147,10 @@ class PluginContextTests {
             expect(Kind.INVALID, () -> files.update(saved.id(), " ", "bad"));
 
             files.delete(saved.id());
+            assertThat(files.find(saved.id())).isNull();
+            assertThat(path).exists();
+            TestTransaction.flagForCommit();
+            TestTransaction.end();
             assertThat(path).doesNotExist();
             assertThat(files.find(saved.id())).isNull();
             expect(Kind.NOT_FOUND, () -> files.delete(saved.id()));

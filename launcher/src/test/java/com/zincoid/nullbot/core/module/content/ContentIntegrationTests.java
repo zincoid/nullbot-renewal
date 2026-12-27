@@ -47,7 +47,7 @@ class ContentIntegrationTests {
         assertThat(files.path(renamed)).exists();
         files.delete(image.id());
         files.delete(audio.id());
-        assertThat(files.path(renamed)).doesNotExist();
+        assertThat(files.path(renamed)).exists();
         assertThat(files.find(image.id())).isNull();
         assertThat(files.random(BizType.IMAGE)).isNull();
         assertThatThrownBy(() -> files.delete(image.id())).isInstanceOf(BotException.class);

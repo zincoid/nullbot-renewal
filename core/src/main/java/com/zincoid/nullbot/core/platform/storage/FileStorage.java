@@ -6,14 +6,21 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
+
+import static org.springframework.transaction.support.TransactionSynchronization.STATUS_COMMITTED;
+import static org.springframework.transaction.support.TransactionSynchronization.STATUS_ROLLED_BACK;
 
 /**
  * 文件服务的平铺磁盘存储：存储名生成与原始字节读写。
@@ -29,8 +36,8 @@ public class FileStorage {
     // ════ Save ════════════════════
 
     /**
-     * 读取文件头推断扩展名，以生成的存储名写入存储根目录。
-     * <p>Infers the extension from the file header and writes the stream under a generated stored name.</p>
+     * 根据文件头推断扩展名并写入磁盘，事务回滚时清理新文件。
+     * <p>Infers the extension, stores the stream and removes the file on rollback.</p>
      *
      * @param original original filename, may be null or blank
      * @param in       source stream, not closed by this method
@@ -47,10 +54,10 @@ public class FileStorage {
         Path root = root();
         Path target = root.resolve(stored);
         Files.createDirectories(root);
+        long size;
         try (OutputStream output = Files.newOutputStream(target)) {
             output.write(header);
-            long size = header.length + in.transferTo(output);
-            return new StoredFile(stored, corrected, size);
+            size = header.length + in.transferTo(output);
         } catch (IOException | RuntimeException e) {
             try {
                 Files.deleteIfExists(target);
@@ -58,6 +65,29 @@ public class FileStorage {
                 // keep the original failure
             }
             throw e;
+        }
+        deleteOnCompletion(stored, STATUS_ROLLED_BACK);
+        return new StoredFile(stored, corrected, size);
+    }
+
+    /**
+     * 保存下载内容并关闭响应流，关闭失败时一并清理新文件。
+     * <p>Stores a download and removes it if closing the response stream fails.</p>
+     *
+     * @param original original filename
+     * @param in       response stream owned by the downloader
+     * @return the stored file
+     * @throws IOException when writing the file fails
+     */
+    public StoredFile saveDownload(String original, InputStream in) throws IOException {
+        StoredFile saved = null;
+        try (in) {
+            saved = save(original, in);
+            return saved;
+        } catch (IOException | RuntimeException e) {
+            if (saved == null) throw e;
+            deleteQuietly(saved.stored());
+            throw BotException.internal("Failed to close download body", e);
         }
     }
 
@@ -126,6 +156,43 @@ public class FileStorage {
         } catch (IOException e) {
             log.warn("Failed to delete stored file: {}", stored, e);
         }
+    }
+
+    /**
+     * 删除记录的事务提交后再清理文件，无事务时立即清理。
+     * <p>Deletes the file after commit, or immediately outside a transaction.</p>
+     *
+     * @param stored stored filename
+     */
+    public void deleteAfterCommit(String stored) {
+        deleteOnCompletion(stored, STATUS_COMMITTED);
+    }
+
+    private void deleteOnCompletion(String stored, int outcome) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            if (outcome == STATUS_COMMITTED) deleteQuietly(stored);
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            private final Set<Object> laterSavepoints = new HashSet<>();
+            private boolean rolledBack;
+
+            @Override
+            public void savepoint(Object savepoint) {
+                laterSavepoints.add(savepoint);
+            }
+
+            @Override
+            public void savepointRollback(Object savepoint) {
+                // 回滚到文件操作之前的保存点时，该操作不再随外层事务提交。
+                if (!laterSavepoints.contains(savepoint)) rolledBack = true;
+            }
+
+            @Override
+            public void afterCompletion(int status) {
+                if ((rolledBack ? STATUS_ROLLED_BACK : status) == outcome) deleteQuietly(stored);
+            }
+        });
     }
 
     // ════ Helpers ═════════════════

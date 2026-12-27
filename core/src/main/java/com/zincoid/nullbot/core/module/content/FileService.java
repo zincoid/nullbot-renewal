@@ -41,10 +41,11 @@ public class FileService implements FileOperations {
     @Override
     public FileInfo saveFromUrl(String userId, BizType type, String url, String original) {
         validate(userId, type);
-        try (InputStream in = http.open(url)) {
-            return store(userId, type, original, in, null);
+        try {
+            var saved = fileStorage.saveDownload(original, http.open(url));
+            return insert(userId, type, saved, null);
         } catch (IOException e) {
-            throw BotException.internal("Failed to close download body", e);
+            throw BotException.internal("Failed to store file: " + original, e);
         }
     }
 
@@ -52,7 +53,11 @@ public class FileService implements FileOperations {
     public FileInfo save(String userId, BizType type, String original, InputStream input, String description) {
         validate(userId, type);
         if (input == null) throw BotException.invalid("Missing key: input");
-        return store(userId, type, original, input, description);
+        try {
+            return insert(userId, type, fileStorage.save(original, input), description);
+        } catch (IOException e) {
+            throw BotException.internal("Failed to store file: " + original, e);
+        }
     }
 
     // ════ Query ═══════════════════
@@ -132,19 +137,13 @@ public class FileService implements FileOperations {
         if (file == null || fileMapper.deleteById(id) == 0) {
             throw BotException.notFound("File not found: " + id);
         }
-        fileStorage.deleteQuietly(file.getStored());
+        fileStorage.deleteAfterCommit(file.getStored());
         log.info("File deleted: {}", id);
     }
 
     // ════ Storage ═════════════════
 
-    private FileInfo store(String userId, BizType type, String original, InputStream input, String description) {
-        FileStorage.StoredFile saved;
-        try {
-            saved = fileStorage.save(original, input);
-        } catch (IOException e) {
-            throw BotException.internal("Failed to store file: " + original, e);
-        }
+    private FileInfo insert(String userId, BizType type, FileStorage.StoredFile saved, String description) {
         File file = File.builder()
                 .userId(userId)
                 .original(saved.original())

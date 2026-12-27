@@ -11,7 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -50,8 +49,8 @@ public class AttachmentService {
         if (messageId == null || messageId.isBlank()) throw BotException.invalid("Missing key: messageId");
         if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
         FileStorage.StoredFile saved;
-        try (InputStream in = http.open(url)) {
-            saved = fileStorage.save(original, in);
+        try {
+            saved = fileStorage.saveDownload(original, http.open(url));
         } catch (IOException e) {
             throw BotException.internal("Failed to store attachment: " + original, e);
         }
@@ -121,7 +120,7 @@ public class AttachmentService {
                 .in(Attachment::getMessageId, messageIds));
         if (attachments.isEmpty()) return;
         attachmentMapper.deleteByIds(attachments.stream().map(Attachment::getId).toList());
-        attachments.forEach(attachment -> fileStorage.deleteQuietly(attachment.getStored()));
+        attachments.forEach(attachment -> fileStorage.deleteAfterCommit(attachment.getStored()));
         log.debug("Attachments deleted: count={}", attachments.size());
     }
 }
