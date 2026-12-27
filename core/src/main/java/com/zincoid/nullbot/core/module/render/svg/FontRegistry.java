@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.render;
+package com.zincoid.nullbot.core.module.render.svg;
 
 import com.zincoid.nullbot.core.platform.exception.BotException;
 import jakarta.annotation.PostConstruct;

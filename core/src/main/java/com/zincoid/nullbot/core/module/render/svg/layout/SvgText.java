@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.module.render.svg.layout;
 
-import com.zincoid.nullbot.core.module.render.FontRegistry;
+import com.zincoid.nullbot.core.module.render.svg.FontRegistry;
 
 import java.awt.Font;
 import java.awt.font.FontRenderContext;
