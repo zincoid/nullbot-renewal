@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
-import com.zincoid.nullbot.core.bot.plugin.Plugin;
+import com.zincoid.nullbot.api.Plugin;
 
 /**
  * 已启动插件及其注册时的只读状态。列出插件时无需再次调用插件代码。

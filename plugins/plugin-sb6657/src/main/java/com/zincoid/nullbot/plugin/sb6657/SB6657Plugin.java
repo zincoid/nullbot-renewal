@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.plugin.sb6657;
 
+import com.zincoid.nullbot.api.Plugin;
+import com.zincoid.nullbot.api.PluginContext;
 import com.zincoid.nullbot.api.cmd.Cmd;
-import com.zincoid.nullbot.core.bot.plugin.Plugin;
-import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.plugin.sb6657.cmd.SB6657Cmd;
 import com.zincoid.nullbot.plugin.sb6657.service.SB6657Service;
 

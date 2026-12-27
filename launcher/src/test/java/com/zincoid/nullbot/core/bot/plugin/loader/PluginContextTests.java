@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
 import com.sun.net.httpserver.HttpServer;
+import com.zincoid.nullbot.api.PluginContext;
 import com.zincoid.nullbot.api.exception.BotException.Kind;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.BizType;
@@ -9,7 +10,6 @@ import com.zincoid.nullbot.api.model.QuoteInfo;
 import com.zincoid.nullbot.api.service.ConfigOperations;
 import com.zincoid.nullbot.api.service.FileOperations;
 import com.zincoid.nullbot.api.service.QuoteOperations;
-import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

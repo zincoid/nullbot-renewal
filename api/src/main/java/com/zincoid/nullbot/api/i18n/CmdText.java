@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.api.i18n;
 
 /**
- * 指令的默认帮助、参数错误与分页提示。
- * <p>Default command help, argument errors and paging prompts.</p>
+ * 内置指令和插件共用的提示文案。
+ * <p>Messages shared by built-in commands and plugins.</p>
  */
 public enum CmdText implements LocalizedText {
 
@@ -14,6 +14,10 @@ public enum CmdText implements LocalizedText {
     ARG_MALFORMED("参数格式错误", "Malformed argument"),
     ARG_MISSING_OPTION_WITH_ALIAS("缺少选项：--%s / -%s", "Missing option: --%s / -%s"),
     ARG_MISSING_OPTION("缺少选项：--%s", "Missing option: --%s"),
+
+    NO_IMAGES("没有图片", "No images"),
+    QUOTE_NOT_FOUND("语录不存在：%d", "Quote not found: %d"),
+    NO_QUOTES("没有语录", "No quotes"),
 
     PAGE_HEADER("[%s] 🔍 共 %d 个结果", "[%s] 🔍 %d results"),
     PAGE_FOOTER("""

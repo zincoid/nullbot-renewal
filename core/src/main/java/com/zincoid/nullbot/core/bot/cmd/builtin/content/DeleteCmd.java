@@ -4,6 +4,7 @@ import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
+import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.FileInfo;
@@ -61,7 +62,7 @@ public class DeleteCmd implements Cmd {
 
     private void quote(CmdContext ctx, long id) {
         if (quoteService.find(id) == null)
-            throw ctx.warn(Text.QUOTE_NOT_FOUND, id);
+            throw ctx.warn(CmdText.QUOTE_NOT_FOUND, id);
         quoteService.delete(id);
         ctx.send(Text.QUOTE_DELETED, id);
         log.info("Quote deleted: {}", id);

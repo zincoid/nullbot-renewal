@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
+import com.zincoid.nullbot.api.Plugin;
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ServiceLoader;
 import java.util.jar.JarFile;
+import java.util.regex.Pattern;
 
 /**
  * 每个插件独占一份临时副本和类加载器，运行期间也可以替换源 JAR。
@@ -26,8 +27,8 @@ import java.util.jar.JarFile;
 record PluginJar(String name, BasicFileAttributes stamp, Path copy, URLClassLoader loader)
         implements AutoCloseable {
 
-    private static final String HOST_PACKAGE = "com/zincoid/nullbot/";
-    private static final String PLUGIN_PACKAGE = HOST_PACKAGE + "plugin/";
+    private static final Pattern HOST_PACKAGE = Pattern.compile(
+            "(?:META-INF/versions/\\d+/)?com/zincoid/nullbot/(?!plugin/)");
 
     static PluginJar open(Path source) throws IOException {
         BasicFileAttributes stamp = Files.readAttributes(source, BasicFileAttributes.class);
@@ -77,8 +78,9 @@ record PluginJar(String name, BasicFileAttributes stamp, Path copy, URLClassLoad
             while (entries.hasMoreElements()) {
                 var entry = entries.nextElement();
                 String name = entry.getName();
-                if (!entry.isDirectory() && name.startsWith(HOST_PACKAGE) && !name.startsWith(PLUGIN_PACKAGE))
+                if (!entry.isDirectory() && HOST_PACKAGE.matcher(name).lookingAt()) {
                     throw BotException.invalid("Plugin bundles host API: " + name);
+                }
             }
         }
     }

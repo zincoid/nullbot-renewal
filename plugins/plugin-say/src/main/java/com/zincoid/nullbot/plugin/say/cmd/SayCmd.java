@@ -9,7 +9,6 @@ import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.model.QuoteInfo;
 import com.zincoid.nullbot.api.render.PluginRenderer;
 import com.zincoid.nullbot.api.service.QuoteOperations;
-import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.plugin.say.render.QuoteCard;
 import com.zincoid.nullbot.plugin.say.service.AvatarService;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
@@ -47,7 +46,7 @@ public class SayCmd implements Cmd {
         if (args.hasOpt("id", "i")) {
             long id = quoteId(ctx, args);
             QuoteInfo quote = quotes.find(id);
-            if (quote == null) throw ctx.info(Text.QUOTE_NOT_FOUND, id);
+            if (quote == null) throw ctx.info(CmdText.QUOTE_NOT_FOUND, id);
             return quote;
         }
         String userId = content.atIds().stream().findFirst().orElse(null);
@@ -55,7 +54,7 @@ public class SayCmd implements Cmd {
         QuoteInfo quote = userId == null
                 ? quotes.random()
                 : quotes.random(userId);
-        if (quote == null) throw ctx.info(Text.NO_QUOTES);
+        if (quote == null) throw ctx.info(CmdText.NO_QUOTES);
         return quote;
     }
 

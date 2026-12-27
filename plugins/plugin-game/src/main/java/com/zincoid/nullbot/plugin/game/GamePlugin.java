@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.plugin.game;
 
+import com.zincoid.nullbot.api.Plugin;
+import com.zincoid.nullbot.api.PluginContext;
 import com.zincoid.nullbot.api.cmd.Cmd;
-import com.zincoid.nullbot.core.bot.plugin.Plugin;
-import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.plugin.game.cmd.GuessCmd;
 import com.zincoid.nullbot.plugin.game.cmd.QuizCmd;
 import com.zincoid.nullbot.plugin.game.cmd.WifeCmd;

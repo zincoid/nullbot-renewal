@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.plugin.gd.config;
 
-import com.zincoid.nullbot.core.bot.plugin.PluginConfigProperties;
+import com.zincoid.nullbot.api.PluginConfigProperties;
 
 import java.time.Duration;
 

@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.bot.plugin;
+package com.zincoid.nullbot.api;
 
 import com.zincoid.nullbot.api.ai.model.Model;
 import com.zincoid.nullbot.api.http.HttpService;
@@ -23,10 +23,8 @@ public interface PluginContext {
     // ════ Plugin ══════════════════
 
     /**
-     * 插件自己的 config.properties 配置快照。
-     * <p>Snapshot of the plugin-local config.properties configuration.</p>
-     * <p>配置文件在插件启动时读取；修改后需要重载插件。</p>
-     * <p>The file is read when the plugin starts; reload the plugin after editing it.</p>
+     * 插件启动时读取的配置快照，修改 config.properties 后需重载插件。
+     * <p>Snapshot taken at startup. Reload the plugin after editing config.properties.</p>
      *
      * @return the plugin config snapshot
      */

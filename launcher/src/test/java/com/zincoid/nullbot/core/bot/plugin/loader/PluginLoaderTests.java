@@ -1,5 +1,7 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
+import com.zincoid.nullbot.api.Plugin;
+import com.zincoid.nullbot.api.PluginContext;
 import com.zincoid.nullbot.api.ai.tool.Tool;
 import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.api.ai.tool.ToolHost;
@@ -11,8 +13,6 @@ import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.UserSettings;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
-import com.zincoid.nullbot.core.bot.plugin.Plugin;
-import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.core.module.setting.UserSettingService;
@@ -22,6 +22,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -154,6 +156,42 @@ class PluginLoaderTests {
         assertThat(install("future.jar", FuturePlugin.class).error()).contains("Unsupported apiVersion");
         assertThat(loader.loaded()).isEmpty();
         assertThat(dir.resolve("trial")).doesNotExist();
+        assertNoTempFiles();
+    }
+
+    @Test
+    void duplicateIdKeepsTheOriginalCommandsAndTools() throws IOException {
+        PluginStatus original = install("trial.jar", TrialPlugin.class);
+        Cmd command = commands.get("trial");
+        Tool tool = tools.get("trial");
+
+        PluginStatus duplicate = install("duplicate.jar", TrialPlugin.class);
+
+        assertThat(duplicate.state()).isEqualTo(PluginStatus.State.FAILED);
+        assertThat(duplicate.error()).contains("Duplicate plugin id: trial");
+        assertThat(loader.loaded()).containsExactly(original);
+        assertThat(commands.get("trial")).isSameAs(command);
+        assertThat(tools.get("trial")).isSameAs(tool);
+        assertThat(dir.resolve("trial/lifecycle.txt")).hasContent("start");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "com/zincoid/nullbot/api/Plugin.class",
+            "com/zincoid/nullbot/spi/port/BotClient.class",
+            "com/zincoid/nullbot/core/bot/plugin/loader/PluginLoader.class",
+            "META-INF/versions/25/com/zincoid/nullbot/api/Plugin.class"
+    })
+    void rejectsBundledHostClassesBeforeProviderLookup(String entry) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (JarOutputStream jar = new JarOutputStream(bytes)) {
+            jar.putNextEntry(new JarEntry(entry));
+        }
+
+        PluginStatus status = loader.install("bundled.jar", new ByteArrayInputStream(bytes.toByteArray()));
+
+        assertThat(status.state()).isEqualTo(PluginStatus.State.FAILED);
+        assertThat(status.error()).contains("Plugin bundles host API", entry);
         assertNoTempFiles();
     }
 

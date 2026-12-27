@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.bot.plugin;
+package com.zincoid.nullbot.api;
 
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.util.AtomicFiles;

@@ -21,11 +21,8 @@ public enum Text implements LocalizedText {
     UNKNOWN_TYPE("未知类型：%s（可选 img|aud|vid|quot）",
             "Unknown type: %s (expected img|aud|vid|quot)"),
     TYPE_MISMATCH("类型不匹配：%d", "Type mismatch: %d"),
-    NO_IMAGES("没有图片", "No images"),
     NO_VIDEOS("没有视频", "No videos"),
     NO_AUDIOS("没有音频", "No audio"),
-    QUOTE_NOT_FOUND("语录不存在：%d", "Quote not found: %d"),
-    NO_QUOTES("没有语录", "No quotes"),
     QUOTE_ALREADY_SAVED("语录已保存", "Quote already saved"),
     AI_GUARD_REFUSED("⚠️ 对话被拒绝", "⚠️ Conversation refused"),
 

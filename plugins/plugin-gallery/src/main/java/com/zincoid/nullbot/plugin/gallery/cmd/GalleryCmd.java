@@ -3,10 +3,10 @@ package com.zincoid.nullbot.plugin.gallery.cmd;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.api.cmd.CmdContext;
+import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.plugin.gallery.service.GalleryResources;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.core.module.i18n.Text;
 import lombok.extern.slf4j.Slf4j;
 
 import java.nio.file.Path;
@@ -32,7 +32,7 @@ abstract class GalleryCmd implements Cmd {
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         Path resource = resources.random(category);
         if (resource == null)
-            throw ctx.info(Text.NO_IMAGES);
+            throw ctx.info(CmdText.NO_IMAGES);
         ctx.send(MsgContent.builder().image(resource.toUri().toString()).build());
         log.info("{} image sent: {}", name(), resource);
     }

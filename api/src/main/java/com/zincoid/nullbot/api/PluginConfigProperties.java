@@ -1,6 +1,4 @@
-package com.zincoid.nullbot.core.bot.plugin;
-
-import lombok.extern.slf4j.Slf4j;
+package com.zincoid.nullbot.api;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -13,7 +11,6 @@ import java.util.Properties;
  * 插件自己的 config.properties 配置快照。
  * <p>Snapshot of a plugin's own config.properties.</p>
  */
-@Slf4j
 public final class PluginConfigProperties {
 
     /**
@@ -21,6 +18,8 @@ public final class PluginConfigProperties {
      * <p>Classpath path of the default config resource inside a plugin jar.</p>
      */
     public static final String RESOURCE = "/config.properties";
+
+    private static final System.Logger LOG = System.getLogger(PluginConfigProperties.class.getName());
 
     private final Path file;
     private final Properties properties = new Properties();
@@ -43,7 +42,7 @@ public final class PluginConfigProperties {
         try (Reader reader = Files.newBufferedReader(config.file, StandardCharsets.UTF_8)) {
             config.properties.load(reader);
         } catch (IOException | IllegalArgumentException e) {
-            log.warn("Cannot read plugin config: {}", config.file, e);
+            LOG.log(System.Logger.Level.WARNING, "Cannot read plugin config: " + config.file, e);
         }
         return config;
     }
@@ -57,8 +56,7 @@ public final class PluginConfigProperties {
      * @return the configured value, or the fallback
      */
     public String get(String key, String defaultValue) {
-        String value = properties.getProperty(key);
-        return value == null ? defaultValue : value;
+        return properties.getProperty(key, defaultValue);
     }
 
     /**

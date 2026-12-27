@@ -4,11 +4,11 @@ import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.i18n.LocalizedText;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.core.module.file.FileService;
-import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.extern.slf4j.Slf4j;
@@ -22,9 +22,9 @@ abstract class RandCmd implements Cmd {
 
     protected final FileService fileService;
     private final BizType type;
-    private final Text emptyText;
+    private final LocalizedText emptyText;
 
-    protected RandCmd(FileService fileService, BizType type, Text emptyText) {
+    protected RandCmd(FileService fileService, BizType type, LocalizedText emptyText) {
         this.fileService = fileService;
         this.type = type;
         this.emptyText = emptyText;

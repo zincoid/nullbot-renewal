@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
+import com.zincoid.nullbot.api.Plugin;
 import com.zincoid.nullbot.api.ai.tool.Tool;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
-import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
 
 import java.util.List;

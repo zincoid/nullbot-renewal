@@ -1,11 +1,11 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
+import com.zincoid.nullbot.api.Plugin;
+import com.zincoid.nullbot.api.PluginConfigProperties;
+import com.zincoid.nullbot.api.PluginResources;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
-import com.zincoid.nullbot.core.bot.plugin.Plugin;
-import com.zincoid.nullbot.core.bot.plugin.PluginConfigProperties;
-import com.zincoid.nullbot.core.bot.plugin.PluginResources;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
 import com.zincoid.nullbot.core.platform.configuration.PluginProperties;
 import jakarta.annotation.PreDestroy;

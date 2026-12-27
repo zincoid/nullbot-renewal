@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.bot.plugin;
+package com.zincoid.nullbot.api;
 
 import com.zincoid.nullbot.api.ai.tool.Tool;
 import com.zincoid.nullbot.api.cmd.Cmd;

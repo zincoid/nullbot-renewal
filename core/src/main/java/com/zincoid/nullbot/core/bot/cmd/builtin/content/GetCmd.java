@@ -5,6 +5,7 @@ import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.model.Language;
@@ -72,7 +73,7 @@ public class GetCmd implements Cmd {
     private void quote(CmdContext ctx, long id) {
         QuoteInfo quote = quoteService.find(id);
         if (quote == null)
-            throw ctx.warn(Text.QUOTE_NOT_FOUND, id);
+            throw ctx.warn(CmdText.QUOTE_NOT_FOUND, id);
         ctx.send(quoteService.format(quote));
         log.info("Quote sent: {}", id);
     }

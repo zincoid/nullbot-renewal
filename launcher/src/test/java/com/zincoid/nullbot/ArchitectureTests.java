@@ -5,7 +5,7 @@ import com.sun.source.tree.ImportTree;
 import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.util.JavacTask;
 import com.sun.source.util.TreeScanner;
-import com.zincoid.nullbot.core.bot.plugin.Plugin;
+import com.zincoid.nullbot.api.Plugin;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -49,13 +49,6 @@ class ArchitectureTests {
     private static final Pattern PROJECT_NAME = Pattern.compile(
             "\\b" + Pattern.quote(ROOT) + "[\\w$]+(?:\\.[\\w$]+)*");
 
-    // 仅允许随仓插件实际引用的宿主类型。每批公共契约提取时同步缩小范围。
-    private static final Set<String> PLUGIN_CORE_TYPES = Set.of(
-            "core.bot.plugin.Plugin", "core.bot.plugin.PluginConfigProperties",
-            "core.bot.plugin.PluginContext", "core.bot.plugin.PluginResources",
-            "core.module.i18n.Text"
-    );
-
     private final XPath xpath = XPathFactory.newDefaultInstance().newXPath();
     private final Map<String, MavenModule> modules = new TreeMap<>();
 
@@ -81,7 +74,7 @@ class ArchitectureTests {
                 case "core" -> Set.of("api", "spi");
                 case "adapters" -> Set.of("spi");
                 case "launcher" -> Set.of("core");
-                case "plugins" -> Set.of("api", "core");
+                case "plugins" -> Set.of("api", "org.slf4j:slf4j-api", "org.projectlombok:lombok");
                 default -> Set.of();
             };
             List<String> direct = new ArrayList<>();
@@ -96,7 +89,11 @@ class ArchitectureTests {
                 String edge = source + " -> " + target;
                 assertThat(source).as("SPI must be self-contained: %s", edge).isNotEqualTo("spi");
                 if (!group.equals(GROUP) && !group.equals("${project.groupId}")) {
-                    if (!source.equals("api")) continue;
+                    if (source.startsWith("plugin-") && Set.of("com.fasterxml.jackson.core", "gg.jte",
+                            "org.slf4j", "org.xerial", "org.projectlombok").contains(group)) {
+                        assertThat(scope).as(edge).isEqualTo("provided");
+                    }
+                    if (!source.equals("api") && !source.equals("plugins")) continue;
                     target = group + ":" + target;
                 }
 
@@ -126,7 +123,12 @@ class ArchitectureTests {
                 .toList();
         assertThat(plugins).isNotEmpty();
         for (MavenModule plugin : plugins) {
-            Path descriptor = plugin.dir().resolve("src/main/resources/META-INF/services/" + Plugin.class.getName());
+            Path services = plugin.dir().resolve("src/main/resources/META-INF/services");
+            Path descriptor = services.resolve(Plugin.class.getName());
+            try (var files = Files.list(services)) {
+                assertThat(files.filter(path -> path.getFileName().toString().startsWith(ROOT)))
+                        .as(plugin.id()).containsExactly(descriptor);
+            }
             List<String> providers = Files.readAllLines(descriptor).stream()
                     .map(line -> line.split("#", 2)[0].strip())
                     .filter(line -> !line.isEmpty())
@@ -293,8 +295,7 @@ class ArchitectureTests {
         if (within(source, "core") || within(source, "launcher")) return within(target, "core");
         if (source.startsWith("adapter.") || source.startsWith("plugin.")) {
             String[] parts = source.split("\\.", 3);
-            if (within(target, parts[0] + "." + parts[1])) return true;
-            return source.startsWith("plugin.") && PLUGIN_CORE_TYPES.stream().anyMatch(type -> within(target, type));
+            return within(target, parts[0] + "." + parts[1]);
         }
         return false;
     }
