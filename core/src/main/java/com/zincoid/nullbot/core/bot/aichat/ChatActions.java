@@ -1,11 +1,10 @@
 package com.zincoid.nullbot.core.bot.aichat;
 
-import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.spi.model.MsgSegment;
-import com.zincoid.nullbot.core.module.ai.memory.WorkingMemory;
-import com.zincoid.nullbot.core.module.ai.message.AiMsg;
+import com.zincoid.nullbot.core.bot.account.BotMessenger;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
+import com.zincoid.nullbot.spi.model.MsgContent;
+import com.zincoid.nullbot.spi.model.MsgSegment;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -19,10 +18,9 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ChatActions {
 
-    private static final String SELF_NAME = "NullBot";
     private static final int MAX_MUTE_MINUTES = 30 * 24 * 60;
 
-    private final WorkingMemory workingMemory;
+    private final BotMessenger messenger;
 
     // ════ Send ════════════════════
 
@@ -41,7 +39,7 @@ public class ChatActions {
             return ToolRes.error("Missing message content");
         try {
             String messageId = deliver(turn, message, reasoning);
-            return ToolRes.success(messageId == null || messageId.isBlank()
+            return ToolRes.success(messageId == null
                     ? "Message sent"
                     : "Message sent: id=" + messageId);
         } catch (RuntimeException e) {
@@ -62,20 +60,7 @@ public class ChatActions {
      * @return the platform message id
      */
     String deliver(ChatTurn turn, MsgContent message, String reasoning) {
-        String messageId = turn.chatType() == ChatType.GROUP
-                ? turn.client().sendGroupMsg(turn.targetId(), message)
-                : turn.client().sendPrivateMsg(turn.targetId(), message);
-        if (messageId == null || messageId.isBlank()) {
-            log.warn("Missing message id after send: chat={}", turn.chatId());
-            return messageId;
-        }
-        try {
-            workingMemory.save(turn.chatId(), messageId, turn.event().selfId(), SELF_NAME,
-                    AiMsg.assistant(memoryText(message)).withReasoning(reasoning));
-        } catch (RuntimeException e) {
-            log.warn("Cannot save sent message to memory: chat={}, message={}", turn.chatId(), messageId, e);
-        }
-        return messageId;
+        return messenger.send(turn.session(), turn.chatId(), message, reasoning).messageId();
     }
 
     // ════ Recall ══════════════════
@@ -91,7 +76,7 @@ public class ChatActions {
     ToolRes recall(ChatTurn turn, String messageId) {
         if (messageId == null || messageId.isBlank())
             return ToolRes.error("Missing message id");
-        turn.client().recall(messageId);
+        turn.session().client().recall(messageId);
         return ToolRes.success("Message recalled: " + messageId);
     }
 
@@ -115,28 +100,9 @@ public class ChatActions {
             return ToolRes.error("Cannot mute the bot");
         if (minutes < 0 || minutes > MAX_MUTE_MINUTES)
             return ToolRes.error("Invalid minutes: " + minutes);
-        turn.client().mute(turn.targetId(), userId, minutes * 60);
+        turn.session().client().mute(turn.targetId(), userId, minutes * 60);
         return ToolRes.success(minutes == 0
                 ? "Unmuted: " + userId
                 : "Muted: " + userId + " for " + minutes + " minute(s)");
-    }
-
-    // ════ Helpers ═════════════════
-
-    private static String memoryText(MsgContent message) {
-        StringBuilder text = new StringBuilder();
-        for (MsgSegment segment : message.segments()) {
-            switch (segment) {
-                case MsgSegment.Text s -> text.append(s.text());
-                case MsgSegment.Image _ -> text.append("(sent image)");
-                case MsgSegment.Video _ -> text.append("(sent video)");
-                case MsgSegment.Voice _ -> text.append("(sent voice)");
-                case MsgSegment.At s -> text.append('@').append(s.userId());
-                case MsgSegment.Reply s -> text.append("[Reply id=").append(s.messageId()).append(']');
-                case MsgSegment.Face s -> text.append("[Face id=").append(s.id()).append(']');
-                case MsgSegment.Raw _ -> text.append("[Unsupported]");
-            }
-        }
-        return text.toString();
     }
 }

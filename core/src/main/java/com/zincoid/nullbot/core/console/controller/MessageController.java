@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.core.console.controller;
 
 import com.zincoid.nullbot.core.bot.account.BotHolder;
+import com.zincoid.nullbot.core.bot.account.BotMessenger;
 import com.zincoid.nullbot.core.console.dto.AttachmentView;
 import com.zincoid.nullbot.core.console.dto.ChatView;
 import com.zincoid.nullbot.core.console.dto.MessageSend;
@@ -13,7 +14,6 @@ import com.zincoid.nullbot.core.module.message.AttachmentService;
 import com.zincoid.nullbot.core.module.message.MessageService;
 import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
-import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import com.zincoid.nullbot.core.platform.util.ChatIds;
@@ -49,12 +49,11 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class MessageController {
 
-    private static final String SELF_NAME = "NullBot";
-
     private final MessageService messageService;
     private final AttachmentService attachmentService;
     private final ChatNameService chatNameService;
     private final BotHolder botHolder;
+    private final BotMessenger messenger;
 
     // ════ Chats ═══════════════════
 
@@ -131,50 +130,10 @@ public class MessageController {
     @PostMapping
     public MessageSendView send(@Valid @RequestBody MessageSend body) {
         String chatId = body.chatId().trim();
-        String content = body.content().trim();
-        ChatType type = ChatIds.type(chatId);
-        String targetId = ChatIds.rawId(chatId);
-        if (type == null || targetId == null || targetId.isBlank())
-            throw BotException.invalid("Unknown chat: " + chatId);
-        BotHolder.Session session = botHolder.current();
-        if (session == null)
-            throw BotException.unavailable("Bot offline");
-        String messageId = type == ChatType.GROUP
-                ? session.client().sendGroupMsg(targetId, MsgContent.of(content))
-                : session.client().sendPrivateMsg(targetId, MsgContent.of(content));
-        if (messageId == null || messageId.isBlank())
-            throw BotException.external("Missing message id");
-        boolean stored = recordSent(chatId, messageId, session.selfId(), content);
-        log.info("Console message sent: chat={}, id={}, stored={}", chatId, messageId, stored);
-        return new MessageSendView(messageId, stored);
-    }
-
-    /**
-     * 将已发送的消息写入会话历史。
-     * <p>Records a sent message in the chat history.</p>
-     *
-     * @param chatId    composite chat id
-     * @param messageId platform message id
-     * @param selfId    bot account id
-     * @param content   message text
-     * @return true when the message was recorded
-     */
-    private boolean recordSent(String chatId, String messageId, String selfId, String content) {
-        try {
-            messageService.record(Message.builder()
-                    .id(messageId)
-                    .chatId(chatId)
-                    .userId(selfId)
-                    .role(MessageRole.ASSISTANT)
-                    .nickname(SELF_NAME)
-                    .content(content)
-                    .build());
-            return true;
-        } catch (RuntimeException e) {
-            log.warn("Console message sent but not recorded: chat={}, id={}",
-                    chatId, messageId, e);
-            return false;
-        }
+        var delivery = messenger.send(botHolder.current(), chatId, MsgContent.of(body.content().trim()), null);
+        if (delivery.messageId() == null) throw BotException.external("Missing message id");
+        log.info("Console message sent: chat={}, id={}, stored={}", chatId, delivery.messageId(), delivery.stored());
+        return new MessageSendView(delivery.messageId(), delivery.stored());
     }
 
     // ════ Attachments ═════════════

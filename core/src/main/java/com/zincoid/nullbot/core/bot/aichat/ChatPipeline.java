@@ -78,7 +78,7 @@ public class ChatPipeline {
                 turn.event(), turn.source(), profile.prompt(),
                 configService.getString(Conf.AI_DEFAULT_PROMPT));
         List<ContextPacket> imageContext = ChatImages.context(
-                turn.client(), turn.event());
+                turn.session().client(), turn.event());
         ToolHost host = new ChatToolHost(turn, chatActions);
         ReentrantLock lock = getLock(turn.chatId());
         lock.lock();
