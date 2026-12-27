@@ -1,12 +1,12 @@
 package com.zincoid.nullbot.core.console.controller;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.console.dto.FileUpdate;
 import com.zincoid.nullbot.core.console.dto.FileView;
 import com.zincoid.nullbot.core.console.dto.PageView;
 import com.zincoid.nullbot.core.console.util.ConsoleDownloads;
 import com.zincoid.nullbot.core.console.util.ConsoleValidation;
 import com.zincoid.nullbot.core.module.file.FileService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.BizType;
 import com.zincoid.nullbot.core.platform.persistence.po.File;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.module.ai.message;
 
-import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException;
 
 /**
  * 工具结果消息。

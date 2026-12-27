@@ -12,7 +12,12 @@
     <description>NullBot core application</description>
 
     <dependencies>
-        <!-- Bot SPI -->
+        <!-- NullBot -->
+        <dependency>
+            <groupId>com.zincoid.nullbot</groupId>
+            <artifactId>api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.zincoid.nullbot</groupId>
             <artifactId>spi</artifactId>

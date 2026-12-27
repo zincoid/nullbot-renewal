@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.module.ai.model.openai;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.ai.model.ModelRes;
 import com.zincoid.nullbot.core.module.ai.model.ModelUsage;
 import com.zincoid.nullbot.core.module.ai.tool.ToolCall;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 
 import java.util.List;
 

@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
@@ -13,7 +14,6 @@ import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.core.platform.configuration.CmdProperties;
 import com.zincoid.nullbot.core.platform.configuration.PluginProperties;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

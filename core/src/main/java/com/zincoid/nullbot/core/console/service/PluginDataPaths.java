@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.console.service;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.bot.plugin.loader.PluginLoader;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.plugin.sb6657.service;
 
+import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.module.http.HttpService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
-import com.zincoid.nullbot.core.platform.util.JsonUtils;
 import lombok.RequiredArgsConstructor;
 
 import java.time.Duration;

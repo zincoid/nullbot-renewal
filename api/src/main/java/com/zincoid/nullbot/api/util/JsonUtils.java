@@ -1,8 +1,8 @@
-package com.zincoid.nullbot.core.platform.util;
+package com.zincoid.nullbot.api.util;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException;
 
 /**
  * JSON 解析工具。

@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.bot.cmd;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import lombok.Getter;
 

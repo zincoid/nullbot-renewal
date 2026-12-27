@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.plugin.query.service;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.module.http.HttpService;
-import com.zincoid.nullbot.core.platform.util.JsonUtils;
 import com.zincoid.nullbot.plugin.query.config.QueryConfig;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.bot.aichat.tool;
 
+import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.module.ai.tool.Tool;
 import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
 import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
-import com.zincoid.nullbot.core.platform.util.JsonUtils;
 import org.springframework.stereotype.Component;
 
 /**

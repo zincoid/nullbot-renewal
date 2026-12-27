@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.module.setting;
 
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.mapper.GroupKeywordMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupKeyword;
 import lombok.extern.slf4j.Slf4j;

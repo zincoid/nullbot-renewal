@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.core.module.ai.model.openai;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

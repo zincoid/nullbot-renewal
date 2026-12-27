@@ -1,14 +1,14 @@
-package com.zincoid.nullbot.core.platform.exception;
+package com.zincoid.nullbot.api.exception;
 
 /**
- * 核心运行异常：通过语义分类 {@link Kind} 表达业务、依赖与内部故障。
- * <p>Core runtime exception carrying a semantic {@link Kind} for domain, dependency, and internal failures.</p>
+ * 宿主与插件共享的运行时异常，通过 {@link Kind} 区分故障类型。
+ * <p>Runtime exception shared by the host and plugins, classified by {@link Kind}.</p>
  */
 public final class BotException extends RuntimeException {
 
     /**
      * 异常语义分类。
-     * <p>Semantic classification of a core failure.</p>
+     * <p>Semantic classification of a failure.</p>
      */
     public enum Kind {
         INVALID,

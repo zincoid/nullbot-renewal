@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.console.service;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.loader.PluginContextFactory;
 import com.zincoid.nullbot.core.bot.plugin.loader.PluginLoader;
@@ -8,7 +9,6 @@ import com.zincoid.nullbot.core.console.dto.PluginDataResult;
 import com.zincoid.nullbot.core.console.dto.PluginDataView;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
 import com.zincoid.nullbot.core.platform.configuration.PluginProperties;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

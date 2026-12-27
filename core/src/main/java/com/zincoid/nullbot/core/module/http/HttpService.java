@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.module.http;
 
-import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;

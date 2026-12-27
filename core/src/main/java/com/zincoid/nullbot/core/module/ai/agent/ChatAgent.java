@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.module.ai.agent;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.ai.context.ContextManager;
 import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
 import com.zincoid.nullbot.core.module.ai.memory.EpisodicMemory;
@@ -11,7 +12,6 @@ import com.zincoid.nullbot.core.module.ai.model.ModelReq;
 import com.zincoid.nullbot.core.module.ai.model.ModelRes;
 import com.zincoid.nullbot.core.module.ai.model.ModelUsage;
 import com.zincoid.nullbot.core.module.ai.tool.*;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

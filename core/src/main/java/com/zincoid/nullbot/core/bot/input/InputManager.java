@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot.input;
 
-import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import lombok.extern.slf4j.Slf4j;

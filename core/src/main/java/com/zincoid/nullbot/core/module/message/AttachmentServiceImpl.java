@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.core.module.message;
 
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.file.FileStorage;
 import com.zincoid.nullbot.core.module.http.UrlDownloader;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.mapper.AttachmentMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import lombok.RequiredArgsConstructor;

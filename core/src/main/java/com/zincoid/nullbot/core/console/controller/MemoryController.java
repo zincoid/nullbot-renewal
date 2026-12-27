@@ -1,12 +1,12 @@
 package com.zincoid.nullbot.core.console.controller;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.console.dto.MemoryChatView;
 import com.zincoid.nullbot.core.console.dto.MemoryDetailView;
 import com.zincoid.nullbot.core.console.dto.MemoryView;
 import com.zincoid.nullbot.core.console.service.ChatNameService;
 import com.zincoid.nullbot.core.console.util.ConsoleValidation;
 import com.zincoid.nullbot.core.module.memory.MemoryService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.po.Memory;
 import com.zincoid.nullbot.core.platform.util.ChatIds;

@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
-import com.zincoid.nullbot.core.platform.exception.BotException;
-import com.zincoid.nullbot.core.platform.util.AtomicFiles;
+import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.util.AtomicFiles;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;

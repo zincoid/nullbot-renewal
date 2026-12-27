@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.console.controller;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.bot.account.BotHolder;
 import com.zincoid.nullbot.core.bot.account.BotMessenger;
 import com.zincoid.nullbot.core.console.dto.AttachmentView;
@@ -12,7 +13,6 @@ import com.zincoid.nullbot.core.console.util.ConsoleDownloads;
 import com.zincoid.nullbot.core.console.util.ConsoleValidation;
 import com.zincoid.nullbot.core.module.message.AttachmentService;
 import com.zincoid.nullbot.core.module.message.MessageService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;

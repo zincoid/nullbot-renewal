@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.core.console.controller;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.console.dto.PageView;
 import com.zincoid.nullbot.core.console.dto.QuoteView;
 import com.zincoid.nullbot.core.module.common.QuoteService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.po.Quote;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;

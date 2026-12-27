@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.console.controller;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.console.dto.PageView;
 import com.zincoid.nullbot.core.console.dto.UserSettingUpdate;
 import com.zincoid.nullbot.core.console.dto.UserSettingView;
@@ -7,7 +8,6 @@ import com.zincoid.nullbot.core.console.dto.UserUpdate;
 import com.zincoid.nullbot.core.console.dto.UserView;
 import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.setting.UserSettingService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.po.User;
 import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

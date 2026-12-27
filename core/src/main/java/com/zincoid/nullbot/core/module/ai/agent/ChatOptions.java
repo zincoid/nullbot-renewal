@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.module.ai.agent;
 
-import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.Effort;
 
 /**

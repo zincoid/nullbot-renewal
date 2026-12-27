@@ -2,7 +2,7 @@ package com.zincoid.nullbot.core.module.setting;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.mapper.CmdDisableMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.CmdDisable;

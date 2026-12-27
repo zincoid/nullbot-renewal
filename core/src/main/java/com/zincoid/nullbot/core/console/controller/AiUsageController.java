@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.console.controller;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.console.dto.AiUsageTotalView;
 import com.zincoid.nullbot.core.console.dto.AiUsageView;
 import com.zincoid.nullbot.core.console.service.ChatNameService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;

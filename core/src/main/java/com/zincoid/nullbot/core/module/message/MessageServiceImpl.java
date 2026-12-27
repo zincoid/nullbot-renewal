@@ -2,10 +2,10 @@ package com.zincoid.nullbot.core.module.message;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.setting.ChatAiSettingService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageStatus;
 import com.zincoid.nullbot.core.platform.persistence.mapper.MessageMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;

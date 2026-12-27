@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.bot.aichat.tool;
 
+import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.module.ai.tool.Tool;
 import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
 import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
@@ -9,7 +10,6 @@ import com.zincoid.nullbot.core.module.message.AttachmentService;
 import com.zincoid.nullbot.core.module.render.ImageData;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import com.zincoid.nullbot.core.platform.persistence.po.File;
-import com.zincoid.nullbot.core.platform.util.JsonUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

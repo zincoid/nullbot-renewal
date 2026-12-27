@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.console.exception;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.spi.SpiException;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.core.Ordered;

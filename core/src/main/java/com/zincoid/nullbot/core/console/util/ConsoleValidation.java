@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.console.util;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.bot.plugin.loader.PluginJarName;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import org.springframework.web.multipart.MultipartFile;
 
 /**

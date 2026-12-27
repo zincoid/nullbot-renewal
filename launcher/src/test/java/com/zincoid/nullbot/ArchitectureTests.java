@@ -67,9 +67,8 @@ class ArchitectureTests {
             "core.module.render.svg.layout.SvgAlign", "core.module.render.svg.layout.SvgCell",
             "core.module.render.svg.layout.SvgColumn", "core.module.render.svg.layout.SvgPositionedLine",
             "core.module.render.svg.layout.SvgTable", "core.module.render.svg.layout.SvgText",
-            "core.platform.exception.BotException", "core.platform.persistence.enums.Access",
-            "core.platform.persistence.enums.Effort", "core.platform.persistence.enums.Language",
-            "core.platform.persistence.po.Quote", "core.platform.util.AtomicFiles", "core.platform.util.JsonUtils"
+            "core.platform.persistence.enums.Access", "core.platform.persistence.enums.Effort",
+            "core.platform.persistence.enums.Language", "core.platform.persistence.po.Quote"
     );
 
     private final XPath xpath = XPathFactory.newDefaultInstance().newXPath();
@@ -79,7 +78,7 @@ class ArchitectureTests {
     void discoverModules() throws Exception {
         Path repo = Files.isRegularFile(Path.of("launcher/pom.xml")) ? Path.of(".") : Path.of("..");
         readModule(repo.toAbsolutePath().normalize(), null);
-        assertThat(modules).containsKeys("spi", "core", "adapters", "launcher", "plugins");
+        assertThat(modules).containsKeys("spi", "api", "core", "adapters", "launcher", "plugins");
     }
 
     // ════ Maven ═══════════════════
@@ -92,8 +91,11 @@ class ArchitectureTests {
         for (MavenModule module : modules.values()) {
             String source = module.id();
             Set<String> expected = switch (source) {
-                case "core", "adapters" -> Set.of("spi");
-                case "launcher", "plugins" -> Set.of("core");
+                case "api" -> Set.of("spi", "com.fasterxml.jackson.core:jackson-databind");
+                case "core" -> Set.of("api", "spi");
+                case "adapters" -> Set.of("spi");
+                case "launcher" -> Set.of("core");
+                case "plugins" -> Set.of("api", "core");
                 default -> Set.of();
             };
             List<String> direct = new ArrayList<>();
@@ -107,7 +109,10 @@ class ArchitectureTests {
                 String target = xpath.evaluate("artifactId", dependency).strip();
                 String edge = source + " -> " + target;
                 assertThat(source).as("SPI must be self-contained: %s", edge).isNotEqualTo("spi");
-                if (!group.equals(GROUP) && !group.equals("${project.groupId}")) continue;
+                if (!group.equals(GROUP) && !group.equals("${project.groupId}")) {
+                    if (!source.equals("api")) continue;
+                    target = group + ":" + target;
+                }
 
                 String profile = xpath.evaluate("ancestor::profile/id", dependency).strip();
                 if (profile.isEmpty()) {
@@ -278,6 +283,8 @@ class ArchitectureTests {
     }
 
     private static boolean allowed(String source, String target) {
+        if (within(source, "api")) return within(target, "api") || within(target, "spi");
+        if (within(target, "api")) return within(source, "core") || source.startsWith("plugin.");
         if (within(source, "core.platform")) return within(target, "core.platform");
         if (within(target, "spi")) return true;
         if (within(source, "spi")) return false;

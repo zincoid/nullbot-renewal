@@ -1,12 +1,12 @@
 package com.zincoid.nullbot.core.console.controller;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.bot.BotCatalog;
 import com.zincoid.nullbot.core.console.dto.CmdDisableView;
 import com.zincoid.nullbot.core.console.dto.GroupCmdDisableCreate;
 import com.zincoid.nullbot.core.console.dto.PrivateCmdDisableCreate;
 import com.zincoid.nullbot.core.console.util.ConsoleValidation;
 import com.zincoid.nullbot.core.module.setting.CmdDisableService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.po.CmdDisable;
 import com.zincoid.nullbot.core.platform.util.DurationUtils;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

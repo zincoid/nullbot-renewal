@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.module.http;
 
-import com.zincoid.nullbot.core.platform.exception.BotException;
-import com.zincoid.nullbot.core.platform.util.AtomicFiles;
+import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.util.AtomicFiles;
 import org.apache.commons.io.IOUtils;
 
 import java.io.IOException;

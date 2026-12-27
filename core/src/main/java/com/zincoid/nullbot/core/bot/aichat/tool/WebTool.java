@@ -1,11 +1,11 @@
 package com.zincoid.nullbot.core.bot.aichat.tool;
 
+import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.module.ai.tool.Tool;
 import com.zincoid.nullbot.core.module.ai.tool.ToolHost;
 import com.zincoid.nullbot.core.module.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRes;
-import com.zincoid.nullbot.core.platform.exception.BotException;
-import com.zincoid.nullbot.core.platform.util.JsonUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;

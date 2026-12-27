@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.module.render.svg;
 
-import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException;
 import io.brunoborges.jairosvg.JairoSVG;
 import org.springframework.stereotype.Component;
 

@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.platform.configuration;
 
 import com.zaxxer.hikari.HikariDataSource;
-import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

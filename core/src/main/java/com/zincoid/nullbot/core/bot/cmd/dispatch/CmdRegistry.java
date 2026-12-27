@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.core.bot.cmd.dispatch;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
 import com.zincoid.nullbot.core.platform.configuration.CmdProperties;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

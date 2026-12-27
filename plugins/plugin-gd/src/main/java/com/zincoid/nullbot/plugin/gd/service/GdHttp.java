@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.plugin.gd.service;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.http.HttpService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.plugin.gd.config.GdConfig;
 import com.zincoid.nullbot.plugin.gd.exception.GdException;
 

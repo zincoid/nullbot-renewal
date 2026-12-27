@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.core.module.render;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.render.svg.FontRegistry;
 import com.zincoid.nullbot.core.module.render.svg.SvgRasterizer;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.StringOutput;

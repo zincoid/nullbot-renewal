@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.bot.plugin.loader;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
@@ -7,7 +8,6 @@ import com.zincoid.nullbot.core.bot.plugin.PluginConfigProperties;
 import com.zincoid.nullbot.core.bot.plugin.PluginResources;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
 import com.zincoid.nullbot.core.platform.configuration.PluginProperties;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;

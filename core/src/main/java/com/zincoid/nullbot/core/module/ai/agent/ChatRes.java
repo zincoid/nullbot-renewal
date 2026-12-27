@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.core.module.ai.agent;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.ai.model.ModelRes;
 import com.zincoid.nullbot.core.module.ai.model.ModelUsage;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 
 /**
  * 单次对话的结果：最终正文、推理内容、token 用量与本轮是否已发出最终消息。

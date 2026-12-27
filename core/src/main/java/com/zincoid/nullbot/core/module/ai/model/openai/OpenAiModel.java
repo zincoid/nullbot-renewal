@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.core.module.ai.model.openai;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.ai.model.Model;
 import com.zincoid.nullbot.core.module.ai.model.ModelReq;
 import com.zincoid.nullbot.core.module.ai.model.ModelRes;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;

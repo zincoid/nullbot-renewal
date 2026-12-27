@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.module.usage;
 
-import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.mapper.CmdUsageMapper;
 import com.zincoid.nullbot.core.platform.persistence.row.CmdUsageRankRow;

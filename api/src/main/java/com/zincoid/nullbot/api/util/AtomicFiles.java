@@ -1,6 +1,6 @@
-package com.zincoid.nullbot.core.platform.util;
+package com.zincoid.nullbot.api.util;
 
-import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException;
 
 import java.io.IOException;
 import java.io.InputStream;

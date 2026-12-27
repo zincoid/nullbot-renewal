@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.plugin.gd.store;
 
-import com.zincoid.nullbot.core.platform.util.AtomicFiles;
+import com.zincoid.nullbot.api.util.AtomicFiles;
 import com.zincoid.nullbot.plugin.gd.exception.GdException;
 import lombok.extern.slf4j.Slf4j;
 

@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.console.controller;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.console.dto.GroupUpdate;
 import com.zincoid.nullbot.core.console.dto.GroupView;
 import com.zincoid.nullbot.core.console.dto.PageView;
 import com.zincoid.nullbot.core.module.common.GroupService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.po.Group;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;

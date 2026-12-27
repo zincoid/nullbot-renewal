@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot.account;
 
-import com.zincoid.nullbot.core.platform.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.spi.port.BotClient;
 import com.zincoid.nullbot.spi.port.BotLifecycle;
 import lombok.extern.slf4j.Slf4j;
