@@ -8,7 +8,7 @@ import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.model.QuoteInfo;
-import com.zincoid.nullbot.core.module.common.QuoteService;
+import com.zincoid.nullbot.core.module.content.QuoteService;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;

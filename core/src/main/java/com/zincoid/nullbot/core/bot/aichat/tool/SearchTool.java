@@ -7,7 +7,7 @@ import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.util.JsonUtils;
-import com.zincoid.nullbot.core.module.file.FileService;
+import com.zincoid.nullbot.core.module.content.FileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

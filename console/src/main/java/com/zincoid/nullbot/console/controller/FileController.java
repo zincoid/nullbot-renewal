@@ -8,7 +8,7 @@ import com.zincoid.nullbot.console.dto.FileUpdate;
 import com.zincoid.nullbot.console.dto.FileView;
 import com.zincoid.nullbot.console.web.ConsoleDownloads;
 import com.zincoid.nullbot.console.web.ConsoleValidation;
-import com.zincoid.nullbot.core.module.file.FileService;
+import com.zincoid.nullbot.core.module.content.FileService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

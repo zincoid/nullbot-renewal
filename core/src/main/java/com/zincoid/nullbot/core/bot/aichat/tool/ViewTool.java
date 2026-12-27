@@ -8,7 +8,7 @@ import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.render.ImageData;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.module.content.AttachmentService;
-import com.zincoid.nullbot.core.module.file.FileService;
+import com.zincoid.nullbot.core.module.content.FileService;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

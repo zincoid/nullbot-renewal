@@ -8,7 +8,7 @@ import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.api.util.MimeUtils;
 import com.zincoid.nullbot.core.bot.aichat.ChatText;
-import com.zincoid.nullbot.core.module.file.FileService;
+import com.zincoid.nullbot.core.module.content.FileService;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

@@ -2,7 +2,7 @@ package com.zincoid.nullbot.console.web;
 
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.console.controller.FileController;
-import com.zincoid.nullbot.core.module.file.FileService;
+import com.zincoid.nullbot.core.module.content.FileService;
 import com.zincoid.nullbot.spi.SpiException;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;

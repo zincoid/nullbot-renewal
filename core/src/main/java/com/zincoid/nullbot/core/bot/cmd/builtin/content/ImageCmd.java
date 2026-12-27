@@ -4,7 +4,7 @@ import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.module.file.FileService;
+import com.zincoid.nullbot.core.module.content.FileService;
 import org.springframework.stereotype.Component;
 
 /**

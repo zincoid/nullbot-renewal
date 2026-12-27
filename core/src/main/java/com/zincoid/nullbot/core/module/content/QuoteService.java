@@ -1,12 +1,14 @@
-package com.zincoid.nullbot.core.module.common;
+package com.zincoid.nullbot.core.module.content;
 
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.api.model.QuoteInfo;
+import com.zincoid.nullbot.api.service.QuoteOperations;
 import com.zincoid.nullbot.core.platform.persistence.PageUtils;
 import com.zincoid.nullbot.core.platform.persistence.mapper.QuoteMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Quote;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -16,22 +18,25 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Pattern;
 
 /**
- * {@link QuoteService} 的默认实现。
- * <p>Default implementation of {@link QuoteService}.</p>
+ * 管理语录、随机抽取和展示格式。
+ * <p>Stores, samples and formats quotes.</p>
  */
 @Slf4j
 @Service
-public class QuoteServiceImpl extends ServiceImpl<QuoteMapper, Quote> implements QuoteService {
+@RequiredArgsConstructor
+public class QuoteService implements QuoteOperations {
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private static final Pattern FORMATTED_PATTERN = Pattern.compile(
             "^\\[\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}]\\[No\\.\\d+][\\s\\S]*");
 
+    private final QuoteMapper quoteMapper;
+
     // ════ Query ═══════════════════
 
     @Override
     public QuoteInfo find(long id) {
-        return info(getById(id));
+        return info(quoteMapper.selectById(id));
     }
 
     @Override
@@ -48,14 +53,14 @@ public class QuoteServiceImpl extends ServiceImpl<QuoteMapper, Quote> implements
     @Override
     public PageView<QuoteInfo> page(String keyword, long page, long size) {
         String key = keyword == null || keyword.isBlank() ? null : keyword.trim();
-        var result = lambdaQuery()
+        var query = Wrappers.lambdaQuery(Quote.class)
                 .and(key != null, q -> q.like(Quote::getText, key)
                         .or().like(Quote::getNickname, key)
                         .or().like(Quote::getUserId, key))
                 .orderByDesc(Quote::getTime)
-                .orderByDesc(Quote::getId)
-                .page(PageUtils.of(page, size));
-        return PageUtils.view(result, QuoteServiceImpl::info);
+                .orderByDesc(Quote::getId);
+        var result = quoteMapper.selectPage(PageUtils.of(page, size), query);
+        return PageUtils.view(result, QuoteService::info);
     }
 
     // ════ Records ═════════════════
@@ -71,7 +76,7 @@ public class QuoteServiceImpl extends ServiceImpl<QuoteMapper, Quote> implements
                 .nickname(nickname)
                 .text(text)
                 .build();
-        save(quote);
+        quoteMapper.insert(quote);
         log.info("Quote added: {}", quote.getId());
         return info(quote);
     }
@@ -79,7 +84,7 @@ public class QuoteServiceImpl extends ServiceImpl<QuoteMapper, Quote> implements
     @Override
     public void delete(Long id) {
         if (id == null) throw BotException.invalid("Missing key: id");
-        if (!removeById(id)) throw BotException.notFound("Quote not found: " + id);
+        if (quoteMapper.deleteById(id) == 0) throw BotException.notFound("Quote not found: " + id);
         log.info("Quote deleted: {}", id);
     }
 
@@ -101,14 +106,11 @@ public class QuoteServiceImpl extends ServiceImpl<QuoteMapper, Quote> implements
     }
 
     private QuoteInfo pick(String userId) {
-        long count = lambdaQuery().eq(userId != null, Quote::getUserId, userId).count();
+        var query = Wrappers.lambdaQuery(Quote.class).eq(userId != null, Quote::getUserId, userId);
+        long count = quoteMapper.selectCount(query);
         if (count == 0) return null;
         long offset = ThreadLocalRandom.current().nextLong(count);
-        Quote quote = lambdaQuery()
-                .eq(userId != null, Quote::getUserId, userId)
-                .last("LIMIT 1 OFFSET " + offset)
-                .one();
-        return info(quote);
+        return info(quoteMapper.selectOne(query.last("LIMIT 1 OFFSET " + offset)));
     }
 
     private static QuoteInfo info(Quote quote) {

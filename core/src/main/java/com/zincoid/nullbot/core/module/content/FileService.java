@@ -1,13 +1,13 @@
-package com.zincoid.nullbot.core.module.file;
+package com.zincoid.nullbot.core.module.content;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.model.PageView;
+import com.zincoid.nullbot.api.service.FileOperations;
 import com.zincoid.nullbot.core.platform.persistence.PageUtils;
 import com.zincoid.nullbot.core.platform.persistence.mapper.FileMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.File;
@@ -24,14 +24,15 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * {@link FileService} 的默认实现。
- * <p>Default implementation of {@link FileService}.</p>
+ * 管理用户文件及其存储记录。
+ * <p>Manages user files and their storage records.</p>
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements FileService {
+public class FileService implements FileOperations {
 
+    private final FileMapper fileMapper;
     private final FileStorage fileStorage;
     private final HttpService http;
 
@@ -58,36 +59,33 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements Fi
 
     @Override
     public FileInfo find(long id) {
-        return info(getById(id));
+        return info(fileMapper.selectById(id));
     }
 
     @Override
     public List<FileInfo> search(BizType type, String keyword, int limit) {
         if (type == null) throw BotException.invalid("Missing key: type");
         int size = Math.max(1, limit);
-        return baseMapper.selectList(query(type, keyword).last("LIMIT " + size))
+        return fileMapper.selectList(query(type, keyword).last("LIMIT " + size))
                 .stream()
-                .map(FileServiceImpl::info)
+                .map(FileService::info)
                 .toList();
     }
 
     @Override
     public PageView<FileInfo> page(BizType type, String keyword, long page, long size) {
-        var result = baseMapper.selectPage(PageUtils.of(page, size), query(type, keyword));
-        return PageUtils.view(result, FileServiceImpl::info);
+        var result = fileMapper.selectPage(PageUtils.of(page, size), query(type, keyword));
+        return PageUtils.view(result, FileService::info);
     }
 
     @Override
     public FileInfo random(BizType type) {
         if (type == null) throw BotException.invalid("Missing key: type");
-        long count = lambdaQuery().eq(File::getType, type).count();
+        var query = Wrappers.lambdaQuery(File.class).eq(File::getType, type);
+        long count = fileMapper.selectCount(query);
         if (count == 0) return null;
         long offset = ThreadLocalRandom.current().nextLong(count);
-        File file = lambdaQuery()
-                .eq(File::getType, type)
-                .last("LIMIT 1 OFFSET " + offset)
-                .one();
-        return info(file);
+        return info(fileMapper.selectOne(query.last("LIMIT 1 OFFSET " + offset)));
     }
 
     // ════ Read ════════════════════
@@ -119,20 +117,21 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements Fi
     @Override
     public FileInfo update(Long id, String original, String description) {
         if (original == null || original.isBlank()) throw BotException.invalid("Missing filename: " + id);
-        boolean updated = lambdaUpdate()
+        int updated = fileMapper.update(Wrappers.lambdaUpdate(File.class)
                 .eq(File::getId, id)
                 .set(File::getOriginal, original)
-                .set(File::getDescription, description)
-                .update();
-        FileInfo file = updated ? find(id) : null;
+                .set(File::getDescription, description));
+        FileInfo file = updated > 0 ? find(id) : null;
         if (file == null) throw BotException.notFound("File not found: " + id);
         return file;
     }
 
     @Override
     public void delete(Long id) {
-        File file = getById(id);
-        if (file == null || !removeById(id)) throw BotException.notFound("File not found: " + id);
+        File file = fileMapper.selectById(id);
+        if (file == null || fileMapper.deleteById(id) == 0) {
+            throw BotException.notFound("File not found: " + id);
+        }
         fileStorage.deleteQuietly(file.getStored());
         log.info("File deleted: {}", id);
     }
@@ -156,7 +155,7 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements Fi
                 .createdAt(LocalDateTime.now())
                 .build();
         try {
-            save(file);
+            fileMapper.insert(file);
         } catch (RuntimeException e) {
             fileStorage.deleteQuietly(saved.stored());
             throw BotException.internal("Failed to save file record: " + saved.original(), e);

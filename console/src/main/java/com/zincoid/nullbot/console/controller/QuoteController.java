@@ -2,7 +2,7 @@ package com.zincoid.nullbot.console.controller;
 
 import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.api.model.QuoteInfo;
-import com.zincoid.nullbot.core.module.common.QuoteService;
+import com.zincoid.nullbot.core.module.content.QuoteService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
