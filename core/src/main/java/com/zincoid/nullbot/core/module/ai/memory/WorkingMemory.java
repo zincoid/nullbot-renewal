@@ -1,21 +1,54 @@
 package com.zincoid.nullbot.core.module.ai.memory;
 
 import com.zincoid.nullbot.api.ai.message.AiMsg;
+import com.zincoid.nullbot.core.module.content.MessageService;
+import com.zincoid.nullbot.core.module.identity.UserLabels;
+import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
+import com.zincoid.nullbot.core.platform.persistence.po.Message;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 /**
- * 工作记忆：按会话读取尚未压缩的原始对话消息。
- * <p>Working memory: reads uncompacted raw conversation messages per chat.</p>
+ * 读取会话中尚未压缩的消息，并标记为已读。
+ * <p>Reads uncompacted messages and marks them as read.</p>
  */
-public interface WorkingMemory {
+@Component
+@RequiredArgsConstructor
+public class WorkingMemory {
+
+    private final MessageService messageService;
+
+    public List<AiMsg> read(String chatId) {
+        return messageService.callLocked(chatId, () -> {
+            List<Message> messages = messageService.getUncompacted(chatId);
+            if (messages.isEmpty()) return List.of();
+            messageService.markRead(messages.stream().map(Message::getId).toList());
+            return messages.stream()
+                    .map(WorkingMemory::toAiMsg)
+                    .toList();
+        });
+    }
 
     /**
-     * 读取会话中尚未压缩的历史，并标记为已读。
-     * <p>Returns the uncompacted conversation history and marks it as read.</p>
+     * 把消息记录转换为模型消息：助手消息保留 reasoning，用户消息附带 id 与昵称。
+     * <p>Preserves assistant reasoning and labels user messages with their ID and nickname.</p>
      *
-     * @param chatId chat identifier
-     * @return the history, oldest first
+     * @param message the message record
+     * @return the model message
      */
-    List<AiMsg> read(String chatId);
+    private static AiMsg toAiMsg(Message message) {
+        String content = message.getContent();
+        if (content == null || content.isEmpty()) content = "(No content)";
+        if (message.getRole() == MessageRole.ASSISTANT) {
+            return AiMsg.assistant(content).withReasoning(message.getReasoning());
+        }
+        String formatted = "[id=%s] %s: %s".formatted(
+                message.getId(),
+                UserLabels.of(message.getNickname(), message.getUserId()),
+                content
+        );
+        return AiMsg.user(formatted);
+    }
 }

@@ -2,7 +2,6 @@ package com.zincoid.nullbot.core.module.ai.memory;
 
 import com.zincoid.nullbot.core.module.config.ChatAiSettingsResolver;
 import com.zincoid.nullbot.core.module.content.MessageService;
-import com.zincoid.nullbot.core.module.memory.MemoryService;
 import com.zincoid.nullbot.core.platform.persistence.po.Memory;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +17,7 @@ import java.util.Objects;
  */
 @Component
 @RequiredArgsConstructor
-class EpisodicCompactionStore {
+class CompactionStore {
 
     private final MessageService messages;
     private final MemoryService memories;
@@ -29,13 +28,13 @@ class EpisodicCompactionStore {
         return memories.getEpisodic(chatId);
     }
 
-    Source claim(String chatId) {
+    Snapshot snapshot(String chatId) {
         return messages.callLocked(chatId, () -> {
             if (!settings.resolve(chatId).episodicMemory()) return null;
             List<Message> read = messages.getRead(chatId);
             if (read.isEmpty()) return null;
             int count = Math.max(1, read.size() / 2);
-            return new Source(current(chatId), List.copyOf(read.subList(0, count)));
+            return new Snapshot(current(chatId), List.copyOf(read.subList(0, count)));
         });
     }
 
@@ -49,10 +48,10 @@ class EpisodicCompactionStore {
      * @param summary  the model's new summary
      * @return true when the entire batch was committed
      */
-    boolean commit(String chatId, Memory previous, List<Message> batch, String summary) {
+    boolean commitIfUnchanged(String chatId, Memory previous, List<Message> batch, String summary) {
         return messages.callLocked(chatId, () -> Boolean.TRUE.equals(transactions.execute(status -> {
-            if (!settings.resolve(chatId).episodicMemory() || !Objects.equals(previous, current(chatId)))
-                return false;
+            if (!settings.resolve(chatId).episodicMemory()) return false;
+            if (!Objects.equals(previous, current(chatId))) return false;
             if (!batch.equals(messages.getRead(chatId, batch.size()))) return false;
             List<String> ids = batch.stream().map(Message::getId).toList();
             if (messages.markCompacted(ids) != ids.size()) {
@@ -64,8 +63,6 @@ class EpisodicCompactionStore {
         })));
     }
 
-    // ════ Records ═════════════════
-
-    record Source(Memory previous, List<Message> messages) {
+    record Snapshot(Memory previous, List<Message> messages) {
     }
 }

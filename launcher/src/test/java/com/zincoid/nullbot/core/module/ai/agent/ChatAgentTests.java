@@ -13,6 +13,7 @@ import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.core.module.ai.context.ContextManager;
 import com.zincoid.nullbot.core.module.ai.memory.EpisodicMemory;
 import com.zincoid.nullbot.core.module.ai.memory.SemanticMemory;
+import com.zincoid.nullbot.core.module.ai.memory.WorkingMemory;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
 import org.junit.jupiter.api.Test;
 
@@ -82,7 +83,9 @@ class ChatAgentTests {
 
     private ChatRes chat(Model model) {
         when(tool.definition()).thenReturn(definition);
-        ChatAgent agent = new ChatAgent(model, _ -> List.of(AiMsg.user("Find images")),
+        WorkingMemory workingMemory = mock(WorkingMemory.class);
+        when(workingMemory.read("test")).thenReturn(List.of(AiMsg.user("Find images")));
+        ChatAgent agent = new ChatAgent(model, workingMemory,
                 mock(EpisodicMemory.class), mock(SemanticMemory.class),
                 new ToolRegistry(List.of(tool)), new ContextManager());
         return agent.chat("test")

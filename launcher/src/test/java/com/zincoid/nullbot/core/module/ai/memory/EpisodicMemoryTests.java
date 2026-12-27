@@ -6,7 +6,6 @@ import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import com.zincoid.nullbot.core.module.content.MessageService;
-import com.zincoid.nullbot.core.module.memory.MemoryService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
@@ -17,19 +16,21 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
-class RollingSummaryMemoryTests {
+class EpisodicMemoryTests {
 
     private static final String CHAT = "g:summary";
 
     @Autowired
-    private EpisodicCompactionStore store;
+    private CompactionStore store;
     @Autowired
     private MessageService messages;
     @Autowired
@@ -62,11 +63,27 @@ class RollingSummaryMemoryTests {
     }
 
     @Test
-    void discardsReplyIfOneOfTheClaimedMessagesWasDeleted() {
+    void discardsReplyIfOneOfTheSourceMessagesWasDeleted() {
         compact(() -> messages.remove(List.of("m1")));
 
         assertThat(memories.getEpisodic(CHAT)).isNull();
         assertThat(messages.getRead(CHAT)).hasSize(3);
+    }
+
+    @Test
+    void clearingHistoryDuringGenerationDiscardsTheSummary() {
+        compact(() -> messages.clear(CHAT));
+
+        assertThat(memories.getEpisodic(CHAT)).isNull();
+        assertThat(messages.window(CHAT)).isEmpty();
+    }
+
+    @Test
+    void otherThreadsCanAcquireTheChatLockWhileTheModelRuns() {
+        compact(() -> assertTimeoutPreemptively(Duration.ofSeconds(3),
+                () -> messages.callLocked(CHAT, () -> true)));
+
+        assertThat(memories.getEpisodic(CHAT).getContent()).isEqualTo("summary");
     }
 
     @Test
@@ -95,6 +112,6 @@ class RollingSummaryMemoryTests {
             whileGenerating.run();
             return ModelResponse.text("summary", null, null);
         };
-        new RollingSummaryMemory(model, store, usage, config).compact(CHAT);
+        new EpisodicMemory(model, store, usage, config).compact(CHAT);
     }
 }

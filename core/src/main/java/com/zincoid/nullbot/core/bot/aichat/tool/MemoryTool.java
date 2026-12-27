@@ -5,7 +5,7 @@ import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.api.ai.tool.ToolHost;
 import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.util.JsonUtils;
-import com.zincoid.nullbot.core.module.ai.memory.SemanticMemory;
+import com.zincoid.nullbot.core.module.ai.memory.MemoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -21,7 +21,7 @@ public class MemoryTool implements Tool {
 
     private static final int DEFAULT_LIMIT = 16;
 
-    private final SemanticMemory semanticMemory;
+    private final MemoryService memoryService;
 
     // ════ Tool ════════════════════
 
@@ -60,13 +60,13 @@ public class MemoryTool implements Tool {
         if (args.content == null || args.content.isBlank())
             return ToolResult.error("Missing content");
         return ToolResult.success("Memory saved: id="
-                + semanticMemory.add(chatId, args.content).getId());
+                + memoryService.addSemantic(chatId, args.content).getId());
     }
 
     private ToolResult delete(String chatId, Args args) {
         if (args.id == null)
             return ToolResult.error("Missing id");
-        return semanticMemory.delete(chatId, args.id)
+        return memoryService.deleteSemantic(chatId, args.id)
                 ? ToolResult.success("Memory deleted: id=" + args.id)
                 : ToolResult.error("Memory not found: id=" + args.id);
     }
@@ -74,7 +74,7 @@ public class MemoryTool implements Tool {
     private ToolResult search(String chatId, Args args) {
         int limit = args.limit == null ? DEFAULT_LIMIT : args.limit;
         StringBuilder text = new StringBuilder();
-        semanticMemory.search(chatId, args.keyword, limit).forEach(memory -> {
+        memoryService.searchSemantic(chatId, args.keyword, limit).forEach(memory -> {
             if (!text.isEmpty()) text.append('\n');
             text.append("id=").append(memory.getId())
                     .append(": ").append(memory.getContent());
