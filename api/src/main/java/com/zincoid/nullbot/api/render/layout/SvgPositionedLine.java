@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.render.svg.layout;
+package com.zincoid.nullbot.api.render.layout;
 
 /**
  * 已计算 y 坐标的 SVG 文本行。

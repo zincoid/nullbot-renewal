@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.core.module.render.svg;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.render.layout.SvgText;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -21,16 +22,9 @@ import java.util.Map;
 @Component
 public class FontRegistry {
 
-    /**
-     * 渲染字体族。
-     * <p>The font families used for rendering.</p>
-     */
-    public static final String JETBRAINS_MAPLE_MONO = "JetBrains Maple Mono";
-    public static final String NOTO_EMOJI = "Noto Emoji";
-
     private static final Map<String, String> FONTS = Map.of(
-            JETBRAINS_MAPLE_MONO, "fonts/JetBrainsMapleMonoNF-Regular.ttf",
-            NOTO_EMOJI, "fonts/NotoEmoji-VariableFont_wght.ttf"
+            SvgText.DEFAULT_FONT_FAMILY, "fonts/JetBrainsMapleMonoNF-Regular.ttf",
+            SvgText.EMOJI_FONT_FAMILY, "fonts/NotoEmoji-VariableFont_wght.ttf"
     );
 
     @PostConstruct

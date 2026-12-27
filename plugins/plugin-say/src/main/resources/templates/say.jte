@@ -1,5 +1,5 @@
 @param String avatar
-@param java.util.List<java.util.List<com.zincoid.nullbot.core.module.render.svg.layout.SvgText.Segment>> lines
+@param java.util.List<java.util.List<com.zincoid.nullbot.api.render.layout.SvgText.Segment>> lines
 @param String author
 
 <svg width="1320" height="500" viewBox="0 0 1320 500" fill="none" xmlns="http://www.w3.org/2000/svg">

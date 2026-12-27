@@ -1,7 +1,6 @@
-package com.zincoid.nullbot.core.module.render;
+package com.zincoid.nullbot.api.render;
 
-import com.zincoid.nullbot.core.platform.util.MimeUtils;
-import lombok.extern.slf4j.Slf4j;
+import com.zincoid.nullbot.api.util.MimeUtils;
 
 import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
@@ -16,8 +15,9 @@ import java.util.Base64;
  * 图片数据工具：data URI、居中裁剪缩放与 PNG 编码。
  * <p>Image data utility: data URIs, center-crop resizing, and PNG encoding.</p>
  */
-@Slf4j
 public final class ImageData {
+
+    private static final System.Logger LOG = System.getLogger(ImageData.class.getName());
 
     private ImageData() {
     }
@@ -30,10 +30,8 @@ public final class ImageData {
      * @return the data URI, or an empty string when the type is unknown
      */
     public static String dataUri(byte[] bytes) {
-        if (bytes == null || bytes.length == 0) return "";
         String mime = MimeUtils.mime(bytes);
-        return mime == null ? "" : "data:" + mime + ";base64,"
-                + Base64.getEncoder().encodeToString(bytes);
+        return mime == null ? "" : encode(mime, bytes);
     }
 
     /**
@@ -44,10 +42,8 @@ public final class ImageData {
      * @return the data URI, or an empty string when not an image
      */
     public static String imageDataUri(byte[] bytes) {
-        if (bytes == null || bytes.length == 0) return "";
         String mime = MimeUtils.mime(bytes);
-        return mime == null || !mime.startsWith("image/") ? "" : "data:" + mime + ";base64,"
-                + Base64.getEncoder().encodeToString(bytes);
+        return mime != null && mime.startsWith("image/") ? encode(mime, bytes) : "";
     }
 
     /**
@@ -61,10 +57,9 @@ public final class ImageData {
         if (image == null) return "";
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             if (!ImageIO.write(image, "png", out)) return "";
-            return "data:image/png;base64,"
-                    + Base64.getEncoder().encodeToString(out.toByteArray());
+            return encode("image/png", out.toByteArray());
         } catch (IOException e) {
-            log.warn("PNG encoding failed", e);
+            LOG.log(System.Logger.Level.WARNING, "PNG encoding failed", e);
             return "";
         }
     }
@@ -79,28 +74,31 @@ public final class ImageData {
      * @return the PNG data URI, or an empty string when decoding fails
      */
     public static String cover(byte[] bytes, int width, int height) {
+        if (width <= 0 || height <= 0) return "";
         BufferedImage source = read(bytes);
-        if (source == null || width <= 0 || height <= 0) return "";
+        if (source == null) return "";
         double targetRatio = width / (double) height;
         int sx = 0;
         int sy = 0;
         int sw = source.getWidth();
         int sh = source.getHeight();
         if (sw / (double) sh > targetRatio) {
-            sw = (int) (sh * targetRatio);
+            sw = Math.max(1, (int) (sh * targetRatio));
             sx = (source.getWidth() - sw) / 2;
         } else {
-            sh = (int) (sw / targetRatio);
+            sh = Math.max(1, (int) (sw / targetRatio));
             sy = (source.getHeight() - sh) / 2;
         }
         BufferedImage target = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = target.createGraphics();
-        graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-                RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-        graphics.setRenderingHint(RenderingHints.KEY_RENDERING,
-                RenderingHints.VALUE_RENDER_QUALITY);
-        graphics.drawImage(source, 0, 0, width, height, sx, sy, sx + sw, sy + sh, null);
-        graphics.dispose();
+        try {
+            graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            graphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            graphics.drawImage(source, 0, 0, width, height, sx, sy, sx + sw, sy + sh, null);
+        } finally {
+            graphics.dispose();
+        }
         return imageDataUri(target);
     }
 
@@ -116,12 +114,16 @@ public final class ImageData {
         return cover(bytes, size, size);
     }
 
+    private static String encode(String mime, byte[] bytes) {
+        return "data:" + mime + ";base64," + Base64.getEncoder().encodeToString(bytes);
+    }
+
     private static BufferedImage read(byte[] bytes) {
         if (bytes == null || bytes.length == 0) return null;
         try {
             return ImageIO.read(new ByteArrayInputStream(bytes));
         } catch (IOException | RuntimeException e) {
-            log.warn("Image decoding failed", e);
+            LOG.log(System.Logger.Level.WARNING, "Image decoding failed", e);
             return null;
         }
     }

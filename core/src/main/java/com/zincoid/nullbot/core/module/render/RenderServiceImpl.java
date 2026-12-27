@@ -1,7 +1,8 @@
 package com.zincoid.nullbot.core.module.render;
 
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.module.render.svg.layout.SvgText;
+import com.zincoid.nullbot.api.render.ImageData;
+import com.zincoid.nullbot.api.render.layout.SvgText;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

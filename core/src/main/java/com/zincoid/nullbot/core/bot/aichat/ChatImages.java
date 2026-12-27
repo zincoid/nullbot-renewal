@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.core.bot.aichat;
 
 import com.zincoid.nullbot.api.http.HttpService;
+import com.zincoid.nullbot.api.render.ImageData;
 import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
 import com.zincoid.nullbot.core.module.ai.context.ImagePacket;
-import com.zincoid.nullbot.core.module.render.ImageData;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;

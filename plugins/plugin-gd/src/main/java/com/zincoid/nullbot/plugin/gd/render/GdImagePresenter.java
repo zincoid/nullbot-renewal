@@ -1,14 +1,14 @@
 package com.zincoid.nullbot.plugin.gd.render;
 
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.module.render.ImageData;
-import com.zincoid.nullbot.core.module.render.PluginRenderer;
-import com.zincoid.nullbot.core.module.render.svg.layout.SvgAlign;
-import com.zincoid.nullbot.core.module.render.svg.layout.SvgCell;
-import com.zincoid.nullbot.core.module.render.svg.layout.SvgColumn;
-import com.zincoid.nullbot.core.module.render.svg.layout.SvgPositionedLine;
-import com.zincoid.nullbot.core.module.render.svg.layout.SvgTable;
-import com.zincoid.nullbot.core.module.render.svg.layout.SvgText;
+import com.zincoid.nullbot.api.render.ImageData;
+import com.zincoid.nullbot.api.render.PluginRenderer;
+import com.zincoid.nullbot.api.render.layout.SvgAlign;
+import com.zincoid.nullbot.api.render.layout.SvgCell;
+import com.zincoid.nullbot.api.render.layout.SvgColumn;
+import com.zincoid.nullbot.api.render.layout.SvgPositionedLine;
+import com.zincoid.nullbot.api.render.layout.SvgTable;
+import com.zincoid.nullbot.api.render.layout.SvgText;
 import com.zincoid.nullbot.plugin.gd.model.GddlB20View;
 import com.zincoid.nullbot.plugin.gd.model.LevelView;
 import com.zincoid.nullbot.plugin.gd.model.LocalB20View;

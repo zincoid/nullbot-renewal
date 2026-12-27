@@ -56,10 +56,6 @@ class ArchitectureTests {
             "core.module.common.QuoteService", "core.module.common.UserService",
             "core.module.config.Conf", "core.module.config.ConfigService",
             "core.module.i18n.Text",
-            "core.module.render.ImageData", "core.module.render.PluginRenderer",
-            "core.module.render.svg.layout.SvgAlign", "core.module.render.svg.layout.SvgCell",
-            "core.module.render.svg.layout.SvgColumn", "core.module.render.svg.layout.SvgPositionedLine",
-            "core.module.render.svg.layout.SvgTable", "core.module.render.svg.layout.SvgText",
             "core.platform.persistence.po.Quote"
     );
 
@@ -156,6 +152,15 @@ class ArchitectureTests {
             String jte = "/project/build/plugins/plugin[artifactId='jte-maven-plugin']";
             if (xpath.evaluateExpression(jte, module.pom(), Boolean.class)) {
                 configured.add(module.id());
+                String runtime = "/project/dependencies/dependency[groupId='gg.jte' and artifactId='jte-runtime']";
+                assertThat(xpath.evaluateExpression(runtime, module.pom(), Boolean.class))
+                        .as("%s must declare jte-runtime", module.id()).isTrue();
+                String scope = xpath.evaluate(runtime + "/scope", module.pom()).strip();
+                if (module.id().startsWith("plugin-")) {
+                    assertThat(scope).as(module.id()).isEqualTo("provided");
+                } else {
+                    assertThat(scope).as(module.id()).isIn("", "compile");
+                }
             }
             Path templates = module.dir().resolve("src/main/resources/templates");
             if (!Files.isDirectory(templates)) continue;

@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.render.svg.layout;
+package com.zincoid.nullbot.api.render.layout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,9 +31,8 @@ public final class SvgTable {
      * @return the positioned cells
      */
     public static List<SvgCell> build(double x, int headerY, int rowY, int rowGap,
-                                      List<SvgColumn> columns, List<List<String>> rows,
-                                      int headerSize, int rowSize,
-                                      String headerColor, String rowColor) {
+            List<SvgColumn> columns, List<List<String>> rows,
+            int headerSize, int rowSize, String headerColor, String rowColor) {
         return build(x, headerY, rowY, rowGap, columns, rows,
                 headerSize, rowSize, headerColor, rowColor, null);
     }
@@ -56,10 +55,9 @@ public final class SvgTable {
      * @return the positioned cells
      */
     public static List<SvgCell> build(double x, int headerY, int rowY, int rowGap,
-                                      List<SvgColumn> columns, List<List<String>> rows,
-                                      int headerSize, int rowSize,
-                                      String headerColor, String rowColor,
-                                      List<List<String>> cellColors) {
+            List<SvgColumn> columns, List<List<String>> rows,
+            int headerSize, int rowSize, String headerColor, String rowColor,
+            List<List<String>> cellColors) {
         if (columns == null || columns.isEmpty()) return List.of();
         double[] starts = new double[columns.size()];
         double cursor = x;
@@ -84,7 +82,9 @@ public final class SvgTable {
                 String color = rowColor;
                 if (overrides != null && i < overrides.size()) {
                     String override = overrides.get(i);
-                    if (override != null && !override.isBlank()) color = override;
+                    if (override != null && !override.isBlank()) {
+                        color = override;
+                    }
                 }
                 add(cells, value, starts[i], columns.get(i), y, rowSize, color);
             }
@@ -95,7 +95,7 @@ public final class SvgTable {
     // ════ Helpers ═════════════════
 
     private static void add(List<SvgCell> cells, String text, double start, SvgColumn column,
-                            int y, int size, String color) {
+            int y, int size, String color) {
         if (text == null || text.isEmpty()) return;
         String fitted = SvgText.fit(text, Math.max(0, column.width() - CELL_GAP), size);
         double x = switch (column.align()) {

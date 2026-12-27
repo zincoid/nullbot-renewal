@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.module.file;
 
+import com.zincoid.nullbot.api.util.MimeUtils;
 import com.zincoid.nullbot.core.platform.configuration.FileProperties;
-import com.zincoid.nullbot.core.platform.util.MimeUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;

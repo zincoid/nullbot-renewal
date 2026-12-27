@@ -6,7 +6,7 @@
 @param String songLabel
 @param String songValue
 @param String descriptionLabel
-@param java.util.List<com.zincoid.nullbot.core.module.render.svg.layout.SvgPositionedLine> descriptionLines
+@param java.util.List<com.zincoid.nullbot.api.render.layout.SvgPositionedLine> descriptionLines
 @param String thumbnail
 @param String noThumbnail
 @param int height
@@ -82,7 +82,7 @@
     @if(!descriptionLines.isEmpty())
         <text x="464" y="405" font-family="JetBrains Maple Mono" font-size="11"
               letter-spacing="0.8" fill="#8F98A3">${descriptionLabel}</text>
-        @for(com.zincoid.nullbot.core.module.render.svg.layout.SvgPositionedLine line : descriptionLines)
+        @for(com.zincoid.nullbot.api.render.layout.SvgPositionedLine line : descriptionLines)
             <text x="464" y="${line.y()}" font-family="JetBrains Maple Mono"
                   font-size="${line.size()}" fill="${line.color()}">${line.text()}</text>
         @endfor

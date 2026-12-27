@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.plugin.say.render;
 
-import com.zincoid.nullbot.core.module.render.PluginRenderer;
-import com.zincoid.nullbot.core.module.render.svg.layout.SvgText;
+import com.zincoid.nullbot.api.render.PluginRenderer;
+import com.zincoid.nullbot.api.render.layout.SvgText;
 import com.zincoid.nullbot.core.platform.persistence.po.Quote;
 
 import java.text.BreakIterator;

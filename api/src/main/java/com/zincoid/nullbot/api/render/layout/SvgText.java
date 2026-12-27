@@ -1,6 +1,4 @@
-package com.zincoid.nullbot.core.module.render.svg.layout;
-
-import com.zincoid.nullbot.core.module.render.svg.FontRegistry;
+package com.zincoid.nullbot.api.render.layout;
 
 import java.awt.Font;
 import java.awt.font.FontRenderContext;
@@ -8,10 +6,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * SVG 文本排版工具：字体宽度测量、按宽度截断、多行垂直居中与文本转义。
- * <p>SVG text layout utility: font measurements, width-based truncation, vertical line centering, and escaping.</p>
+ * 测量、截断、居中并转义 SVG 文本。
+ * <p>Measures, truncates, centers and escapes SVG text.</p>
  */
 public final class SvgText {
+
+    public static final String DEFAULT_FONT_FAMILY = "JetBrains Maple Mono";
+    public static final String EMOJI_FONT_FAMILY = "Noto Emoji";
 
     private static final double LINE_ASCENT_RATIO = 0.9;
     private static final double LINE_DESCENT_RATIO = 0.25;
@@ -29,7 +30,7 @@ public final class SvgText {
      * @return the width in SVG units
      */
     public static double width(String text, float size) {
-        return width(text, FontRegistry.JETBRAINS_MAPLE_MONO, size);
+        return width(text, DEFAULT_FONT_FAMILY, size);
     }
 
     /**
@@ -56,7 +57,7 @@ public final class SvgText {
      * @return the text with an ellipsis when truncated
      */
     public static String fit(String text, double maxWidth, float size) {
-        return fit(text, maxWidth, FontRegistry.JETBRAINS_MAPLE_MONO, size);
+        return fit(text, maxWidth, DEFAULT_FONT_FAMILY, size);
     }
 
     /**
@@ -93,8 +94,9 @@ public final class SvgText {
     public static List<SvgPositionedLine> center(List<SvgLine> source, double centerY) {
         if (source == null || source.isEmpty()) return List.of();
         int[] offsets = new int[source.size()];
-        for (int i = 1; i < source.size(); i++)
+        for (int i = 1; i < source.size(); i++) {
             offsets[i] = offsets[i - 1] + source.get(i).gapBefore();
+        }
         double ascent = source.getFirst().size() * LINE_ASCENT_RATIO;
         double descent = source.getLast().size() * LINE_DESCENT_RATIO;
         double top = centerY - (offsets[offsets.length - 1] + descent - ascent) / 2;
@@ -108,19 +110,19 @@ public final class SvgText {
     }
 
     /**
-     * 按普通字符和 emoji 拆分文本，并使用 core 的 Noto Emoji 字体族。
-     * <p>Splits text into normal and emoji runs using the core Noto Emoji family.</p>
+     * 按普通字符和 Emoji 拆分文本，为 Emoji 使用默认字体。
+     * <p>Splits text into runs using the default emoji font.</p>
      *
      * @param text       the text content
      * @param textFamily the font family for non-emoji runs
      * @return the escaped font runs
      */
     public static List<Segment> fontSegments(String text, String textFamily) {
-        return fontSegments(text, textFamily, FontRegistry.NOTO_EMOJI);
+        return fontSegments(text, textFamily, EMOJI_FONT_FAMILY);
     }
 
     /**
-     * 按普通字符和 emoji 拆分文本，并为每段指定字体族。
+     * 按普通字符和 Emoji 拆分文本，并为每段指定字体族。
      * <p>Splits text into normal and emoji runs with explicit font families.</p>
      *
      * @param text        the text content
@@ -136,8 +138,9 @@ public final class SvgText {
             int start = i;
             boolean emojiRun = isEmoji(text.codePointAt(i));
             i += Character.charCount(text.codePointAt(i));
-            while (i < text.length() && isEmoji(text.codePointAt(i)) == emojiRun)
+            while (i < text.length() && isEmoji(text.codePointAt(i)) == emojiRun) {
                 i += Character.charCount(text.codePointAt(i));
+            }
             segments.add(new Segment(escape(text.substring(start, i)),
                     emojiRun ? emojiFamily : textFamily, emojiRun));
         }

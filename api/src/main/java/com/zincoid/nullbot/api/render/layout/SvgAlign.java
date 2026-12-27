@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.render.svg.layout;
+package com.zincoid.nullbot.api.render.layout;
 
 /**
  * SVG 表格列对齐方式。

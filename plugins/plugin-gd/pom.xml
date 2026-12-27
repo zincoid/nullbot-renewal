@@ -18,6 +18,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>gg.jte</groupId>
+            <artifactId>jte-runtime</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>com.alex1304.jdash</groupId>
             <artifactId>jdash-client</artifactId>
             <version>${jdash.version}</version>

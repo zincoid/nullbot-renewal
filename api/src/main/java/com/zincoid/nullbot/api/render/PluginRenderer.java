@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.render;
+package com.zincoid.nullbot.api.render;
 
 import java.util.Map;
 

@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.module.render.svg.layout;
+package com.zincoid.nullbot.api.render.layout;
 
 /**
  * 已定位的 SVG 表格单元格。

@@ -5,7 +5,7 @@
 @param String avatar
 @param String stats1
 @param String stats2
-@param java.util.List<com.zincoid.nullbot.core.module.render.svg.layout.SvgCell> cells
+@param java.util.List<com.zincoid.nullbot.api.render.layout.SvgCell> cells
 @param String note
 @param int height
 
@@ -46,7 +46,7 @@
           fill="#CDD3DC">${stats2}</text>
     <rect x="40" y="282" width="880" height="1" fill="#2A2D33"/>
 
-    @for(com.zincoid.nullbot.core.module.render.svg.layout.SvgCell cell : cells)
+    @for(com.zincoid.nullbot.api.render.layout.SvgCell cell : cells)
         <text x="${cell.x()}" y="${cell.y()}" text-anchor="${cell.anchor()}"
               font-family="JetBrains Maple Mono" font-size="${cell.size()}"
               fill="${cell.color()}">${cell.text()}</text>

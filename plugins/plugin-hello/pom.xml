@@ -12,6 +12,14 @@
     <name>NullBot Hello Plugin</name>
     <description>Sample external command plugin</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>gg.jte</groupId>
+            <artifactId>jte-runtime</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
     <build>
         <plugins>
             <plugin>

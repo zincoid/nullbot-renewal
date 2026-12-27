@@ -1,6 +1,6 @@
 @param String title
 @param String page
-@param java.util.List<com.zincoid.nullbot.core.module.render.svg.layout.SvgCell> cells
+@param java.util.List<com.zincoid.nullbot.api.render.layout.SvgCell> cells
 @param String prompt
 @param int height
 
@@ -23,7 +23,7 @@
           font-size="14" fill="#C9CFD8">${page}</text>
     <rect x="40" y="124" width="880" height="1" fill="#2A2D33"/>
 
-    @for(com.zincoid.nullbot.core.module.render.svg.layout.SvgCell cell : cells)
+    @for(com.zincoid.nullbot.api.render.layout.SvgCell cell : cells)
         <text x="${cell.x()}" y="${cell.y()}" text-anchor="${cell.anchor()}"
               font-family="JetBrains Maple Mono" font-size="${cell.size()}"
               fill="${cell.color()}">${cell.text()}</text>

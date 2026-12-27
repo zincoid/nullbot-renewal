@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.platform.util;
+package com.zincoid.nullbot.api.util;
 
 import java.net.URLConnection;
 import java.util.Locale;

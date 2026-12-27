@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.console.dto;
 
+import com.zincoid.nullbot.api.util.MimeUtils;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
-import com.zincoid.nullbot.core.platform.util.MimeUtils;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
 

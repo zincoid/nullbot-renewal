@@ -12,6 +12,14 @@
     <name>NullBot Say Plugin</name>
     <description>Renders random quote cards with avatar and emoji text</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>gg.jte</groupId>
+            <artifactId>jte-runtime</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
     <build>
         <plugins>
             <plugin>
