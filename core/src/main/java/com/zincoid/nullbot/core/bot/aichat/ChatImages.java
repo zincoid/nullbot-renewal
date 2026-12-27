@@ -1,16 +1,18 @@
 package com.zincoid.nullbot.core.bot.aichat;
 
+import com.zincoid.nullbot.api.http.HttpService;
+import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
+import com.zincoid.nullbot.core.module.ai.context.ImagePacket;
+import com.zincoid.nullbot.core.module.render.ImageData;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgDetail;
 import com.zincoid.nullbot.spi.model.MsgSegment;
 import com.zincoid.nullbot.spi.port.BotClient;
-import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
-import com.zincoid.nullbot.core.module.ai.context.ImagePacket;
-import com.zincoid.nullbot.core.module.http.UrlDownloader;
-import com.zincoid.nullbot.core.module.render.ImageData;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -21,14 +23,15 @@ import java.util.List;
  * <p>Chat image context: encodes images from the triggering message and its quoted message into context packets.</p>
  */
 @Slf4j
+@Component
+@RequiredArgsConstructor
 final class ChatImages {
 
     private static final int MAX_IMAGE_BYTES = 10 * 1024 * 1024;
     private static final String CURRENT = "Image(s) attached to the message to respond to";
     private static final String QUOTED = "Image(s) attached to quoted message id=%s";
 
-    private ChatImages() {
-    }
+    private final HttpService http;
 
     // ════ Images ═════════════════
 
@@ -40,7 +43,7 @@ final class ChatImages {
      * @param event  the triggering event
      * @return the image context packets
      */
-    static List<ContextPacket> context(BotClient client, BotEvent event) {
+    List<ContextPacket> context(BotClient client, BotEvent event) {
         if (!(event instanceof MsgEvent e)) return List.of();
         MsgContent content = e.content();
         List<ContextPacket> packets = new ArrayList<>();
@@ -68,8 +71,7 @@ final class ChatImages {
      * @param description image label
      * @param packets     the packets to append to
      */
-    private static void collect(MsgContent content, String description,
-                                List<ContextPacket> packets) {
+    private void collect(MsgContent content, String description, List<ContextPacket> packets) {
         for (MsgSegment segment : content.segments()) {
             if (!(segment instanceof MsgSegment.Image image)) continue;
             String data = dataUri(image.url());
@@ -84,9 +86,9 @@ final class ChatImages {
      * @param url the image url
      * @return the data URI, or an empty string when unreadable
      */
-    private static String dataUri(String url) {
+    private String dataUri(String url) {
         if (url == null || url.isBlank()) return "";
-        try (InputStream in = UrlDownloader.open(url)) {
+        try (InputStream in = http.open(url)) {
             byte[] bytes = in.readNBytes(MAX_IMAGE_BYTES + 1);
             return bytes.length > MAX_IMAGE_BYTES ? "" : ImageData.imageDataUri(bytes);
         } catch (Exception e) {

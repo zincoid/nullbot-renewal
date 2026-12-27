@@ -5,8 +5,8 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.api.model.BizType;
-import com.zincoid.nullbot.core.module.http.UrlDownloader;
 import com.zincoid.nullbot.core.platform.persistence.mapper.FileMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.File;
 import com.zincoid.nullbot.core.platform.util.PageUtils;
@@ -32,13 +32,14 @@ import java.util.concurrent.ThreadLocalRandom;
 public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements FileService {
 
     private final FileStorage fileStorage;
+    private final HttpService http;
 
     // ════ Save ════════════════════
 
     @Override
     public File save(String userId, BizType type, String url, String original) {
         validate(userId, type);
-        try (InputStream in = UrlDownloader.open(url)) {
+        try (InputStream in = http.open(url)) {
             return store(userId, original, in, type, null);
         } catch (IOException e) {
             throw BotException.internal("Failed to close download body", e);

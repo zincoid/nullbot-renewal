@@ -2,8 +2,8 @@ package com.zincoid.nullbot.plugin.query.service;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.api.util.JsonUtils;
-import com.zincoid.nullbot.core.module.http.HttpService;
 import com.zincoid.nullbot.plugin.query.config.QueryConfig;
 import com.zincoid.nullbot.plugin.query.model.AaMetric;
 import com.zincoid.nullbot.plugin.query.model.AaModel;

@@ -54,7 +54,7 @@ class ArchitectureTests {
             "core.bot.plugin.Plugin", "core.bot.plugin.PluginConfigProperties",
             "core.bot.plugin.PluginContext", "core.bot.plugin.PluginResources",
             "core.module.common.QuoteService", "core.module.common.UserService",
-            "core.module.config.Conf", "core.module.config.ConfigService", "core.module.http.HttpService",
+            "core.module.config.Conf", "core.module.config.ConfigService",
             "core.module.i18n.Text",
             "core.module.render.ImageData", "core.module.render.PluginRenderer",
             "core.module.render.svg.layout.SvgAlign", "core.module.render.svg.layout.SvgCell",

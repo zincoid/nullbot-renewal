@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.plugin.say.service;
 
-import com.zincoid.nullbot.core.module.http.HttpService;
+import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.core.module.render.ImageData;
 import com.zincoid.nullbot.spi.model.UserInfo;
 import com.zincoid.nullbot.spi.port.BotClient;

@@ -1,17 +1,20 @@
-package com.zincoid.nullbot.core.module.http;
+package com.zincoid.nullbot.api.http;
 
 import com.zincoid.nullbot.api.exception.BotException;
 
+import java.io.InputStream;
+import java.net.Inet6Address;
+import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 宿主通用 HTTP 服务。
- * <p>Host HTTP service.</p>
- * <p>调用是同步的；非 2xx 响应不会抛异常，而是通过 {@link Response#status()} 返回。</p>
- * <p>Calls are synchronous; non-2xx responses are returned through {@link Response#status()} instead of throwing.</p>
+ * 同步 HTTP 服务。普通请求返回响应状态，打开流和下载文件要求 2xx 响应。
+ * <p>Synchronous HTTP requests return the status code. Streams and downloads require a 2xx response.</p>
  */
 public interface HttpService {
 
@@ -49,6 +52,27 @@ public interface HttpService {
      * @return the response
      */
     Response upload(String url, String fieldName, String filename, byte[] content, Options options);
+
+    /**
+     * 打开响应流，调用方负责关闭。
+     * <p>Opens the response stream. The caller closes it.</p>
+     *
+     * @param url the source URL
+     * @return the open response body
+     * @throws BotException if the request fails or the status is outside 2xx
+     */
+    InputStream open(String url);
+
+    /**
+     * 下载到同目录临时文件，成功后替换目标文件。自动创建缺失的父目录。
+     * <p>Creates missing directories and replaces the target only after the download succeeds.</p>
+     *
+     * @param url    the source URL
+     * @param target the destination file
+     * @return the target path
+     * @throws BotException if the download fails or the status is outside 2xx
+     */
+    Path download(String url, Path target);
 
     /**
      * HTTP 响应。
@@ -91,10 +115,8 @@ public interface HttpService {
     }
 
     /**
-     * HTTP 请求选项，不可变；通过 {@link #defaults()} 和 {@code with*} 方法构建。
-     * <p>Immutable HTTP request options built through {@link #defaults()} and {@code with*} methods.</p>
-     * <p>无效参数抛出 {@link BotException}。</p>
-     * <p>Invalid arguments raise {@link BotException}.</p>
+     * GET、POST 与文件上传的不可变选项，从 {@link #defaults()} 开始配置。
+     * <p>Immutable GET, POST and upload options built from {@link #defaults()}.</p>
      */
     final class Options {
 
@@ -109,7 +131,7 @@ public interface HttpService {
                 DEFAULT_REQUEST_TIMEOUT,
                 0,
                 DEFAULT_MAX_BYTES,
-                ""
+                null
         );
 
         private final Map<String, String> headers;
@@ -117,20 +139,22 @@ public interface HttpService {
         private final Duration requestTimeout;
         private final int retries;
         private final int maxBytes;
-        private final String proxy;
+        private final InetSocketAddress proxy;
 
         private Options(Map<String, String> headers, Duration connectTimeout,
-                        Duration requestTimeout, int retries, int maxBytes, String proxy) {
-            this.headers = headers == null ? Map.of() : Map.copyOf(headers);
+                Duration requestTimeout, int retries, int maxBytes, InetSocketAddress proxy) {
+            this.headers = Map.copyOf(headers);
             this.connectTimeout = positive(connectTimeout, "connect timeout");
             this.requestTimeout = positive(requestTimeout, "request timeout");
-            if (retries < 0 || retries > MAX_RETRIES)
+            if (retries < 0 || retries > MAX_RETRIES) {
                 throw BotException.invalid("Retries must be 0-" + MAX_RETRIES + ": " + retries);
-            if (maxBytes < 1 || maxBytes == Integer.MAX_VALUE)
+            }
+            if (maxBytes < 1 || maxBytes == Integer.MAX_VALUE) {
                 throw BotException.invalid("Invalid max bytes: " + maxBytes);
+            }
             this.retries = retries;
             this.maxBytes = maxBytes;
-            this.proxy = proxy == null ? "" : proxy;
+            this.proxy = proxy;
         }
 
         /**
@@ -200,6 +224,21 @@ public interface HttpService {
          * @return the proxy address, blank when unused
          */
         public String proxy() {
+            if (proxy == null) return "";
+            String host = proxy.getHostString();
+            if (host.indexOf(':') >= 0) {
+                host = "[" + host + "]";
+            }
+            return host + ":" + proxy.getPort();
+        }
+
+        /**
+         * 返回已解析的代理主机和端口，配置时不查询 DNS。
+         * <p>Returns the proxy endpoint without resolving its host via DNS.</p>
+         *
+         * @return the unresolved address, or null if no proxy is configured
+         */
+        public InetSocketAddress proxyAddress() {
             return proxy;
         }
 
@@ -212,13 +251,7 @@ public interface HttpService {
          * @return the new options
          */
         public Options withHeader(String name, String value) {
-            if (name == null || name.isBlank())
-                throw BotException.invalid("Blank header name");
-            if (value == null)
-                throw BotException.invalid("Null header value: " + name);
-            Map<String, String> copy = new LinkedHashMap<>(headers);
-            copy.put(name, value);
-            return new Options(copy, connectTimeout, requestTimeout, retries, maxBytes, proxy);
+            return withHeaders(Collections.singletonMap(name, value));
         }
 
         /**
@@ -232,10 +265,8 @@ public interface HttpService {
             if (values == null || values.isEmpty()) return this;
             Map<String, String> copy = new LinkedHashMap<>(headers);
             values.forEach((name, value) -> {
-                if (name == null || name.isBlank())
-                    throw BotException.invalid("Blank header name");
-                if (value == null)
-                    throw BotException.invalid("Null header value: " + name);
+                if (name == null || name.isBlank()) throw BotException.invalid("Blank header name");
+                if (value == null) throw BotException.invalid("Null header value: " + name);
                 copy.put(name, value);
             });
             return new Options(copy, connectTimeout, requestTimeout, retries, maxBytes, proxy);
@@ -286,24 +317,46 @@ public interface HttpService {
         }
 
         /**
-         * 返回使用指定代理的选项，空白表示不使用代理。
-         * <p>Returns options with the given proxy; blank disables the proxy.</p>
+         * 设置 HTTP 代理，可使用主机名、IPv4 或 IPv6 地址。空白地址清除代理。
+         * <p>Sets an HTTP proxy by hostname, IPv4 or IPv6 address. A blank address clears the proxy.</p>
          *
-         * @param proxy the proxy address
+         * @param proxy the host and port, optionally prefixed with http:// or https://
          * @return the new options
          */
         public Options withProxy(String proxy) {
-            String value = proxy == null || proxy.isBlank()
-                    ? "" : ProxyAddress.parse(proxy).normalized();
-            return new Options(headers, connectTimeout, requestTimeout, retries, maxBytes, value);
+            return new Options(headers, connectTimeout, requestTimeout, retries, maxBytes, parseProxy(proxy));
         }
 
-        // ════ Helpers ═════════════
+        // ════ Helpers ═════════════════
 
         private static Duration positive(Duration value, String name) {
-            if (value == null || value.isZero() || value.isNegative())
+            if (value == null || value.isZero() || value.isNegative()) {
                 throw BotException.invalid("Invalid " + name + ": " + value);
+            }
             return value;
+        }
+
+        private static InetSocketAddress parseProxy(String raw) {
+            if (raw == null || raw.isBlank()) return null;
+            String value = raw.trim().replaceFirst("(?i)^https?://", "");
+            int split = value.lastIndexOf(':');
+            if (split <= 0) throw BotException.invalid("Missing proxy host or port");
+            String host = value.substring(0, split);
+            try {
+                if (host.indexOf(':') >= 0) {
+                    if (host.startsWith("[") && host.endsWith("]")) {
+                        host = host.substring(1, host.length() - 1);
+                    }
+                    Inet6Address.ofLiteral(host);
+                } else if (!host.matches("[\\p{L}\\p{N}._-]+")) {
+                    throw BotException.invalid("Invalid proxy host");
+                }
+                int port = Integer.parseInt(value.substring(split + 1));
+                if (port < 1 || port > 65535) throw BotException.invalid("Invalid proxy port");
+                return InetSocketAddress.createUnresolved(host, port);
+            } catch (IllegalArgumentException e) {
+                throw BotException.invalid("Invalid proxy address", e);
+            }
         }
     }
 }

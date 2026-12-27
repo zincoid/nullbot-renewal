@@ -1,6 +1,7 @@
-package com.zincoid.nullbot.core.module.http;
+package com.zincoid.nullbot.core.platform.http;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.http.HttpService;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayOutputStream;
@@ -11,6 +12,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
@@ -20,7 +22,7 @@ import java.util.UUID;
  * <p>Host HTTP service backed by the JDK HttpClient.</p>
  */
 @Component
-public class JdkHttpService implements HttpService {
+class JdkHttpService implements HttpService {
 
     private static final Duration RETRY_DELAY = Duration.ofMillis(250);
     private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
@@ -37,35 +39,45 @@ public class JdkHttpService implements HttpService {
 
     @Override
     public Response upload(String url, String fieldName, String filename,
-                           byte[] content, Options options) {
-        if (fieldName == null || fieldName.isBlank())
+            byte[] content, Options options) {
+        if (fieldName == null || fieldName.isBlank()) {
             throw BotException.invalid("Blank multipart field name");
+        }
         Multipart multipart = multipart(fieldName, filename, content);
         return send("POST", url, multipart.body(), multipart.contentType(), options);
     }
 
+    @Override
+    public InputStream open(String url) {
+        return UrlDownloader.open(url);
+    }
+
+    @Override
+    public Path download(String url, Path target) {
+        return UrlDownloader.download(url, target);
+    }
+
     // ════ Request ═════════════════
 
-    private Response send(String method, String url, byte[] body, String contentType,
-                          Options options) {
+    private Response send(String method, String url, byte[] body, String contentType, Options options) {
         Options opts = options == null ? Options.defaults() : options;
         URI uri = HttpSupport.uri(url);
-        HttpClient client = HttpSupport.client(opts.proxy(), opts.connectTimeout(), true);
+        HttpClient client = HttpSupport.client(opts.proxyAddress(), opts.connectTimeout(), true);
         HttpRequest request = request(method, uri, body, contentType, opts);
-        IOException last = null;
-        for (int attempt = 1; attempt <= opts.retries() + 1; attempt++) {
+        for (int attempt = 0; ; attempt++) {
             try {
                 return execute(client, request, opts.maxBytes());
             } catch (IOException e) {
-                last = e;
-                if (attempt <= opts.retries()) sleep();
+                if (attempt >= opts.retries()) {
+                    throw BotException.external("HTTP request failed: " + method, e);
+                }
+                sleep();
             }
         }
-        throw BotException.external("HTTP request failed: " + method, last);
     }
 
     private static HttpRequest request(String method, URI uri, byte[] body,
-                                       String contentType, Options options) {
+            String contentType, Options options) {
         try {
             HttpRequest.Builder builder = HttpRequest.newBuilder(uri)
                     .timeout(options.requestTimeout());
@@ -86,8 +98,6 @@ public class JdkHttpService implements HttpService {
                 builder.POST(HttpRequest.BodyPublishers.ofByteArray(payload));
             }
             return builder.build();
-        } catch (BotException e) {
-            throw e;
         } catch (IllegalArgumentException e) {
             throw BotException.invalid("Invalid HTTP request", e);
         }
@@ -104,11 +114,11 @@ public class JdkHttpService implements HttpService {
         }
         try (InputStream in = response.body()) {
             long length = response.headers().firstValueAsLong("Content-Length").orElse(-1);
-            if (length > maxBytes)
+            if (length > maxBytes) {
                 throw BotException.external("Response too large: " + length);
+            }
             byte[] body = in.readNBytes(maxBytes + 1);
-            if (body.length > maxBytes)
-                throw BotException.external("Response too large");
+            if (body.length > maxBytes) throw BotException.external("Response too large");
             String contentType = response.headers()
                     .firstValue("Content-Type")
                     .orElse("");

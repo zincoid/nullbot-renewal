@@ -1,12 +1,12 @@
 package com.zincoid.nullbot.core.bot.plugin;
 
 import com.zincoid.nullbot.api.ai.model.Model;
+import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.core.module.common.GroupService;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.file.FileService;
-import com.zincoid.nullbot.core.module.http.HttpService;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.render.PluginRenderer;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;

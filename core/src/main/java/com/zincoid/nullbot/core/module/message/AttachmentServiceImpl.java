@@ -2,8 +2,8 @@ package com.zincoid.nullbot.core.module.message;
 
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.core.module.file.FileStorage;
-import com.zincoid.nullbot.core.module.http.UrlDownloader;
 import com.zincoid.nullbot.core.platform.persistence.mapper.AttachmentMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +30,7 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
         implements AttachmentService {
 
     private final FileStorage fileStorage;
+    private final HttpService http;
 
     // ════ Query ═══════════════════
 
@@ -47,7 +48,7 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
         if (userId == null || userId.isBlank())
             throw BotException.invalid("Missing key: userId");
         FileStorage.StoredFile saved;
-        try (InputStream in = UrlDownloader.open(url)) {
+        try (InputStream in = http.open(url)) {
             saved = fileStorage.save(original, in);
         } catch (IOException e) {
             throw BotException.internal("Failed to store attachment: " + original, e);

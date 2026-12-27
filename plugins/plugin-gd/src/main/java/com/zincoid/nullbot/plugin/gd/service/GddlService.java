@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.plugin.gd.service;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.api.util.JsonUtils;
-import com.zincoid.nullbot.core.module.http.HttpService;
 import com.zincoid.nullbot.plugin.gd.config.GdConfig;
 import com.zincoid.nullbot.plugin.gd.exception.GdException;
 import lombok.RequiredArgsConstructor;

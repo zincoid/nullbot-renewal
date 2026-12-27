@@ -38,6 +38,7 @@ public class ChatPipeline {
     private final ChatAiSettingService settings;
     private final AiUsageService aiUsageService;
     private final ChatGuard chatGuard;
+    private final ChatImages chatImages;
     private final ChatActions chatActions;
 
     // ════ Chat ════════════════════
@@ -75,8 +76,7 @@ public class ChatPipeline {
         List<ContextPacket> promptContext = ChatPrompt.context(
                 turn.event(), turn.source(), profile.prompt(),
                 configService.getString(Conf.AI_DEFAULT_PROMPT));
-        List<ContextPacket> imageContext = ChatImages.context(
-                turn.session().client(), turn.event());
+        List<ContextPacket> imageContext = chatImages.context(turn.session().client(), turn.event());
         ToolHost host = new ChatToolHost(turn, chatActions);
         return locks.call(turn.chatId(), () -> {
             ChatRes res = chatAgent.chat(turn.chatId())
