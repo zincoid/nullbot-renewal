@@ -8,7 +8,7 @@ import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdDispatcher;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
-import com.zincoid.nullbot.core.module.common.UserService;
+import com.zincoid.nullbot.core.module.identity.UserService;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.spi.SpiException;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;

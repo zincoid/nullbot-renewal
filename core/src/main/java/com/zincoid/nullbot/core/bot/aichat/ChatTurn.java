@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.core.bot.aichat;
 
 import com.zincoid.nullbot.core.bot.account.BotHolder;
+import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
-import com.zincoid.nullbot.core.platform.util.ChatIds;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.port.BotClient;

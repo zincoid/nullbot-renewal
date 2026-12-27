@@ -3,7 +3,7 @@ package com.zincoid.nullbot.console.controller;
 import com.zincoid.nullbot.api.model.GroupView;
 import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.console.dto.GroupUpdate;
-import com.zincoid.nullbot.core.module.common.GroupService;
+import com.zincoid.nullbot.core.module.identity.GroupService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

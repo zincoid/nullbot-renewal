@@ -7,7 +7,7 @@ import com.zincoid.nullbot.api.model.UserView;
 import com.zincoid.nullbot.console.dto.UserSettingUpdate;
 import com.zincoid.nullbot.console.dto.UserSettingView;
 import com.zincoid.nullbot.console.dto.UserUpdate;
-import com.zincoid.nullbot.core.module.common.UserService;
+import com.zincoid.nullbot.core.module.identity.UserService;
 import com.zincoid.nullbot.core.module.setting.UserSettingService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;

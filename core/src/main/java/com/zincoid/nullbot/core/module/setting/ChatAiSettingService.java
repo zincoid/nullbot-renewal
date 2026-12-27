@@ -3,8 +3,8 @@ package com.zincoid.nullbot.core.module.setting;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.UserSettings;
+import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
-import com.zincoid.nullbot.core.platform.util.ChatIds;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

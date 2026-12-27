@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.bot.account;
 
-import com.zincoid.nullbot.core.module.common.GroupService;
-import com.zincoid.nullbot.core.module.common.UserService;
+import com.zincoid.nullbot.core.module.identity.GroupService;
+import com.zincoid.nullbot.core.module.identity.UserService;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;

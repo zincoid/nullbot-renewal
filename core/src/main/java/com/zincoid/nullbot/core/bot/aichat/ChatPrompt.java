@@ -1,14 +1,14 @@
 package com.zincoid.nullbot.core.bot.aichat;
 
+import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
+import com.zincoid.nullbot.core.module.ai.context.TextPacket;
+import com.zincoid.nullbot.core.module.identity.UserLabels;
+import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.GroupPokeEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivatePokeEvent;
-import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
-import com.zincoid.nullbot.core.module.ai.context.TextPacket;
-import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
-import com.zincoid.nullbot.core.platform.util.UserLabels;
 
 import java.util.List;
 

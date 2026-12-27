@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.platform.util;
+package com.zincoid.nullbot.core.module.identity;
 
 /**
  * 用户显示标签：把昵称与平台 ID 组装为 name(id)。

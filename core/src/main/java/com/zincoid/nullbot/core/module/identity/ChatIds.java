@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.core.platform.util;
+package com.zincoid.nullbot.core.module.identity;
 
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 
