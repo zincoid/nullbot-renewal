@@ -2,7 +2,7 @@
 
 基于 Java 25、Spring Boot 4 和 MyBatis-Plus 的跨平台机器人框架，支持协议适配器和插件扩展，内置 Web 控制台。
 
-当前测试版 **2.0.0-beta.1** · [插件开发指南](PLUGIN.md) · [变更日志](CHANGELOG.md)
+当前测试版 **2.0.0-beta.2** · [插件开发指南](PLUGIN.md) · [变更日志](CHANGELOG.md)
 
 从 1.3.0 升级前请先阅读[升级说明](CHANGELOG.md#升级说明)。本版使用 Plugin API 2.0，旧插件需要适配并重新打包。
 
