@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.core.bot.account;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
-import com.zincoid.nullbot.core.module.message.MessageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;

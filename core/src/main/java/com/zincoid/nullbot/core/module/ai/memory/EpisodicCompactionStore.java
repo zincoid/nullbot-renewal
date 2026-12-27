@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.core.module.ai.memory;
 
 import com.zincoid.nullbot.core.module.config.ChatAiSettingsResolver;
+import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.memory.MemoryService;
-import com.zincoid.nullbot.core.module.message.MessageService;
 import com.zincoid.nullbot.core.platform.persistence.po.Memory;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import lombok.RequiredArgsConstructor;

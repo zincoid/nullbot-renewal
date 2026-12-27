@@ -1,6 +1,6 @@
-package com.zincoid.nullbot.core.module.message;
+package com.zincoid.nullbot.core.module.content;
 
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.core.platform.persistence.mapper.AttachmentMapper;
@@ -20,33 +20,35 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * {@link AttachmentService} 的默认实现。
- * <p>Default implementation of {@link AttachmentService}.</p>
+ * 管理消息附件及其本地文件。
+ * <p>Stores message attachments and manages their local files.</p>
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachment>
-        implements AttachmentService {
+public class AttachmentService {
 
+    private final AttachmentMapper attachmentMapper;
     private final FileStorage fileStorage;
     private final HttpService http;
 
-    // ════ Query ═══════════════════
-
-    @Override
     public Attachment find(Long id) {
-        return getById(id);
+        return attachmentMapper.selectById(id);
     }
 
-    // ════ Save ════════════════════
-
-    @Override
+    /**
+     * 从 URL 下载附件并保存为指定消息的附件。
+     * <p>Downloads an attachment from a URL and stores it under the given message.</p>
+     *
+     * @param messageId owning message id
+     * @param userId    uploader platform user id
+     * @param url       source URL
+     * @param original  original filename, null falls back to unnamed
+     * @return the persisted record with generated id
+     */
     public Attachment save(String messageId, String userId, String url, String original) {
-        if (messageId == null || messageId.isBlank())
-            throw BotException.invalid("Missing key: messageId");
-        if (userId == null || userId.isBlank())
-            throw BotException.invalid("Missing key: userId");
+        if (messageId == null || messageId.isBlank()) throw BotException.invalid("Missing key: messageId");
+        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
         FileStorage.StoredFile saved;
         try (InputStream in = http.open(url)) {
             saved = fileStorage.save(original, in);
@@ -62,7 +64,7 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
                 .createdAt(LocalDateTime.now())
                 .build();
         try {
-            save(attachment);
+            attachmentMapper.insert(attachment);
         } catch (RuntimeException e) {
             fileStorage.deleteQuietly(saved.stored());
             throw BotException.internal("Failed to save attachment record: " + saved.original(), e);
@@ -71,9 +73,6 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
         return attachment;
     }
 
-    // ════ Read ════════════════════
-
-    @Override
     public byte[] read(Attachment attachment) {
         if (attachment == null) throw BotException.invalid("Missing key: attachment");
         try {
@@ -83,50 +82,45 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
         }
     }
 
-    @Override
     public String uri(Attachment attachment) {
         if (attachment == null) throw BotException.invalid("Missing key: attachment");
         return fileStorage.uri(attachment.getStored());
     }
 
-    @Override
     public Path path(Attachment attachment) {
         if (attachment == null) throw BotException.invalid("Missing key: attachment");
         return fileStorage.path(attachment.getStored());
     }
 
-    // ════ Message ═════════════════
-
-    @Override
     public List<Attachment> listByMessageId(String messageId) {
-        if (messageId == null || messageId.isBlank())
-            throw BotException.invalid("Missing key: messageId");
-        return lambdaQuery()
+        if (messageId == null || messageId.isBlank()) throw BotException.invalid("Missing key: messageId");
+        return attachmentMapper.selectList(Wrappers.lambdaQuery(Attachment.class)
                 .eq(Attachment::getMessageId, messageId)
-                .orderByAsc(Attachment::getId)
-                .list();
+                .orderByAsc(Attachment::getId));
     }
 
-    @Override
     public Map<String, Long> countByMessageIds(Collection<String> messageIds) {
         if (messageIds == null || messageIds.isEmpty()) return Map.of();
-        return lambdaQuery()
+        return attachmentMapper.selectList(Wrappers.lambdaQuery(Attachment.class)
                 .select(Attachment::getMessageId)
-                .in(Attachment::getMessageId, messageIds)
-                .list()
+                .in(Attachment::getMessageId, messageIds))
                 .stream()
                 .collect(Collectors.groupingBy(Attachment::getMessageId, Collectors.counting()));
     }
 
-    @Override
+    /**
+     * 批量删除指定消息的附件及其磁盘文件。
+     * <p>Deletes the attachments of the given messages and their stored files in a batch.</p>
+     *
+     * @param messageIds owning message ids
+     */
     public void deleteByMessageIds(Collection<String> messageIds) {
         if (messageIds == null || messageIds.isEmpty()) return;
-        List<Attachment> attachments = lambdaQuery()
+        List<Attachment> attachments = attachmentMapper.selectList(Wrappers.lambdaQuery(Attachment.class)
                 .select(Attachment::getId, Attachment::getStored)
-                .in(Attachment::getMessageId, messageIds)
-                .list();
+                .in(Attachment::getMessageId, messageIds));
         if (attachments.isEmpty()) return;
-        baseMapper.deleteByIds(attachments.stream().map(Attachment::getId).toList());
+        attachmentMapper.deleteByIds(attachments.stream().map(Attachment::getId).toList());
         attachments.forEach(attachment -> fileStorage.deleteQuietly(attachment.getStored()));
         log.debug("Attachments deleted: count={}", attachments.size());
     }

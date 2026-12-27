@@ -4,8 +4,8 @@ import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
-import com.zincoid.nullbot.core.module.message.AttachmentService;
-import com.zincoid.nullbot.core.module.message.MessageService;
+import com.zincoid.nullbot.core.module.content.AttachmentService;
+import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageStatus;
 import com.zincoid.nullbot.core.platform.persistence.mapper.AttachmentMapper;
@@ -20,6 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -38,6 +42,25 @@ class MessageHistoryTests {
     private MessageMapper messageMapper;
     @Autowired
     private AttachmentMapper attachmentMapper;
+
+    @Test
+    void sameChatOperationsAreSerializedAndReentrant() throws Exception {
+        AtomicInteger active = new AtomicInteger();
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var attempts = IntStream.range(0, 128)
+                    .mapToObj(_ -> executor.submit(() -> messages.callLocked("g:one", () -> {
+                        int concurrent = active.incrementAndGet();
+                        try {
+                            Thread.yield();
+                            return messages.callLocked("g:one", () -> concurrent);
+                        } finally {
+                            active.decrementAndGet();
+                        }
+                    })))
+                    .toList();
+            for (var attempt : attempts) assertThat(attempt.get(5, TimeUnit.SECONDS)).isOne();
+        }
+    }
 
     @Test
     void trimsOnlyOverflowAndDeletesItsAttachments() {

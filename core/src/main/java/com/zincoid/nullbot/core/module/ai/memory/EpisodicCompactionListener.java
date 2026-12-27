@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.module.ai.memory;
 
-import com.zincoid.nullbot.core.module.message.MessageTrimBlockedEvent;
+import com.zincoid.nullbot.core.module.content.MessageTrimBlockedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;

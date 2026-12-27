@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
 import com.zincoid.nullbot.core.bot.account.BotNames;
+import com.zincoid.nullbot.core.module.content.AttachmentService;
+import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.module.identity.UserLabels;
-import com.zincoid.nullbot.core.module.message.AttachmentService;
-import com.zincoid.nullbot.core.module.message.MessageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import com.zincoid.nullbot.spi.event.BotEvent;

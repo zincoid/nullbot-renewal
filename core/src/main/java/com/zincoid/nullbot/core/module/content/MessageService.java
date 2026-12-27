@@ -1,7 +1,6 @@
-package com.zincoid.nullbot.core.module.message;
+package com.zincoid.nullbot.core.module.content;
 
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.config.ChatAiSettingsResolver;
 import com.zincoid.nullbot.core.module.config.ConfigKey;
@@ -22,63 +21,68 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * {@link MessageService} 的默认实现。
- * <p>Default implementation of {@link MessageService}.</p>
+ * 按会话记录消息、维护历史窗口和压缩状态。
+ * <p>Maintains per-chat message history, windows and compaction status.</p>
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> implements MessageService {
+public class MessageService {
 
     private static final int DELETE_BATCH_SIZE = 256;
 
     private final ChatLocks locks = new ChatLocks();
 
+    private final MessageMapper messageMapper;
     private final ConfigService configService;
     private final AttachmentService attachmentService;
     private final ApplicationEventPublisher eventPublisher;
     private final ChatAiSettingsResolver settings;
 
-    // ════ Query ═══════════════════
-
-    @Override
     public Message find(String id) {
-        return getById(id);
+        return messageMapper.selectById(id);
     }
 
-    // ════ Locking ═════════════════
-
-    @Override
+    /**
+     * 在会话锁内执行一段有返回值的组合操作，同一会话的操作互斥，异常原样抛出。
+     * <p>Runs an operation under the chat lock and propagates its exceptions.</p>
+     *
+     * @param chatId chat identifier
+     * @param action the operation to run
+     * @param <T>    the result type
+     * @return the result of the operation
+     */
     public <T> T callLocked(String chatId, Supplier<T> action) {
         return locks.call(chatId, action);
     }
 
-    // ════ Record ══════════════════
-
-    @Override
+    /**
+     * 记录消息并裁剪历史，开启情景记忆时保留待压缩的已读消息。
+     * <p>Records a message and protects pending summaries when episodic memory is enabled.</p>
+     *
+     * @param message the message to record
+     * @return the persisted record
+     */
     public Message record(Message message) {
-        if (message == null)
-            throw BotException.invalid("Missing key: message");
-        if (message.getId() == null || message.getId().isBlank())
+        if (message == null) throw BotException.invalid("Missing key: message");
+        if (message.getId() == null || message.getId().isBlank()) {
             throw BotException.invalid("Missing key: id");
-        if (message.getChatId() == null || message.getChatId().isBlank())
-            throw BotException.invalid("Missing key: chatId");
-        if (message.getUserId() == null || message.getUserId().isBlank())
+        }
+        requireChatId(message.getChatId());
+        if (message.getUserId() == null || message.getUserId().isBlank()) {
             throw BotException.invalid("Missing key: userId");
-        if (message.getRole() == null)
-            throw BotException.invalid("Missing key: role");
-        if (message.getNickname() == null)
-            throw BotException.invalid("Missing key: nickname");
-        if (message.getContent() == null || message.getContent().isEmpty())
+        }
+        if (message.getRole() == null) throw BotException.invalid("Missing key: role");
+        if (message.getNickname() == null) throw BotException.invalid("Missing key: nickname");
+        if (message.getContent() == null || message.getContent().isEmpty()) {
             throw BotException.invalid("Missing content");
-        if (message.getStatus() == null)
-            message.setStatus(MessageStatus.UNREAD);
-        message.setReasoning(message.getReasoning() == null || message.getReasoning().isEmpty()
-                ? null : message.getReasoning());
+        }
+        if (message.getStatus() == null) message.setStatus(MessageStatus.UNREAD);
+        if (message.getReasoning() != null && message.getReasoning().isEmpty()) message.setReasoning(null);
         String chatId = message.getChatId();
         boolean blocked = callLocked(chatId, () -> {
             message.setCreatedAt(LocalDateTime.now());
-            save(message);
+            messageMapper.insert(message);
             log.debug("Message saved: {}", message.getId());
             return trimMessages(chatId);
         });
@@ -94,72 +98,80 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
 
     // ════ Window ══════════════════
 
-    @Override
     public int windowSize() {
         int size = configService.getInt(ConfigKey.MESSAGE_HISTORY_MAX_LENGTH);
         if (size <= 0) throw BotException.invalid("Malformed value: " + size);
         return size;
     }
 
-    @Override
+    /**
+     * 返回会话最近的消息，按时间正序。
+     * <p>Returns the newest messages of the chat in chronological order.</p>
+     *
+     * @param chatId chat identifier
+     * @return the chat window, oldest first
+     */
     public List<Message> window(String chatId) {
         requireChatId(chatId);
-        List<Message> newest = lambdaQuery()
+        List<Message> newest = messageMapper.selectList(Wrappers.lambdaQuery(Message.class)
                 .eq(Message::getChatId, chatId)
                 .orderByDesc(Message::getCreatedAt)
                 .orderByDesc(Message::getId)
-                .last("LIMIT " + windowSize())
-                .list();
+                .last("LIMIT " + windowSize()));
         Collections.reverse(newest);
         return newest;
     }
 
     // ════ Status ══════════════════
 
-    @Override
     public List<Message> getRead(String chatId) {
         return getRead(chatId, Integer.MAX_VALUE);
     }
 
-    @Override
     public List<Message> getRead(String chatId, int limit) {
         requireChatId(chatId);
         if (limit <= 0) return List.of();
-        return lambdaQuery()
+        return messageMapper.selectList(Wrappers.lambdaQuery(Message.class)
                 .eq(Message::getChatId, chatId)
                 .eq(Message::getStatus, MessageStatus.READ)
                 .orderByAsc(Message::getCreatedAt)
                 .orderByAsc(Message::getId)
-                .last("LIMIT " + limit)
-                .list();
+                .last("LIMIT " + limit));
     }
 
-    @Override
+    /**
+     * 返回会话中尚未压缩的消息，按时间正序。
+     * <p>Returns the uncompacted messages of the chat in chronological order.</p>
+     *
+     * @param chatId chat identifier
+     * @return the uncompacted messages, oldest first
+     */
     public List<Message> getUncompacted(String chatId) {
         requireChatId(chatId);
-        return lambdaQuery()
+        return messageMapper.selectList(Wrappers.lambdaQuery(Message.class)
                 .eq(Message::getChatId, chatId)
                 .ne(Message::getStatus, MessageStatus.COMPACTED)
                 .orderByAsc(Message::getCreatedAt)
-                .orderByAsc(Message::getId)
-                .list();
+                .orderByAsc(Message::getId));
     }
 
-    @Override
     public void markRead(Collection<String> ids) {
         updateStatus(ids, MessageStatus.UNREAD, MessageStatus.READ);
     }
 
-    @Override
+    /**
+     * 将已读消息标记为已压缩，未读的消息不变。
+     * <p>Marks read messages as compacted; unread messages are unchanged.</p>
+     *
+     * @param ids the message ids
+     * @return the number of messages that changed state
+     */
     public int markCompacted(Collection<String> ids) {
         return updateStatus(ids, MessageStatus.READ, MessageStatus.COMPACTED);
     }
 
-    // ════ Chats ═══════════════════
-
-    @Override
     public List<ChatSummary> chats() {
-        return baseMapper.chats().stream()
+        return messageMapper.chats().stream()
                 .map(row -> new ChatSummary(
                         row.getChatId(),
                         row.getMessages() == null ? 0L : row.getMessages(),
@@ -169,11 +181,17 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
 
     // ════ Remove ══════════════════
 
-    @Override
+    /**
+     * 按 id 删除指定消息及其聊天附件。
+     * <p>Deletes the given messages and their chat attachments by id.</p>
+     *
+     * @param ids the message ids
+     * @return the number of deleted messages
+     */
     public int remove(Collection<String> ids) {
         List<String> distinct = distinctIds(ids);
         if (distinct.isEmpty()) return 0;
-        int removed = baseMapper.deleteByIds(distinct);
+        int removed = messageMapper.deleteByIds(distinct);
         try {
             attachmentService.deleteByMessageIds(distinct);
         } catch (RuntimeException e) {
@@ -183,17 +201,15 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         return removed;
     }
 
-    @Override
     public int clear(String chatId) {
         requireChatId(chatId);
         return callLocked(chatId, () -> {
             int removed = 0;
             while (true) {
-                List<Message> batch = lambdaQuery()
+                List<Message> batch = messageMapper.selectList(Wrappers.lambdaQuery(Message.class)
                         .select(Message::getId)
                         .eq(Message::getChatId, chatId)
-                        .last("LIMIT " + DELETE_BATCH_SIZE)
-                        .list();
+                        .last("LIMIT " + DELETE_BATCH_SIZE));
                 if (batch.isEmpty()) break;
                 int count = remove(batch.stream().map(Message::getId).toList());
                 removed += count;
@@ -203,8 +219,6 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
             return removed;
         });
     }
-
-    // ════ Helpers ═════════════════
 
     /**
      * 将消息从一种状态条件更新为另一种状态。
@@ -218,16 +232,15 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     private int updateStatus(Collection<String> ids, MessageStatus from, MessageStatus to) {
         List<String> distinct = distinctIds(ids);
         if (distinct.isEmpty()) return 0;
-        LambdaUpdateWrapper<Message> update = new LambdaUpdateWrapper<>();
-        update.in(Message::getId, distinct)
+        return messageMapper.update(Wrappers.lambdaUpdate(Message.class)
+                .in(Message::getId, distinct)
                 .eq(Message::getStatus, from)
-                .set(Message::getStatus, to);
-        return baseMapper.update(null, update);
+                .set(Message::getStatus, to));
     }
 
     /**
-     * 将会话窗口修剪至配置长度；情景记忆开启时从最旧开始删除并在已读消息处停止，关闭时可删除已读消息。
-     * <p>Trims the chat window to the configured size, stopping at a read message while episodic memory is enabled and allowing read messages to be removed otherwise.</p>
+     * 从最旧消息开始裁剪，开启情景记忆时在第一条已读消息处停止。
+     * <p>Trims oldest messages first, stopping at the first read message when episodic memory is enabled.</p>
      *
      * @param chatId chat identifier
      * @return true when trimming stopped at an uncompacted read message
@@ -235,7 +248,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     private boolean trimMessages(String chatId) {
         int offset = windowSize() - 1;
         while (true) {
-            List<Message> excess = baseMapper.overflow(chatId, offset, DELETE_BATCH_SIZE);
+            List<Message> excess = messageMapper.overflow(chatId, offset, DELETE_BATCH_SIZE);
             if (excess.isEmpty()) return false;
             boolean blocked = excess.stream().anyMatch(message -> message.getStatus() == MessageStatus.READ)
                     && settings.resolve(chatId).episodicMemory();
@@ -256,14 +269,18 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
                 .toList();
     }
 
-    /**
-     * 校验会话标识。
-     * <p>Validates the chat identifier.</p>
-     *
-     * @param chatId chat identifier
-     */
     private static void requireChatId(String chatId) {
-        if (chatId == null || chatId.isBlank())
-            throw BotException.invalid("Missing key: chatId");
+        if (chatId == null || chatId.isBlank()) throw BotException.invalid("Missing key: chatId");
+    }
+
+    /**
+     * 会话摘要：会话标识、保留消息数与最后消息时间。
+     * <p>Chat summary: chat identifier, retained message count, and last message time.</p>
+     *
+     * @param chatId   the composite chat id
+     * @param messages the retained message count
+     * @param lastAt   the last message time
+     */
+    public record ChatSummary(String chatId, long messages, LocalDateTime lastAt) {
     }
 }
