@@ -1,7 +1,5 @@
 package com.zincoid.nullbot.core.console.service;
 
-import com.zincoid.nullbot.core.bot.plugin.loader.PluginLoader;
-import com.zincoid.nullbot.core.console.dto.PluginConfigView;
 import com.zincoid.nullbot.core.console.dto.PluginDataResult;
 import com.zincoid.nullbot.core.console.dto.PluginDataView;
 import com.zincoid.nullbot.core.platform.exception.BotException;
@@ -11,11 +9,8 @@ import org.apache.commons.io.FilenameUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
@@ -29,22 +24,17 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Properties;
 import java.util.stream.Stream;
 
 /**
- * 插件数据目录服务：浏览、新建文件夹、上传、删除和下载插件数据文件，读写 config.properties。
- * <p>Plugin data service: browses, creates folders, uploads, deletes, downloads plugin data files,
- * and reads or writes config.properties.</p>
+ * 管理插件数据目录下的文件和文件夹。
+ * <p>Lists and manages files and folders in a plugin's data directory.</p>
  */
 @Service
 @RequiredArgsConstructor
 public class PluginDataService {
 
-    private static final String CONFIG_FILE = "config.properties";
-    private static final int MAX_CONFIG_BYTES = 256 * 1024;
-
-    private final PluginLoader pluginLoader;
+    private final PluginDataPaths paths;
 
     // ════ Query ═══════════════════
 
@@ -57,8 +47,8 @@ public class PluginDataService {
      * @return the directory view
      */
     public PluginDataView list(String jar, String path) {
-        Path root = root(jar);
-        Path dir = directory(root, path);
+        Path root = paths.root(jar);
+        Path dir = PluginDataPaths.directory(root, path);
         List<PluginDataView.Entry> entries = new ArrayList<>();
         try (Stream<Path> stream = Files.list(dir)) {
             stream.forEach(item -> {
@@ -77,7 +67,7 @@ public class PluginDataService {
         }
         entries.sort(Comparator.comparing((PluginDataView.Entry value) -> !"dir".equals(value.type()))
                 .thenComparing(PluginDataView.Entry::name, String.CASE_INSENSITIVE_ORDER));
-        return new PluginDataView(relative(root, dir), entries);
+        return new PluginDataView(PluginDataPaths.relative(root, dir), entries);
     }
 
     // ════ Modify ══════════════════
@@ -92,9 +82,9 @@ public class PluginDataService {
      * @return the created entry
      */
     public PluginDataView.Entry createFolder(String jar, String path, String name) {
-        Path root = root(jar);
-        Path parent = directory(root, path);
-        String folder = childName(name, true);
+        Path root = paths.root(jar);
+        Path parent = PluginDataPaths.directory(root, path);
+        String folder = PluginDataPaths.childName(name, true);
         Path target = parent.resolve(folder);
         try {
             Files.createDirectory(target);
@@ -118,8 +108,8 @@ public class PluginDataService {
     public PluginDataResult upload(String jar, String path, List<MultipartFile> files) {
         if (files == null || files.isEmpty())
             throw BotException.invalid("No files");
-        Path root = root(jar);
-        Path dir = directory(root, path);
+        Path root = paths.root(jar);
+        Path dir = PluginDataPaths.directory(root, path);
         List<PluginDataResult.Item> items = new ArrayList<>();
         for (MultipartFile file : files) {
             if (file == null) continue;
@@ -127,7 +117,7 @@ public class PluginDataService {
             String name = FilenameUtils.getName(original);
             String label = name == null || name.isBlank() ? "?" : name;
             try {
-                String targetName = childName(name, false);
+                String targetName = PluginDataPaths.childName(name, false);
                 Path target = dir.resolve(targetName);
                 if (Files.isDirectory(target))
                     throw new IOException("Target is a directory");
@@ -154,13 +144,13 @@ public class PluginDataService {
     public PluginDataResult delete(String jar, String path, List<String> names) {
         if (names == null || names.isEmpty())
             throw BotException.invalid("Names are required");
-        Path root = root(jar);
-        Path dir = directory(root, path);
+        Path root = paths.root(jar);
+        Path dir = PluginDataPaths.directory(root, path);
         List<PluginDataResult.Item> items = new ArrayList<>();
         for (String name : names) {
             String label = name == null ? "?" : name;
             try {
-                String targetName = childName(name, false);
+                String targetName = PluginDataPaths.childName(name, false);
                 Path target = dir.resolve(targetName);
                 if (!Files.exists(target, LinkOption.NOFOLLOW_LINKS))
                     throw new IOException("Not found");
@@ -184,149 +174,11 @@ public class PluginDataService {
      * @return the file path
      */
     public Path file(String jar, String path) {
-        Path root = root(jar);
-        Path target = resolve(root, path);
-        if (!Files.exists(target, LinkOption.NOFOLLOW_LINKS))
-            throw BotException.notFound("File not found: " + path);
-        Path real = real(root, target, path);
-        if (!Files.isRegularFile(real))
-            throw BotException.notFound("File not found: " + path);
-        return target;
-    }
-
-    // ════ Config ══════════════════
-
-    /**
-     * 读取插件配置文件。
-     * <p>Reads the plugin configuration file.</p>
-     *
-     * @param jar the plugin jar filename
-     * @return the config content and whether the file exists
-     */
-    public PluginConfigView readConfig(String jar) {
-        Path root = root(jar);
-        Path file = configFile(root);
-        if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS))
-            return new PluginConfigView("", false);
-        try {
-            if (Files.size(file) > MAX_CONFIG_BYTES)
-                throw BotException.invalid("Plugin config is too large");
-            return new PluginConfigView(
-                    Files.readString(file, StandardCharsets.UTF_8), true);
-        } catch (IOException e) {
-            throw BotException.internal("Cannot read plugin config: " + e.getMessage(), e);
-        }
-    }
-
-    /**
-     * 保存插件配置文件。
-     * <p>Saves the plugin configuration file.</p>
-     *
-     * @param jar     the plugin jar filename
-     * @param content the raw properties content
-     * @return the saved config view
-     */
-    public PluginConfigView writeConfig(String jar, String content) {
-        if (content == null)
-            throw BotException.invalid("Config content is required");
-        if (content.getBytes(StandardCharsets.UTF_8).length > MAX_CONFIG_BYTES)
-            throw BotException.invalid("Plugin config is too large");
-        validateProperties(content);
-        Path root = root(jar);
-        Path file = configFile(root);
-        try {
-            AtomicFiles.write(file, temp -> Files.writeString(temp, content, StandardCharsets.UTF_8));
-            return new PluginConfigView(content, true);
-        } catch (IOException e) {
-            throw BotException.internal("Cannot write plugin config: " + e.getMessage(), e);
-        }
-    }
-
-    private static void validateProperties(String content) {
-        try {
-            new Properties().load(new StringReader(content));
-        } catch (IOException | IllegalArgumentException e) {
-            throw BotException.invalid("Invalid properties file: " + e.getMessage(), e);
-        }
-    }
-
-    private static Path configFile(Path root) {
-        Path file = root.resolve(CONFIG_FILE);
-        if (Files.isSymbolicLink(file))
-            throw BotException.invalid("Plugin config must not be a symbolic link");
-        if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)
-                && !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))
-            throw BotException.invalid("Plugin config is not a regular file");
-        return file;
+        Path root = paths.root(jar);
+        return PluginDataPaths.file(root, path);
     }
 
     // ════ Helpers ═════════════════
-
-    private Path root(String jar) {
-        Path root = pluginLoader.dataDir(jar).orElseThrow(() ->
-                BotException.notFound("Plugin data unavailable: " + jar));
-        try {
-            Files.createDirectories(root);
-            return root.toRealPath();
-        } catch (IOException e) {
-            throw BotException.internal("Cannot access plugin data directory: " + e.getMessage(), e);
-        }
-    }
-
-    private static Path resolve(Path root, String relative) {
-        if (relative == null || relative.isEmpty()) return root;
-        if (relative.indexOf('\0') >= 0 || relative.indexOf('\\') >= 0)
-            throw invalidPath(relative);
-        Path target = root;
-        for (String segment : relative.split("/", -1)) {
-            if (isInvalidSegment(segment))
-                throw invalidPath(relative);
-            target = target.resolve(segment);
-        }
-        target = target.normalize();
-        if (!target.startsWith(root))
-            throw invalidPath(relative);
-        return target;
-    }
-
-    private static Path directory(Path root, String relative) {
-        Path path = resolve(root, relative);
-        if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS))
-            throw BotException.notFound("Directory not found: " + relative);
-        Path real = real(root, path, relative);
-        if (!Files.isDirectory(real))
-            throw BotException.notFound("Directory not found: " + relative);
-        return path;
-    }
-
-    private static Path real(Path root, Path target, String relative) {
-        try {
-            Path value = target.toRealPath();
-            if (!value.startsWith(root))
-                throw invalidPath(relative);
-            return value;
-        } catch (NoSuchFileException e) {
-            throw BotException.notFound("Path not found: " + relative);
-        } catch (IOException e) {
-            throw BotException.internal("Cannot resolve path: " + e.getMessage(), e);
-        }
-    }
-
-    private static String childName(String raw, boolean trim) {
-        String value = trim && raw != null ? raw.trim() : raw;
-        if (value == null || value.indexOf('/') >= 0 || value.indexOf('\\') >= 0
-                || isInvalidSegment(value))
-            throw BotException.invalid("Invalid name: " + raw);
-        if (value.length() > 255)
-            throw BotException.invalid("Name too long");
-        return value;
-    }
-
-    private static boolean isInvalidSegment(String segment) {
-        return segment.isEmpty() || ".".equals(segment) || "..".equals(segment)
-                || segment.chars().anyMatch(Character::isISOControl)
-                || (File.separatorChar == '\\' && segment.indexOf(':') >= 0);
-    }
 
     private static PluginDataView.Entry entry(Path path) throws IOException {
         BasicFileAttributes attrs = Files.readAttributes(path, BasicFileAttributes.class,
@@ -337,10 +189,6 @@ public class PluginDataService {
                 directory ? 0 : attrs.size(),
                 LocalDateTime.ofInstant(attrs.lastModifiedTime().toInstant(), ZoneId.systemDefault())
                         .toString());
-    }
-
-    private static String relative(Path root, Path path) {
-        return root.relativize(path).toString().replace('\\', '/');
     }
 
     private static PluginDataResult.Item failed(String name, Exception e) {
@@ -361,9 +209,7 @@ public class PluginDataService {
             Files.delete(target);
             return;
         }
-        Path real = target.toRealPath();
-        if (!real.startsWith(root))
-            throw invalidPath(name);
+        PluginDataPaths.requireInside(root, target, name);
         Files.walkFileTree(target, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
@@ -378,9 +224,5 @@ public class PluginDataService {
                 return FileVisitResult.CONTINUE;
             }
         });
-    }
-
-    private static BotException invalidPath(String relative) {
-        return BotException.invalid("Invalid path: " + relative);
     }
 }

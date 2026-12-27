@@ -2,7 +2,7 @@ package com.zincoid.nullbot.core.console.controller;
 
 import com.zincoid.nullbot.core.console.dto.PluginConfigUpdate;
 import com.zincoid.nullbot.core.console.dto.PluginConfigView;
-import com.zincoid.nullbot.core.console.service.PluginDataService;
+import com.zincoid.nullbot.core.console.service.PluginConfigService;
 import com.zincoid.nullbot.core.console.util.ConsoleValidation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 控制台插件配置接口：读取与保存插件数据目录中的 config.properties。
- * <p>Console plugin config API: reads and saves config.properties in a plugin data directory.</p>
+ * 通过控制台读取和保存插件数据目录中的 {@code config.properties}。
+ * <p>Reads and saves a plugin's {@code config.properties} file through the console.</p>
  */
 @RestController
 @RequestMapping("/console/plugins/{jar}/config")
@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class PluginConfigController {
 
-    private final PluginDataService dataService;
+    private final PluginConfigService configService;
 
     /**
      * 读取插件配置文件。
@@ -34,7 +34,7 @@ public class PluginConfigController {
      */
     @GetMapping
     public PluginConfigView get(@PathVariable String jar) {
-        return dataService.readConfig(ConsoleValidation.pluginJar(jar));
+        return configService.read(ConsoleValidation.pluginJar(jar));
     }
 
     /**
@@ -48,7 +48,7 @@ public class PluginConfigController {
     @PutMapping
     public PluginConfigView save(@PathVariable String jar,
                                  @RequestBody PluginConfigUpdate request) {
-        return dataService.writeConfig(ConsoleValidation.pluginJar(jar),
+        return configService.write(ConsoleValidation.pluginJar(jar),
                 request == null ? null : request.content());
     }
 }
