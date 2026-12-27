@@ -2,25 +2,22 @@ import {
     $, t, api, apiBlob, downloadBlob, escapeHtml, formatBytes, formatTime,
     setStatus, toast, confirmAction
 } from '../app-shared.js';
+import {createChatList} from '../chat-list.js';
 import {invalidatePendingPreview, openPreview} from '../preview.js';
 import {downloadIcon, paperclipIcon, previewIcon, sendIcon} from '../icons.js';
 
 // ═══ Messages ═════════════════════
 
 const state = {
-    chats: [],
-    chatId: null,
-    chatKind: 'group',
-    chatKindChosen: false,
     messages: [],
-    chatsLoading: false,
-    chatsError: '',
     messagesLoading: false,
     messagesError: '',
     sending: false,
     resetting: false
 };
-let chatsSeq = 0;
+const chats = createChatList('messages', {renderSide, meta, onSelect: loadChatMessages});
+export const loadMessages = chats.load;
+
 let messagesSeq = 0;
 
 const AUTO_REFRESH_MS = 5000;
@@ -40,89 +37,23 @@ function stamp(value) {
     return String(value).replace('T', ' ').slice(0, 19);
 }
 
-function kindKey(type) {
-    return type === 'group' || type === 'private' ? type : 'unknown';
-}
-
-function kindLabel(type) {
-    return t('messages.kind.' + kindKey(type));
-}
-
 function roleLabel(role) {
     return t('messages.role.' + (role === 'assistant' ? 'assistant' : 'user'));
 }
 
-function currentChat() {
-    return state.chats.find(chat => chat.chatId === state.chatId) || null;
-}
-
-function chatsOf(kind) {
-    return state.chats.filter(chat => kindKey(chat.type) === kind);
-}
-
-function visibleChats() {
-    return chatsOf(state.chatKind);
-}
-
-function ensureChatSelection() {
-    const chats = visibleChats();
-    if (chats.some(chat => chat.chatId === state.chatId)) return;
-    state.chatId = chats.length ? chats[0].chatId : null;
-}
-
-function emptyState(text, retry = false) {
-    const button = retry
-        ? ` <button type="button" class="small" data-action="retry">${escapeHtml(t('common.refresh'))}</button>`
-        : '';
-    return `<div class="messages-state">${escapeHtml(text)}${button}</div>`;
-}
-
 // ═══ Render ═══════════════════════
 
-function renderChats() {
-    const list = $('messages-chat-list');
-    const switcher = $('messages-chat-switch');
-    $('messages-group-count').textContent = chatsOf('group').length;
-    $('messages-private-count').textContent = chatsOf('private').length;
-    switcher.dataset.active = state.chatKind;
-    switcher.querySelectorAll('button[data-chat-kind]').forEach(button => {
-        const active = button.dataset.chatKind === state.chatKind;
-        button.classList.toggle('active', active);
-        button.setAttribute('aria-pressed', String(active));
-    });
-    if (state.chatsLoading) {
-        list.innerHTML = emptyState(t('common.loading'));
-        return;
-    }
-    if (state.chatsError) {
-        list.innerHTML = emptyState(state.chatsError);
-        return;
-    }
-    const chats = visibleChats();
-    if (!chats.length) {
-        list.innerHTML = emptyState(t(state.chatKind === 'private'
-            ? 'messages.emptyPrivateChats'
-            : 'messages.emptyGroupChats'));
-        return;
-    }
-    list.innerHTML = chats.map(chat => {
-        const active = chat.chatId === state.chatId;
-        const name = chat.name || chat.chatId;
-        const secondary = name === chat.chatId ? '' : chat.chatId;
-        const count = t('messages.messagesCount', {n: chat.messages});
-        return `
-            <button type="button" class="messages-chat${active ? ' active' : ''}"
-                    data-chat-id="${escapeHtml(chat.chatId)}" aria-pressed="${active}">
-                <span class="messages-chat__main">
-                    <span class="messages-chat__name">${escapeHtml(name)}</span>
-                    ${secondary ? `<span class="messages-chat__id">${escapeHtml(secondary)}</span>` : ''}
-                </span>
-                <span class="messages-chat__side">
-                    <span class="messages-chat__time">${escapeHtml(formatTime(chat.lastAt))}</span>
-                    <span class="messages-chat__count" title="${escapeHtml(count)}">${escapeHtml(String(chat.messages))}</span>
-                </span>
-            </button>`;
-    }).join('');
+function renderSide(chat) {
+    const count = t('messages.messagesCount', {n: chat.messages});
+    return `
+        <span class="messages-chat__side">
+            <span class="messages-chat__time">${escapeHtml(formatTime(chat.lastAt))}</span>
+            <span class="messages-chat__count" title="${escapeHtml(count)}">${escapeHtml(String(chat.messages))}</span>
+        </span>`;
+}
+
+function meta(chat) {
+    return t('messages.messagesCount', {n: chat.messages}) + ' · ' + formatTime(chat.lastAt);
 }
 
 function resizeInput() {
@@ -135,7 +66,7 @@ function renderComposer() {
     const form = $('messages-compose');
     const input = $('messages-input');
     const button = $('messages-send');
-    const hasChat = !!currentChat();
+    const hasChat = !!chats.current;
     const busy = state.sending || state.resetting;
     form.hidden = !hasChat;
     input.disabled = busy;
@@ -143,27 +74,6 @@ function renderComposer() {
     $('messages-send-label').textContent =
         state.sending ? t('messages.sending') : t('messages.send');
     $('messages-reset').disabled = busy || !hasChat;
-}
-
-function renderHead() {
-    const chat = currentChat();
-    const head = $('messages-head');
-    if (!chat) {
-        head.hidden = true;
-        renderComposer();
-        return;
-    }
-    head.hidden = false;
-    $('messages-chat-name').textContent = chat.name || chat.chatId;
-    const chatIdElement = $('messages-chat-id');
-    chatIdElement.textContent = chat.chatId;
-    chatIdElement.title = chat.chatId;
-    $('messages-chat-meta').textContent =
-        t('messages.messagesCount', {n: chat.messages}) + ' · ' + formatTime(chat.lastAt);
-    const kind = $('messages-chat-kind');
-    kind.textContent = kindLabel(chat.type);
-    kind.className = 'messages-kind messages-kind--' + kindKey(chat.type);
-    renderComposer();
 }
 
 function renderMessage(message) {
@@ -206,20 +116,20 @@ function renderMessage(message) {
 
 function renderMessages() {
     const timeline = $('messages-timeline');
-    if (!state.chatId) {
-        timeline.innerHTML = emptyState(t('messages.selectChat'));
+    if (!chats.id) {
+        timeline.innerHTML = chats.emptyState(t('messages.selectChat'));
         return;
     }
     if (state.messagesLoading) {
-        timeline.innerHTML = emptyState(t('common.loading'));
+        timeline.innerHTML = chats.emptyState(t('common.loading'));
         return;
     }
     if (state.messagesError) {
-        timeline.innerHTML = emptyState(state.messagesError, true);
+        timeline.innerHTML = chats.emptyState(state.messagesError, true);
         return;
     }
     if (!state.messages.length) {
-        timeline.innerHTML = emptyState(t('messages.emptyMessages'));
+        timeline.innerHTML = chats.emptyState(t('messages.emptyMessages'));
         return;
     }
     timeline.innerHTML = state.messages.map(renderMessage).join('');
@@ -228,11 +138,14 @@ function renderMessages() {
 
 // ═══ Load ═════════════════════════
 
-async function loadChatMessages(chatId, seq = ++messagesSeq) {
-    state.messagesLoading = true;
+async function loadChatMessages(chatId) {
+    const seq = ++messagesSeq;
+    state.messagesLoading = !!chatId;
     state.messagesError = '';
     state.messages = [];
+    renderComposer();
     renderMessages();
+    if (!chatId) return;
     try {
         const params = new URLSearchParams({chatId});
         const messages = await api('/messages?' + params.toString());
@@ -249,77 +162,12 @@ async function loadChatMessages(chatId, seq = ++messagesSeq) {
     }
 }
 
-function selectChat(chatId) {
-    if (!chatId || chatId === state.chatId) return;
-    state.chatId = chatId;
-    state.messages = [];
-    state.messagesError = '';
-    renderChats();
-    renderHead();
-    loadChatMessages(chatId);
-}
-
-function switchChatKind(kind) {
-    if (kind !== 'group' && kind !== 'private') return;
-    if (kind === state.chatKind) return;
-    state.chatKind = kind;
-    state.chatKindChosen = true;
-    ensureChatSelection();
-    renderChats();
-    renderHead();
-    if (!state.chatId) {
-        state.messages = [];
-        state.messagesError = '';
-        renderMessages();
-        return;
-    }
-    loadChatMessages(state.chatId);
-}
-
-export async function loadMessages() {
-    const seq = ++chatsSeq;
-    state.chatsLoading = true;
-    state.chatsError = '';
-    renderChats();
-    try {
-        const chats = await api('/messages/chats');
-        if (seq !== chatsSeq) return;
-        state.chats = Array.isArray(chats) ? chats : [];
-        state.chatsLoading = false;
-        if (!state.chatKindChosen) {
-            state.chatKindChosen = true;
-            if (!chatsOf('group').length && chatsOf('private').length)
-                state.chatKind = 'private';
-        }
-        ensureChatSelection();
-        renderChats();
-        renderHead();
-        if (state.chatId) {
-            await loadChatMessages(state.chatId);
-        } else {
-            state.messages = [];
-            renderMessages();
-        }
-    } catch (e) {
-        if (seq !== chatsSeq) return;
-        state.chatsLoading = false;
-        state.chatsError = t('messages.loadChatsFailed', {msg: e.message});
-        state.chats = [];
-        state.chatId = null;
-        state.messages = [];
-        renderChats();
-        renderHead();
-        renderMessages();
-        toast(state.chatsError, 'error');
-    }
-}
-
 // ═══ Reset ════════════════════════
 
 async function resetChat() {
-    if (!state.chatId || state.sending || state.resetting) return;
-    const chatId = state.chatId;
-    const chat = currentChat();
+    if (!chats.id || state.sending || state.resetting) return;
+    const chatId = chats.id;
+    const chat = chats.current;
     const name = chat ? (chat.name || chat.chatId) : chatId;
     if (!await confirmAction(t('messages.resetConfirm', {name}))) return;
     state.resetting = true;
@@ -327,7 +175,7 @@ async function resetChat() {
     try {
         await api('/messages?' + new URLSearchParams({chatId}), {method: 'DELETE'});
         toast(t('messages.resetDone'), 'ok');
-        if (chatId === state.chatId) state.chatId = null;
+        if (chatId === chats.id) chats.id = null;
         await loadMessages();
     } catch (e) {
         toast(t('messages.resetFailed', {msg: e.message}), 'error');
@@ -341,14 +189,14 @@ async function resetChat() {
 
 async function sendMessage(event) {
     event.preventDefault();
-    if (state.sending || !state.chatId) return;
+    if (state.sending || !chats.id) return;
     const input = $('messages-input');
     const content = input.value.trim();
     if (!content) {
         input.focus();
         return;
     }
-    const chatId = state.chatId;
+    const chatId = chats.id;
     state.sending = true;
     renderComposer();
     try {
@@ -360,13 +208,13 @@ async function sendMessage(event) {
         toast(t(stored ? 'messages.sent' : 'messages.sentNotStored'), stored ? 'ok' : 'error');
         input.value = '';
         resizeInput();
-        if (chatId === state.chatId) await loadMessages();
+        if (chatId === chats.id) await loadMessages();
     } catch (e) {
         toast(t('messages.sendFailed', {msg: e.message}), 'error');
     } finally {
         state.sending = false;
         renderComposer();
-        if (chatId === state.chatId) input.focus();
+        if (chatId === chats.id) input.focus();
     }
 }
 
@@ -546,42 +394,32 @@ function sameMessageList(next, current) {
 }
 
 async function refreshSilently() {
-    if (autoRefreshBusy || state.chatsLoading || state.messagesLoading
+    if (autoRefreshBusy || chats.loading || state.messagesLoading
             || state.sending || state.resetting) return;
     if (document.hidden || $('view-messages').hidden) return;
     autoRefreshBusy = true;
-    const chatsSeqAtStart = chatsSeq;
+    const chatsSeqAtStart = chats.seq;
     const messagesSeqAtStart = messagesSeq;
-    const chatId = state.chatId;
+    const chatId = chats.id;
     try {
-        const chats = await api('/messages/chats');
-        if (chatsSeqAtStart !== chatsSeq || messagesSeqAtStart !== messagesSeq
-                || state.chatId !== chatId || document.hidden || $('view-messages').hidden) return;
-        const nextChats = Array.isArray(chats) ? chats : [];
-        if (state.chatsError || !sameChatList(nextChats, state.chats)) {
+        const response = await api('/messages/chats');
+        if (chatsSeqAtStart !== chats.seq || messagesSeqAtStart !== messagesSeq
+                || chats.id !== chatId || document.hidden || $('view-messages').hidden) return;
+        const nextChats = Array.isArray(response) ? response : [];
+        if (chats.error || !sameChatList(nextChats, chats.items)) {
             const chatList = $('messages-chat-list');
             const chatScroll = chatList.scrollTop;
-            state.chats = nextChats;
-            state.chatsError = '';
-            ensureChatSelection();
-            renderChats();
+            chats.replace(nextChats);
             chatList.scrollTop = chatScroll;
-            renderHead();
         }
-        if (state.chatId !== chatId) {
-            if (state.chatId) {
-                await loadChatMessages(state.chatId);
-            } else {
-                state.messages = [];
-                state.messagesError = '';
-                renderMessages();
-            }
+        if (chats.id !== chatId) {
+            await loadChatMessages(chats.id);
             return;
         }
         if (!chatId) return;
         const messages = await api('/messages?' + new URLSearchParams({chatId}).toString());
-        if (chatsSeqAtStart !== chatsSeq || messagesSeqAtStart !== messagesSeq
-                || state.chatId !== chatId || document.hidden || $('view-messages').hidden) return;
+        if (chatsSeqAtStart !== chats.seq || messagesSeqAtStart !== messagesSeq
+                || chats.id !== chatId || document.hidden || $('view-messages').hidden) return;
         const nextMessages = Array.isArray(messages) ? messages : [];
         if (!state.messagesError && sameMessageList(nextMessages, state.messages)) return;
         const timeline = $('messages-timeline');
@@ -621,7 +459,7 @@ function setAutoRefresh(enabled) {
 export function bind() {
     const compose = $('messages-compose');
     $('messages-send').insertAdjacentHTML('afterbegin', sendIcon);
-    $('messages-refresh').onclick = loadMessages;
+    chats.bind();
     $('messages-reset').onclick = resetChat;
 
     const autoRefreshToggle = $('messages-auto-refresh');
@@ -645,14 +483,6 @@ export function bind() {
             if (!$('messages-send').disabled) compose.requestSubmit();
         }
     });
-    $('messages-chat-list').addEventListener('click', event => {
-        const button = event.target.closest('button[data-chat-id]');
-        if (button) selectChat(button.dataset.chatId);
-    });
-    $('messages-chat-switch').addEventListener('click', event => {
-        const button = event.target.closest('button[data-chat-kind]');
-        if (button) switchChatKind(button.dataset.chatKind);
-    });
     $('messages-timeline').addEventListener('click', event => {
         const button = event.target.closest('button[data-action]');
         if (!button) return;
@@ -660,7 +490,7 @@ export function bind() {
             const message = state.messages.find(item => item.id === button.dataset.messageId);
             if (message) openAttachments(message);
         } else if (button.dataset.action === 'retry') {
-            if (state.chatId) loadChatMessages(state.chatId);
+            if (chats.id) loadChatMessages(chats.id);
         }
     });
     $('message-attachments-list').addEventListener('click', event => {
@@ -675,7 +505,7 @@ export function bind() {
 }
 
 export function onLocaleChange() {
-    renderChats();
-    renderHead();
+    chats.render();
+    renderComposer();
     renderMessages();
 }
