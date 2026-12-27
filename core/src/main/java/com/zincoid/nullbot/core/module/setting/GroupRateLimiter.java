@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.module.setting;
 
-import com.zincoid.nullbot.core.platform.persistence.enums.LimitScope;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
+import com.zincoid.nullbot.api.model.GroupSettings;
+import com.zincoid.nullbot.api.model.LimitScope;
 import io.github.bucket4j.Bucket;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -40,8 +40,8 @@ public class GroupRateLimiter {
      * @return true when rate limiting is disabled for the group or the call is allowed
      */
     public boolean tryConsume(String groupId, String userId, String function) {
-        GroupSetting setting = groupSettingService.get(groupId);
-        if (!Boolean.TRUE.equals(setting.getLimitEnabled())) {
+        GroupSettings setting = groupSettingService.get(groupId);
+        if (!Boolean.TRUE.equals(setting.limitEnabled())) {
             reset(groupId);
             return true;
         }
@@ -84,9 +84,9 @@ public class GroupRateLimiter {
 
     private record Policy(LimitScope scope, int capacity, int refill, int interval) {
 
-        static Policy of(GroupSetting setting) {
-            return new Policy(setting.getLimitScope(), setting.getLimitCapacity(),
-                    setting.getLimitRefill(), setting.getLimitInterval());
+        static Policy of(GroupSettings setting) {
+            return new Policy(setting.limitScope(), setting.limitCapacity(),
+                    setting.limitRefill(), setting.limitInterval());
         }
 
         String key(String userId, String function) {

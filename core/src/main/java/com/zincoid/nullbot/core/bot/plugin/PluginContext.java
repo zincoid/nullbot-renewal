@@ -3,14 +3,14 @@ package com.zincoid.nullbot.core.bot.plugin;
 import com.zincoid.nullbot.api.ai.model.Model;
 import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.api.render.PluginRenderer;
-import com.zincoid.nullbot.core.module.common.GroupService;
+import com.zincoid.nullbot.api.service.GroupOperations;
+import com.zincoid.nullbot.api.service.GroupSettingOperations;
+import com.zincoid.nullbot.api.service.LanguageResolver;
+import com.zincoid.nullbot.api.service.UserOperations;
+import com.zincoid.nullbot.api.service.UserSettingOperations;
 import com.zincoid.nullbot.core.module.common.QuoteService;
-import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.file.FileService;
-import com.zincoid.nullbot.core.module.i18n.LanguageService;
-import com.zincoid.nullbot.core.module.setting.GroupSettingService;
-import com.zincoid.nullbot.core.module.setting.UserSettingService;
 
 import java.nio.file.Path;
 
@@ -48,7 +48,7 @@ public interface PluginContext {
      *
      * @return the user service
      */
-    UserService users();
+    UserOperations users();
 
     /**
      * 群记录服务。
@@ -56,7 +56,7 @@ public interface PluginContext {
      *
      * @return the group service
      */
-    GroupService groups();
+    GroupOperations groups();
 
     /**
      * 用户设置服务。
@@ -64,7 +64,7 @@ public interface PluginContext {
      *
      * @return the user setting service
      */
-    UserSettingService userSettings();
+    UserSettingOperations userSettings();
 
     /**
      * 群设置服务。
@@ -72,7 +72,7 @@ public interface PluginContext {
      *
      * @return the group setting service
      */
-    GroupSettingService groupSettings();
+    GroupSettingOperations groupSettings();
 
     /**
      * 回复语言服务。
@@ -80,7 +80,7 @@ public interface PluginContext {
      *
      * @return the language service
      */
-    LanguageService languages();
+    LanguageResolver languages();
 
     // ════ Content ═════════════════
 

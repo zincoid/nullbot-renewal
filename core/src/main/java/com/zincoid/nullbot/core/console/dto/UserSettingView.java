@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.console.dto;
 
 import com.zincoid.nullbot.api.model.Effort;
-import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
+import com.zincoid.nullbot.api.model.UserSettings;
 
 /**
  * 控制台用户设置视图。
@@ -25,17 +25,16 @@ public record UserSettingView(String userId,
      * 由用户设置构建视图。
      * <p>Builds the view from user settings.</p>
      *
-     * @param userId  the platform user id
      * @param setting the user settings
      * @return the view
      */
-    public static UserSettingView of(String userId, UserSetting setting) {
+    public static UserSettingView of(UserSettings setting) {
         return new UserSettingView(
-                userId,
-                setting.getPrivateAiPrompt() == null ? "" : setting.getPrivateAiPrompt(),
-                setting.getPrivateAiEffort(),
-                setting.getPrivateAiInjectionGuardEnabled(),
-                setting.getPrivateAiEpisodicMemoryEnabled(),
-                setting.getPrivateAiSemanticMemoryEnabled());
+                setting.userId(),
+                setting.privateAiPrompt() == null ? "" : setting.privateAiPrompt(),
+                setting.privateAiEffort(),
+                setting.privateAiInjectionGuardEnabled(),
+                setting.privateAiEpisodicMemoryEnabled(),
+                setting.privateAiSemanticMemoryEnabled());
     }
 }

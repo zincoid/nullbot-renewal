@@ -53,7 +53,7 @@ class ArchitectureTests {
     private static final Set<String> PLUGIN_CORE_TYPES = Set.of(
             "core.bot.plugin.Plugin", "core.bot.plugin.PluginConfigProperties",
             "core.bot.plugin.PluginContext", "core.bot.plugin.PluginResources",
-            "core.module.common.QuoteService", "core.module.common.UserService",
+            "core.module.common.QuoteService",
             "core.module.config.Conf", "core.module.config.ConfigService",
             "core.module.i18n.Text",
             "core.platform.persistence.po.Quote"

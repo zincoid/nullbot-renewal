@@ -1,11 +1,9 @@
 package com.zincoid.nullbot.core.console.controller;
 
-import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.model.GroupView;
+import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.core.console.dto.GroupUpdate;
-import com.zincoid.nullbot.core.console.dto.GroupView;
-import com.zincoid.nullbot.core.console.dto.PageView;
 import com.zincoid.nullbot.core.module.common.GroupService;
-import com.zincoid.nullbot.core.platform.persistence.po.Group;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +45,7 @@ public class GroupController {
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "1") long page,
             @RequestParam(defaultValue = "20") long size) {
-        return PageView.of(groupService.page(keyword, page, size), GroupView::of);
+        return groupService.page(keyword, page, size);
     }
 
     // ════ Update ══════════════════
@@ -62,8 +60,8 @@ public class GroupController {
      */
     @PutMapping("/{id}")
     public GroupView update(@PathVariable String id, @Valid @RequestBody GroupUpdate body) {
-        return GroupView.of(groupService.updatePermissions(
-                id, body.access(), body.cmdEnabled(), body.aiChatEnabled()));
+        return groupService.updatePermissions(
+                id, body.access(), body.cmdEnabled(), body.aiChatEnabled());
     }
 
     // ════ Delete ══════════════════
@@ -77,16 +75,7 @@ public class GroupController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        group(id);
         groupService.delete(id);
         return ResponseEntity.noContent().build();
-    }
-
-    // ════ Helpers ═════════════════
-
-    private Group group(String id) {
-        Group group = groupService.getById(id);
-        if (group == null) throw BotException.notFound("Group not found: " + id);
-        return group;
     }
 }

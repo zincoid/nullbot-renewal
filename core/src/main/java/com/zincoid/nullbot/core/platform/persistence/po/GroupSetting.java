@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.platform.persistence.enums.LimitScope;
+import com.zincoid.nullbot.api.model.LimitScope;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder(toBuilder = true)
+@Builder
 @TableName("group_setting")
 public class GroupSetting {
 

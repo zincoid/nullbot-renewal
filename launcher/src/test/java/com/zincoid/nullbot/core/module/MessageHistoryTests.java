@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.module;
 
+import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.message.AttachmentService;
@@ -10,7 +11,6 @@ import com.zincoid.nullbot.core.platform.persistence.enums.MessageStatus;
 import com.zincoid.nullbot.core.platform.persistence.mapper.AttachmentMapper;
 import com.zincoid.nullbot.core.platform.persistence.mapper.MessageMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -88,7 +88,7 @@ class MessageHistoryTests {
     @Test
     void withMemoryEnabledTrimmingStopsAtTheOldestReadMessage(@Autowired GroupSettingService settings) {
         String chat = "g:protected";
-        settings.update(GroupSetting.builder().groupId("protected").aiEpisodicMemoryEnabled(true).build());
+        settings.update(GroupSettings.builder("protected").aiEpisodicMemoryEnabled(true).build());
         for (String id : List.of("a", "b", "c")) messages.record(message(id, chat));
         messages.markRead(List.of("b"));
         config.update(Conf.MESSAGE_HISTORY_MAX_LENGTH, "1");

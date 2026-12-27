@@ -42,14 +42,14 @@ public class NoticeMiddleware implements Middleware {
     public void handle(BotClient client, BotEvent event, MiddlewareChain chain) {
         if (event instanceof JoinEvent e) {
             if (!e.selfId().equals(e.userId())
-                    && groupSettingService.get(e.groupId()).getJoinNoticeEnabled())
+                    && groupSettingService.get(e.groupId()).joinNoticeEnabled())
                 notice(client, e.groupId(), e.userId(), Text.MEMBER_JOINED);
             chain.consume();
             return;
         }
         if (event instanceof LeaveEvent e) {
             if (!e.selfId().equals(e.userId())
-                    && groupSettingService.get(e.groupId()).getLeaveNoticeEnabled())
+                    && groupSettingService.get(e.groupId()).leaveNoticeEnabled())
                 notice(client, e.groupId(), e.userId(),
                         e.kicked() ? Text.MEMBER_KICKED : Text.MEMBER_LEFT);
             chain.consume();

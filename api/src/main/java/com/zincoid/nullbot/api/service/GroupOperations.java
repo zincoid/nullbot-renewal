@@ -1,0 +1,131 @@
+package com.zincoid.nullbot.api.service;
+
+import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.GroupView;
+import com.zincoid.nullbot.api.model.PageView;
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * 查询与管理宿主保存的群记录及权限。
+ * <p>Looks up and manages group records and permissions stored by the host.</p>
+ */
+public interface GroupOperations {
+
+    // ════ Query ═══════════════════
+
+    /**
+     * 按平台 ID 查找群记录。
+     * <p>Finds a group by platform ID.</p>
+     *
+     * @param id platform group ID
+     * @return the group record, or null if absent
+     */
+    GroupView find(String id);
+
+    /**
+     * 批量查询已有的群记录，忽略不存在的 ID。
+     * <p>Finds existing group records, skipping unknown IDs.</p>
+     *
+     * @param ids platform group IDs
+     * @return the matching records in no particular order
+     */
+    List<GroupView> findAll(Collection<String> ids);
+
+    /**
+     * 按关键词分页查询群。
+     * <p>Pages groups by keyword.</p>
+     *
+     * @param keyword optional keyword matched against ID or name
+     * @param page    page number, at least 1
+     * @param size    page size, clamped to 1..100
+     * @return the group page
+     */
+    PageView<GroupView> page(String keyword, long page, long size);
+
+    // ════ Records ═════════════════
+
+    /**
+     * 注册新群，或刷新已有群的名称。
+     * <p>Registers a new group or refreshes the name of an existing one.</p>
+     *
+     * @param id   platform group ID
+     * @param name current group name
+     * @throws BotException if the ID or name is blank
+     */
+    void register(String id, String name);
+
+    /**
+     * 修改群名称。
+     * <p>Renames the group.</p>
+     *
+     * @param id   platform group ID
+     * @param name new group name
+     * @throws BotException if the name is blank or the record does not exist
+     */
+    void update(String id, String name);
+
+    /**
+     * 删除群记录。
+     * <p>Deletes the group record.</p>
+     *
+     * @param id platform group ID
+     * @throws BotException if the record does not exist
+     */
+    void delete(String id);
+
+    // ════ Permissions ═════════════
+
+    /**
+     * 返回群的限权等级。
+     * <p>Returns the access level of the group.</p>
+     *
+     * @param id platform group ID
+     * @return the access level
+     * @throws BotException if the record does not exist
+     */
+    Access getAccess(String id);
+
+    /**
+     * 判断群是否已被封禁，群记录不存在时返回 false。
+     * <p>Checks for a ban, treating missing records as unbanned.</p>
+     *
+     * @param id platform group ID
+     * @return true when the group is banned
+     */
+    boolean isBanned(String id);
+
+    /**
+     * 返回群是否允许使用指令，记录缺失时视为允许。
+     * <p>Returns whether commands are enabled for the group, treating an absent record as enabled.</p>
+     *
+     * @param id platform group ID
+     * @return true when commands are enabled
+     */
+    boolean isCmdEnabled(String id);
+
+    /**
+     * 返回群是否允许 AI 对话，记录缺失时视为允许。
+     * <p>Returns whether AI chat is enabled for the group, treating an absent record as enabled.</p>
+     *
+     * @param id platform group ID
+     * @return true when AI chat is enabled
+     */
+    boolean isAiChatEnabled(String id);
+
+    /**
+     * 更新群的限权等级和开关，保留未指定的开关状态。
+     * <p>Updates the group's access level and any supplied chat permissions.</p>
+     *
+     * @param id            platform group ID
+     * @param access        required access level
+     * @param cmdEnabled    whether to enable commands, or null to keep the current setting
+     * @param aiChatEnabled whether to enable AI chat, or null to keep the current setting
+     * @return the updated group
+     * @throws BotException if the access level is missing or the record does not exist
+     */
+    GroupView updatePermissions(
+            String id, Access access, Boolean cmdEnabled, Boolean aiChatEnabled);
+}

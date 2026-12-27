@@ -7,6 +7,7 @@ import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.Language;
+import com.zincoid.nullbot.api.model.LimitScope;
 import com.zincoid.nullbot.core.platform.persistence.EnumValueTypeHandler;
 import com.zincoid.nullbot.core.platform.util.PageUtils;
 import org.apache.ibatis.mapping.DatabaseIdProvider;
@@ -37,6 +38,8 @@ public class MybatisPlusConfiguration {
             registry.register(BizType.class, new EnumValueTypeHandler<>(BizType::getValue, BizType::fromValue));
             registry.register(Effort.class, new EnumValueTypeHandler<>(Effort::getValue, Effort::fromValue));
             registry.register(Language.class, new EnumValueTypeHandler<>(Language::getValue, Language::fromValue));
+            registry.register(LimitScope.class,
+                    new EnumValueTypeHandler<>(LimitScope::getValue, LimitScope::fromValue));
         };
     }
 

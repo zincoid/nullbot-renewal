@@ -7,7 +7,7 @@ import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.module.common.UserService;
+import com.zincoid.nullbot.api.service.UserOperations;
 import com.zincoid.nullbot.plugin.game.service.GameResources;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -30,7 +30,7 @@ import java.util.concurrent.ThreadLocalRandom;
 @RequiredArgsConstructor
 public class WifeCmd implements Cmd {
 
-    private final UserService users;
+    private final UserOperations users;
     private final GameResources resources;
 
     private final Map<String, Pick> memberPicks = new ConcurrentHashMap<>();

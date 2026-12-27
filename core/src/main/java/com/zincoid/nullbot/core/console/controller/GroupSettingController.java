@@ -1,10 +1,10 @@
 package com.zincoid.nullbot.core.console.controller;
 
+import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.core.console.dto.GroupSettingUpdate;
 import com.zincoid.nullbot.core.console.dto.GroupSettingView;
 import com.zincoid.nullbot.core.console.util.ConsoleValidation;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -57,8 +57,7 @@ public class GroupSettingController {
                                    @Valid @RequestBody GroupSettingUpdate body) {
         String id = ConsoleValidation.required(groupId, 64, "groupId");
         String prompt = body.aiPrompt() == null ? "" : body.aiPrompt().trim();
-        GroupSetting setting = GroupSetting.builder()
-                .groupId(id)
+        GroupSettings setting = GroupSettings.builder(id)
                 .language(body.language())
                 .joinNoticeEnabled(body.joinNoticeEnabled())
                 .leaveNoticeEnabled(body.leaveNoticeEnabled())

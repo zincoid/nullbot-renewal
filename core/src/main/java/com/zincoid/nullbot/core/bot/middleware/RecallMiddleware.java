@@ -1,10 +1,6 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.spi.event.BotEvent;
-import com.zincoid.nullbot.spi.event.GroupRecallEvent;
-import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.spi.port.BotClient;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.message.AttachmentService;
@@ -14,6 +10,10 @@ import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import com.zincoid.nullbot.core.platform.util.ChatIds;
+import com.zincoid.nullbot.spi.event.BotEvent;
+import com.zincoid.nullbot.spi.event.GroupRecallEvent;
+import com.zincoid.nullbot.spi.model.MsgContent;
+import com.zincoid.nullbot.spi.port.BotClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
@@ -48,7 +48,7 @@ public class RecallMiddleware implements Middleware {
     public void handle(BotClient client, BotEvent event, MiddlewareChain chain) {
         if (event instanceof GroupRecallEvent e) {
             if (!e.selfId().equals(e.userId())
-                    && groupSettingService.get(e.groupId()).getAntiRecallEnabled())
+                    && groupSettingService.get(e.groupId()).antiRecallEnabled())
                 resend(client, e);
             chain.consume();
             return;

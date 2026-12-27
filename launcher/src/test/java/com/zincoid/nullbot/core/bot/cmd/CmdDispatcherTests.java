@@ -3,12 +3,12 @@ package com.zincoid.nullbot.core.bot.cmd;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdDispatcher;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
 import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.GroupInfo;
@@ -81,7 +81,7 @@ class CmdDispatcherTests {
 
     @Test
     void helpAndWarningsUseTheGroupLanguage(@Autowired GroupSettingService settings) {
-        settings.update(GroupSetting.builder().groupId("english-room").language(Language.EN).build());
+        settings.update(GroupSettings.builder("english-room").language(Language.EN).build());
         dispatchGroup("english-room", "#Echo --help");
         dispatchGroup("english-room", "#Echo");
         dispatchGroup("chinese-room", "#Echo -H");

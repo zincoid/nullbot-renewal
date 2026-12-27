@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.core.module.i18n;
 
 import com.zincoid.nullbot.api.model.Language;
+import com.zincoid.nullbot.api.service.LanguageResolver;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
@@ -13,33 +14,20 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class LanguageService {
+public class LanguageService implements LanguageResolver {
 
     private final GroupSettingService groupSettingService;
     private final ConfigService configService;
 
-    // ════ Resolve ═════════════════
-
-    /**
-     * 读取全局默认语言，非法值回退中文。
-     * <p>Reads the global default language, falling back to Chinese when the value is invalid.</p>
-     *
-     * @return the concrete default language
-     */
+    @Override
     public Language defaultLanguage() {
         Language language = Language.fromLabel(configService.getString(Conf.DEFAULT_LANGUAGE));
         return language == Language.EN ? Language.EN : Language.ZH;
     }
 
-    /**
-     * 解析群的实际回复语言。
-     * <p>Resolves the effective reply language of a group.</p>
-     *
-     * @param groupId platform group id
-     * @return the concrete group language
-     */
+    @Override
     public Language group(String groupId) {
-        Language language = groupSettingService.get(groupId).getLanguage();
+        Language language = groupSettingService.get(groupId).language();
         return language == null || language == Language.AUTO
                 ? defaultLanguage()
                 : language;

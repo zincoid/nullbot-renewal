@@ -5,6 +5,7 @@ import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.Language;
+import com.zincoid.nullbot.api.model.LimitScope;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.platform.persistence.mapper.FileMapper;
 import com.zincoid.nullbot.core.platform.persistence.mapper.GroupMapper;
@@ -107,6 +108,21 @@ class EnumMappingTests {
                 "SELECT language FROM group_setting WHERE id = ?", Integer.class, group.getId()))
                 .isEqualTo(code);
         assertThat(groups.selectById(group.getId()).getLanguage()).isEqualTo(language);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"USER,0,user", "GROUP,1,group", "FUNC,2,func"})
+    void limitScopeMapsGroupSettings(
+            LimitScope scope, int code, String label, @Autowired GroupSettingMapper groups) {
+        assertJsonMapping(scope, code);
+        assertThat(scope.getLabel()).isEqualTo(label);
+        assertThat(LimitScope.fromLabel(" " + scope.name() + " ")).isEqualTo(scope);
+        GroupSetting group = GroupSetting.builder().groupId("enum-group").limitScope(scope).build();
+        groups.insert(group);
+        assertThat(database.queryForObject(
+                "SELECT limit_scope FROM group_setting WHERE id = ?", Integer.class, group.getId()))
+                .isEqualTo(code);
+        assertThat(groups.selectById(group.getId()).getLimitScope()).isEqualTo(scope);
     }
 
     @Test

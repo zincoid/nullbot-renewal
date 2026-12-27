@@ -1,14 +1,18 @@
 package com.zincoid.nullbot.core.module.common;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.PageView;
+import com.zincoid.nullbot.api.model.UserView;
 import com.zincoid.nullbot.core.platform.persistence.mapper.UserMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.User;
 import com.zincoid.nullbot.core.platform.util.PageUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.util.Collection;
+import java.util.List;
 
 /**
  * {@link UserService} 的默认实现。
@@ -18,7 +22,31 @@ import org.springframework.stereotype.Service;
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
 
-    // ════ Register ════════════════
+    // ════ Query ═══════════════════
+
+    @Override
+    public UserView find(String id) {
+        User user = getById(id);
+        return user == null ? null : view(user);
+    }
+
+    @Override
+    public List<UserView> findAll(Collection<String> ids) {
+        if (ids.isEmpty()) return List.of();
+        return listByIds(ids).stream().map(UserServiceImpl::view).toList();
+    }
+
+    @Override
+    public PageView<UserView> page(String keyword, long page, long size) {
+        String key = keyword == null || keyword.isBlank() ? null : keyword.trim();
+        var result = lambdaQuery()
+                .and(key != null, q -> q.like(User::getId, key).or().like(User::getName, key))
+                .orderByAsc(User::getId)
+                .page(PageUtils.of(page, size));
+        return PageUtils.view(result, UserServiceImpl::view);
+    }
+
+    // ════ Records ═════════════════
 
     @Override
     public void register(String id, String name) {
@@ -37,17 +65,20 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
     }
 
-    // ════ Update ══════════════════
-
     @Override
     public void update(String id, String name) {
-        if (name == null)
-            throw BotException.invalid("Missing name: " + id);
+        if (name == null) throw BotException.invalid("Missing name: " + id);
         boolean updated = lambdaUpdate()
                 .eq(User::getId, id)
                 .set(User::getName, name)
                 .update();
         if (!updated) throw BotException.notFound("User not found: " + id);
+    }
+
+    @Override
+    public void delete(String id) {
+        if (!removeById(id)) throw BotException.notFound("User not found: " + id);
+        log.info("User deleted: {}", id);
     }
 
     // ════ Permissions ═════════════
@@ -81,7 +112,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
-    public User updatePermissions(String id, Access access, Boolean privateCmdEnabled, Boolean privateAiChatEnabled) {
+    public UserView updatePermissions(
+            String id, Access access, Boolean privateCmdEnabled, Boolean privateAiChatEnabled) {
         if (access == null) throw BotException.invalid("Missing key: access");
         lambdaUpdate()
                 .eq(User::getId, id)
@@ -91,26 +123,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 .update();
         User user = getById(id);
         if (user == null) throw BotException.notFound("User not found: " + id);
-        return user;
+        return view(user);
     }
 
-    // ════ Delete ══════════════════
-
-    @Override
-    public void delete(String id) {
-        if (!removeById(id)) throw BotException.notFound("User not found: " + id);
-        log.info("User deleted: {}", id);
+    private static UserView view(User user) {
+        return new UserView(user.getId(), user.getName(), user.getAccess(),
+                Boolean.TRUE.equals(user.getPrivateCmdEnabled()),
+                Boolean.TRUE.equals(user.getPrivateAiChatEnabled()));
     }
-
-    // ════ Page ════════════════════
-
-    @Override
-    public Page<User> page(String keyword, long page, long size) {
-        String key = keyword == null || keyword.isBlank() ? null : keyword.trim();
-        return lambdaQuery()
-                .and(key != null, q -> q.like(User::getId, key).or().like(User::getName, key))
-                .orderByAsc(User::getId)
-                .page(PageUtils.of(page, size));
-    }
-
 }

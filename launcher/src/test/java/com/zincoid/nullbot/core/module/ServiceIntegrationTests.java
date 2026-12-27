@@ -1,20 +1,27 @@
 package com.zincoid.nullbot.core.module;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Effort;
+import com.zincoid.nullbot.api.model.GroupSettings;
+import com.zincoid.nullbot.api.model.GroupView;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.module.common.GroupService;
-import com.zincoid.nullbot.core.module.common.UserService;
+import com.zincoid.nullbot.api.model.LimitScope;
+import com.zincoid.nullbot.api.model.UserSettings;
+import com.zincoid.nullbot.api.model.UserView;
+import com.zincoid.nullbot.api.service.GroupOperations;
+import com.zincoid.nullbot.api.service.GroupSettingOperations;
+import com.zincoid.nullbot.api.service.LanguageResolver;
+import com.zincoid.nullbot.api.service.UserOperations;
+import com.zincoid.nullbot.api.service.UserSettingOperations;
+import com.zincoid.nullbot.core.module.config.Conf;
+import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.setting.GroupKeywordService;
 import com.zincoid.nullbot.core.module.setting.GroupRateLimiter;
-import com.zincoid.nullbot.core.module.setting.GroupSettingService;
-import com.zincoid.nullbot.core.module.setting.UserSettingService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
-import com.zincoid.nullbot.core.platform.persistence.po.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,13 +41,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ServiceIntegrationTests {
 
     @Autowired
-    private GroupService groups;
+    private GroupOperations groups;
     @Autowired
     private GroupKeywordService keywords;
     @Autowired
-    private UserService users;
+    private UserOperations users;
     @Autowired
-    private GroupSettingService settings;
+    private GroupSettingOperations settings;
     @Autowired
     private GroupRateLimiter limiter;
     @Autowired
@@ -62,8 +69,61 @@ class ServiceIntegrationTests {
 
         assertThat(groups.isCmdEnabled("g")).isFalse();
         assertThat(users.isPrivateCmdEnabled("u")).isTrue();
-        assertThat(groups.getById("g").getName()).isEqualTo("Second");
-        assertThat(users.getById("u").getName()).isEqualTo("Second");
+        assertThat(groups.find("g").name()).isEqualTo("Second");
+        assertThat(users.find("u").name()).isEqualTo("Second");
+    }
+
+    @Test
+    void missingRecordsUseDifferentGroupAndPrivateChatDefaults() {
+        String id = "missing-identity";
+        assertThat(users.find(id)).isNull();
+        assertThat(groups.find(id)).isNull();
+        expectNotFound(() -> users.getAccess(id));
+        expectNotFound(() -> groups.getAccess(id));
+        assertThat(users.isBanned(id)).isFalse();
+        assertThat(groups.isBanned(id)).isFalse();
+        assertThat(users.isPrivateCmdEnabled(id)).isFalse();
+        assertThat(users.isPrivateAiChatEnabled(id)).isFalse();
+        assertThat(groups.isCmdEnabled(id)).isTrue();
+        assertThat(groups.isAiChatEnabled(id)).isTrue();
+    }
+
+    @Test
+    void identityQueriesReflectOnlyThePermissionsThatChanged() {
+        String id = "shared-id";
+        users.register(id, "Alice");
+        groups.register(id, "Room");
+        assertThat(users.getAccess(id)).isEqualTo(Access.NORMAL);
+        assertThat(groups.getAccess(id)).isEqualTo(Access.ADMIN);
+
+        users.update(id, "Bob");
+        groups.update(id, "Office");
+        users.updatePermissions(id, Access.MANAGER, true, false);
+        groups.updatePermissions(id, Access.NORMAL, false, true);
+        UserView user = users.updatePermissions(id, Access.BANNED, null, true);
+        GroupView group = groups.updatePermissions(id, Access.BANNED, null, false);
+
+        assertThat(user).isEqualTo(new UserView(id, "Bob", Access.BANNED, true, true));
+        assertThat(group).isEqualTo(new GroupView(id, "Office", Access.BANNED, false, false));
+        assertThat(users.isBanned(id)).isTrue();
+        assertThat(groups.isBanned(id)).isTrue();
+        assertThat(users.isPrivateAiChatEnabled(id)).isTrue();
+        assertThat(groups.isAiChatEnabled(id)).isFalse();
+        assertThat(users.findAll(List.of("absent", id))).containsExactly(user);
+        assertThat(groups.findAll(List.of("absent", id))).containsExactly(group);
+        assertThat(users.findAll(List.of())).isEmpty();
+        assertThat(groups.findAll(List.of())).isEmpty();
+
+        var page = groups.page(" Office ", 0, 200);
+        assertThat(page.page()).isOne();
+        assertThat(page.size()).isEqualTo(100);
+        assertThat(page.items()).containsExactly(group);
+        assertThatThrownBy(() -> page.items().clear()).isInstanceOf(UnsupportedOperationException.class);
+
+        users.delete(id);
+        groups.delete(id);
+        expectNotFound(() -> users.delete(id));
+        expectNotFound(() -> groups.delete(id));
     }
 
     @Test
@@ -75,37 +135,111 @@ class ServiceIntegrationTests {
 
         var page = users.page("match", 2, 2);
 
-        assertThat(page.getTotal()).isEqualTo(3);
-        assertThat(page.getRecords()).extracting(User::getId).containsExactly("u3");
+        assertThat(page.total()).isEqualTo(3);
+        assertThat(page.items()).extracting(UserView::id).containsExactly("u3");
     }
 
     @Test
     void onlyGroupDefaultsArePersistedOnFirstRead(
-            @Autowired UserSettingService userSettings, @Autowired JdbcTemplate database) {
+            @Autowired UserSettingOperations userSettings, @Autowired JdbcTemplate database) {
         String id = "default-settings";
-        GroupSetting group = settings.get(id);
+        GroupSettings group = settings.get(id);
         var user = userSettings.get(id);
 
-        assertThat(group.getLanguage()).isEqualTo(Language.AUTO);
-        assertThat(group.getAiEffort()).isEqualTo(Effort.HIGH);
-        assertThat(user.getPrivateAiEffort()).isEqualTo(Effort.HIGH);
-        assertThat(user.getId()).isNull();
+        assertThat(group.language()).isEqualTo(Language.AUTO);
+        assertThat(group.aiEffort()).isEqualTo(Effort.HIGH);
+        assertThat(user.privateAiEffort()).isEqualTo(Effort.HIGH);
+        assertThat(user.userId()).isEqualTo(id);
+        assertThat(group.groupId()).isEqualTo(id);
         assertThat(database.queryForObject(
-                "SELECT id FROM group_setting WHERE group_id = ?", Long.class, id))
-                .isEqualTo(group.getId());
+                "SELECT COUNT(*) FROM group_setting WHERE group_id = ?", Integer.class, id))
+                .isOne();
         assertThat(database.queryForObject(
                 "SELECT COUNT(*) FROM user_setting WHERE user_id = ?", Integer.class, id))
                 .isZero();
     }
 
     @Test
+    void groupUpdatesPreserveUnspecifiedFieldsAndPreviousSnapshots() {
+        String id = "group-patch";
+        GroupSettings original = GroupSettings.builder(id)
+                .language(Language.EN)
+                .joinNoticeEnabled(true)
+                .leaveNoticeEnabled(false)
+                .antiRecallEnabled(true)
+                .limitEnabled(false)
+                .limitScope(LimitScope.FUNC)
+                .limitCapacity(19)
+                .limitRefill(7)
+                .limitInterval(4)
+                .aiPrompt("custom")
+                .aiEffort(Effort.LOW)
+                .aiAutoChatEnabled(true)
+                .aiChatFrequency(0.25)
+                .aiInjectionGuardEnabled(false)
+                .aiEpisodicMemoryEnabled(true)
+                .aiSemanticMemoryEnabled(false)
+                .build();
+        settings.update(original);
+        GroupSettings snapshot = settings.get(id);
+        assertThat(snapshot).isEqualTo(original);
+
+        settings.update(GroupSettings.builder(id).aiPrompt("").limitEnabled(true).build());
+
+        assertThat(snapshot.aiPrompt()).isEqualTo("custom");
+        assertThat(snapshot.limitEnabled()).isFalse();
+        GroupSettings current = settings.get(id);
+        assertThat(current.aiPrompt()).isEmpty();
+        assertThat(current.limitEnabled()).isTrue();
+        assertThat(current).usingRecursiveComparison()
+                .ignoringFields("aiPrompt", "limitEnabled")
+                .isEqualTo(original);
+    }
+
+    @Test
+    void userUpdatesRefreshTheFullSnapshotAfterASelectiveWrite(@Autowired UserSettingOperations userSettings) {
+        String id = "user-patch";
+        UserSettings original = new UserSettings(id, "private", Effort.LOW, false, true, false);
+        userSettings.update(original);
+        UserSettings snapshot = userSettings.get(id);
+        assertThat(snapshot).isEqualTo(original);
+
+        userSettings.update(UserSettings.builder(id)
+                .privateAiPrompt("")
+                .privateAiSemanticMemoryEnabled(true)
+                .build());
+
+        assertThat(snapshot.privateAiPrompt()).isEqualTo("private");
+        assertThat(userSettings.get(id)).isEqualTo(new UserSettings(id, "", Effort.LOW, false, true, true));
+    }
+
+    @Test
+    void groupLanguageOverridesTheGlobalFallback(
+            @Autowired LanguageResolver languages,
+            @Autowired ConfigService config,
+            @Autowired JdbcTemplate database) {
+        String id = "language-fallback";
+        database.update("UPDATE config SET value = ? WHERE key = ?", "invalid", Conf.DEFAULT_LANGUAGE.getKey());
+        assertThat(languages.defaultLanguage()).isEqualTo(Language.ZH);
+        assertThat(languages.group(id)).isEqualTo(Language.ZH);
+
+        config.update(Conf.DEFAULT_LANGUAGE, "en");
+        assertThat(languages.defaultLanguage()).isEqualTo(Language.EN);
+        assertThat(languages.group(id)).isEqualTo(Language.EN);
+        settings.update(GroupSettings.builder(id).language(Language.ZH).build());
+        assertThat(languages.group(id)).isEqualTo(Language.ZH);
+        settings.update(GroupSettings.builder(id).language(Language.AUTO).build());
+        assertThat(languages.group(id)).isEqualTo(Language.EN);
+    }
+
+    @Test
     void changingGroupPolicyReplacesTheRateLimitBucket() {
         String group = "rate-test";
-        settings.update(GroupSetting.builder().groupId(group).limitCapacity(1).build());
+        settings.update(GroupSettings.builder(group).limitCapacity(1).build());
         assertThat(limiter.tryConsume(group, "u", "Echo")).isTrue();
         assertThat(limiter.tryConsume(group, "u", "Echo")).isFalse();
 
-        settings.update(GroupSetting.builder().groupId(group).limitCapacity(2).build());
+        settings.update(GroupSettings.builder(group).limitCapacity(2).build());
 
         assertThat(limiter.tryConsume(group, "u", "Echo")).isTrue();
     }

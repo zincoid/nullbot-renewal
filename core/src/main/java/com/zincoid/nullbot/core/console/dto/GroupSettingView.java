@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.core.console.dto;
 
 import com.zincoid.nullbot.api.model.Effort;
+import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.platform.persistence.enums.LimitScope;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
+import com.zincoid.nullbot.api.model.LimitScope;
 
 /**
  * 控制台群设置视图。
@@ -52,24 +52,24 @@ public record GroupSettingView(String groupId,
      * @param setting the group settings
      * @return the view
      */
-    public static GroupSettingView of(GroupSetting setting) {
+    public static GroupSettingView of(GroupSettings setting) {
         return new GroupSettingView(
-                setting.getGroupId(),
-                setting.getLanguage(),
-                setting.getJoinNoticeEnabled(),
-                setting.getLeaveNoticeEnabled(),
-                setting.getAntiRecallEnabled(),
-                setting.getLimitEnabled(),
-                setting.getLimitScope(),
-                setting.getLimitCapacity(),
-                setting.getLimitRefill(),
-                setting.getLimitInterval(),
-                setting.getAiPrompt() == null ? "" : setting.getAiPrompt(),
-                setting.getAiEffort(),
-                setting.getAiAutoChatEnabled(),
-                setting.getAiChatFrequency(),
-                setting.getAiInjectionGuardEnabled(),
-                setting.getAiEpisodicMemoryEnabled(),
-                setting.getAiSemanticMemoryEnabled());
+                setting.groupId(),
+                setting.language(),
+                setting.joinNoticeEnabled(),
+                setting.leaveNoticeEnabled(),
+                setting.antiRecallEnabled(),
+                setting.limitEnabled(),
+                setting.limitScope(),
+                setting.limitCapacity(),
+                setting.limitRefill(),
+                setting.limitInterval(),
+                setting.aiPrompt() == null ? "" : setting.aiPrompt(),
+                setting.aiEffort(),
+                setting.aiAutoChatEnabled(),
+                setting.aiChatFrequency(),
+                setting.aiInjectionGuardEnabled(),
+                setting.aiEpisodicMemoryEnabled(),
+                setting.aiSemanticMemoryEnabled());
     }
 }

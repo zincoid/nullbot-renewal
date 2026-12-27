@@ -1,12 +1,12 @@
 package com.zincoid.nullbot.core.console.service;
 
+import com.zincoid.nullbot.api.model.GroupView;
+import com.zincoid.nullbot.api.model.UserView;
 import com.zincoid.nullbot.core.bot.account.BotHolder;
 import com.zincoid.nullbot.core.bot.account.BotNames;
 import com.zincoid.nullbot.core.module.common.GroupService;
 import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
-import com.zincoid.nullbot.core.platform.persistence.po.Group;
-import com.zincoid.nullbot.core.platform.persistence.po.User;
 import com.zincoid.nullbot.core.platform.util.ChatIds;
 import com.zincoid.nullbot.spi.port.BotClient;
 import lombok.RequiredArgsConstructor;
@@ -62,8 +62,8 @@ public class ChatNameService {
     public Map<String, String> groupNames(List<String> ids) {
         if (ids.isEmpty()) return Map.of();
         Map<String, String> names = new HashMap<>();
-        for (Group group : groupService.listByIds(ids)) {
-            if (group.getName() != null) names.put(group.getId(), group.getName());
+        for (GroupView group : groupService.findAll(ids)) {
+            if (group.name() != null) names.put(group.id(), group.name());
         }
         return names;
     }
@@ -78,8 +78,8 @@ public class ChatNameService {
     public Map<String, String> userNames(List<String> ids) {
         if (ids.isEmpty()) return Map.of();
         Map<String, String> names = new HashMap<>();
-        for (User user : userService.listByIds(ids)) {
-            if (user.getName() != null) names.put(user.getId(), user.getName());
+        for (UserView user : userService.findAll(ids)) {
+            if (user.name() != null) names.put(user.id(), user.name());
         }
         return names;
     }

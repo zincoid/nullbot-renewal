@@ -8,13 +8,13 @@ import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Effort;
+import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.api.model.LimitScope;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
-import com.zincoid.nullbot.core.platform.persistence.enums.LimitScope;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -68,85 +68,85 @@ public class SettingCmd implements Cmd {
 
     private void updateLimit(CmdContext ctx, String groupId, CmdArgs args) {
         String name = args.next().toLowerCase(Locale.ROOT);
-        GroupSetting update = GroupSetting.builder().groupId(groupId).build();
+        GroupSettings.Builder update = GroupSettings.builder(groupId);
         String message;
         switch (name) {
             case "enabled" -> {
                 boolean enabled = bool(ctx, args.next());
-                update.setLimitEnabled(enabled);
+                update.limitEnabled(enabled);
                 message = ctx.text(Text.SETTING_LIMIT_ENABLED, enabled);
             }
             case "scope" -> {
                 LimitScope scope = scope(ctx, args.next());
-                update.setLimitScope(scope);
+                update.limitScope(scope);
                 message = ctx.text(Text.SETTING_LIMIT_SCOPE, scope.getLabel());
             }
             case "capacity" -> {
                 int value = positive(ctx, args.nextInt());
-                update.setLimitCapacity(value);
+                update.limitCapacity(value);
                 message = ctx.text(Text.SETTING_LIMIT_CAPACITY, value);
             }
             case "refill" -> {
                 int value = positive(ctx, args.nextInt());
-                update.setLimitRefill(value);
+                update.limitRefill(value);
                 message = ctx.text(Text.SETTING_LIMIT_REFILL, value);
             }
             case "interval" -> {
                 int value = positive(ctx, args.nextInt());
-                update.setLimitInterval(value);
+                update.limitInterval(value);
                 message = ctx.text(Text.SETTING_LIMIT_INTERVAL, value);
             }
             default -> throw ctx.warn(Text.SETTING_UNKNOWN_LIMIT, name);
         }
-        save(update);
+        save(update.build());
         ctx.send(Text.SETTING_UPDATED, message);
     }
 
     private void updateAi(CmdContext ctx, String groupId, CmdArgs args) {
         String name = args.next().toLowerCase(Locale.ROOT);
-        GroupSetting update = GroupSetting.builder().groupId(groupId).build();
+        GroupSettings.Builder update = GroupSettings.builder(groupId);
         String message;
         switch (name) {
             case "effort" -> {
                 Effort effort = effort(ctx, args.next());
-                update.setAiEffort(effort);
+                update.aiEffort(effort);
                 message = ctx.text(Text.SETTING_AI_EFFORT, effort.getLabel());
             }
             case "prompt" -> {
                 String text = args.rest("").trim();
                 if (text.isEmpty()) throw ctx.warn(Text.SETTING_AI_PROMPT_MISSING);
                 boolean reset = "reset".equalsIgnoreCase(text);
-                update.setAiPrompt(reset ? "" : text);
+                update.aiPrompt(reset ? "" : text);
                 message = ctx.text(reset ? Text.SETTING_AI_PROMPT_RESET : Text.SETTING_AI_PROMPT_UPDATED);
             }
             case "guard" -> {
                 boolean enabled = bool(ctx, args.next());
-                update.setAiInjectionGuardEnabled(enabled);
+                update.aiInjectionGuardEnabled(enabled);
                 message = ctx.text(Text.SETTING_AI_GUARD, enabled);
             }
             case "episodic" -> {
                 boolean enabled = bool(ctx, args.next());
-                update.setAiEpisodicMemoryEnabled(enabled);
+                update.aiEpisodicMemoryEnabled(enabled);
                 message = ctx.text(Text.SETTING_AI_EPISODIC_MEMORY, enabled);
             }
             case "semantic" -> {
                 boolean enabled = bool(ctx, args.next());
-                update.setAiSemanticMemoryEnabled(enabled);
+                update.aiSemanticMemoryEnabled(enabled);
                 message = ctx.text(Text.SETTING_AI_SEMANTIC_MEMORY, enabled);
             }
             case "auto" -> {
                 boolean enabled = bool(ctx, args.next());
-                update.setAiAutoChatEnabled(enabled);
+                update.aiAutoChatEnabled(enabled);
                 message = ctx.text(Text.SETTING_AI_AUTO_CHAT, enabled);
             }
             case "frequency" -> {
                 double value = frequency(ctx, args.nextDouble());
-                update.setAiChatFrequency(value);
+                update.aiChatFrequency(value);
                 message = ctx.text(Text.SETTING_AI_CHAT_FREQUENCY, value);
             }
             default -> throw ctx.warn(Text.SETTING_UNKNOWN_AI, name);
         }
-        save(update);
+        save(update.build());
         ctx.send(Text.SETTING_UPDATED, message);
     }
 
@@ -156,62 +156,62 @@ public class SettingCmd implements Cmd {
         Language language = Language.fromLabel(raw);
         if (language == null)
             throw ctx.warn(Text.SETTING_UNKNOWN_LANGUAGE, raw);
-        save(GroupSetting.builder().groupId(groupId).language(language).build());
+        save(GroupSettings.builder(groupId).language(language).build());
         ctx.send(Text.SETTING_UPDATED, ctx.text(Text.SETTING_LANGUAGE, language.getLabel()));
     }
 
     private void updateNotice(CmdContext ctx, String groupId, CmdArgs args) {
         String name = args.next().toLowerCase(Locale.ROOT);
         boolean enabled = bool(ctx, args.next());
-        GroupSetting update = GroupSetting.builder().groupId(groupId).build();
+        GroupSettings.Builder update = GroupSettings.builder(groupId);
         Text message;
         switch (name) {
             case "join" -> {
-                update.setJoinNoticeEnabled(enabled);
+                update.joinNoticeEnabled(enabled);
                 message = Text.SETTING_NOTICE_JOIN;
             }
             case "leave" -> {
-                update.setLeaveNoticeEnabled(enabled);
+                update.leaveNoticeEnabled(enabled);
                 message = Text.SETTING_NOTICE_LEAVE;
             }
             default -> throw ctx.warn(Text.SETTING_UNKNOWN_NOTICE, name);
         }
-        save(update);
+        save(update.build());
         ctx.send(Text.SETTING_UPDATED, ctx.text(message, enabled));
     }
 
     private void updateAntiRecall(CmdContext ctx, String groupId, CmdArgs args) {
         boolean enabled = bool(ctx, args.next());
-        save(GroupSetting.builder().groupId(groupId).antiRecallEnabled(enabled).build());
+        save(GroupSettings.builder(groupId).antiRecallEnabled(enabled).build());
         ctx.send(Text.SETTING_UPDATED, ctx.text(Text.SETTING_ANTI_RECALL, enabled));
     }
 
     // ════ View ════════════════════
 
     private String view(CmdContext ctx, String groupId) {
-        GroupSetting setting = groupSettingService.get(groupId);
-        Language language = setting.getLanguage();
+        GroupSettings setting = groupSettingService.get(groupId);
+        Language language = setting.language();
         String languageText = language == Language.AUTO
                 ? ctx.text(Text.SETTING_LANG_AUTO, languageService.defaultLanguage().getLabel())
                 : language.getLabel();
-        String prompt = setting.getAiPrompt() == null || setting.getAiPrompt().isBlank()
+        String prompt = setting.aiPrompt() == null || setting.aiPrompt().isBlank()
                 ? ctx.text(Text.SETTING_DEFAULT)
-                : setting.getAiPrompt();
+                : setting.aiPrompt();
         return ctx.text(Text.SETTING_VIEW,
                 groupId, languageText,
-                setting.getJoinNoticeEnabled(), setting.getLeaveNoticeEnabled(),
-                setting.getAntiRecallEnabled(),
-                setting.getLimitEnabled(), setting.getLimitScope().getLabel(),
-                setting.getLimitCapacity(), setting.getLimitRefill(), setting.getLimitInterval(),
-                setting.getAiEffort().getLabel(), setting.getAiInjectionGuardEnabled(),
-                setting.getAiAutoChatEnabled(), setting.getAiChatFrequency(),
-                setting.getAiEpisodicMemoryEnabled(),
-                setting.getAiSemanticMemoryEnabled(), prompt);
+                setting.joinNoticeEnabled(), setting.leaveNoticeEnabled(),
+                setting.antiRecallEnabled(),
+                setting.limitEnabled(), setting.limitScope().getLabel(),
+                setting.limitCapacity(), setting.limitRefill(), setting.limitInterval(),
+                setting.aiEffort().getLabel(), setting.aiInjectionGuardEnabled(),
+                setting.aiAutoChatEnabled(), setting.aiChatFrequency(),
+                setting.aiEpisodicMemoryEnabled(),
+                setting.aiSemanticMemoryEnabled(), prompt);
     }
 
     // ════ Helpers ═════════════════
 
-    private void save(GroupSetting setting) {
+    private void save(GroupSettings setting) {
         try {
             groupSettingService.update(setting);
         } catch (BotException e) {

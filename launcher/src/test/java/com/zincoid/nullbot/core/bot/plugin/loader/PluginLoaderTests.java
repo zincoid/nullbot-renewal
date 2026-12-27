@@ -7,14 +7,17 @@ import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.model.Effort;
+import com.zincoid.nullbot.api.model.GroupSettings;
+import com.zincoid.nullbot.api.model.UserSettings;
 import com.zincoid.nullbot.core.bot.cmd.dispatch.CmdRegistry;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.core.module.ai.tool.ToolRegistry;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
+import com.zincoid.nullbot.core.module.setting.UserSettingService;
 import com.zincoid.nullbot.core.platform.configuration.CmdProperties;
 import com.zincoid.nullbot.core.platform.configuration.PluginProperties;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -87,14 +90,20 @@ class PluginLoaderTests {
 
     @Test
     @Transactional
-    void pluginUpdatesRefreshCachedGroupSettings(@Autowired GroupSettingService settings) throws IOException {
-        assertThat(settings.get("plugin-settings").getLimitEnabled()).isTrue();
+    void pluginUpdatesRefreshBothSettingsCaches(
+            @Autowired GroupSettingService groups, @Autowired UserSettingService users) throws IOException {
+        String id = "plugin-settings";
+        assertThat(groups.get(id).limitEnabled()).isTrue();
+        assertThat(users.get(id).privateAiEffort()).isEqualTo(Effort.HIGH);
 
         PluginStatus status = install("settings.jar", SettingsPlugin.class);
 
         assertThat(status.state()).as("Plugin startup error: %s", status.error())
                 .isEqualTo(PluginStatus.State.LOADED);
-        assertThat(settings.get("plugin-settings").getLimitEnabled()).isFalse();
+        assertThat(groups.get(id).limitEnabled()).isFalse();
+        assertThat(groups.get(id).limitCapacity()).isEqualTo(5);
+        assertThat(users.get(id).privateAiEffort()).isEqualTo(Effort.LOW);
+        assertThat(users.get(id).privateAiInjectionGuardEnabled()).isTrue();
     }
 
     @Test
@@ -232,10 +241,9 @@ class PluginLoaderTests {
 
         @Override
         public void start(PluginContext context) {
-            context.groupSettings().update(GroupSetting.builder()
-                    .groupId("plugin-settings")
-                    .limitEnabled(false)
-                    .build());
+            String id = "plugin-settings";
+            context.groupSettings().update(GroupSettings.builder(id).limitEnabled(false).build());
+            context.userSettings().update(UserSettings.builder(id).privateAiEffort(Effort.LOW).build());
         }
     }
 

@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
+import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.bot.account.BotRegistrar;
 import com.zincoid.nullbot.core.bot.aichat.ChatPipeline;
@@ -11,7 +12,6 @@ import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.setting.GroupRateLimiter;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import com.zincoid.nullbot.spi.event.BotEvent;
 import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
@@ -161,9 +161,9 @@ public class ChatMiddleware implements Middleware {
      * @return true when the message should trigger an automatic chat
      */
     private boolean isAuto(GroupMsgEvent event) {
-        GroupSetting setting = groupSettingService.get(event.groupId());
-        if (!Boolean.TRUE.equals(setting.getAiAutoChatEnabled())) return false;
-        Double frequency = setting.getAiChatFrequency();
+        GroupSettings setting = groupSettingService.get(event.groupId());
+        if (!Boolean.TRUE.equals(setting.aiAutoChatEnabled())) return false;
+        Double frequency = setting.aiChatFrequency();
         return frequency != null && ThreadLocalRandom.current().nextDouble() < frequency;
     }
 

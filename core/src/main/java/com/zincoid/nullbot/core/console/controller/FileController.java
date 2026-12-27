@@ -2,13 +2,14 @@ package com.zincoid.nullbot.core.console.controller;
 
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.BizType;
+import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.core.console.dto.FileUpdate;
 import com.zincoid.nullbot.core.console.dto.FileView;
-import com.zincoid.nullbot.core.console.dto.PageView;
 import com.zincoid.nullbot.core.console.util.ConsoleDownloads;
 import com.zincoid.nullbot.core.console.util.ConsoleValidation;
 import com.zincoid.nullbot.core.module.file.FileService;
 import com.zincoid.nullbot.core.platform.persistence.po.File;
+import com.zincoid.nullbot.core.platform.util.PageUtils;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -62,7 +63,7 @@ public class FileController {
             @RequestParam(defaultValue = "1") long page,
             @RequestParam(defaultValue = "20") long size) {
         BizType bizType = type == null ? null : bizType(type);
-        return PageView.of(fileService.page(bizType, keyword, page, size), FileView::of);
+        return PageUtils.view(fileService.page(bizType, keyword, page, size), FileView::of);
     }
 
     // ════ Upload ══════════════════

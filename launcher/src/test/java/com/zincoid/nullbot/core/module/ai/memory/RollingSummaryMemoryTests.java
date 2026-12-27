@@ -2,13 +2,13 @@ package com.zincoid.nullbot.core.module.ai.memory;
 
 import com.zincoid.nullbot.api.ai.model.Model;
 import com.zincoid.nullbot.api.ai.model.ModelResponse;
+import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.memory.MemoryService;
 import com.zincoid.nullbot.core.module.message.MessageService;
 import com.zincoid.nullbot.core.module.setting.GroupSettingService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -87,7 +87,7 @@ class RollingSummaryMemoryTests {
     }
 
     private void enable(boolean enabled) {
-        settings.update(GroupSetting.builder().groupId("summary").aiEpisodicMemoryEnabled(enabled).build());
+        settings.update(GroupSettings.builder("summary").aiEpisodicMemoryEnabled(enabled).build());
     }
 
     private void compact(Runnable whileGenerating) {

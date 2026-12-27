@@ -1,9 +1,9 @@
 package com.zincoid.nullbot.core.module.setting;
 
 import com.zincoid.nullbot.api.model.Effort;
+import com.zincoid.nullbot.api.model.GroupSettings;
+import com.zincoid.nullbot.api.model.UserSettings;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
-import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
-import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
 import com.zincoid.nullbot.core.platform.util.ChatIds;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -34,15 +34,15 @@ public class ChatAiSettingService {
         if (type == null || id == null || id.isBlank()) return Profile.DEFAULT;
         return switch (type) {
             case GROUP -> {
-                GroupSetting group = groups.get(id);
-                yield new Profile(group.getAiPrompt(), group.getAiEffort(), group.getAiInjectionGuardEnabled(),
-                        group.getAiEpisodicMemoryEnabled(), group.getAiSemanticMemoryEnabled());
+                GroupSettings group = groups.get(id);
+                yield new Profile(group.aiPrompt(), group.aiEffort(), group.aiInjectionGuardEnabled(),
+                        group.aiEpisodicMemoryEnabled(), group.aiSemanticMemoryEnabled());
             }
             case PRIVATE -> {
-                UserSetting user = users.get(id);
-                yield new Profile(user.getPrivateAiPrompt(), user.getPrivateAiEffort(),
-                        user.getPrivateAiInjectionGuardEnabled(), user.getPrivateAiEpisodicMemoryEnabled(),
-                        user.getPrivateAiSemanticMemoryEnabled());
+                UserSettings user = users.get(id);
+                yield new Profile(user.privateAiPrompt(), user.privateAiEffort(),
+                        user.privateAiInjectionGuardEnabled(), user.privateAiEpisodicMemoryEnabled(),
+                        user.privateAiSemanticMemoryEnabled());
             }
         };
     }

@@ -1,10 +1,11 @@
 package com.zincoid.nullbot.core.console.controller;
 
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.console.dto.PageView;
+import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.core.console.dto.QuoteView;
 import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.platform.persistence.po.Quote;
+import com.zincoid.nullbot.core.platform.util.PageUtils;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -43,7 +44,7 @@ public class QuoteController {
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "1") long page,
             @RequestParam(defaultValue = "20") long size) {
-        return PageView.of(quoteService.page(keyword, page, size), QuoteView::of);
+        return PageUtils.view(quoteService.page(keyword, page, size), QuoteView::of);
     }
 
     // ════ Delete ══════════════════

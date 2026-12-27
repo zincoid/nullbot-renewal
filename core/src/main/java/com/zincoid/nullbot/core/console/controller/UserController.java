@@ -1,15 +1,14 @@
 package com.zincoid.nullbot.core.console.controller;
 
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.console.dto.PageView;
+import com.zincoid.nullbot.api.model.PageView;
+import com.zincoid.nullbot.api.model.UserSettings;
+import com.zincoid.nullbot.api.model.UserView;
 import com.zincoid.nullbot.core.console.dto.UserSettingUpdate;
 import com.zincoid.nullbot.core.console.dto.UserSettingView;
 import com.zincoid.nullbot.core.console.dto.UserUpdate;
-import com.zincoid.nullbot.core.console.dto.UserView;
 import com.zincoid.nullbot.core.module.common.UserService;
 import com.zincoid.nullbot.core.module.setting.UserSettingService;
-import com.zincoid.nullbot.core.platform.persistence.po.User;
-import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -52,7 +51,7 @@ public class UserController {
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "1") long page,
             @RequestParam(defaultValue = "20") long size) {
-        return PageView.of(userService.page(keyword, page, size), UserView::of);
+        return userService.page(keyword, page, size);
     }
 
     // ════ Update ══════════════════
@@ -67,8 +66,8 @@ public class UserController {
      */
     @PutMapping("/{id}")
     public UserView update(@PathVariable String id, @Valid @RequestBody UserUpdate body) {
-        return UserView.of(userService.updatePermissions(
-                id, body.access(), body.privateCmdEnabled(), body.privateAiChatEnabled()));
+        return userService.updatePermissions(
+                id, body.access(), body.privateCmdEnabled(), body.privateAiChatEnabled());
     }
 
     // ════ Setting ═════════════════
@@ -82,8 +81,8 @@ public class UserController {
      */
     @GetMapping("/{id}/setting")
     public UserSettingView getSetting(@PathVariable String id) {
-        user(id);
-        return UserSettingView.of(id, userSettingService.get(id));
+        requireUser(id);
+        return UserSettingView.of(userSettingService.get(id));
     }
 
     /**
@@ -96,17 +95,16 @@ public class UserController {
      */
     @PutMapping("/{id}/setting")
     public UserSettingView updateSetting(@PathVariable String id, @Valid @RequestBody UserSettingUpdate body) {
-        user(id);
+        requireUser(id);
         String prompt = body.privateAiPrompt() == null ? "" : body.privateAiPrompt().trim();
-        userSettingService.update(UserSetting.builder()
-                .userId(id)
+        userSettingService.update(UserSettings.builder(id)
                 .privateAiPrompt(prompt)
                 .privateAiEffort(body.privateAiEffort())
                 .privateAiInjectionGuardEnabled(body.privateAiInjectionGuardEnabled())
                 .privateAiEpisodicMemoryEnabled(body.privateAiEpisodicMemoryEnabled())
                 .privateAiSemanticMemoryEnabled(body.privateAiSemanticMemoryEnabled())
                 .build());
-        return UserSettingView.of(id, userSettingService.get(id));
+        return UserSettingView.of(userSettingService.get(id));
     }
 
     // ════ Delete ══════════════════
@@ -120,16 +118,13 @@ public class UserController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
-        user(id);
         userService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     // ════ Helpers ═════════════════
 
-    private User user(String id) {
-        User user = userService.getById(id);
-        if (user == null) throw BotException.notFound("User not found: " + id);
-        return user;
+    private void requireUser(String id) {
+        if (userService.find(id) == null) throw BotException.notFound("User not found: " + id);
     }
 }

@@ -5,15 +5,15 @@ import com.zincoid.nullbot.api.cmd.CmdArgs;
 import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
+import com.zincoid.nullbot.api.model.UserSettings;
 import com.zincoid.nullbot.core.module.config.Conf;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.module.message.MessageService;
 import com.zincoid.nullbot.core.module.setting.UserSettingService;
-import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
 import com.zincoid.nullbot.core.platform.util.ChatIds;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -60,16 +60,14 @@ public class PromptCmd implements Cmd {
     // ════ Operations ══════════════
 
     private void view(CmdContext ctx, String userId) {
-        String prompt = userSettingService.get(userId).getPrivateAiPrompt();
+        String prompt = userSettingService.get(userId).privateAiPrompt();
         if (prompt == null || prompt.isBlank())
             prompt = configService.getString(Conf.AI_DEFAULT_PROMPT);
         ctx.send(Text.PROMPT_VIEW, prompt);
     }
 
     private void update(CmdContext ctx, String userId, String prompt) {
-        UserSetting setting = userSettingService.get(userId);
-        setting.setPrivateAiPrompt(prompt);
-        userSettingService.update(setting);
+        userSettingService.update(UserSettings.builder(userId).privateAiPrompt(prompt).build());
         int cleared = messageService.clear(ChatIds.ofPrivate(userId));
         ctx.send(prompt.isBlank() ? Text.PROMPT_RESET : Text.PROMPT_UPDATED);
         log.info("Prompt updated: user={}, cleared={}", userId, cleared);

@@ -1,6 +1,11 @@
 package com.zincoid.nullbot.core.platform.util;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zincoid.nullbot.api.model.PageView;
+
+import java.util.List;
+import java.util.function.Function;
 
 /**
  * 分页参数归一化工具：页码从 1 开始，页大小限制在 1..100。
@@ -50,5 +55,20 @@ public final class PageUtils {
      */
     public static <T> Page<T> of(long page, long size) {
         return new Page<>(page(page), size(size));
+    }
+
+    /**
+     * 由 MyBatis-Plus 分页结果构建视图。
+     * <p>Builds the view from a MyBatis-Plus page.</p>
+     *
+     * @param page   the source page
+     * @param mapper the item mapper
+     * @param <E>    the source item type
+     * @param <T>    the view item type
+     * @return the page view
+     */
+    public static <E, T> PageView<T> view(IPage<E> page, Function<? super E, T> mapper) {
+        List<T> items = page.getRecords().stream().map(mapper).toList();
+        return new PageView<>(items, page.getTotal(), page.getCurrent(), page.getSize());
     }
 }
