@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.plugin.symmetry;
+package com.zincoid.nullbot.plugin.symmetry.cmd;
 
 import com.zincoid.nullbot.core.module.i18n.LocalizedText;
 import lombok.Getter;
@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum SymmetryText implements LocalizedText {
+enum SymmetryText implements LocalizedText {
 
     NO_IMAGE_IN_REPLY("引用中没有图片", "No image in the reply"),
     MISSING_SOURCE("缺少图片引用/ID/@用户", "Missing image reply, id, or mention"),

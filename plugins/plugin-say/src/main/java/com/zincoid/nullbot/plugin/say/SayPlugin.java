@@ -4,7 +4,7 @@ import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.plugin.say.cmd.SayCmd;
-import com.zincoid.nullbot.plugin.say.service.SayHttp;
+import com.zincoid.nullbot.plugin.say.service.AvatarService;
 
 import java.util.List;
 
@@ -14,8 +14,7 @@ import java.util.List;
  */
 public class SayPlugin implements Plugin {
 
-    private volatile PluginContext context;
-    private volatile SayHttp http;
+    private volatile List<Cmd> commands = List.of();
 
     @Override
     public String id() {
@@ -24,18 +23,17 @@ public class SayPlugin implements Plugin {
 
     @Override
     public List<Cmd> cmds() {
-        return List.of(new SayCmd(context, http));
+        return commands;
     }
 
     @Override
     public void start(PluginContext context) {
-        this.context = context;
-        this.http = new SayHttp(context.http());
+        AvatarService avatars = new AvatarService(context.http());
+        commands = List.of(new SayCmd(context.quotes(), context.renderer(), avatars));
     }
 
     @Override
     public void stop() {
-        this.context = null;
-        this.http = null;
+        commands = List.of();
     }
 }

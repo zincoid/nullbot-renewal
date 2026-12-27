@@ -4,31 +4,19 @@ import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
+import com.zincoid.nullbot.core.platform.persistence.enums.Language;
+import com.zincoid.nullbot.plugin.symmetry.service.SymmetryException;
+import com.zincoid.nullbot.plugin.symmetry.service.SymmetryService;
+import com.zincoid.nullbot.plugin.symmetry.service.SymmetryService.Mode;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgDetail;
 import com.zincoid.nullbot.spi.model.MsgSegment;
 import com.zincoid.nullbot.spi.model.UserInfo;
-import com.zincoid.nullbot.core.module.http.HttpService;
-import com.zincoid.nullbot.core.platform.persistence.enums.Language;
-import com.zincoid.nullbot.plugin.symmetry.SymmetryException;
-import com.zincoid.nullbot.plugin.symmetry.SymmetryText;
-import com.zincoid.nullbot.plugin.symmetry.service.SymmetryHttp;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.imageio.ImageIO;
-import java.awt.Graphics2D;
-import java.awt.geom.AffineTransform;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.net.URI;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 
@@ -41,7 +29,7 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class SymmetryCmd implements Cmd {
 
-    private final SymmetryHttp http;
+    private final SymmetryService images;
 
     // ════ Run ═════════════════════
 
@@ -50,7 +38,7 @@ public class SymmetryCmd implements Cmd {
         MsgContent content = event.content();
         Mode mode = Mode.LEFT;
         if (args.hasNext()) {
-            Mode parsed = Mode.parse(args.peek());
+            Mode parsed = parseMode(args.peek());
             if (parsed != null) {
                 mode = parsed;
                 args.next();
@@ -82,7 +70,7 @@ public class SymmetryCmd implements Cmd {
         for (String source : sources) {
             try {
                 ctx.send(MsgContent.builder()
-                        .imageBase64(render(source, mode))
+                        .imageBase64(images.render(source, mode))
                         .build());
                 sent++;
             } catch (SymmetryException e) {
@@ -125,127 +113,15 @@ public class SymmetryCmd implements Cmd {
         return info.avatar();
     }
 
-    private String render(String source, Mode mode) {
-        BufferedImage sourceImage = decode(fetch(source));
-        BufferedImage result = symmetry(sourceImage, mode);
-        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            if (!ImageIO.write(result, "png", out))
-                throw new SymmetryException("No PNG writer");
-            return Base64.getEncoder().encodeToString(out.toByteArray());
-        } catch (IOException e) {
-            throw new SymmetryException("PNG encoding failed", e);
-        }
-    }
-
-    private static BufferedImage decode(byte[] bytes) {
-        try (ByteArrayInputStream in = new ByteArrayInputStream(bytes)) {
-            BufferedImage image = ImageIO.read(in);
-            if (image == null) throw new SymmetryException("Unsupported image format");
-            return image;
-        } catch (IOException e) {
-            throw new SymmetryException("Image decoding failed", e);
-        }
-    }
-
-    private byte[] fetch(String source) {
-        try {
-            if (source.startsWith(MsgContent.BASE64_PREFIX))
-                return decodeBase64(source.substring(MsgContent.BASE64_PREFIX.length()));
-            if (source.startsWith("data:")) {
-                int comma = source.indexOf(',');
-                if (comma < 0) throw new SymmetryException("Malformed data URI");
-                return decodeBase64(source.substring(comma + 1));
-            }
-            if (source.startsWith("http://") || source.startsWith("https://")) {
-                HttpService.Response response = http.get(source);
-                if (response.status() != 200)
-                    throw new SymmetryException("HTTP " + response.status());
-                return response.body();
-            }
-            if (source.startsWith("file:"))
-                return Files.readAllBytes(Path.of(URI.create(source)));
-            return Files.readAllBytes(Path.of(source));
-        } catch (IOException e) {
-            throw new SymmetryException("Image download failed", e);
-        } catch (SymmetryException e) {
-            throw e;
-        } catch (RuntimeException e) {
-            throw new SymmetryException("Malformed image source", e);
-        }
-    }
-
-    private static byte[] decodeBase64(String value) {
-        String payload = value.replaceAll("\\s+", "");
-        try {
-            return Base64.getDecoder().decode(payload);
-        } catch (IllegalArgumentException e) {
-            return Base64.getUrlDecoder().decode(payload);
-        }
-    }
-
-    static BufferedImage symmetry(BufferedImage source, Mode mode) {
-        int width = source.getWidth();
-        int height = source.getHeight();
-        BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D graphics = result.createGraphics();
-        try {
-            switch (mode) {
-                case LEFT -> {
-                    int half = (width + 1) / 2;
-                    graphics.setClip(half, 0, width - half, height);
-                    graphics.drawImage(source, flipX(width), null);
-                    graphics.setClip(null);
-                    graphics.drawImage(source, 0, 0, half, height, 0, 0, half, height, null);
-                }
-                case RIGHT -> {
-                    int start = width / 2;
-                    graphics.setClip(0, 0, start, height);
-                    graphics.drawImage(source, flipX(width), null);
-                    graphics.setClip(null);
-                    graphics.drawImage(source, start, 0, width, height, start, 0, width, height, null);
-                }
-                case TOP -> {
-                    int half = (height + 1) / 2;
-                    graphics.setClip(0, half, width, height - half);
-                    graphics.drawImage(source, flipY(height), null);
-                    graphics.setClip(null);
-                    graphics.drawImage(source, 0, 0, width, half, 0, 0, width, half, null);
-                }
-                case BOTTOM -> {
-                    int start = height / 2;
-                    graphics.setClip(0, 0, width, start);
-                    graphics.drawImage(source, flipY(height), null);
-                    graphics.setClip(null);
-                    graphics.drawImage(source, 0, start, width, height, 0, start, width, height, null);
-                }
-            }
-        } finally {
-            graphics.dispose();
-        }
-        return result;
-    }
-
-    private static AffineTransform flipX(int width) {
-        return new AffineTransform(-1, 0, 0, 1, width, 0);
-    }
-
-    private static AffineTransform flipY(int height) {
-        return new AffineTransform(1, 0, 0, -1, 0, height);
-    }
-
-    enum Mode {
-        LEFT, RIGHT, TOP, BOTTOM;
-
-        static Mode parse(String value) {
-            if (value == null) return null;
-            return switch (value.toLowerCase(Locale.ROOT)) {
-                case "左", "left" -> LEFT;
-                case "右", "right" -> RIGHT;
-                case "上", "top" -> TOP;
-                case "下", "bottom" -> BOTTOM;
-                default -> null;
-            };
-        }
+    private static Mode parseMode(String value) {
+        if (value == null) return null;
+        return switch (value.toLowerCase(Locale.ROOT)) {
+            case "左", "left" -> Mode.LEFT;
+            case "右", "right" -> Mode.RIGHT;
+            case "上", "top" -> Mode.TOP;
+            case "下", "bottom" -> Mode.BOTTOM;
+            default -> null;
+        };
     }
 
     // ════ Cmd ═════════════════════

@@ -4,17 +4,15 @@ import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
-import com.zincoid.nullbot.core.bot.plugin.PluginContext;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.model.MsgContent;
-import com.zincoid.nullbot.spi.model.UserInfo;
-import com.zincoid.nullbot.core.module.http.HttpService;
+import com.zincoid.nullbot.core.module.common.QuoteService;
 import com.zincoid.nullbot.core.module.i18n.Text;
-import com.zincoid.nullbot.core.module.render.ImageData;
+import com.zincoid.nullbot.core.module.render.PluginRenderer;
 import com.zincoid.nullbot.core.platform.persistence.enums.Language;
 import com.zincoid.nullbot.core.platform.persistence.po.Quote;
 import com.zincoid.nullbot.plugin.say.render.QuoteCard;
-import com.zincoid.nullbot.plugin.say.service.SayHttp;
+import com.zincoid.nullbot.plugin.say.service.AvatarService;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,16 +25,17 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class SayCmd implements Cmd {
 
-    private final PluginContext context;
-    private final SayHttp http;
+    private final QuoteService quotes;
+    private final PluginRenderer renderer;
+    private final AvatarService avatars;
 
     // ════ Run ═════════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         Quote quote = quote(ctx, event.content(), args);
-        String avatar = avatar(ctx, quote.getUserId());
-        byte[] png = QuoteCard.render(context.renderer(), quote, avatar);
+        String avatar = avatars.dataUri(ctx.client(), quote.getUserId());
+        byte[] png = QuoteCard.render(renderer, quote, avatar);
         ctx.send(MsgContent.builder().imageBase64(png).build());
         log.info("Say sent: quote={}", quote.getId());
     }
@@ -46,15 +45,15 @@ public class SayCmd implements Cmd {
     private Quote quote(CmdContext ctx, MsgContent content, CmdArgs args) {
         if (args.hasOpt("id", "i")) {
             long id = quoteId(ctx, args);
-            Quote quote = context.quotes().getById(id);
+            Quote quote = quotes.getById(id);
             if (quote == null) throw ctx.info(Text.QUOTE_NOT_FOUND, id);
             return quote;
         }
         String userId = content.atIds().stream().findFirst().orElse(null);
         if (userId == null && args.hasNext()) userId = args.next();
         Quote quote = userId == null
-                ? context.quotes().random()
-                : context.quotes().random(userId);
+                ? quotes.random()
+                : quotes.random(userId);
         if (quote == null) throw ctx.info(Text.NO_QUOTES);
         return quote;
     }
@@ -67,20 +66,6 @@ public class SayCmd implements Cmd {
             return Long.parseLong(value);
         } catch (NumberFormatException ignored) {
             throw ctx.warn(Text.ARG_MALFORMED);
-        }
-    }
-
-    private String avatar(CmdContext ctx, String userId) {
-        if (userId == null || userId.isBlank()) return "";
-        try {
-            UserInfo info = ctx.client().getUserInfo(userId);
-            if (info == null || info.avatar() == null || info.avatar().isBlank()) return "";
-            HttpService.Response response = http.get(info.avatar());
-            if (!response.ok()) return "";
-            return ImageData.imageDataUri(response.body());
-        } catch (RuntimeException e) {
-            log.warn("Say avatar failed: author={}", userId, e);
-            return "";
         }
     }
 

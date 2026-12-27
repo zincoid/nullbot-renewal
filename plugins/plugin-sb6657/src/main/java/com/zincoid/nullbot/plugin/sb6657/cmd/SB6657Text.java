@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.plugin.sb6657;
+package com.zincoid.nullbot.plugin.sb6657.cmd;
 
 import com.zincoid.nullbot.core.module.i18n.LocalizedText;
 import lombok.Getter;
@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum SB6657Text implements LocalizedText {
+enum SB6657Text implements LocalizedText {
 
     INTERRUPTED("请求被中断", "Request interrupted"),
     REQUEST_FAILED("接口请求失败", "API request failed");

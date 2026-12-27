@@ -4,7 +4,7 @@ import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.plugin.sb6657.cmd.SB6657Cmd;
-import com.zincoid.nullbot.plugin.sb6657.service.SB6657Http;
+import com.zincoid.nullbot.plugin.sb6657.service.SB6657Service;
 
 import java.util.List;
 
@@ -14,7 +14,7 @@ import java.util.List;
  */
 public class SB6657Plugin implements Plugin {
 
-    private volatile SB6657Http http;
+    private volatile List<Cmd> commands = List.of();
 
     @Override
     public String id() {
@@ -23,16 +23,17 @@ public class SB6657Plugin implements Plugin {
 
     @Override
     public List<Cmd> cmds() {
-        return List.of(new SB6657Cmd(http));
+        return commands;
     }
 
     @Override
     public void start(PluginContext context) {
-        this.http = new SB6657Http(context.http());
+        SB6657Service service = new SB6657Service(context.http());
+        commands = List.of(new SB6657Cmd(service));
     }
 
     @Override
     public void stop() {
-        this.http = null;
+        commands = List.of();
     }
 }

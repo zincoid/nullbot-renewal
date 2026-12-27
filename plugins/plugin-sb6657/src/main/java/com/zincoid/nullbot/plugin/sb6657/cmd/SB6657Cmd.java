@@ -4,14 +4,11 @@ import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.cmd.CmdArgs;
 import com.zincoid.nullbot.core.bot.cmd.CmdContext;
 import com.zincoid.nullbot.core.bot.cmd.CmdMapping;
-import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.core.module.http.HttpService;
-import com.zincoid.nullbot.core.platform.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.Language;
-import com.zincoid.nullbot.core.platform.util.JsonUtils;
-import com.zincoid.nullbot.plugin.sb6657.SB6657Exception;
-import com.zincoid.nullbot.plugin.sb6657.SB6657Text;
-import com.zincoid.nullbot.plugin.sb6657.service.SB6657Http;
+import com.zincoid.nullbot.plugin.sb6657.service.SB6657Exception;
+import com.zincoid.nullbot.plugin.sb6657.service.SB6657Service;
+import com.zincoid.nullbot.plugin.sb6657.service.SB6657Service.Meme;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -24,45 +21,22 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class SB6657Cmd implements Cmd {
 
-    private final SB6657Http http;
-
-    // ════ Run ═════════════════════
+    private final SB6657Service service;
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        MachineData data;
+        Meme meme;
         try {
-            data = fetch();
+            meme = service.random();
         } catch (SB6657Exception e) {
             log.warn("SB6657 request failed", e);
             throw ctx.warn(Thread.currentThread().isInterrupted()
                     ? SB6657Text.INTERRUPTED
                     : SB6657Text.REQUEST_FAILED);
         }
-        ctx.send(data.barrage());
-        log.info("SB6657 sent: id={}", data.id());
+        ctx.send(meme.barrage());
+        log.info("SB6657 sent: id={}", meme.id());
     }
-
-    // ════ Helpers ═════════════════
-
-    private MachineData fetch() {
-        HttpService.Response response = http.get();
-        if (response.status() != 200)
-            throw new SB6657Exception("HTTP " + response.status());
-        MachineResp resp;
-        try {
-            resp = JsonUtils.parse(response.text(), MachineResp.class);
-        } catch (BotException e) {
-            throw new SB6657Exception("Invalid response", e);
-        }
-        if (resp == null || resp.code() == null || resp.code() != 200
-                || resp.data() == null || resp.data().barrage() == null
-                || resp.data().barrage().isBlank())
-            throw new SB6657Exception("Invalid response: " + resp);
-        return resp.data();
-    }
-
-    // ════ Cmd ═════════════════════
 
     @Override
     public String getHelp(Language language) {
@@ -77,11 +51,5 @@ public class SB6657Cmd implements Cmd {
                 用法：SB6657
                 别名：6657/玩机器/玩机器烂梗
                 权限：>=0(normal)""";
-    }
-
-    private record MachineResp(Integer code, String msg, MachineData data) {
-    }
-
-    private record MachineData(Long id, String barrage, String cnt, String tags, String submitTime) {
     }
 }

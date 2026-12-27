@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.plugin.symmetry;
+package com.zincoid.nullbot.plugin.symmetry.service;
 
 /**
  * 对称插件的图片处理异常。

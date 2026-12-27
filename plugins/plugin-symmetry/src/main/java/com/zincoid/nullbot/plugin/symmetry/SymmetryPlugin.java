@@ -4,7 +4,7 @@ import com.zincoid.nullbot.core.bot.cmd.Cmd;
 import com.zincoid.nullbot.core.bot.plugin.Plugin;
 import com.zincoid.nullbot.core.bot.plugin.PluginContext;
 import com.zincoid.nullbot.plugin.symmetry.cmd.SymmetryCmd;
-import com.zincoid.nullbot.plugin.symmetry.service.SymmetryHttp;
+import com.zincoid.nullbot.plugin.symmetry.service.SymmetryService;
 
 import java.util.List;
 
@@ -14,7 +14,7 @@ import java.util.List;
  */
 public class SymmetryPlugin implements Plugin {
 
-    private volatile SymmetryHttp http;
+    private volatile List<Cmd> commands = List.of();
 
     @Override
     public String id() {
@@ -23,16 +23,17 @@ public class SymmetryPlugin implements Plugin {
 
     @Override
     public List<Cmd> cmds() {
-        return List.of(new SymmetryCmd(http));
+        return commands;
     }
 
     @Override
     public void start(PluginContext context) {
-        this.http = new SymmetryHttp(context.http());
+        SymmetryService service = new SymmetryService(context.http());
+        commands = List.of(new SymmetryCmd(service));
     }
 
     @Override
     public void stop() {
-        this.http = null;
+        commands = List.of();
     }
 }

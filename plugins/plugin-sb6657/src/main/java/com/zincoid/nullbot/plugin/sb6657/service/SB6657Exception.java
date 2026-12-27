@@ -1,4 +1,4 @@
-package com.zincoid.nullbot.plugin.sb6657;
+package com.zincoid.nullbot.plugin.sb6657.service;
 
 /**
  * SB6657 插件异常：接口请求或响应解析失败。
