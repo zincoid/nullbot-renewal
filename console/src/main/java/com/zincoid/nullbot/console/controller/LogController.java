@@ -22,8 +22,6 @@ public class LogController {
 
     private final LogStreamService logStreamService;
 
-    // ════ Stream ══════════════════
-
     /**
      * 订阅实时日志流。
      * <p>Subscribes to the real-time log stream.</p>

@@ -34,8 +34,6 @@ public class GroupKeywordController {
 
     private final GroupKeywordService groupKeywordService;
 
-    // ════ Query ═══════════════════
-
     /**
      * 列出群内全部关键词规则。
      * <p>Lists all keyword rules of the group.</p>
@@ -48,8 +46,6 @@ public class GroupKeywordController {
         return groupKeywordService.listAll(groupId).stream().map(GroupKeywordView::of).toList();
     }
 
-    // ════ Create ══════════════════
-
     /**
      * 新增关键词规则。
      * <p>Creates a keyword rule.</p>
@@ -59,8 +55,9 @@ public class GroupKeywordController {
      * @return the created rule
      */
     @PostMapping
-    public ResponseEntity<GroupKeywordView> add(@PathVariable String groupId,
-                                                @Valid @RequestBody GroupKeywordCreate body) {
+    public ResponseEntity<GroupKeywordView> add(
+            @PathVariable String groupId,
+            @Valid @RequestBody GroupKeywordCreate body) {
         String id = ConsoleValidation.required(groupId, 64, "groupId");
         String keyword = body.keyword().trim();
         String cmd = body.cmd().trim();
@@ -68,8 +65,6 @@ public class GroupKeywordController {
         GroupKeyword rule = groupKeywordService.add(id, keyword, cmd, args);
         return ResponseEntity.status(HttpStatus.CREATED).body(GroupKeywordView.of(rule));
     }
-
-    // ════ Update ══════════════════
 
     /**
      * 修改关键词规则。
@@ -81,16 +76,15 @@ public class GroupKeywordController {
      * @return the updated rule
      */
     @PutMapping("/{id}")
-    public GroupKeywordView update(@PathVariable String groupId,
-                                   @PathVariable Long id,
-                                   @Valid @RequestBody GroupKeywordUpdate body) {
+    public GroupKeywordView update(
+            @PathVariable String groupId,
+            @PathVariable Long id,
+            @Valid @RequestBody GroupKeywordUpdate body) {
         String keyword = body.keyword().trim();
         String cmd = body.cmd().trim();
         List<String> args = args(body.args());
         return GroupKeywordView.of(groupKeywordService.update(groupId, id, keyword, cmd, args));
     }
-
-    // ════ Enable ══════════════════
 
     /**
      * 启用关键词规则。
@@ -120,8 +114,6 @@ public class GroupKeywordController {
         return ResponseEntity.noContent().build();
     }
 
-    // ════ Delete ══════════════════
-
     /**
      * 删除关键词规则。
      * <p>Deletes a keyword rule.</p>
@@ -135,8 +127,6 @@ public class GroupKeywordController {
         groupKeywordService.delete(groupId, id);
         return ResponseEntity.noContent().build();
     }
-
-    // ════ Helpers ═════════════════
 
     private static List<String> args(List<String> raw) {
         if (raw == null) return null;

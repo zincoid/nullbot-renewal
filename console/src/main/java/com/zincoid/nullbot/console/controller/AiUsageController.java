@@ -34,8 +34,6 @@ public class AiUsageController {
     private final AiUsageService aiUsageService;
     private final ChatNameService chatNameService;
 
-    // ════ Query ═══════════════════
-
     /**
      * 查询全量 AI 用量。
      * <p>Returns the all-time AI usage.</p>
@@ -57,8 +55,9 @@ public class AiUsageController {
      */
     @GetMapping
     public AiUsageView usage(@RequestParam(defaultValue = "14") int days) {
-        if (days < 1 || days > 90)
+        if (days < 1 || days > 90) {
             throw BotException.invalid("Invalid days: " + days);
+        }
         LocalDate end = LocalDate.now();
         LocalDate start = end.minusDays(days - 1L);
         AiUsageService.Stats stats = aiUsageService.stats(start, end, TOP);

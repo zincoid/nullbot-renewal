@@ -50,7 +50,9 @@ public record AttachmentView(
      */
     public static String contentType(Attachment attachment) {
         String mime = MimeUtils.mime(attachment.getStored());
-        if (mime == null) mime = MimeUtils.mime(attachment.getOriginal());
+        if (mime == null) {
+            mime = MimeUtils.mime(attachment.getOriginal());
+        }
         if (mime != null) return mime;
         return MediaTypeFactory.getMediaType(attachment.getStored())
                 .orElse(MediaType.APPLICATION_OCTET_STREAM)

@@ -46,8 +46,9 @@ public class PluginConfigController {
      * @return the saved config view
      */
     @PutMapping
-    public PluginConfigView save(@PathVariable String jar,
-                                 @RequestBody PluginConfigUpdate request) {
+    public PluginConfigView save(
+            @PathVariable String jar,
+            @RequestBody PluginConfigUpdate request) {
         return configService.write(ConsoleValidation.pluginJar(jar),
                 request == null ? null : request.content());
     }

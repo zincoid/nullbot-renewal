@@ -36,8 +36,6 @@ public class MemoryController {
     private final MemoryService memoryService;
     private final ChatNameService chatNameService;
 
-    // ════ Chats ═══════════════════
-
     /**
      * 列出有记忆的会话，按最近记忆更新时间倒序。
      * <p>Lists chats that have memories, newest memory update first.</p>
@@ -63,8 +61,6 @@ public class MemoryController {
                 })
                 .toList();
     }
-
-    // ════ Memories ════════════════
 
     /**
      * 返回指定会话的情景摘要与长期事实。
@@ -119,11 +115,13 @@ public class MemoryController {
      * @return an empty response
      */
     @DeleteMapping("/semantic/{id}")
-    public ResponseEntity<Void> deleteSemantic(@PathVariable long id,
-                                               @RequestParam(required = false) String chatId) {
+    public ResponseEntity<Void> deleteSemantic(
+            @PathVariable long id,
+            @RequestParam(required = false) String chatId) {
         String chat = ConsoleValidation.required(chatId, 64, "chatId");
-        if (!memoryService.deleteSemantic(chat, id))
+        if (!memoryService.deleteSemantic(chat, id)) {
             throw BotException.notFound("Memory not found: " + id);
+        }
         return ResponseEntity.noContent().build();
     }
 }

@@ -35,7 +35,7 @@ public class UserController {
     private final UserService userService;
     private final UserSettingService userSettingService;
 
-    // ════ Query ═══════════════════
+    // ════ Accounts ════════════════
 
     /**
      * 分页查询用户。
@@ -54,8 +54,6 @@ public class UserController {
         return userService.page(keyword, page, size);
     }
 
-    // ════ Update ══════════════════
-
     /**
      * 修改用户权限。
      * <p>Updates the user permissions.</p>
@@ -70,7 +68,20 @@ public class UserController {
                 id, body.access(), body.privateCmdEnabled(), body.privateAiChatEnabled());
     }
 
-    // ════ Setting ═════════════════
+    /**
+     * 删除用户记录。
+     * <p>Deletes a user record.</p>
+     *
+     * @param id platform user id
+     * @return an empty response
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        userService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // ════ Settings ════════════════
 
     /**
      * 查询用户设置。
@@ -106,23 +117,6 @@ public class UserController {
                 .build());
         return UserSettingView.of(userSettingService.get(id));
     }
-
-    // ════ Delete ══════════════════
-
-    /**
-     * 删除用户记录。
-     * <p>Deletes a user record.</p>
-     *
-     * @param id platform user id
-     * @return an empty response
-     */
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
-        userService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    // ════ Helpers ═════════════════
 
     private void requireUser(String id) {
         if (userService.find(id) == null) throw BotException.notFound("User not found: " + id);

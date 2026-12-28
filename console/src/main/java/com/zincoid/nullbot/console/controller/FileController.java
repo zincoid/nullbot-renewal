@@ -45,8 +45,6 @@ public class FileController {
 
     private final FileService fileService;
 
-    // ════ Query ═══════════════════
-
     /**
      * 分页查询文件。
      * <p>Pages stored files.</p>
@@ -66,8 +64,6 @@ public class FileController {
         BizType bizType = type == null ? null : bizType(type);
         return fileService.page(bizType, keyword, page, size).map(FileView::of);
     }
-
-    // ════ Upload ══════════════════
 
     /**
      * 上传单个文件。
@@ -95,8 +91,6 @@ public class FileController {
         }
     }
 
-    // ════ Update ══════════════════
-
     /**
      * 修改文件的原始文件名与描述。
      * <p>Updates the original filename and description of a file.</p>
@@ -112,8 +106,6 @@ public class FileController {
         return FileView.of(fileService.update(id, original, description));
     }
 
-    // ════ Content ═════════════════
-
     /**
      * 读取已存储文件的内容。
      * <p>Reads the stored content of a file.</p>
@@ -126,12 +118,9 @@ public class FileController {
         FileInfo file = fileService.find(id);
         if (file == null) throw BotException.notFound("File not found: " + id);
         Path path = fileService.path(file);
-        if (!Files.isRegularFile(path))
-            throw BotException.notFound("File content not found: " + id);
+        if (!Files.isRegularFile(path)) throw BotException.notFound("File content not found: " + id);
         return ConsoleDownloads.attachment(path, file.original(), file.stored());
     }
-
-    // ════ Delete ══════════════════
 
     /**
      * 删除文件记录与磁盘文件。
@@ -146,12 +135,9 @@ public class FileController {
         return ResponseEntity.noContent().build();
     }
 
-    // ════ Helpers ═════════════════
-
     private static BizType bizType(Integer value) {
         BizType type = BizType.fromValue(value);
-        if (type == null)
-            throw BotException.invalid("Unknown biz type: " + value);
+        if (type == null) throw BotException.invalid("Unknown biz type: " + value);
         return type;
     }
 }

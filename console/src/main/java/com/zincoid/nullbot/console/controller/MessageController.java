@@ -55,7 +55,7 @@ public class MessageController {
     private final BotSessionHolder sessionHolder;
     private final BotMessenger messenger;
 
-    // ════ Chats ═══════════════════
+    // ════ Conversations ═══════════
 
     /**
      * 列出保留有消息的会话，按最后消息时间倒序。
@@ -81,8 +81,6 @@ public class MessageController {
                 })
                 .toList();
     }
-
-    // ════ Messages ════════════════
 
     /**
      * 返回指定会话保留的消息，按时间正序。
@@ -118,8 +116,6 @@ public class MessageController {
         return ResponseEntity.noContent().build();
     }
 
-    // ════ Send ════════════════════
-
     /**
      * 以机器人身份向指定会话发送文本消息，并写入历史。
      * <p>Sends a text message to the given chat as the bot and records it in history.</p>
@@ -148,8 +144,7 @@ public class MessageController {
     @GetMapping("/{messageId}/attachments")
     public List<AttachmentView> attachments(@PathVariable String messageId) {
         String id = ConsoleValidation.required(messageId, 64, "messageId");
-        if (messageService.find(id) == null)
-            throw BotException.notFound("Message not found: " + id);
+        if (messageService.find(id) == null) throw BotException.notFound("Message not found: " + id);
         return attachmentService.listByMessageId(id).stream()
                 .map(AttachmentView::of)
                 .toList();
@@ -164,15 +159,18 @@ public class MessageController {
      * @return the inline attachment content
      */
     @GetMapping("/{messageId}/attachments/{attachmentId}/content")
-    public ResponseEntity<Resource> content(@PathVariable String messageId,
-                                            @PathVariable Long attachmentId) {
+    public ResponseEntity<Resource> content(
+            @PathVariable String messageId,
+            @PathVariable Long attachmentId) {
         String id = ConsoleValidation.required(messageId, 64, "messageId");
         Attachment attachment = attachmentService.find(attachmentId);
-        if (attachment == null || !id.equals(attachment.getMessageId()))
+        if (attachment == null || !id.equals(attachment.getMessageId())) {
             throw BotException.notFound("Attachment not found: " + attachmentId);
+        }
         Path path = attachmentService.path(attachment);
-        if (!Files.isRegularFile(path))
+        if (!Files.isRegularFile(path)) {
             throw BotException.notFound("Attachment content not found: " + attachmentId);
+        }
         return ConsoleDownloads.inline(path, attachment.getOriginal(),
                 AttachmentView.contentType(attachment));
     }

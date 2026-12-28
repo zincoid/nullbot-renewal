@@ -49,8 +49,8 @@ public class CmdDisableController {
      */
     @GetMapping("/groups/{groupId}/cmd-disables")
     public List<CmdDisableView> listGroup(@PathVariable String groupId) {
-        String gid = ConsoleValidation.required(groupId, 64, "groupId");
-        return cmdDisableService.listGroup(gid).stream().map(CmdDisableView::of).toList();
+        String validatedGroupId = ConsoleValidation.required(groupId, 64, "groupId");
+        return cmdDisableService.listGroup(validatedGroupId).stream().map(CmdDisableView::of).toList();
     }
 
     /**
@@ -62,12 +62,13 @@ public class CmdDisableController {
      * @return the stored rule
      */
     @PostMapping("/groups/{groupId}/cmd-disables")
-    public CmdDisableView addGroup(@PathVariable String groupId,
-                                   @Valid @RequestBody GroupCmdDisableCreate body) {
-        String gid = ConsoleValidation.required(groupId, 64, "groupId");
-        String uid = ConsoleValidation.required(body.userId(), 64, "userId");
+    public CmdDisableView addGroup(
+            @PathVariable String groupId,
+            @Valid @RequestBody GroupCmdDisableCreate body) {
+        String validatedGroupId = ConsoleValidation.required(groupId, 64, "groupId");
+        String validatedUserId = ConsoleValidation.required(body.userId(), 64, "userId");
         CmdDisable rule = cmdDisableService.addGroup(
-                gid, uid, command(body.cmd()), parseDuration(body.duration()));
+                validatedGroupId, validatedUserId, command(body.cmd()), parseDuration(body.duration()));
         return CmdDisableView.of(rule);
     }
 
@@ -81,14 +82,16 @@ public class CmdDisableController {
      * @return an empty response
      */
     @DeleteMapping("/groups/{groupId}/cmd-disables/{cmd}")
-    public ResponseEntity<Void> removeGroup(@PathVariable String groupId,
-                                            @PathVariable String cmd,
-                                            @RequestParam(required = false) String userId) {
-        String gid = ConsoleValidation.required(groupId, 64, "groupId");
-        String uid = ConsoleValidation.required(userId, 64, "userId");
+    public ResponseEntity<Void> removeGroup(
+            @PathVariable String groupId,
+            @PathVariable String cmd,
+            @RequestParam(required = false) String userId) {
+        String validatedGroupId = ConsoleValidation.required(groupId, 64, "groupId");
+        String validatedUserId = ConsoleValidation.required(userId, 64, "userId");
         String name = ConsoleValidation.required(cmd, 100, "cmd");
-        if (!cmdDisableService.removeGroup(gid, uid, name))
+        if (!cmdDisableService.removeGroup(validatedGroupId, validatedUserId, name)) {
             throw BotException.notFound("Disable rule not found: " + name);
+        }
         return ResponseEntity.noContent().build();
     }
 
@@ -103,8 +106,8 @@ public class CmdDisableController {
      */
     @GetMapping("/users/{userId}/cmd-disables")
     public List<CmdDisableView> listPrivate(@PathVariable String userId) {
-        String uid = ConsoleValidation.required(userId, 64, "userId");
-        return cmdDisableService.listPrivate(uid).stream().map(CmdDisableView::of).toList();
+        String validatedUserId = ConsoleValidation.required(userId, 64, "userId");
+        return cmdDisableService.listPrivate(validatedUserId).stream().map(CmdDisableView::of).toList();
     }
 
     /**
@@ -116,11 +119,12 @@ public class CmdDisableController {
      * @return the stored rule
      */
     @PostMapping("/users/{userId}/cmd-disables")
-    public CmdDisableView addPrivate(@PathVariable String userId,
-                                     @Valid @RequestBody PrivateCmdDisableCreate body) {
-        String uid = ConsoleValidation.required(userId, 64, "userId");
+    public CmdDisableView addPrivate(
+            @PathVariable String userId,
+            @Valid @RequestBody PrivateCmdDisableCreate body) {
+        String validatedUserId = ConsoleValidation.required(userId, 64, "userId");
         CmdDisable rule = cmdDisableService.addPrivate(
-                uid, command(body.cmd()), parseDuration(body.duration()));
+                validatedUserId, command(body.cmd()), parseDuration(body.duration()));
         return CmdDisableView.of(rule);
     }
 
@@ -133,12 +137,14 @@ public class CmdDisableController {
      * @return an empty response
      */
     @DeleteMapping("/users/{userId}/cmd-disables/{cmd}")
-    public ResponseEntity<Void> removePrivate(@PathVariable String userId,
-                                              @PathVariable String cmd) {
-        String uid = ConsoleValidation.required(userId, 64, "userId");
+    public ResponseEntity<Void> removePrivate(
+            @PathVariable String userId,
+            @PathVariable String cmd) {
+        String validatedUserId = ConsoleValidation.required(userId, 64, "userId");
         String name = ConsoleValidation.required(cmd, 100, "cmd");
-        if (!cmdDisableService.removePrivate(uid, name))
+        if (!cmdDisableService.removePrivate(validatedUserId, name)) {
             throw BotException.notFound("Disable rule not found: " + name);
+        }
         return ResponseEntity.noContent().build();
     }
 
@@ -154,8 +160,7 @@ public class CmdDisableController {
         String value = ConsoleValidation.text(raw, 20, "duration");
         if (value == null) return null;
         Duration duration = DurationParser.parse(value);
-        if (duration == null)
-            throw BotException.invalid("Malformed duration: " + value);
+        if (duration == null) throw BotException.invalid("Malformed duration: " + value);
         return duration;
     }
 }

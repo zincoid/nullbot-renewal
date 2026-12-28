@@ -36,7 +36,7 @@ public class PluginDataService {
 
     private final PluginDataPaths paths;
 
-    // ════ Query ═══════════════════
+    // ════ Files ═══════════════════
 
     /**
      * 列出插件数据目录中的条目。
@@ -55,7 +55,7 @@ public class PluginDataService {
                 try {
                     entries.add(entry(item));
                 } catch (NoSuchFileException e) {
-                    // The entry vanished between listing and reading its attributes.
+                    // 列目录和读取属性之间，文件可能已被删除。
                 } catch (IOException e) {
                     throw BotException.internal("Cannot read plugin data entry: " + e.getMessage(), e);
                 }
@@ -69,8 +69,6 @@ public class PluginDataService {
                 .thenComparing(PluginDataView.Entry::name, String.CASE_INSENSITIVE_ORDER));
         return new PluginDataView(PluginDataPaths.relative(root, dir), entries);
     }
-
-    // ════ Modify ══════════════════
 
     /**
      * 在插件数据目录中新建文件夹。
@@ -106,8 +104,9 @@ public class PluginDataService {
      * @return the per-file results
      */
     public PluginDataResult upload(String jar, String path, List<MultipartFile> files) {
-        if (files == null || files.isEmpty())
+        if (files == null || files.isEmpty()) {
             throw BotException.invalid("No files");
+        }
         Path root = paths.root(jar);
         Path dir = PluginDataPaths.directory(root, path);
         List<PluginDataResult.Item> items = new ArrayList<>();
@@ -119,8 +118,7 @@ public class PluginDataService {
             try {
                 String targetName = PluginDataPaths.childName(name, false);
                 Path target = dir.resolve(targetName);
-                if (Files.isDirectory(target))
-                    throw new IOException("Target is a directory");
+                if (Files.isDirectory(target)) throw new IOException("Target is a directory");
                 write(file, target);
                 items.add(new PluginDataResult.Item(targetName, true, null));
             } catch (IOException | BotException e) {
@@ -129,8 +127,6 @@ public class PluginDataService {
         }
         return new PluginDataResult(items);
     }
-
-    // ════ Delete ══════════════════
 
     /**
      * 批量删除插件数据条目，文件夹递归删除。
@@ -142,8 +138,9 @@ public class PluginDataService {
      * @return the per-item results
      */
     public PluginDataResult delete(String jar, String path, List<String> names) {
-        if (names == null || names.isEmpty())
+        if (names == null || names.isEmpty()) {
             throw BotException.invalid("Names are required");
+        }
         Path root = paths.root(jar);
         Path dir = PluginDataPaths.directory(root, path);
         List<PluginDataResult.Item> items = new ArrayList<>();
@@ -152,8 +149,9 @@ public class PluginDataService {
             try {
                 String targetName = PluginDataPaths.childName(name, false);
                 Path target = dir.resolve(targetName);
-                if (!Files.exists(target, LinkOption.NOFOLLOW_LINKS))
+                if (!Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
                     throw new IOException("Not found");
+                }
                 deleteRecursively(root, target, targetName);
                 items.add(new PluginDataResult.Item(targetName, true, null));
             } catch (IOException | BotException e) {
@@ -162,8 +160,6 @@ public class PluginDataService {
         }
         return new PluginDataResult(items);
     }
-
-    // ════ Download ════════════════
 
     /**
      * 返回可下载的插件数据文件路径。
@@ -178,7 +174,7 @@ public class PluginDataService {
         return PluginDataPaths.file(root, path);
     }
 
-    // ════ Helpers ═════════════════
+    // ════ Storage ═════════════════
 
     private static PluginDataView.Entry entry(Path path) throws IOException {
         BasicFileAttributes attrs = Files.readAttributes(path, BasicFileAttributes.class,

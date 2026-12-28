@@ -67,8 +67,9 @@ public final class ConsoleDownloads {
     }
 
     private static MediaType mediaType(String contentType) {
-        if (contentType == null || contentType.isBlank())
+        if (contentType == null || contentType.isBlank()) {
             return MediaType.APPLICATION_OCTET_STREAM;
+        }
         try {
             return MediaType.parseMediaType(contentType);
         } catch (IllegalArgumentException e) {

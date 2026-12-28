@@ -22,8 +22,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 控制台配置接口：查询、更新与重置机器人配置。
- * <p>Console config API: queries, updates and resets bot configuration.</p>
+ * 查询配置的有效值，支持更新和恢复默认值。
+ * <p>Lists effective settings and supports updates and resets to defaults.</p>
  */
 @RestController
 @RequestMapping("/console/config")
@@ -45,7 +45,7 @@ public class ConfigController {
     public List<ConfigView> list() {
         Map<String, Config> stored = configService.storedEntries();
         return Arrays.stream(ConfigKey.values())
-                .map(conf -> ConfigView.of(conf, stored.get(conf.getKey())))
+                .map(configKey -> ConfigView.of(configKey, stored.get(configKey.getKey())))
                 .toList();
     }
 
@@ -58,7 +58,7 @@ public class ConfigController {
      */
     @GetMapping("/{key}")
     public ConfigView get(@PathVariable String key) {
-        return view(conf(key));
+        return view(requireKey(key));
     }
 
     // ════ Update ══════════════════
@@ -73,9 +73,9 @@ public class ConfigController {
      */
     @PutMapping("/{key}")
     public ConfigView update(@PathVariable String key, @Valid @RequestBody ConfigUpdate body) {
-        ConfigKey conf = conf(key);
-        configService.update(conf, body.value());
-        return view(conf);
+        ConfigKey configKey = requireKey(key);
+        configService.update(configKey, body.value());
+        return view(configKey);
     }
 
     /**
@@ -87,18 +87,18 @@ public class ConfigController {
      */
     @PostMapping("/{key}/reset")
     public ConfigView reset(@PathVariable String key) {
-        ConfigKey conf = conf(key);
-        configService.update(conf, conf.getDefaultValue());
-        return view(conf);
+        ConfigKey configKey = requireKey(key);
+        configService.update(configKey, configKey.getDefaultValue());
+        return view(configKey);
     }
 
     // ════ Helpers ═════════════════
 
-    private ConfigView view(ConfigKey conf) {
-        return ConfigView.of(conf, configService.get(conf));
+    private ConfigView view(ConfigKey configKey) {
+        return ConfigView.of(configKey, configService.get(configKey));
     }
 
-    private static ConfigKey conf(String raw) {
+    private static ConfigKey requireKey(String raw) {
         ConfigKey key = ConfigKey.find(raw);
         if (key == null) throw BotException.notFound("Unknown config key: " + raw);
         return key;

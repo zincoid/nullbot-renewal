@@ -33,8 +33,6 @@ public class CmdUsageController {
     private final CmdUsageService cmdUsageService;
     private final ChatNameService chatNameService;
 
-    // ════ Query ═══════════════════
-
     /**
      * 查询全量指令用量。
      * <p>Returns the all-time command usage.</p>
@@ -55,8 +53,9 @@ public class CmdUsageController {
      */
     @GetMapping
     public CmdUsageView usage(@RequestParam(defaultValue = "14") int days) {
-        if (days < 1 || days > 90)
+        if (days < 1 || days > 90) {
             throw BotException.invalid("Invalid days: " + days);
+        }
         LocalDate end = LocalDate.now();
         LocalDate start = end.minusDays(days - 1L);
         CmdUsageService.Stats stats = cmdUsageService.stats(start, end, TOP);

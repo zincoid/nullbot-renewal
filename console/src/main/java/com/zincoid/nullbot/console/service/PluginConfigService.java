@@ -38,11 +38,11 @@ public class PluginConfigService {
      */
     public PluginConfigView read(String jar) {
         Path file = configFile(paths.root(jar));
-        if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS))
-            return new PluginConfigView("", false);
+        if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)) return new PluginConfigView("", false);
         try {
-            if (Files.size(file) > MAX_CONFIG_BYTES)
+            if (Files.size(file) > MAX_CONFIG_BYTES) {
                 throw BotException.invalid("Plugin config is too large");
+            }
             return new PluginConfigView(
                     Files.readString(file, StandardCharsets.UTF_8), true);
         } catch (IOException e) {
@@ -59,10 +59,10 @@ public class PluginConfigService {
      * @return the saved config view
      */
     public PluginConfigView write(String jar, String content) {
-        if (content == null)
-            throw BotException.invalid("Config content is required");
-        if (content.getBytes(StandardCharsets.UTF_8).length > MAX_CONFIG_BYTES)
+        if (content == null) throw BotException.invalid("Config content is required");
+        if (content.getBytes(StandardCharsets.UTF_8).length > MAX_CONFIG_BYTES) {
             throw BotException.invalid("Plugin config is too large");
+        }
         validateProperties(content);
         Path file = configFile(paths.root(jar));
         try {
@@ -85,11 +85,13 @@ public class PluginConfigService {
 
     private static Path configFile(Path root) {
         Path file = root.resolve(CONFIG_FILE);
-        if (Files.isSymbolicLink(file))
+        if (Files.isSymbolicLink(file)) {
             throw BotException.invalid("Plugin config must not be a symbolic link");
+        }
         if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)
-                && !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))
+                && !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
             throw BotException.invalid("Plugin config is not a regular file");
+        }
         return file;
     }
 }

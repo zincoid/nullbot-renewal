@@ -47,8 +47,9 @@ public class ChatNameService {
 
         BotSessionHolder.Session session = sessionHolder.current();
         BotClient client = session == null ? null : session.client();
-        for (String chatId : chatIds)
+        for (String chatId : chatIds) {
             names.put(chatId, displayName(chatId, names.get(chatId), client));
+        }
         return names;
     }
 
@@ -63,7 +64,9 @@ public class ChatNameService {
         if (ids.isEmpty()) return Map.of();
         Map<String, String> names = new HashMap<>();
         for (GroupView group : groupService.findAll(ids)) {
-            if (group.name() != null) names.put(group.id(), group.name());
+            if (group.name() != null) {
+                names.put(group.id(), group.name());
+            }
         }
         return names;
     }
@@ -79,18 +82,11 @@ public class ChatNameService {
         if (ids.isEmpty()) return Map.of();
         Map<String, String> names = new HashMap<>();
         for (UserView user : userService.findAll(ids)) {
-            if (user.name() != null) names.put(user.id(), user.name());
+            if (user.name() != null) {
+                names.put(user.id(), user.name());
+            }
         }
         return names;
-    }
-
-    private static List<String> rawIds(List<String> chatIds, ChatType type) {
-        return chatIds.stream()
-                .filter(chatId -> ChatIds.type(chatId) == type)
-                .map(ChatIds::rawId)
-                .filter(id -> !id.isBlank())
-                .distinct()
-                .toList();
     }
 
     private String displayName(String chatId, String stored, BotClient client) {
@@ -101,5 +97,14 @@ public class ChatNameService {
         return ChatIds.type(chatId) == ChatType.GROUP
                 ? nameResolver.groupName(client, rawId)
                 : nameResolver.userName(client, rawId);
+    }
+
+    private static List<String> rawIds(List<String> chatIds, ChatType type) {
+        return chatIds.stream()
+                .filter(chatId -> ChatIds.type(chatId) == type)
+                .map(ChatIds::rawId)
+                .filter(id -> !id.isBlank())
+                .distinct()
+                .toList();
     }
 }

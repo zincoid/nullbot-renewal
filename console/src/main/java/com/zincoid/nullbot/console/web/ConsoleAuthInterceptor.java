@@ -13,8 +13,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
 /**
- * 校验控制台接口的静态令牌。
- * <p>Validates the static token of the console API.</p>
+ * 检查请求头中的控制台令牌，拒绝令牌缺失或不匹配的请求。
+ * <p>Checks the console token header and rejects requests with a missing or invalid token.</p>
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -34,14 +34,16 @@ public class ConsoleAuthInterceptor implements HandlerInterceptor {
      * @return true when the request may proceed
      */
     @Override
-    public boolean preHandle(@NonNull HttpServletRequest request,
-                             @NonNull HttpServletResponse response,
-                             @NonNull Object handler) {
+    public boolean preHandle(
+            @NonNull HttpServletRequest request,
+            @NonNull HttpServletResponse response,
+            @NonNull Object handler) {
         String provided = request.getHeader(TOKEN_HEADER);
         if (provided != null && MessageDigest.isEqual(
                 provided.getBytes(StandardCharsets.UTF_8),
-                token.getBytes(StandardCharsets.UTF_8)))
+                token.getBytes(StandardCharsets.UTF_8))) {
             return true;
+        }
         log.warn("Console request denied: {} {}", request.getMethod(), request.getRequestURI());
         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid console token");
     }

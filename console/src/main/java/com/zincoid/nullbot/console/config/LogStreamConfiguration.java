@@ -4,8 +4,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * 日志流配置：启用定时任务以发送 SSE 心跳。
- * <p>Log stream configuration: enables scheduled tasks for SSE heartbeats.</p>
+ * 定时发送心跳以维持控制台日志的 SSE 连接。
+ * <p>Enables scheduled heartbeats for the console log stream.</p>
  */
 @Configuration
 @EnableScheduling

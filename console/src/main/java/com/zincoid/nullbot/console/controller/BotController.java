@@ -23,8 +23,6 @@ public class BotController {
 
     private final BotSessionHolder sessionHolder;
 
-    // ════ Query ═══════════════════
-
     /**
      * 查询当前在线账号信息。
      * <p>Returns the current online account information.</p>

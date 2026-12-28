@@ -38,8 +38,9 @@ public class AboutController {
      * @param builds the build properties provider
      * @param name   the configured application name
      */
-    public AboutController(ObjectProvider<BuildProperties> builds,
-                           @Value("${spring.application.name:NullBot}") String name) {
+    public AboutController(
+            ObjectProvider<BuildProperties> builds,
+            @Value("${spring.application.name:NullBot}") String name) {
         BuildProperties build = builds.getIfAvailable();
         this.name = name;
         this.version = build == null || build.getVersion() == null ? "dev" : build.getVersion();
@@ -49,8 +50,6 @@ public class AboutController {
         this.springBootVersion = SpringBootVersion.getVersion();
         this.os = SystemInfo.os();
     }
-
-    // ════ Query ═══════════════════
 
     /**
      * 查询应用、构建与运行信息。

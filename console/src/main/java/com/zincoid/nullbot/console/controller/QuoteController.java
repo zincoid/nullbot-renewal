@@ -25,8 +25,6 @@ public class QuoteController {
 
     private final QuoteService quoteService;
 
-    // ════ Query ═══════════════════
-
     /**
      * 分页查询语录。
      * <p>Pages quotes.</p>
@@ -43,8 +41,6 @@ public class QuoteController {
             @RequestParam(defaultValue = "20") long size) {
         return quoteService.page(keyword, page, size);
     }
-
-    // ════ Delete ══════════════════
 
     /**
      * 删除语录。

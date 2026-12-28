@@ -38,8 +38,6 @@ public class PluginController {
 
     private final PluginLoader pluginLoader;
 
-    // ════ Query ═══════════════════
-
     /**
      * 列出插件目录中的 JAR 与加载状态。
      * <p>Lists the jars in the plugin directory and their load states.</p>
@@ -53,8 +51,6 @@ public class PluginController {
                 .toList();
         return new PluginListView(pluginLoader.isEnabled(), items);
     }
-
-    // ════ Manage ══════════════════
 
     /**
      * 上传插件 JAR 并立即加载。
@@ -138,8 +134,7 @@ public class PluginController {
     @DeleteMapping("/{jar}")
     public ResponseEntity<Void> delete(@PathVariable String jar) {
         String jarName = ConsoleValidation.pluginJar(jar);
-        if (!pluginLoader.delete(jarName))
-            throw BotException.notFound("Plugin not found: " + jarName);
+        if (!pluginLoader.delete(jarName)) throw BotException.notFound("Plugin not found: " + jarName);
         return ResponseEntity.noContent().build();
     }
 }

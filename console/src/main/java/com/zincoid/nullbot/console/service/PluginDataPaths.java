@@ -45,31 +45,31 @@ class PluginDataPaths {
 
     static Path directory(Path root, String relative) {
         Path path = resolve(root, relative);
-        if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS))
+        if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) {
             throw BotException.notFound("Directory not found: " + relative);
+        }
         Path real = real(root, path, relative);
-        if (!Files.isDirectory(real))
-            throw BotException.notFound("Directory not found: " + relative);
+        if (!Files.isDirectory(real)) throw BotException.notFound("Directory not found: " + relative);
         return path;
     }
 
     static Path file(Path root, String path) {
         Path target = resolve(root, path);
-        if (!Files.exists(target, LinkOption.NOFOLLOW_LINKS))
+        if (!Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
             throw BotException.notFound("File not found: " + path);
+        }
         Path real = real(root, target, path);
-        if (!Files.isRegularFile(real))
-            throw BotException.notFound("File not found: " + path);
+        if (!Files.isRegularFile(real)) throw BotException.notFound("File not found: " + path);
         return target;
     }
 
     static String childName(String raw, boolean trim) {
         String value = trim && raw != null ? raw.trim() : raw;
         if (value == null || value.indexOf('/') >= 0 || value.indexOf('\\') >= 0
-                || isInvalidSegment(value))
+                || isInvalidSegment(value)) {
             throw BotException.invalid("Invalid name: " + raw);
-        if (value.length() > 255)
-            throw BotException.invalid("Name too long");
+        }
+        if (value.length() > 255) throw BotException.invalid("Name too long");
         return value;
     }
 
@@ -87,17 +87,16 @@ class PluginDataPaths {
 
     private static Path resolve(Path root, String relative) {
         if (relative == null || relative.isEmpty()) return root;
-        if (relative.indexOf('\0') >= 0 || relative.indexOf('\\') >= 0)
+        if (relative.indexOf('\0') >= 0 || relative.indexOf('\\') >= 0) {
             throw invalidPath(relative);
+        }
         Path target = root;
         for (String segment : relative.split("/", -1)) {
-            if (isInvalidSegment(segment))
-                throw invalidPath(relative);
+            if (isInvalidSegment(segment)) throw invalidPath(relative);
             target = target.resolve(segment);
         }
         target = target.normalize();
-        if (!target.startsWith(root))
-            throw invalidPath(relative);
+        if (!target.startsWith(root)) throw invalidPath(relative);
         return target;
     }
 

@@ -27,23 +27,24 @@ import com.zincoid.nullbot.api.model.LimitScope;
  * @param aiEpisodicMemoryEnabled whether episodic memory is enabled
  * @param aiSemanticMemoryEnabled whether semantic memory is enabled
  */
-public record GroupSettingView(String groupId,
-                               Language language,
-                               boolean joinNoticeEnabled,
-                               boolean leaveNoticeEnabled,
-                               boolean antiRecallEnabled,
-                               boolean limitEnabled,
-                               LimitScope limitScope,
-                               int limitCapacity,
-                               int limitRefill,
-                               int limitInterval,
-                               String aiPrompt,
-                               Effort aiEffort,
-                               boolean aiAutoChatEnabled,
-                               double aiChatFrequency,
-                               boolean aiInjectionGuardEnabled,
-                               boolean aiEpisodicMemoryEnabled,
-                               boolean aiSemanticMemoryEnabled) {
+public record GroupSettingView(
+        String groupId,
+        Language language,
+        boolean joinNoticeEnabled,
+        boolean leaveNoticeEnabled,
+        boolean antiRecallEnabled,
+        boolean limitEnabled,
+        LimitScope limitScope,
+        int limitCapacity,
+        int limitRefill,
+        int limitInterval,
+        String aiPrompt,
+        Effort aiEffort,
+        boolean aiAutoChatEnabled,
+        double aiChatFrequency,
+        boolean aiInjectionGuardEnabled,
+        boolean aiEpisodicMemoryEnabled,
+        boolean aiSemanticMemoryEnabled) {
 
     /**
      * 由群设置记录构建视图。

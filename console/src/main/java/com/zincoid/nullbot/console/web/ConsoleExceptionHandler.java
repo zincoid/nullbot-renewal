@@ -19,28 +19,13 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
- * 统一处理控制台接口异常，并按语义映射为 RFC 7807 ProblemDetail。
- * <p>Handles console API exceptions and maps them semantically to RFC 7807 ProblemDetail responses.</p>
+ * 将业务、适配器和请求校验异常映射为控制台的 HTTP 状态码和问题详情。
+ * <p>Maps application, adapter and validation failures to HTTP status codes and problem details.</p>
  */
 @Slf4j
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(basePackages = "com.zincoid.nullbot.console.controller")
 public class ConsoleExceptionHandler extends ResponseEntityExceptionHandler {
-
-    @Override
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(
-            @NonNull MethodArgumentNotValidException ex,
-            @NonNull HttpHeaders headers,
-            @NonNull HttpStatusCode status,
-            @NonNull WebRequest request) {
-        String detail = ex.getBindingResult().getFieldErrors().stream()
-                .map(FieldError::getDefaultMessage)
-                .filter(message -> message != null && !message.isBlank())
-                .findFirst()
-                .orElse("Invalid request content");
-        ProblemDetail body = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
-        return handleExceptionInternal(ex, body, headers, HttpStatus.BAD_REQUEST, request);
-    }
 
     /**
      * 按核心异常语义分类映射 HTTP 状态码。
@@ -59,8 +44,9 @@ public class ConsoleExceptionHandler extends ResponseEntityExceptionHandler {
             case EXTERNAL -> HttpStatus.BAD_GATEWAY;
             case INTERNAL -> HttpStatus.INTERNAL_SERVER_ERROR;
         };
-        if (status.is5xxServerError())
+        if (status.is5xxServerError()) {
             log.error("Console request failed: {}", status, e);
+        }
         return ProblemDetail.forStatusAndDetail(status, e.getMessage());
     }
 
@@ -78,8 +64,9 @@ public class ConsoleExceptionHandler extends ResponseEntityExceptionHandler {
             case INVALID -> HttpStatus.BAD_REQUEST;
             case FAILURE -> HttpStatus.BAD_GATEWAY;
         };
-        if (status.is5xxServerError())
+        if (status.is5xxServerError()) {
             log.error("Console SPI call failed: {}", status, e);
+        }
         return ProblemDetail.forStatusAndDetail(status, e.getMessage());
     }
 
@@ -94,5 +81,20 @@ public class ConsoleExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleUnexpected(Exception e) {
         log.error("Console request failed unexpectedly", e);
         return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            @NonNull MethodArgumentNotValidException e,
+            @NonNull HttpHeaders headers,
+            @NonNull HttpStatusCode status,
+            @NonNull WebRequest request) {
+        String detail = e.getBindingResult().getFieldErrors().stream()
+                .map(FieldError::getDefaultMessage)
+                .filter(message -> message != null && !message.isBlank())
+                .findFirst()
+                .orElse("Invalid request content");
+        ProblemDetail body = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
+        return handleExceptionInternal(e, body, headers, HttpStatus.BAD_REQUEST, request);
     }
 }

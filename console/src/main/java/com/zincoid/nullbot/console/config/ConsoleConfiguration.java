@@ -95,8 +95,6 @@ public class ConsoleConfiguration implements WebMvcConfigurer {
                 UriUtils.encodeQueryParam(token, StandardCharsets.UTF_8));
     }
 
-    // ════ Helpers ═════════════════
-
     /**
      * 生成 URL 安全的随机令牌。
      * <p>Generates a URL-safe random token.</p>

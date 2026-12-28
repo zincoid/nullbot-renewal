@@ -38,8 +38,6 @@ public class PluginDataController {
 
     private final PluginDataService dataService;
 
-    // ════ Query ═══════════════════
-
     /**
      * 列出插件数据目录。
      * <p>Lists a plugin data directory.</p>
@@ -49,8 +47,9 @@ public class PluginDataController {
      * @return the directory view
      */
     @GetMapping
-    public PluginDataView list(@PathVariable String jar,
-                               @RequestParam(required = false) String path) {
+    public PluginDataView list(
+            @PathVariable String jar,
+            @RequestParam(required = false) String path) {
         return dataService.list(ConsoleValidation.pluginJar(jar), path);
     }
 
@@ -87,8 +86,6 @@ public class PluginDataController {
         return dataService.upload(ConsoleValidation.pluginJar(jar), path, files);
     }
 
-    // ════ Delete ══════════════════
-
     /**
      * 批量删除插件数据条目，文件夹递归删除。
      * <p>Deletes plugin data entries in batch, removing folders recursively.</p>
@@ -102,8 +99,6 @@ public class PluginDataController {
             @PathVariable String jar, @RequestBody PluginDataDelete request) {
         return dataService.delete(ConsoleValidation.pluginJar(jar), request.path(), request.names());
     }
-
-    // ════ Download ════════════════
 
     /**
      * 下载插件数据文件。

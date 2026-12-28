@@ -29,8 +29,6 @@ public class GroupController {
 
     private final GroupService groupService;
 
-    // ════ Query ═══════════════════
-
     /**
      * 分页查询群。
      * <p>Pages groups.</p>
@@ -48,8 +46,6 @@ public class GroupController {
         return groupService.page(keyword, page, size);
     }
 
-    // ════ Update ══════════════════
-
     /**
      * 修改群权限。
      * <p>Updates the group permissions.</p>
@@ -63,8 +59,6 @@ public class GroupController {
         return groupService.updatePermissions(
                 id, body.access(), body.cmdEnabled(), body.aiChatEnabled());
     }
-
-    // ════ Delete ══════════════════
 
     /**
      * 删除群记录。

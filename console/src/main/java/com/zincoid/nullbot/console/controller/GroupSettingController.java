@@ -27,8 +27,6 @@ public class GroupSettingController {
 
     private final GroupSettingService groupSettingService;
 
-    // ════ Query ═══════════════════
-
     /**
      * 读取群设置，缺失时创建默认设置。
      * <p>Returns the group settings, creating the default row when absent.</p>
@@ -42,8 +40,6 @@ public class GroupSettingController {
                 ConsoleValidation.required(groupId, 64, "groupId")));
     }
 
-    // ════ Update ══════════════════
-
     /**
      * 全量更新群设置。
      * <p>Fully updates the group settings.</p>
@@ -53,8 +49,9 @@ public class GroupSettingController {
      * @return the updated settings
      */
     @PutMapping
-    public GroupSettingView update(@PathVariable String groupId,
-                                   @Valid @RequestBody GroupSettingUpdate body) {
+    public GroupSettingView update(
+            @PathVariable String groupId,
+            @Valid @RequestBody GroupSettingUpdate body) {
         String id = ConsoleValidation.required(groupId, 64, "groupId");
         String prompt = body.aiPrompt() == null ? "" : body.aiPrompt().trim();
         GroupSettings setting = GroupSettings.builder(id)

@@ -65,7 +65,9 @@ public class LogStreamService {
             }
         });
         emitters.clear();
-        if (count > 0) log.info("Log streams closed: {}", count);
+        if (count > 0) {
+            log.info("Log streams closed: {}", count);
+        }
     }
 
     /**
@@ -91,13 +93,11 @@ public class LogStreamService {
                 send(id, emitter, SseEmitter.event().comment("keep-alive")));
     }
 
-    // ════ Helpers ═════════════════
-
     private void send(String id, SseEmitter emitter, SseEmitter.SseEventBuilder event) {
         try {
             emitter.send(event);
         } catch (Exception e) {
-            // A failed send means the client is gone; never let it reach the logging thread.
+            // 客户端断开时在此清理订阅，避免发送异常影响日志线程。
             remove(id);
         }
     }

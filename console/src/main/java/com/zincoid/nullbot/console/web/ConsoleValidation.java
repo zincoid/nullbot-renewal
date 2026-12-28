@@ -25,8 +25,7 @@ public final class ConsoleValidation {
     public static String text(String raw, int max, String field) {
         if (raw == null) return null;
         String value = raw.trim();
-        if (value.length() > max)
-            throw BotException.invalid(field + " too long");
+        if (value.length() > max) throw BotException.invalid(field + " too long");
         return value.isEmpty() ? null : value;
     }
 
@@ -41,8 +40,7 @@ public final class ConsoleValidation {
      */
     public static String required(String raw, int max, String field) {
         String value = text(raw, max, field);
-        if (value == null)
-            throw BotException.invalid("Missing " + field);
+        if (value == null) throw BotException.invalid("Missing " + field);
         return value;
     }
 
@@ -54,8 +52,7 @@ public final class ConsoleValidation {
      * @return the same filename
      */
     public static String pluginJar(String jar) {
-        if (!PluginJarName.isValid(jar))
-            throw BotException.invalid("Invalid plugin jar: " + jar);
+        if (!PluginJarName.isValid(jar)) throw BotException.invalid("Invalid plugin jar: " + jar);
         return jar;
     }
 
@@ -67,8 +64,9 @@ public final class ConsoleValidation {
      * @return the same file
      */
     public static MultipartFile requiredFile(MultipartFile file) {
-        if (file == null || file.isEmpty())
+        if (file == null || file.isEmpty()) {
             throw BotException.invalid("Empty file");
+        }
         return file;
     }
 }

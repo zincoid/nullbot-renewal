@@ -7,8 +7,8 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * 控制台配置项视图。
- * <p>Console view of a configuration entry.</p>
+ * 展示配置的有效值、默认值及是否包含敏感信息。
+ * <p>Exposes the effective value, default and sensitivity of a setting.</p>
  *
  * @param key          the config key
  * @param value        the effective value
@@ -32,19 +32,19 @@ public record ConfigView(
      * 由配置字典与存储记录构建视图。
      * <p>Builds the view from the config dictionary and the stored entry.</p>
      *
-     * @param conf   the config dictionary entry
-     * @param config the stored entry, nullable
+     * @param configKey the config dictionary entry
+     * @param config    the stored entry, nullable
      * @return the view
      */
-    public static ConfigView of(ConfigKey conf, Config config) {
-        String value = conf.valueOrDefault(config);
+    public static ConfigView of(ConfigKey configKey, Config config) {
+        String value = configKey.valueOrDefault(config);
         return new ConfigView(
-                conf.getKey(),
+                configKey.getKey(),
                 value,
-                conf.getDefaultValue(),
-                conf.getDescription(),
-                conf.isSecret(),
-                !Objects.equals(value, conf.getDefaultValue()),
+                configKey.getDefaultValue(),
+                configKey.getDescription(),
+                configKey.isSecret(),
+                !Objects.equals(value, configKey.getDefaultValue()),
                 config == null ? null : config.getUpdatedAt());
     }
 }

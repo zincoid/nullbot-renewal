@@ -60,7 +60,9 @@ public record FileView(
      */
     private static String contentType(FileInfo file) {
         String mime = MimeUtils.mime(file.stored());
-        if (mime == null) mime = MimeUtils.mime(file.original());
+        if (mime == null) {
+            mime = MimeUtils.mime(file.original());
+        }
         if (mime != null) return mime;
         return MediaTypeFactory.getMediaType(file.stored())
                 .orElse(MediaType.APPLICATION_OCTET_STREAM)
