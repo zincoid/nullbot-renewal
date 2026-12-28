@@ -17,40 +17,19 @@ const pluginDataState = {
     configBusy: false,
     configLoaded: false,
     configDirty: false,
-    configExists: false,
     generation: 0
 };
 
 function openPluginData(plugin) {
     if (!plugin || !plugin.id) return;
-    pluginDataState.generation++;
+    resetPluginData();
     pluginDataState.jar = plugin.jar;
     pluginDataState.id = plugin.id;
     pluginDataState.loaded = plugin.state === 'LOADED';
-    pluginDataState.tab = 'config';
-    pluginDataState.path = '';
-    pluginDataState.entries = [];
-    pluginDataState.filter = '';
-    pluginDataState.selection.clear();
-    pluginDataState.busy = false;
-    pluginDataState.error = '';
-    pluginDataState.configBusy = false;
-    pluginDataState.configLoaded = false;
-    pluginDataState.configDirty = false;
-    pluginDataState.configExists = false;
-    $('plugin-data-folder-form').hidden = true;
-    $('plugin-data-folder-name').value = '';
-    $('plugin-data-filter').value = '';
     $('plugin-data-subtitle').textContent = t('plugins.dataSubtitle', {
         id: plugin.id,
         jar: plugin.jar
     });
-    $('plugin-data-crumbs').innerHTML = '';
-    $('plugin-data-count').textContent = '';
-    $('plugin-data-body').innerHTML = '';
-    $('plugin-config-content').value = '';
-    setStatus($('plugin-data-status'), '');
-    setStatus($('plugin-config-status'), '');
     updatePluginConfigToolbar();
     $('plugin-data-dialog').showModal();
     switchPluginDataTab('config', true);
@@ -71,7 +50,6 @@ function resetPluginData() {
     pluginDataState.configBusy = false;
     pluginDataState.configLoaded = false;
     pluginDataState.configDirty = false;
-    pluginDataState.configExists = false;
     $('plugin-data-folder-form').hidden = true;
     $('plugin-data-folder-name').value = '';
     $('plugin-data-files').value = '';
@@ -168,8 +146,7 @@ async function loadPluginConfig(force = false) {
             : '';
         pluginDataState.configLoaded = true;
         pluginDataState.configDirty = false;
-        pluginDataState.configExists = !!(view && view.exists);
-        setStatus($('plugin-config-status'), pluginDataState.configExists
+        setStatus($('plugin-config-status'), view?.exists
             ? ''
             : t('plugins.configMissing'));
     } catch (e) {
@@ -187,16 +164,17 @@ async function loadPluginConfig(force = false) {
 
 function updatePluginConfigToolbar() {
     const busy = pluginDataState.configBusy;
+    const editable = pluginDataState.configLoaded && !busy;
     $('plugin-config-refresh').disabled = busy;
-    $('plugin-config-save').disabled = busy;
-    $('plugin-config-content').disabled = busy;
+    $('plugin-config-save').disabled = !editable;
+    $('plugin-config-content').disabled = !editable;
     const reload = $('plugin-config-save-reload');
-    reload.disabled = busy || !pluginDataState.loaded;
+    reload.disabled = !editable || !pluginDataState.loaded;
     reload.hidden = !pluginDataState.loaded;
 }
 
 async function savePluginConfig(reload) {
-    if (!pluginDataState.jar || pluginDataState.configBusy) return;
+    if (!pluginDataState.configLoaded || pluginDataState.configBusy) return;
     const jar = pluginDataState.jar;
     const generation = pluginDataState.generation;
     pluginDataState.configBusy = true;
@@ -214,7 +192,6 @@ async function savePluginConfig(reload) {
             : content;
         pluginDataState.configLoaded = true;
         pluginDataState.configDirty = false;
-        pluginDataState.configExists = true;
         if (!reload || !pluginDataState.loaded) {
             setStatus($('plugin-config-status'), t('plugins.configSaved'), 'ok');
             return;
@@ -644,7 +621,11 @@ export function bind() {
         }
         updatePluginDataToolbar();
     });
-    $('plugin-data-dialog').addEventListener('close', () => resetPluginData());
+    $('plugin-data-dialog').addEventListener('close', () => {
+        if (!$('plugin-data-dialog').open) {
+            resetPluginData();
+        }
+    });
 }
 
 export function onLocaleChange() {
