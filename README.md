@@ -132,5 +132,5 @@ Maven 每次只选一个适配器。三个启动器都生成在 `launcher/target
 
 除另有说明外，项目采用 [MIT 许可](LICENSE)，版权归 Zincoid 所有。
 
-- `adapter-shiro` 依赖 `com.mikuac:shiro`。该模块和包含它的 `shiro-launcher.jar` 分发产物整体受 [AGPL-3.0](adapters/adapter-shiro/LICENSE) 约束。
-- [JetBrains Maple Mono NF](core/src/main/resources/fonts/JetBrainsMapleMono-OFL.txt)、[Noto Emoji](core/src/main/resources/fonts/NotoEmoji-OFL.txt) 与 [Noto Serif CJK SC](plugins/plugin-say/src/main/resources/fonts/NotoSerifCJKsc-OFL.txt) 各自遵循随附的 OFL。示例插件使用的 Bernard MT Condensed 为商业字体，分发前需确认授权。
+- `adapter-shiro` 依赖 `com.mikuac:shiro`。该模块和包含它的 `shiro-launcher.jar` 分发产物整体受 [AGPL-3.0](adapters/adapter-shiro/LICENSE) 约束。分发时请一并提供许可证和对应源码。
+- [JetBrains Maple Mono NF](core/src/main/resources/fonts/JetBrainsMapleMono-OFL.txt)、[Noto Emoji](core/src/main/resources/fonts/NotoEmoji-OFL.txt) 与 [Noto Serif CJK SC](plugins/plugin-say/src/main/resources/fonts/NotoSerifCJKsc-OFL.txt) 各自遵循随附的 OFL。

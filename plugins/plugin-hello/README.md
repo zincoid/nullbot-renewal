@@ -26,4 +26,4 @@
 
 ## 资源
 
-卡片使用随包提供的 Bernard MT Condensed 商业字体。分发插件前请确认字体授权。
+中英文卡片都使用宿主提供的 [JetBrains Maple Mono NF](../../core/src/main/resources/fonts/JetBrainsMapleMono-OFL.txt)。

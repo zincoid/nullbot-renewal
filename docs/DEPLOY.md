@@ -16,7 +16,7 @@
 | QQ 官方 | `sh mvnw -P adapter-qq package` | `.\mvnw.cmd -P adapter-qq package` | `qq-launcher.jar` |
 | 本地调试 | `sh mvnw -P adapter-stdin package` | `.\mvnw.cmd -P adapter-stdin package` | `stdin-launcher.jar` |
 
-只构建启动器及其依赖可加 `-pl launcher -am`，此时需另行准备插件。向 Maven 传入 `-Dnullbot.plugins.output=绝对路径` 可更改插件复制位置，不会修改运行时的插件目录。
+只构建启动器及其依赖可加 `-pl launcher -am`，此时需另行准备插件。制作分发包时，用 `-Dnullbot.plugins.output=绝对路径` 指向空目录，确保每个插件 ID 只对应一个 JAR。此参数只影响构建时的复制位置，运行时仍从 `nullbot.plugin.dir` 加载插件。
 
 ### 固定工作目录
 
