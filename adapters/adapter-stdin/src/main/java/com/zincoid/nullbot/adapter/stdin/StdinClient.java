@@ -1,11 +1,11 @@
 package com.zincoid.nullbot.adapter.stdin;
 
+import com.zincoid.nullbot.spi.SpiException;
 import com.zincoid.nullbot.spi.model.GroupInfo;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgDetail;
 import com.zincoid.nullbot.spi.model.UserInfo;
 import com.zincoid.nullbot.spi.port.BotClient;
-import com.zincoid.nullbot.spi.SpiException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -30,15 +30,7 @@ public class StdinClient implements BotClient {
     private final Map<String, MsgDetail> messages = new ConcurrentHashMap<>();
     private final AtomicLong nextId = new AtomicLong(1);
 
-    // ════ Ledger ══════════════════
-
-    String record(String userId, MsgContent content) {
-        String id = String.valueOf(nextId.getAndIncrement());
-        messages.put(id, new MsgDetail(id, userId, nickname(userId), content));
-        return id;
-    }
-
-    // ════ Messaging ═══════════════
+    // ════ Messages ════════════════
 
     @Override
     public String sendGroupMsg(String groupId, MsgContent content) {
@@ -80,7 +72,7 @@ public class StdinClient implements BotClient {
         record(SELF_ID, MsgContent.of("[file " + name + "] " + url));
     }
 
-    // ════ Poke ════════════════════
+    // ════ Group actions ═══════════
 
     @Override
     public void pokeGroup(String groupId, String userId) {
@@ -92,14 +84,12 @@ public class StdinClient implements BotClient {
         log.info("Poke {} in private chat", userId);
     }
 
-    // ════ Mute ════════════════════
-
     @Override
     public void mute(String groupId, String userId, int seconds) {
         log.info("Mute {} in group {} for {}s", userId, groupId, seconds);
     }
 
-    // ════ Info ════════════════════
+    // ════ Accounts ════════════════
 
     @Override
     public UserInfo getLoginInfo() {
@@ -125,7 +115,11 @@ public class StdinClient implements BotClient {
         );
     }
 
-    // ════ Helpers ═════════════════
+    String record(String userId, MsgContent content) {
+        String id = String.valueOf(nextId.getAndIncrement());
+        messages.put(id, new MsgDetail(id, userId, nickname(userId), content));
+        return id;
+    }
 
     private static String nickname(String userId) {
         return SELF_ID.equals(userId) ? "stdin-bot" : "user-" + userId;

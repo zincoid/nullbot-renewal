@@ -14,11 +14,16 @@ public final class StdinMapper {
     private StdinMapper() {
     }
 
-    // ════ SPI -> stdin ════════════
-
+    /**
+     * 依次拼接消息段，用可读标记表示媒体、引用和表情。
+     * <p>Joins segments with readable markers for media, replies and faces.</p>
+     *
+     * @param content outbound message
+     * @return the terminal representation
+     */
     public static String toStdin(MsgContent content) {
         return content.segments().stream()
-                .map(seg -> switch (seg) {
+                .map(segment -> switch (segment) {
                     case MsgSegment.Text s -> s.text();
                     case MsgSegment.Image s -> "[image " + s.url() + "]";
                     case MsgSegment.Video s -> "[video " + s.url() + "]";
@@ -31,8 +36,13 @@ public final class StdinMapper {
                 .collect(Collectors.joining());
     }
 
-    // ════ stdin -> SPI ════════════
-
+    /**
+     * 将终端输入作为纯文本，不反向解析输出标记。
+     * <p>Treats terminal input as plain text without interpreting display markers.</p>
+     *
+     * @param text input text
+     * @return a text message
+     */
     public static MsgContent fromStdin(String text) {
         return MsgContent.of(text);
     }

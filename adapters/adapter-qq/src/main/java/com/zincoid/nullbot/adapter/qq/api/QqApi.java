@@ -20,10 +20,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * QQ 官方 OpenAPI 领域客户端。
- * <p>QQ official OpenAPI domain client.</p>
- * <p>负责 gateway、消息发送、富媒体上传、撤回、禁言、群资料与缓存；HTTP/token 由 {@link QqHttpClient} 处理。</p>
- * <p>Handles gateways, messages, media uploads, recalls, mutes, group lookups, and caches; HTTP and tokens are delegated to {@link QqHttpClient}.</p>
+ * 通过 {@link QqHttpClient} 访问 QQ 网关、群资料、消息、媒体和管理接口。
+ * <p>Uses {@link QqHttpClient} for QQ gateway discovery, group lookups, messaging, uploads and moderation.</p>
  */
 @Slf4j
 @Component
@@ -41,11 +39,10 @@ public class QqApi {
     private final Map<String, Cached<String>> groupNames = lruCache(MAX_GROUP_CACHE_ENTRIES);
     private final Map<String, Cached<List<QqModels.Member>>> groupMembers =
             lruCache(MAX_GROUP_CACHE_ENTRIES);
-
     private volatile QqModels.BotInfo botInfo;
     private volatile Instant botInfoRetryAt = Instant.EPOCH;
 
-    // ════ Gateway ═════════════════
+    // ════ Bot and groups ══════════
 
     /**
      * 获取 WebSocket 网关地址。
@@ -56,12 +53,11 @@ public class QqApi {
     public String gatewayUrl() {
         QqModels.GatewayResponse response = http.get(
                 "/gateway/bot", QqModels.GatewayResponse.class);
-        if (response == null || QqText.isBlank(response.url()))
+        if (response == null || QqText.isBlank(response.url())) {
             throw new QqException("Missing QQ gateway url");
+        }
         return response.url();
     }
-
-    // ════ Bot info ════════════════
 
     /**
      * 返回机器人资料，可能为 null。
@@ -102,8 +98,6 @@ public class QqApi {
         this.botInfoRetryAt = Instant.EPOCH;
     }
 
-    // ════ Group info ══════════════
-
     /**
      * 返回群名称，失败时回退为群 ID。
      * <p>Returns the group name, falling back to the group id.</p>
@@ -118,10 +112,13 @@ public class QqApi {
         try {
             QqModels.GroupInfoData info = http.get(
                     "/v2/groups/" + encode(groupId) + "/info", QqModels.GroupInfoData.class);
-            if (info != null && !QqText.isBlank(info.groupName())) name = info.groupName();
+            if (info != null && !QqText.isBlank(info.groupName())) {
+                name = info.groupName();
+            }
         } catch (QqException e) {
-            if (e.code() != 11253)
+            if (e.code() != 11253) {
                 log.warn("QQ group info failed: group={}, code={}", groupId, e.code());
+            }
         }
         groupNames.put(groupId, new Cached<>(name,
                 Instant.now().plusSeconds(GROUP_NAME_TTL_SECONDS)));
@@ -143,19 +140,24 @@ public class QqApi {
             String cursor = null;
             for (int page = 0; page < MAX_GROUP_PAGES; page++) {
                 String path = "/v2/groups/" + encode(groupId) + "/members";
-                if (!QqText.isBlank(cursor)) path += "?cursor=" + encode(cursor);
+                if (!QqText.isBlank(cursor)) {
+                    path += "?cursor=" + encode(cursor);
+                }
                 QqModels.MemberListData data = http.get(path, QqModels.MemberListData.class);
                 if (data == null || data.members() == null || data.members().isEmpty()) break;
                 for (QqModels.Member member : data.members()) {
-                    if (member != null) members.add(member);
+                    if (member != null) {
+                        members.add(member);
+                    }
                 }
                 String next = data.nextCursor();
                 if (QqText.isBlank(next) || next.equals(cursor)) break;
                 cursor = next;
             }
         } catch (QqException e) {
-            if (e.code() != 11253)
+            if (e.code() != 11253) {
                 log.warn("QQ group members failed: group={}, code={}", groupId, e.code());
+            }
         }
         List<QqModels.Member> result = List.copyOf(members);
         groupMembers.put(groupId, new Cached<>(result,
@@ -238,8 +240,9 @@ public class QqApi {
      * @param reference the referenced message index, nullable
      * @return the send response
      */
-    public QqModels.SendResponse sendMarkdownResult(QqTarget target, String markdown,
-                                                    String reference) {
+    public QqModels.SendResponse sendMarkdownResult(
+            QqTarget target, String markdown,
+            String reference) {
         return sendMessage(targetPath(target) + "/messages",
                 new QqModels.SendRequest(2, null,
                         new QqModels.Markdown(markdown), reference(reference)));
@@ -261,19 +264,7 @@ public class QqApi {
                         new QqModels.MediaInfo(fileInfo)));
     }
 
-    private static QqModels.MessageReference reference(String id) {
-        return QqText.isBlank(id) ? null : new QqModels.MessageReference(id);
-    }
-
-    private QqModels.SendResponse sendMessage(String path, QqModels.SendRequest request) {
-        QqModels.SendResponse response = http.post(
-                path, request, QqModels.SendResponse.class);
-        if (response == null || QqText.isBlank(response.id()))
-            throw new QqException("Missing QQ message id in send response");
-        return response;
-    }
-
-    // ════ Upload ══════════════════
+    // ════ Media and moderation ════
 
     /**
      * 上传富媒体，可能直接发送或仅返回文件信息。
@@ -287,12 +278,11 @@ public class QqApi {
         QqModels.UploadResponse response = http.post(
                 targetPath(target) + "/files", request, QqModels.UploadResponse.class);
         if (response == null
-                || (QqText.isBlank(response.id()) && QqText.isBlank(response.fileInfo())))
+                || (QqText.isBlank(response.id()) && QqText.isBlank(response.fileInfo()))) {
             throw new QqException("Missing QQ upload result");
+        }
         return response;
     }
-
-    // ════ Management ══════════════
 
     /**
      * 撤回消息。
@@ -323,11 +313,25 @@ public class QqApi {
                         new QqModels.MuteMember(op, memberOpenid, expire))), null);
     }
 
-    // ════ Helpers ═════════════════
+    private QqModels.SendResponse sendMessage(String path, QqModels.SendRequest request) {
+        QqModels.SendResponse response = http.post(
+                path, request, QqModels.SendResponse.class);
+        if (response == null || QqText.isBlank(response.id())) {
+            throw new QqException("Missing QQ message id in send response");
+        }
+        return response;
+    }
+
+    // ════ Request helpers ═════════
+
+    private static QqModels.MessageReference reference(String id) {
+        return QqText.isBlank(id) ? null : new QqModels.MessageReference(id);
+    }
 
     private static String targetPath(QqTarget target) {
-        if (target == null || QqText.isBlank(target.id()))
+        if (target == null || QqText.isBlank(target.id())) {
             throw new QqException("Missing QQ target");
+        }
         return (target.group() ? "/v2/groups/" : "/v2/users/") + encode(target.id());
     }
 

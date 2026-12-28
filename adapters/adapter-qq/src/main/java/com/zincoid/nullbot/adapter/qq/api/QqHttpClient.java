@@ -33,6 +33,8 @@ public class QqHttpClient {
 
     private final QqProperties properties;
     private final HttpClient http;
+    // ════ Token ═══════════════════
+
     private volatile Token token;
 
     /**
@@ -48,8 +50,6 @@ public class QqHttpClient {
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
     }
-
-    // ════ Token ═══════════════════
 
     /**
      * 返回有效的 access token，必要时刷新。
@@ -76,27 +76,6 @@ public class QqHttpClient {
      */
     public void invalidateToken() {
         token = null;
-    }
-
-    private Token refreshToken() {
-        String body = rawPost(properties.resolvedTokenUrl(),
-                new QqModels.TokenRequest(properties.getAppId(), properties.getAppSecret()));
-        if (QqText.isBlank(body)) throw new QqException("Empty QQ token response");
-        try {
-            JsonNode node = QqJson.readTree(body);
-            if (node == null) throw new QqException("Empty QQ token response");
-            String access = node.path("access_token").asText(null);
-            if (QqText.isBlank(access)) {
-                int code = errorCode(node);
-                String message = node.path("message").asText("QQ token request failed");
-                throw new QqException(200, code, message);
-            }
-            long expires = seconds(node.path("expires_in"));
-            return new Token(access,
-                    Instant.now().plusSeconds(Math.max(30, expires - TOKEN_MARGIN_SECONDS)));
-        } catch (IOException e) {
-            throw new QqException("Cannot decode QQ token response", e);
-        }
     }
 
     // ════ Requests ════════════════
@@ -153,8 +132,9 @@ public class QqHttpClient {
         } catch (IllegalArgumentException e) {
             throw new QqException("Malformed QQ media url: " + url, e);
         }
-        if (!"http".equalsIgnoreCase(uri.getScheme()) && !"https".equalsIgnoreCase(uri.getScheme()))
+        if (!"http".equalsIgnoreCase(uri.getScheme()) && !"https".equalsIgnoreCase(uri.getScheme())) {
             throw new QqException("Unsupported QQ media url: " + url);
+        }
         HttpRequest request = HttpRequest.newBuilder(uri)
                 .timeout(REQUEST_TIMEOUT)
                 .GET()
@@ -163,11 +143,13 @@ public class QqHttpClient {
             HttpResponse<InputStream> response = http.send(request,
                     HttpResponse.BodyHandlers.ofInputStream());
             try (InputStream input = response.body()) {
-                if (response.statusCode() < 200 || response.statusCode() >= 300)
+                if (response.statusCode() < 200 || response.statusCode() >= 300) {
                     throw new QqException(response.statusCode(), 0, "QQ media download failed");
+                }
                 byte[] bytes = input.readNBytes(maxBytes + 1);
-                if (bytes.length > maxBytes)
+                if (bytes.length > maxBytes) {
                     throw new QqException("QQ media exceeds " + maxBytes + " bytes");
+                }
                 return bytes;
             }
         } catch (IOException e) {
@@ -178,7 +160,28 @@ public class QqHttpClient {
         }
     }
 
-    // ════ HTTP ════════════════════
+    // ════ Transport ═══════════════
+
+    private Token refreshToken() {
+        String body = rawPost(properties.resolvedTokenUrl(),
+                new QqModels.TokenRequest(properties.getAppId(), properties.getAppSecret()));
+        if (QqText.isBlank(body)) throw new QqException("Empty QQ token response");
+        try {
+            JsonNode node = QqJson.readTree(body);
+            if (node == null) throw new QqException("Empty QQ token response");
+            String access = node.path("access_token").asText(null);
+            if (QqText.isBlank(access)) {
+                int code = errorCode(node);
+                String message = node.path("message").asText("QQ token request failed");
+                throw new QqException(200, code, message);
+            }
+            long expires = seconds(node.path("expires_in"));
+            return new Token(access,
+                    Instant.now().plusSeconds(Math.max(30, expires - TOKEN_MARGIN_SECONDS)));
+        } catch (IOException e) {
+            throw new QqException("Cannot decode QQ token response", e);
+        }
+    }
 
     private String send(String method, String path, Object body) {
         try {
@@ -244,15 +247,20 @@ public class QqHttpClient {
         }
     }
 
-    // ════ Helpers ═════════════════
+    private URI uri(String path) {
+        if (path.startsWith("http://") || path.startsWith("https://")) return URI.create(path);
+        String base = properties.resolvedApiUrl();
+        return URI.create(base + (path.startsWith("/") ? path : "/" + path));
+    }
+
+    // ════ Responses ═══════════════
 
     private static <T> T parse(String text, Class<T> type) {
         return type == null ? null : QqJson.read(text, type);
     }
 
     private static QqException apiError(int status, String body) {
-        if (QqText.isBlank(body))
-            return new QqException(status, 0, "QQ API error: " + status);
+        if (QqText.isBlank(body)) return new QqException(status, 0, "QQ API error: " + status);
         try {
             JsonNode node = QqJson.readTree(body);
             return new QqException(status, errorCode(node), errorMessage(node));
@@ -277,12 +285,6 @@ public class QqHttpClient {
         if (e.status() == 401) return true;
         int code = e.code();
         return code == 11243 || code == 11244 || code == 11245;
-    }
-
-    private URI uri(String path) {
-        if (path.startsWith("http://") || path.startsWith("https://")) return URI.create(path);
-        String base = properties.resolvedApiUrl();
-        return URI.create(base + (path.startsWith("/") ? path : "/" + path));
     }
 
     private static long seconds(JsonNode node) {

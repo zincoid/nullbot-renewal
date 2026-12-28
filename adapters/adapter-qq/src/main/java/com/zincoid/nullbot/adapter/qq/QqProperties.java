@@ -106,7 +106,9 @@ public class QqProperties {
 
     private static String stripTrailingSlash(String value) {
         int end = value.length();
-        while (end > 1 && value.charAt(end - 1) == '/') end--;
+        while (end > 1 && value.charAt(end - 1) == '/') {
+            end--;
+        }
         return value.substring(0, end);
     }
 }

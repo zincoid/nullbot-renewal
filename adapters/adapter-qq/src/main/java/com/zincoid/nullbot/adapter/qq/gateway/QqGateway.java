@@ -33,9 +33,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 维护 QQ WebSocket 会话、心跳与账号生命周期，将入站事件交给 {@link QqInbound}。
- * <p>Manages the QQ WebSocket session, heartbeats, and account lifecycle.
- * Delegates inbound events to {@link QqInbound}.</p>
+ * 维护 QQ 网关连接与心跳，将入站事件交给 {@link QqInbound}。
+ * <p>Maintains the QQ gateway session and heartbeat, forwarding events to {@link QqInbound}.</p>
  */
 @Slf4j
 @Component
@@ -55,11 +54,12 @@ public class QqGateway {
             .build();
     private final Object sendLock = new Object();
     private final AtomicInteger reconnectAttempt = new AtomicInteger();
-
     private volatile int intents;
     private volatile boolean intentsFallback;
     private volatile boolean shutdown;
     private volatile boolean fatal;
+    // ════ Account ═════════════════
+
     private volatile boolean online;
     private volatile String selfId;
     private volatile String sessionId;
@@ -101,14 +101,16 @@ public class QqGateway {
         if (shutdown) return;
         shutdown = true;
         Thread current = thread;
-        if (current != null) current.interrupt();
+        if (current != null) {
+            current.interrupt();
+        }
         closeCurrent();
         stopHeartbeat();
         offline();
         log.info("QQ adapter stopped");
     }
 
-    // ════ Gateway loop ════════════
+    // ════ Connection ══════════════
 
     private void run() {
         while (!shutdown && !fatal) {
@@ -132,12 +134,12 @@ public class QqGateway {
     private void connect() {
         String url = gatewayUrl();
         String token = http.token();
-        CompletableFuture<Void> done = new CompletableFuture<>();
-        closed = done;
-        Listener listener = new Listener(done);
-        WebSocket ws;
+        CompletableFuture<Void> connectionClosed = new CompletableFuture<>();
+        closed = connectionClosed;
+        Listener listener = new Listener(connectionClosed);
+        WebSocket webSocket;
         try {
-            ws = wsHttp.newWebSocketBuilder()
+            webSocket = wsHttp.newWebSocketBuilder()
                     .connectTimeout(CONNECT_TIMEOUT)
                     .header("Authorization", "QQBot " + token)
                     .buildAsync(URI.create(url), listener)
@@ -146,9 +148,9 @@ public class QqGateway {
             closed = null;
             throw new QqException("Cannot connect QQ gateway", e);
         }
-        socket = ws;
+        socket = webSocket;
         try {
-            done.join();
+            connectionClosed.join();
         } finally {
             cleanup();
         }
@@ -169,12 +171,7 @@ public class QqGateway {
         closed = null;
     }
 
-    private static long delay(long attempt) {
-        long seconds = Math.min(60, 1L << Math.min(attempt, 6));
-        return seconds * 1000;
-    }
-
-    // ════ Payload ═════════════════
+    // ════ Events ══════════════════
 
     private void handlePayload(String json) {
         QqModels.Payload payload;
@@ -185,7 +182,9 @@ public class QqGateway {
             return;
         }
         if (payload == null) return;
-        if (payload.s() != null) lastSeq = payload.s();
+        if (payload.s() != null) {
+            lastSeq = payload.s();
+        }
         switch (payload.op()) {
             case 0 -> dispatch(payload);
             case 7 -> {
@@ -209,8 +208,9 @@ public class QqGateway {
     private void dispatch(QqModels.Payload payload) {
         String type = payload.t();
         if (type == null) return;
-        if (type.startsWith("GROUP_") || type.startsWith("C2C_"))
+        if (type.startsWith("GROUP_") || type.startsWith("C2C_")) {
             log.debug("QQ event {}: {}", type, payload.d());
+        }
         switch (type) {
             case "READY" -> ready(payload.d());
             case "RESUMED" -> {
@@ -247,7 +247,9 @@ public class QqGateway {
     private void startHeartbeat(JsonNode data) {
         stopHeartbeat();
         int interval = data == null ? 45_000 : data.path("heartbeat_interval").asInt(45_000);
-        if (interval < 1000) interval = 45_000;
+        if (interval < 1000) {
+            interval = 45_000;
+        }
         awaitingHeartbeatAck = false;
         ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(runnable -> {
             Thread thread = new Thread(runnable, "qq-heartbeat");
@@ -278,7 +280,9 @@ public class QqGateway {
     private void stopHeartbeat() {
         ScheduledExecutorService scheduler = heartbeat;
         heartbeat = null;
-        if (scheduler != null) scheduler.shutdownNow();
+        if (scheduler != null) {
+            scheduler.shutdownNow();
+        }
     }
 
     private void sendIdentifyOrResume() {
@@ -317,18 +321,17 @@ public class QqGateway {
 
     private void sendRaw(String json) {
         synchronized (sendLock) {
-            WebSocket ws = socket;
-            if (ws == null || ws.isOutputClosed())
+            WebSocket webSocket = socket;
+            if (webSocket == null || webSocket.isOutputClosed()) {
                 throw new QqException("QQ gateway is closed");
+            }
             try {
-                ws.sendText(json, true).join();
+                webSocket.sendText(json, true).join();
             } catch (CompletionException e) {
                 throw new QqException("QQ gateway send failed", e);
             }
         }
     }
-
-    // ════ Account lifecycle ═══════
 
     private void online() {
         if (online || selfId == null || shutdown) return;
@@ -352,24 +355,26 @@ public class QqGateway {
         log.info("QQ bot offline: {}", selfId);
     }
 
-    // ════ Connection control ══════
+    // ════ Reconnection ════════════
 
     private void closeCurrent() {
-        WebSocket ws = socket;
-        if (ws != null) {
+        WebSocket webSocket = socket;
+        if (webSocket != null) {
             try {
-                ws.sendClose(WebSocket.NORMAL_CLOSURE, "reconnect");
+                webSocket.sendClose(WebSocket.NORMAL_CLOSURE, "reconnect");
             } catch (RuntimeException ignored) {
-                // The socket may already be closed.
+                // 连接可能已在另一条关闭路径中断开。
             }
             try {
-                ws.abort();
+                webSocket.abort();
             } catch (RuntimeException ignored) {
-                // The socket may already be closed.
+                // 连接可能已在另一条关闭路径中断开。
             }
         }
-        CompletableFuture<Void> done = closed;
-        if (done != null) done.complete(null);
+        CompletableFuture<Void> connectionClosed = closed;
+        if (connectionClosed != null) {
+            connectionClosed.complete(null);
+        }
     }
 
     private void clearSession() {
@@ -378,8 +383,12 @@ public class QqGateway {
     }
 
     private void handleCloseCode(int code) {
-        if (code == 4004) http.invalidateToken();
-        if (code == 4006 || code == 4007 || (code >= 4900 && code <= 4913)) clearSession();
+        if (code == 4004) {
+            http.invalidateToken();
+        }
+        if (code == 4006 || code == 4007 || (code >= 4900 && code <= 4913)) {
+            clearSession();
+        }
         if ((code == 4013 || code == 4014) && fallbackIntents()) {
             clearSession();
             return;
@@ -401,29 +410,26 @@ public class QqGateway {
         return true;
     }
 
+    // ════ Close policy ════════════
+
+    private static long delay(long attempt) {
+        long seconds = Math.min(60, 1L << Math.min(attempt, 6));
+        return seconds * 1000;
+    }
+
     private static boolean fatalClose(int code) {
         return code == 4001 || code == 4002
                 || (code >= 4010 && code <= 4014)
                 || code == 4914 || code == 4915;
     }
 
-    // ════ Listener ════════════════
-
     private final class Listener implements WebSocket.Listener {
 
-        private final CompletableFuture<Void> done;
+        private final CompletableFuture<Void> connectionClosed;
         private final StringBuilder buffer = new StringBuilder();
 
-        private Listener(CompletableFuture<Void> done) {
-            this.done = done;
-        }
-
-        private static void request(WebSocket webSocket) {
-            try {
-                webSocket.request(1);
-            } catch (RuntimeException ignored) {
-                // The socket may already be closed.
-            }
+        private Listener(CompletableFuture<Void> connectionClosed) {
+            this.connectionClosed = connectionClosed;
         }
 
         @Override
@@ -453,7 +459,7 @@ public class QqGateway {
             log.info("QQ gateway closed: code={}, reason={}", statusCode, reason);
             handleCloseCode(statusCode);
             offline();
-            done.complete(null);
+            connectionClosed.complete(null);
             return null;
         }
 
@@ -463,10 +469,10 @@ public class QqGateway {
             try {
                 webSocket.abort();
             } catch (RuntimeException ignored) {
-                // The socket may already be closed.
+                // 连接可能已在另一条关闭路径中断开。
             }
             offline();
-            done.complete(null);
+            connectionClosed.complete(null);
         }
 
         @Override
@@ -474,7 +480,7 @@ public class QqGateway {
             try {
                 webSocket.sendPong(message);
             } catch (RuntimeException ignored) {
-                // The socket may already be closed.
+                // 连接可能已在另一条关闭路径中断开。
             }
             request(webSocket);
             return null;
@@ -490,6 +496,14 @@ public class QqGateway {
         public CompletionStage<?> onBinary(WebSocket webSocket, ByteBuffer data, boolean last) {
             request(webSocket);
             return null;
+        }
+
+        private static void request(WebSocket webSocket) {
+            try {
+                webSocket.request(1);
+            } catch (RuntimeException ignored) {
+                // 连接可能已在另一条关闭路径中断开。
+            }
         }
     }
 }

@@ -116,8 +116,9 @@ public class QqInbound {
                         data.memberOpenid(), false));
     }
 
-    private void publish(String selfId, QqTarget target, String actualId, String shortId,
-                         JsonNode scene, MsgEvent event) {
+    private void publish(
+            String selfId, QqTarget target, String actualId, String shortId,
+            JsonNode scene, MsgEvent event) {
         MsgDetail detail = new MsgDetail(shortId, event.userId(), event.nickname(), event.content());
         index.rememberIndex(QqScenes.selfIndex(scene), shortId);
         if (!index.remember(actualId, target, detail)) return;
@@ -128,12 +129,15 @@ public class QqInbound {
         if (QqText.isBlank(selfId)) return null;
         QqModels.GroupMember data = QqJson.read(node, QqModels.GroupMember.class);
         if (data == null || QqText.isBlank(data.groupOpenid())
-                || QqText.isBlank(data.memberOpenid())) return null;
+                || QqText.isBlank(data.memberOpenid())) {
+            return null;
+        }
         return data;
     }
 
-    private QqQuote resolveQuote(JsonNode scene, JsonNode elements, Integer messageType,
-                                 String currentId, QqTarget target, String selfId) {
+    private QqQuote resolveQuote(
+            JsonNode scene, JsonNode elements, Integer messageType,
+            String currentId, QqTarget target, String selfId) {
         try {
             return quotes.resolve(scene, elements, messageType, currentId, target, selfId);
         } catch (RuntimeException e) {

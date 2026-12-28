@@ -1,6 +1,7 @@
 logging:
   level:
     com.mikuac.shiro.plugin.PluginManager: ERROR
+
 shiro:
   ws:
     access-token: ${nullbot.shiro.token:}

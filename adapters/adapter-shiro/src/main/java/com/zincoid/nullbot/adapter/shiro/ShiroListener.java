@@ -43,7 +43,7 @@ public class ShiroListener {
 
     private final BotServer server;
 
-    // ════ Messaging ═══════════════
+    // ════ Messages ════════════════
 
     @GroupMessageHandler
     public void onGroupMsg(Bot bot, GroupMessageEvent event) {
@@ -78,7 +78,7 @@ public class ShiroListener {
         ));
     }
 
-    // ════ Poke ════════════════════
+    // ════ Pokes ═══════════════════
 
     @GroupPokeNoticeHandler
     public void onGroupPoke(Bot bot, PokeNoticeEvent event) {
@@ -99,7 +99,7 @@ public class ShiroListener {
         ));
     }
 
-    // ════ Recall ══════════════════
+    // ════ Recalls ═════════════════
 
     @GroupMsgDeleteNoticeHandler
     public void onGroupRecall(Bot bot, GroupMsgDeleteNoticeEvent event) {
@@ -121,7 +121,7 @@ public class ShiroListener {
         ));
     }
 
-    // ════ Group membership ════════
+    // ════ Membership ══════════════
 
     @GroupIncreaseHandler
     public void onJoin(Bot bot, GroupIncreaseNoticeEvent event) {
@@ -144,15 +144,14 @@ public class ShiroListener {
         ));
     }
 
-    // ════ Helpers ═════════════════
+    // ════ Delivery ════════════════
 
+    private void deliver(Bot bot, BotEvent event) {
+        server.handle(new ShiroClient(bot), event);
+    }
 
     private static <T> T required(T value, String name) {
         if (value == null) throw SpiException.invalid("Missing value: " + name);
         return value;
-    }
-
-    private void deliver(Bot bot, BotEvent event) {
-        server.handle(new ShiroClient(bot), event);
     }
 }

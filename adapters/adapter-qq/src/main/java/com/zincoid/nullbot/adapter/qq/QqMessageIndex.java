@@ -8,10 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * QQ 消息索引：短 ID、平台 ID、场景索引、目标会话、消息详情与昵称的有限缓存。
- * <p>QQ message index: a bounded cache of short ids, platform ids, scene indexes, targets, message details, and usernames.</p>
- * <p>同时用于重复消息去重，以及为缺少会话参数的 recall/getMsg 补齐目标。</p>
- * <p>Also used to deduplicate messages and to supply conversation context to recall/getMsg.</p>
+ * 在有界缓存中关联消息 ID、场景索引和会话，用于去重、引用和撤回。
+ * <p>Links message IDs, scene indexes and chats in a bounded cache for deduplication, quotes and recalls.</p>
  */
 @Component
 public class QqMessageIndex {
@@ -24,17 +22,7 @@ public class QqMessageIndex {
     private final Map<String, String> sceneRefs = lru(MAX_ENTRIES);
     private final Map<String, String> usernames = lru(MAX_USERNAMES);
 
-    /**
-     * 一条消息索引。
-     * <p>One message index entry.</p>
-     *
-     * @param shortId  the internal short id
-     * @param actualId the platform message id
-     * @param target   the target conversation
-     * @param detail   the cached message detail, nullable
-     */
-    public record MessageEntry(String shortId, String actualId, QqTarget target, MsgDetail detail) {
-    }
+    // ════ Messages ════════════════
 
     /**
      * 记录一条入站消息，并判断是否为重复消息。
@@ -65,8 +53,9 @@ public class QqMessageIndex {
     public void rememberQuoted(String actualId, QqTarget target, MsgDetail detail) {
         String shortId = QqIds.shortId(actualId);
         entries.put(shortId, new MessageEntry(shortId, actualId, target, detail));
-        if (actualId.startsWith("REFIDX_") || actualId.startsWith("TMP_"))
+        if (actualId.startsWith("REFIDX_") || actualId.startsWith("TMP_")) {
             sceneRefs.put(shortId, actualId);
+        }
     }
 
     /**
@@ -78,7 +67,9 @@ public class QqMessageIndex {
      */
     public void rememberIndex(String index, String messageShortId) {
         if (index == null || index.isBlank()
-                || messageShortId == null || messageShortId.isBlank()) return;
+                || messageShortId == null || messageShortId.isBlank()) {
+            return;
+        }
         sceneIndexes.put(QqIds.shortId(index), messageShortId);
         sceneRefs.put(messageShortId, index);
     }
@@ -122,9 +113,13 @@ public class QqMessageIndex {
     public String rememberSent(String actualId, QqTarget target, String sceneRef) {
         String shortId = QqIds.shortId(actualId);
         entries.put(shortId, new MessageEntry(shortId, actualId, target, null));
-        if (sceneRef != null && !sceneRef.isBlank()) sceneRefs.put(shortId, sceneRef);
+        if (sceneRef != null && !sceneRef.isBlank()) {
+            sceneRefs.put(shortId, sceneRef);
+        }
         return shortId;
     }
+
+    // ════ Lookup ══════════════════
 
     /**
      * 按短 ID、平台 ID 或场景索引查询索引。
@@ -137,7 +132,9 @@ public class QqMessageIndex {
         if (id == null || id.isBlank()) return null;
         String shortId = QqIds.shortId(id);
         String mapped = sceneIndexes.get(id);
-        if (mapped == null) mapped = sceneIndexes.get(shortId);
+        if (mapped == null) {
+            mapped = sceneIndexes.get(shortId);
+        }
         if (mapped != null) {
             MessageEntry aliased = entries.get(mapped);
             if (aliased != null) return aliased;
@@ -158,24 +155,7 @@ public class QqMessageIndex {
         return entry == null ? null : sceneRefs.get(entry.shortId());
     }
 
-    private MessageEntry entryByScene(String index) {
-        String key = QqIds.shortId(index);
-        String mapped = sceneIndexes.get(key);
-        if (mapped != null) {
-            MessageEntry entry = entries.get(mapped);
-            if (entry != null) return entry;
-        }
-        return entries.get(key);
-    }
-
-    private static <V> Map<String, V> lru(int maxEntries) {
-        return Collections.synchronizedMap(new LinkedHashMap<String, V>(64, 0.75f, true) {
-            @Override
-            protected boolean removeEldestEntry(Map.Entry<String, V> eldest) {
-                return size() > maxEntries;
-            }
-        });
-    }
+    // ════ Users ═══════════════════
 
     /**
      * 记录用户昵称。
@@ -198,5 +178,38 @@ public class QqMessageIndex {
      */
     public String username(String userId) {
         return userId == null ? null : usernames.get(userId);
+    }
+
+    // ════ Cache ═══════════════════
+
+    private MessageEntry entryByScene(String index) {
+        String key = QqIds.shortId(index);
+        String mapped = sceneIndexes.get(key);
+        if (mapped != null) {
+            MessageEntry entry = entries.get(mapped);
+            if (entry != null) return entry;
+        }
+        return entries.get(key);
+    }
+
+    private static <V> Map<String, V> lru(int maxEntries) {
+        return Collections.synchronizedMap(new LinkedHashMap<String, V>(64, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<String, V> eldest) {
+                return size() > maxEntries;
+            }
+        });
+    }
+
+    /**
+     * 一条消息索引。
+     * <p>One message index entry.</p>
+     *
+     * @param shortId  the internal short id
+     * @param actualId the platform message id
+     * @param target   the target conversation
+     * @param detail   the cached message detail, nullable
+     */
+    public record MessageEntry(String shortId, String actualId, QqTarget target, MsgDetail detail) {
     }
 }

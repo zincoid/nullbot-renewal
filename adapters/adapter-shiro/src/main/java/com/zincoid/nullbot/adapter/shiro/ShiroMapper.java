@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 在 Shiro {@link ArrayMsg} 与 SPI 消息段之间互转。
- * <p>Converts between Shiro {@link ArrayMsg} and SPI message segments.</p>
+ * 在 SPI 与 Shiro 消息段之间转换，无法解析的入站段保留原始内容。
+ * <p>Converts between SPI and Shiro segments and preserves unrecognized inbound segments as raw data.</p>
  */
 @Slf4j
 public final class ShiroMapper {
@@ -20,12 +20,26 @@ public final class ShiroMapper {
     private ShiroMapper() {
     }
 
-    // ════ SPI -> Shiro ════════════
-
+    /**
+     * 按原顺序转换出站消息的全部消息段。
+     * <p>Converts outbound segments in their original order.</p>
+     *
+     * @param content outbound message
+     * @return the Shiro segments
+     * @throws SpiException if the message contains a raw segment
+     */
     public static List<ArrayMsg> toShiro(MsgContent content) {
         return content.segments().stream().map(ShiroMapper::toShiro).toList();
     }
 
+    /**
+     * 将一个可发送的消息段编码为 Shiro 格式。
+     * <p>Encodes a sendable segment in Shiro format.</p>
+     *
+     * @param segment outbound segment
+     * @return the encoded segment
+     * @throws SpiException if the segment is raw
+     */
     public static ArrayMsg toShiro(MsgSegment segment) {
         return switch (segment) {
             case MsgSegment.Text s -> new ArrayMsg().setType(MsgTypeEnum.text)
@@ -47,12 +61,24 @@ public final class ShiroMapper {
         };
     }
 
-    // ════ Shiro -> SPI ════════════
-
-    public static MsgContent fromShiro(List<ArrayMsg> msgs) {
-        return MsgContent.of(msgs.stream().map(ShiroMapper::fromShiro).toList());
+    /**
+     * 按接收顺序组装入站消息。
+     * <p>Assembles inbound segments in the order received.</p>
+     *
+     * @param messages Shiro segments
+     * @return the SPI message content
+     */
+    public static MsgContent fromShiro(List<ArrayMsg> messages) {
+        return MsgContent.of(messages.stream().map(ShiroMapper::fromShiro).toList());
     }
 
+    /**
+     * 解析单个入站消息段，遇到未知类型或缺失字段时保留原始段。
+     * <p>Decodes one segment and falls back to raw data for unknown types or missing fields.</p>
+     *
+     * @param msg inbound Shiro segment
+     * @return the decoded or raw segment
+     */
     public static MsgSegment fromShiro(ArrayMsg msg) {
         try {
             return switch (msg.getType()) {
@@ -71,18 +97,18 @@ public final class ShiroMapper {
         }
     }
 
-    // ════ Helpers ═════════════════
-
     private static void required(ArrayMsg msg, String key) {
-        if (msg.getData() == null || !msg.getData().has(key))
+        if (msg.getData() == null || !msg.getData().has(key)) {
             throw SpiException.invalid("Missing key: " + key + " in " + msg.getRawType());
+        }
     }
 
     private static String requiredString(ArrayMsg msg, String key) {
         required(msg, key);
         String value = msg.getStringData(key);
-        if (value == null || value.isEmpty())
+        if (value == null || value.isEmpty()) {
             throw SpiException.invalid("Empty value: " + key + " in " + msg.getRawType());
+        }
         return value;
     }
 

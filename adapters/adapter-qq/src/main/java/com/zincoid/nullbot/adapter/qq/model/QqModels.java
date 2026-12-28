@@ -304,8 +304,9 @@ public final class QqModels {
          * @param markdown         the markdown content
          * @param messageReference the referenced message
          */
-        public SendRequest(int msgType, String content, Markdown markdown,
-                           MessageReference messageReference) {
+        public SendRequest(
+                int msgType, String content, Markdown markdown,
+                MessageReference messageReference) {
             this(msgType, content, markdown, messageReference, null);
         }
     }
@@ -327,8 +328,9 @@ public final class QqModels {
      * @param timestamp the send timestamp
      * @param extInfo   the extended information, nullable
      */
-    public record SendResponse(String id, JsonNode timestamp,
-                               @JsonProperty("ext_info") ExtInfo extInfo) {
+    public record SendResponse(
+            String id, JsonNode timestamp,
+            @JsonProperty("ext_info") ExtInfo extInfo) {
     }
 
     /**
@@ -371,8 +373,8 @@ public final class QqModels {
      * 群基本信息。
      * <p>Group basic info.</p>
      *
-     * @param groupOpenid   the group openid
-     * @param groupName     the group name
+     * @param groupOpenid    the group openid
+     * @param groupName      the group name
      * @param groupMemberNum the member count
      */
     public record GroupInfoData(

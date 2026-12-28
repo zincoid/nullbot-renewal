@@ -8,18 +8,18 @@ import com.mikuac.shiro.dto.action.common.ActionRaw;
 import com.mikuac.shiro.dto.action.common.MsgId;
 import com.mikuac.shiro.dto.action.response.GroupMemberInfoResp;
 import com.mikuac.shiro.dto.action.response.MsgResp;
+import com.zincoid.nullbot.spi.SpiException;
 import com.zincoid.nullbot.spi.model.GroupInfo;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgDetail;
 import com.zincoid.nullbot.spi.model.UserInfo;
 import com.zincoid.nullbot.spi.port.BotClient;
-import com.zincoid.nullbot.spi.SpiException;
 
 import java.util.List;
 
 /**
- * Shiro 出站适配器：基于 Shiro {@link Bot}。
- * <p>Shiro outbound adapter: over the Shiro {@link Bot}.</p>
+ * 通过 Shiro 的 {@link Bot} 执行消息发送、资料查询和群管理操作。
+ * <p>Uses Shiro's {@link Bot} for messaging, account lookups and group management.</p>
  */
 public class ShiroClient implements BotClient {
 
@@ -35,25 +35,25 @@ public class ShiroClient implements BotClient {
 
     @Override
     public String sendGroupMsg(String groupId, MsgContent content) {
-        ActionData<MsgId> resp = bot.sendGroupMsg(num(groupId), ShiroMapper.toShiro(content), false);
-        return String.valueOf(required(check(resp).getMessageId(), "messageId"));
+        ActionData<MsgId> response = bot.sendGroupMsg(num(groupId), ShiroMapper.toShiro(content), false);
+        return String.valueOf(required(check(response).getMessageId(), "messageId"));
     }
 
     @Override
     public String sendPrivateMsg(String userId, MsgContent content) {
-        ActionData<MsgId> resp = bot.sendPrivateMsg(num(userId), ShiroMapper.toShiro(content), false);
-        return String.valueOf(required(check(resp).getMessageId(), "messageId"));
+        ActionData<MsgId> response = bot.sendPrivateMsg(num(userId), ShiroMapper.toShiro(content), false);
+        return String.valueOf(required(check(response).getMessageId(), "messageId"));
     }
 
     @Override
     public MsgDetail getMsg(String messageId) {
-        MsgResp resp = check(bot.getMsg((int) num(messageId)));
-        var sender = required(resp.getSender(), "sender");
+        MsgResp response = check(bot.getMsg((int) num(messageId)));
+        var sender = required(response.getSender(), "sender");
         return new MsgDetail(
                 messageId,
-                String.valueOf(required(resp.getUserId(), "userId")),
+                String.valueOf(required(response.getUserId(), "userId")),
                 required(sender.getNickname(), "nickname"),
-                ShiroMapper.fromShiro(required(resp.getArrayMsg(), "arrayMsg"))
+                ShiroMapper.fromShiro(required(response.getArrayMsg(), "arrayMsg"))
         );
     }
 
@@ -97,40 +97,40 @@ public class ShiroClient implements BotClient {
 
     @Override
     public UserInfo getLoginInfo() {
-        var resp = check(bot.getLoginInfo());
-        long userId = required(resp.getUserId(), "userId");
+        var response = check(bot.getLoginInfo());
+        long userId = required(response.getUserId(), "userId");
         return new UserInfo(
                 String.valueOf(userId),
-                required(resp.getNickname(), "nickname"),
+                required(response.getNickname(), "nickname"),
                 ShiroUtils.getUserAvatar(userId, AVATAR_SIZE)
         );
     }
 
     @Override
     public UserInfo getUserInfo(String userId) {
-        var resp = check(bot.getStrangerInfo(num(userId), true));
-        long id = required(resp.getUserId(), "userId");
+        var response = check(bot.getStrangerInfo(num(userId), true));
+        long id = required(response.getUserId(), "userId");
         return new UserInfo(
                 String.valueOf(id),
-                required(resp.getNickname(), "nickname"),
+                required(response.getNickname(), "nickname"),
                 ShiroUtils.getUserAvatar(id, AVATAR_SIZE)
         );
     }
 
     @Override
     public GroupInfo getGroupInfo(String groupId) {
-        var resp = check(bot.getGroupInfo(num(groupId), true));
+        var response = check(bot.getGroupInfo(num(groupId), true));
         return new GroupInfo(
                 groupId,
-                required(resp.getGroupName(), "groupName")
+                required(response.getGroupName(), "groupName")
         );
     }
 
     @Override
     public List<UserInfo> getGroupMembers(String groupId) {
-        ActionList<GroupMemberInfoResp> resp = bot.getGroupMemberList(num(groupId));
-        checkCode(resp == null ? null : resp.getRetCode());
-        return required(resp.getData(), "data").stream()
+        ActionList<GroupMemberInfoResp> response = bot.getGroupMemberList(num(groupId));
+        checkCode(response == null ? null : response.getRetCode());
+        return required(response.getData(), "data").stream()
                 .map(member -> {
                     long userId = required(member.getUserId(), "userId");
                     return new UserInfo(
@@ -157,17 +157,18 @@ public class ShiroClient implements BotClient {
         return value;
     }
 
-    private static <T> T check(ActionData<T> resp) {
-        checkCode(resp == null ? null : resp.getRetCode());
-        return required(resp.getData(), "data");
+    private static <T> T check(ActionData<T> response) {
+        checkCode(response == null ? null : response.getRetCode());
+        return required(response.getData(), "data");
     }
 
-    private static void check(ActionRaw resp) {
-        checkCode(resp == null ? null : resp.getRetCode());
+    private static void check(ActionRaw response) {
+        checkCode(response == null ? null : response.getRetCode());
     }
 
     private static void checkCode(Integer retCode) {
-        if (retCode == null || retCode != 0)
+        if (retCode == null || retCode != 0) {
             throw SpiException.failure("Call failed: retCode=" + retCode);
+        }
     }
 }

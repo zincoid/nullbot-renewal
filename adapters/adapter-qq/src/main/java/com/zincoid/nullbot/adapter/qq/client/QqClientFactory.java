@@ -28,8 +28,9 @@ public class QqClientFactory {
      * @param properties the adapter properties
      * @param media      the media sender
      */
-    public QqClientFactory(QqApi api, QqMessageIndex index, QqProperties properties,
-                           QqMedia media) {
+    public QqClientFactory(
+            QqApi api, QqMessageIndex index, QqProperties properties,
+            QqMedia media) {
         this.api = api;
         this.index = index;
         this.properties = properties;

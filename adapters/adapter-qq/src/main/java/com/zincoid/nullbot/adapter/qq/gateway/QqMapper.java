@@ -30,6 +30,8 @@ public final class QqMapper {
     private QqMapper() {
     }
 
+    // ════ Events ══════════════════
+
     /**
      * 转换群内 @机器人 消息。
      * <p>Maps a group @-bot message.</p>
@@ -40,8 +42,9 @@ public final class QqMapper {
      * @param replyId the quoted message id, nullable
      * @return the group message event, or null when the event is empty
      */
-    public static GroupMsgEvent groupAt(QqModels.GroupMessage data, String selfId, String shortId,
-                                        String replyId) {
+    public static GroupMsgEvent groupAt(
+            QqModels.GroupMessage data, String selfId, String shortId,
+            String replyId) {
         return group(data, selfId, shortId, true, botMentionIds(data, selfId), replyId);
     }
 
@@ -55,8 +58,9 @@ public final class QqMapper {
      * @param replyId the quoted message id, nullable
      * @return the group message event, or null when the event is empty
      */
-    public static GroupMsgEvent groupFull(QqModels.GroupMessage data, String selfId, String shortId,
-                                          String replyId) {
+    public static GroupMsgEvent groupFull(
+            QqModels.GroupMessage data, String selfId, String shortId,
+            String replyId) {
         Set<String> botIds = botMentionIds(data, selfId);
         boolean at = !botIds.isEmpty();
         return group(data, selfId, shortId, at, botIds, replyId);
@@ -72,10 +76,13 @@ public final class QqMapper {
      * @param replyId the quoted message id, nullable
      * @return the private message event, or null when the event is empty
      */
-    public static PrivateMsgEvent c2c(QqModels.C2cMessage data, String selfId, String shortId,
-                                      String replyId) {
+    public static PrivateMsgEvent c2c(
+            QqModels.C2cMessage data, String selfId, String shortId,
+            String replyId) {
         if (data == null || QqText.isBlank(data.id())
-                || QqText.isBlank(shortId) || QqText.isBlank(selfId)) return null;
+                || QqText.isBlank(shortId) || QqText.isBlank(selfId)) {
+            return null;
+        }
         QqModels.Author author = data.author();
         if (author == null) return null;
         String userId = QqText.firstNonBlank(author.userOpenid(), author.id());
@@ -87,26 +94,6 @@ public final class QqMapper {
                 content(text, data.attachments(), Set.of(), selfId), replyId);
         if (content.isEmpty()) return null;
         return new PrivateMsgEvent(selfId, userId, shortId, nickname, content, false);
-    }
-
-    // ════ Helpers ═════════════════
-
-    private static GroupMsgEvent group(QqModels.GroupMessage data, String selfId, String shortId,
-                                       boolean at, Set<String> botIds, String replyId) {
-        if (data == null || QqText.isBlank(data.id()) || QqText.isBlank(data.groupOpenid())
-                || QqText.isBlank(shortId) || QqText.isBlank(selfId)) return null;
-        QqModels.Author author = data.author();
-        if (author == null) return null;
-        String userId = QqText.firstNonBlank(author.memberOpenid(), author.id());
-        if (QqText.isBlank(userId)) return null;
-        String nickname = QqText.firstNonBlank(author.username(), userId);
-        String text = messageText(data.content(), data.messageType(),
-                data.msgElements(), data.arkData());
-        MsgContent content = withReply(
-                content(text, data.attachments(), botIds, selfId), replyId);
-        if (content.isEmpty()) return null;
-        return new GroupMsgEvent(
-                selfId, data.groupOpenid(), userId, shortId, nickname, content, at);
     }
 
     /**
@@ -122,6 +109,29 @@ public final class QqMapper {
         return content(text, attachments, Set.of(), selfId);
     }
 
+    // ════ Message mapping ═════════
+
+    private static GroupMsgEvent group(
+            QqModels.GroupMessage data, String selfId, String shortId,
+            boolean at, Set<String> botIds, String replyId) {
+        if (data == null || QqText.isBlank(data.id()) || QqText.isBlank(data.groupOpenid())
+                || QqText.isBlank(shortId) || QqText.isBlank(selfId)) {
+            return null;
+        }
+        QqModels.Author author = data.author();
+        if (author == null) return null;
+        String userId = QqText.firstNonBlank(author.memberOpenid(), author.id());
+        if (QqText.isBlank(userId)) return null;
+        String nickname = QqText.firstNonBlank(author.username(), userId);
+        String text = messageText(data.content(), data.messageType(),
+                data.msgElements(), data.arkData());
+        MsgContent content = withReply(
+                content(text, data.attachments(), botIds, selfId), replyId);
+        if (content.isEmpty()) return null;
+        return new GroupMsgEvent(
+                selfId, data.groupOpenid(), userId, shortId, nickname, content, at);
+    }
+
     private static MsgContent withReply(MsgContent content, String replyId) {
         if (QqText.isBlank(replyId)) return content;
         List<MsgSegment> segments = new ArrayList<>();
@@ -130,8 +140,9 @@ public final class QqMapper {
         return MsgContent.of(segments);
     }
 
-    private static MsgContent content(String text, List<QqModels.Attachment> attachments,
-                                      Set<String> botIds, String selfId) {
+    private static MsgContent content(
+            String text, List<QqModels.Attachment> attachments,
+            Set<String> botIds, String selfId) {
         List<MsgSegment> segments = new ArrayList<>();
         if (text != null && !text.isEmpty()) {
             Matcher matcher = MENTION_PATTERN.matcher(text);
@@ -140,7 +151,7 @@ public final class QqMapper {
                 addText(segments, text.substring(last, matcher.start()));
                 String id = matcher.group(1);
                 if (!"all".equals(id) && (botIds.contains(id) || id.equals(selfId))) {
-                    // Drop the bot's own mention token.
+                    // 去掉平台自动附加的机器人提及。
                 } else {
                     segments.add(new MsgSegment.At(id));
                 }
@@ -151,15 +162,18 @@ public final class QqMapper {
         if (attachments != null) {
             for (QqModels.Attachment attachment : attachments) {
                 MsgSegment segment = attachment(attachment);
-                if (segment != null) segments.add(segment);
+                if (segment != null) {
+                    segments.add(segment);
+                }
             }
         }
         trimEdges(segments);
         return MsgContent.of(segments);
     }
 
-    private static String messageText(String content, Integer messageType, JsonNode elements,
-                                      JsonNode arkData) {
+    private static String messageText(
+            String content, Integer messageType, JsonNode elements,
+            JsonNode arkData) {
         if (!QqText.isBlank(content)) return content;
         if (messageType != null
                 && (messageType == PARALLEL_MESSAGE_TYPE
@@ -183,12 +197,16 @@ public final class QqMapper {
             if (element == null || !element.isObject()) continue;
             String content = element.path("content").asText("");
             if (!content.isBlank()) {
-                if (text.length() > 0) text.append('\n');
+                if (text.length() > 0) {
+                    text.append('\n');
+                }
                 text.append(content);
             } else {
                 String ark = arkText(element.get("ark_data"));
                 if (!QqText.isBlank(ark)) {
-                    if (text.length() > 0) text.append('\n');
+                    if (text.length() > 0) {
+                        text.append('\n');
+                    }
                     text.append(ark);
                 }
             }
@@ -203,17 +221,21 @@ public final class QqMapper {
         JsonNode fields = arkData.get("fields");
         if (fields == null || !fields.isObject()) return null;
         String title = fields.path("title").asText("");
-        String desc = fields.path("desc").asText("");
-        if (!title.isBlank() && !desc.isBlank()) return title + " " + desc;
+        String description = fields.path("desc").asText("");
+        if (!title.isBlank() && !description.isBlank()) return title + " " + description;
         if (!title.isBlank()) return title;
-        return desc.isBlank() ? null : desc;
+        return description.isBlank() ? null : description;
     }
 
     private static void addText(List<MsgSegment> segments, String text) {
         if (text == null || text.isEmpty()) return;
         String value = text;
-        if (segments.isEmpty() || segments.getLast() instanceof MsgSegment.At) value = value.stripLeading();
-        if (!value.isEmpty()) segments.add(new MsgSegment.Text(value));
+        if (segments.isEmpty() || segments.getLast() instanceof MsgSegment.At) {
+            value = value.stripLeading();
+        }
+        if (!value.isEmpty()) {
+            segments.add(new MsgSegment.Text(value));
+        }
     }
 
     private static MsgSegment attachment(QqModels.Attachment attachment) {
@@ -229,19 +251,23 @@ public final class QqMapper {
         return new MsgSegment.Raw("file", url);
     }
 
+    // ════ Mentions ════════════════
+
     private static void trimEdges(List<MsgSegment> segments) {
         while (!segments.isEmpty() && segments.getFirst() instanceof MsgSegment.Text(String text)) {
             String value = text.stripLeading();
-            if (value.isEmpty()) segments.removeFirst();
-            else {
+            if (value.isEmpty()) {
+                segments.removeFirst();
+            } else {
                 segments.set(0, new MsgSegment.Text(value));
                 break;
             }
         }
         while (!segments.isEmpty() && segments.getLast() instanceof MsgSegment.Text(String text)) {
             String value = text.stripTrailing();
-            if (value.isEmpty()) segments.removeLast();
-            else {
+            if (value.isEmpty()) {
+                segments.removeLast();
+            } else {
                 segments.set(segments.size() - 1, new MsgSegment.Text(value));
                 break;
             }
@@ -277,6 +303,8 @@ public final class QqMapper {
     }
 
     private static void addId(Set<String> ids, String id) {
-        if (!QqText.isBlank(id)) ids.add(id);
+        if (!QqText.isBlank(id)) {
+            ids.add(id);
+        }
     }
 }

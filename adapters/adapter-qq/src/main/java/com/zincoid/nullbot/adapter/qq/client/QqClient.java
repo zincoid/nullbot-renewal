@@ -47,8 +47,9 @@ public class QqClient implements BotClient {
      * @param eventTarget the inbound event target, nullable for the lifecycle client
      * @param media       the media sender
      */
-    public QqClient(QqApi api, QqMessageIndex index, QqProperties properties,
-                    String selfId, QqTarget eventTarget, QqMedia media) {
+    public QqClient(
+            QqApi api, QqMessageIndex index, QqProperties properties,
+            String selfId, QqTarget eventTarget, QqMedia media) {
         this.api = api;
         this.index = index;
         this.properties = properties;
@@ -57,7 +58,7 @@ public class QqClient implements BotClient {
         this.media = media;
     }
 
-    // ════ Messaging ═══════════════
+    // ════ Delivery ════════════════
 
     @Override
     public String sendGroupMsg(String groupId, MsgContent content) {
@@ -69,63 +70,6 @@ public class QqClient implements BotClient {
         return send(content, new QqTarget(false, userId));
     }
 
-    private synchronized String send(MsgContent content, QqTarget target) {
-        if (content == null) throw new QqException("Missing QQ message content");
-        RichText text = new RichText(target.group());
-        String replyId = content.replyId();
-        String reference = index.sceneIndex(replyId);
-        String last = null;
-        for (MsgSegment segment : content.segments()) {
-            switch (segment) {
-                case MsgSegment.Text s -> text.text(s.text());
-                case MsgSegment.At s -> text.at(s.userId());
-                case MsgSegment.Media m -> {
-                    if (!text.isEmpty()) {
-                        last = sendText(text, target, reference);
-                        text.clear();
-                    }
-                    last = index.rememberSent(media.send(m, target, reference), target);
-                }
-                case MsgSegment.Reply _ -> {
-                    // The reference is resolved before the segment loop.
-                }
-                case MsgSegment.Face s -> log.debug("QQ face segment ignored: {}", s.id());
-                case MsgSegment.Raw s -> log.debug("QQ raw segment ignored: {}", s.type());
-            }
-        }
-        if (!text.isEmpty()) last = sendText(text, target, reference);
-        if (last == null) throw new QqException("Empty QQ message");
-        return last;
-    }
-
-    private String sendText(RichText text, QqTarget target, String reference) {
-        String last = null;
-        if (target.group() && text.hasAt()) {
-            try {
-                for (String chunk : markdownChunks(text.markdown())) {
-                    QqModels.SendResponse response = api.sendMarkdownResult(target, chunk, reference);
-                    last = index.rememberSent(response.id(), target, refIdx(response));
-                }
-                return last;
-            } catch (QqException e) {
-                if (last != null) throw e;
-                log.warn("QQ markdown mention failed, falling back to text: {}", e.getMessage());
-            }
-        }
-        for (String chunk : chunks(text.plain())) {
-            QqModels.SendResponse response = api.sendTextResult(target, chunk, reference);
-            last = index.rememberSent(response.id(), target, refIdx(response));
-        }
-        return last;
-    }
-
-    private static String refIdx(QqModels.SendResponse response) {
-        return response == null || response.extInfo() == null
-                ? null : response.extInfo().refIdx();
-    }
-
-    // ════ Files ═══════════════════
-
     @Override
     public void sendGroupFile(String groupId, String url, String name) {
         media.sendFile(new QqTarget(true, groupId), url, name);
@@ -136,7 +80,7 @@ public class QqClient implements BotClient {
         media.sendFile(new QqTarget(false, userId), url, name);
     }
 
-    // ════ Info ════════════════════
+    // ════ Accounts ════════════════
 
     @Override
     public UserInfo getLoginInfo() {
@@ -194,8 +138,9 @@ public class QqClient implements BotClient {
     @Override
     public MsgDetail getMsg(String messageId) {
         QqMessageIndex.MessageEntry entry = index.resolve(messageId);
-        if (entry == null || entry.detail() == null)
+        if (entry == null || entry.detail() == null) {
             throw SpiException.unsupported("getMsg");
+        }
         return entry.detail();
     }
 
@@ -212,7 +157,61 @@ public class QqClient implements BotClient {
         api.mute(groupId, userId, seconds);
     }
 
-    // ════ Helpers ═════════════════
+    // ════ Message formatting ══════
+
+    private synchronized String send(MsgContent content, QqTarget target) {
+        if (content == null) throw new QqException("Missing QQ message content");
+        RichText text = new RichText(target.group());
+        String replyId = content.replyId();
+        String reference = index.sceneIndex(replyId);
+        String last = null;
+        for (MsgSegment segment : content.segments()) {
+            switch (segment) {
+                case MsgSegment.Text s -> text.text(s.text());
+                case MsgSegment.At s -> text.at(s.userId());
+                case MsgSegment.Media m -> {
+                    if (!text.isEmpty()) {
+                        last = sendText(text, target, reference);
+                        text.clear();
+                    }
+                    last = index.rememberSent(media.send(m, target, reference), target);
+                }
+                case MsgSegment.Reply _ -> {
+                    // 遍历消息段之前已解析引用，发送时无需再次处理。
+                }
+                case MsgSegment.Face s -> log.debug("QQ face segment ignored: {}", s.id());
+                case MsgSegment.Raw s -> log.debug("QQ raw segment ignored: {}", s.type());
+            }
+        }
+        if (!text.isEmpty()) {
+            last = sendText(text, target, reference);
+        }
+        if (last == null) throw new QqException("Empty QQ message");
+        return last;
+    }
+
+    private String sendText(RichText text, QqTarget target, String reference) {
+        String last = null;
+        if (target.group() && text.hasAt()) {
+            try {
+                for (String chunk : markdownChunks(text.markdown())) {
+                    QqModels.SendResponse response = api.sendMarkdownResult(target, chunk, reference);
+                    last = index.rememberSent(response.id(), target, refIdx(response));
+                }
+                return last;
+            } catch (QqException e) {
+                if (last != null) throw e;
+                log.warn("QQ markdown mention failed, falling back to text: {}", e.getMessage());
+            }
+        }
+        for (String chunk : chunks(text.plain())) {
+            QqModels.SendResponse response = api.sendTextResult(target, chunk, reference);
+            last = index.rememberSent(response.id(), target, refIdx(response));
+        }
+        return last;
+    }
+
+    // ════ Media and text ══════════
 
     private String avatar(String openId) {
         String appId = properties.getAppId();
@@ -236,7 +235,9 @@ public class QqClient implements BotClient {
             count++;
             i += Character.charCount(codePoint);
         }
-        if (start < text.length()) chunks.add(text.substring(start));
+        if (start < text.length()) {
+            chunks.add(text.substring(start));
+        }
         return chunks;
     }
 
@@ -249,19 +250,30 @@ public class QqClient implements BotClient {
         boolean inTag = false;
         for (int i = 0; i < text.length(); ) {
             char current = text.charAt(i);
-            if (current == '<' && text.startsWith("<qqbot-", i)) inTag = true;
+            if (current == '<' && text.startsWith("<qqbot-", i)) {
+                inTag = true;
+            }
             if (count >= limit && !inTag) {
                 chunks.add(text.substring(start, i));
                 start = i;
                 count = 0;
             }
             int codePoint = text.codePointAt(i);
-            if (current == '>') inTag = false;
+            if (current == '>') {
+                inTag = false;
+            }
             count++;
             i += Character.charCount(codePoint);
         }
-        if (start < text.length()) chunks.add(text.substring(start));
+        if (start < text.length()) {
+            chunks.add(text.substring(start));
+        }
         return chunks;
+    }
+
+    private static String refIdx(QqModels.SendResponse response) {
+        return response == null || response.extInfo() == null
+                ? null : response.extInfo().refIdx();
     }
 
     /**
@@ -284,8 +296,9 @@ public class QqClient implements BotClient {
             if (value == null || value.isEmpty()) return;
             plain.append(value);
             String markdownValue = value;
-            if (lastAt && markdownValue.charAt(0) == ' ')
+            if (lastAt && markdownValue.charAt(0) == ' ') {
                 markdownValue = markdownValue.substring(1);
+            }
             markdown.append(markdownValue);
             lastAt = false;
         }

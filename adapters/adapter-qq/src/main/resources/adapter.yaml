@@ -1,6 +1,7 @@
 logging:
   level:
     com.zincoid.nullbot.adapter.qq: WARN
+
 qq:
   app-id: ${nullbot.qq.app-id:}
   app-secret: ${nullbot.qq.app-secret:}

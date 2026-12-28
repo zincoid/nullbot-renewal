@@ -13,8 +13,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 
 /**
- * Stdin 入站适配器：归一化终端输入为 SPI 事件并交给 {@link BotServer}。
- * <p>Stdin inbound adapter: normalizes terminal input into SPI events and hands them to {@link BotServer}.</p>
+ * 将终端输入转换为 SPI 事件并交给 {@link BotServer}。
+ * <p>Parses terminal input into SPI events for {@link BotServer}.</p>
  */
 @Slf4j
 @Component
@@ -48,7 +48,9 @@ public class StdinListener {
             while ((line = in.readLine()) != null) {
                 if (line.isBlank()) continue;
                 BotEvent event = parse(line.strip());
-                if (event != null) server.handle(client, event);
+                if (event != null) {
+                    server.handle(client, event);
+                }
             }
         } catch (IOException e) {
             log.warn("Input closed: {}", e.getMessage());
@@ -58,14 +60,14 @@ public class StdinListener {
     private BotEvent parse(String line) {
         String[] parts = line.split("\\s+", 3);
         String cmd = parts[0];
-        String arg1 = parts.length > 1 ? parts[1] : "";
-        String arg2 = parts.length > 2 ? parts[2] : "";
+        String firstArgument = parts.length > 1 ? parts[1] : "";
+        String secondArgument = parts.length > 2 ? parts[2] : "";
         return switch (cmd) {
-            case "msg" -> msg(arg1, arg2);
-            case "poke" -> poke(arg1);
-            case "recall" -> recall(arg1, arg2);
+            case "msg" -> msg(firstArgument, secondArgument);
+            case "poke" -> poke(firstArgument);
+            case "recall" -> recall(firstArgument, secondArgument);
             case "join" -> join();
-            case "leave" -> leave(arg1);
+            case "leave" -> leave(firstArgument);
             default -> {
                 log.warn("Unknown operation: {}", cmd);
                 yield null;

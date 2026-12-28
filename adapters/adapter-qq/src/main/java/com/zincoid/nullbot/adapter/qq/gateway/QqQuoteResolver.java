@@ -28,7 +28,7 @@ public class QqQuoteResolver {
 
     private final QqMessageIndex index;
 
-    // ════ Resolve ════════════════
+    // ════ Resolve ═════════════════
 
     /**
      * 解析一条被引用消息，并将内联解析的结果写入索引。
@@ -42,32 +42,38 @@ public class QqQuoteResolver {
      * @param selfId      the bot id
      * @return the quoted message, or null when the event has no quote
      */
-    public QqQuote resolve(JsonNode scene, JsonNode elements, Integer messageType,
-                           String currentId, QqTarget target, String selfId) {
-        String ref = QqScenes.refIndex(scene);
-        if (ref == null && (messageType == null || messageType != QUOTE_MESSAGE_TYPE)) return null;
-        if (!QqText.isBlank(ref) && ref.equals(QqScenes.selfIndex(scene))) return null;
-        MsgDetail cached = index.detailByIndex(ref, target);
-        if (cached != null) return QqQuote.of(ref, cached);
-        QqQuote quote = parse(elements, ref, currentId, selfId);
+    public QqQuote resolve(
+            JsonNode scene, JsonNode elements, Integer messageType,
+            String currentId, QqTarget target, String selfId) {
+        String referenceIndex = QqScenes.refIndex(scene);
+        if (referenceIndex == null && (messageType == null || messageType != QUOTE_MESSAGE_TYPE)) {
+            return null;
+        }
+        if (!QqText.isBlank(referenceIndex) && referenceIndex.equals(QqScenes.selfIndex(scene))) {
+            return null;
+        }
+        MsgDetail cached = index.detailByIndex(referenceIndex, target);
+        if (cached != null) return QqQuote.of(referenceIndex, cached);
+        QqQuote quote = parse(elements, referenceIndex, currentId, selfId);
         if (quote == null) return null;
         index.rememberQuoted(quote.actualId(), target, quote.detail());
         String userId = quote.detail().userId();
-        if (!QqText.isBlank(userId) && !UNKNOWN_USER.equals(userId))
+        if (!QqText.isBlank(userId) && !UNKNOWN_USER.equals(userId)) {
             index.rememberUser(userId, quote.detail().nickname());
+        }
         return quote;
     }
 
-    // ════ Parse ══════════════════
+    // ════ Parse ═══════════════════
 
-    private static QqQuote parse(JsonNode elements, String ref, String currentId, String selfId) {
+    private static QqQuote parse(JsonNode elements, String referenceIndex, String currentId, String selfId) {
         if (elements == null || !elements.isArray() || elements.isEmpty()) return null;
-        JsonNode element = quoteElement(elements, ref);
+        JsonNode element = quoteElement(elements, referenceIndex);
         if (element == null) return null;
         String elementIdx = element.path("msg_idx").asText(null);
-        String actualId = QqText.isBlank(ref)
+        String actualId = QqText.isBlank(referenceIndex)
                 ? (QqText.isBlank(elementIdx) ? currentId + ":quote" : elementIdx)
-                : ref;
+                : referenceIndex;
         String text = element.path("content").asText("");
         List<QqModels.Attachment> attachments = attachmentsOf(element.get("attachments"));
         MsgContent content = QqMapper.quotedContent(text, attachments, selfId);
@@ -75,37 +81,40 @@ public class QqQuoteResolver {
         QqModels.Author author = QqJson.read(element.get("author"), QqModels.Author.class);
         if (author == null) {
             JsonNode container = quoteContainer(elements, 0);
-            if (container != null)
+            if (container != null) {
                 author = QqJson.read(container.get("author"), QqModels.Author.class);
+            }
         }
         String userId = author == null ? "" : QqText.firstNonBlank(
                 author.memberOpenid(), QqText.firstNonBlank(author.userOpenid(), author.id()));
-        if (QqText.isBlank(userId)) userId = UNKNOWN_USER;
+        if (QqText.isBlank(userId)) {
+            userId = UNKNOWN_USER;
+        }
         String nickname = author == null ? userId : QqText.firstNonBlank(author.username(), userId);
         return QqQuote.of(actualId, new MsgDetail(null, userId, nickname, content));
     }
 
-    // ════ Elements ═══════════════
+    // ════ Elements ════════════════
 
     // 引用的消息可能嵌在 message_type=103 容器里，不能直接取第一个元素。
-    // The quoted message may be nested in a message_type=103 container; never take the first element blindly.
-    private static JsonNode quoteElement(JsonNode elements, String ref) {
-        JsonNode matched = byIndex(elements, ref, 0);
+    private static JsonNode quoteElement(JsonNode elements, String referenceIndex) {
+        JsonNode matched = byIndex(elements, referenceIndex, 0);
         if (matched != null) return matched;
         JsonNode quote = quoteContainer(elements, 0);
         if (quote == null) return null;
-        JsonNode nested = byIndex(quote.get("msg_elements"), ref, 0);
+        JsonNode nested = byIndex(quote.get("msg_elements"), referenceIndex, 0);
         if (hasContent(nested)) return nested;
         JsonNode content = firstContent(quote.get("msg_elements"), 0);
         return content != null ? content : (hasContent(quote) ? quote : null);
     }
 
-    private static JsonNode byIndex(JsonNode elements, String ref, int depth) {
-        if (QqText.isBlank(ref) || elements == null || !elements.isArray() || depth >= MAX_DEPTH)
+    private static JsonNode byIndex(JsonNode elements, String referenceIndex, int depth) {
+        if (QqText.isBlank(referenceIndex) || elements == null || !elements.isArray() || depth >= MAX_DEPTH) {
             return null;
+        }
         for (JsonNode element : elements) {
-            if (ref.equals(element.path("msg_idx").asText(null))) return element;
-            JsonNode nested = byIndex(element.get("msg_elements"), ref, depth + 1);
+            if (referenceIndex.equals(element.path("msg_idx").asText(null))) return element;
+            JsonNode nested = byIndex(element.get("msg_elements"), referenceIndex, depth + 1);
             if (nested != null) return nested;
         }
         return null;
@@ -143,7 +152,9 @@ public class QqQuoteResolver {
         List<QqModels.Attachment> list = new ArrayList<>();
         for (JsonNode item : node) {
             QqModels.Attachment attachment = QqJson.read(item, QqModels.Attachment.class);
-            if (attachment != null) list.add(attachment);
+            if (attachment != null) {
+                list.add(attachment);
+            }
         }
         return list;
     }
