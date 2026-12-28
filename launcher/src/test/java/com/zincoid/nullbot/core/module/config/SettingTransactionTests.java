@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.module.config;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.UserSettings;
 import com.zincoid.nullbot.api.service.GroupSettingOperations;
@@ -12,9 +13,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -35,6 +38,42 @@ class SettingTransactionTests {
     void removeCommittedSettings() {
         database.update("DELETE FROM group_setting WHERE group_id = ?", id);
         database.update("DELETE FROM user_setting WHERE user_id = ?", id);
+    }
+
+    @Test
+    void invalidLimitsCannotCreateGroupSettings() {
+        for (int value : List.of(0, -1)) {
+            assertInvalid(GroupSettings.builder(id).limitCapacity(value).build());
+            assertInvalid(GroupSettings.builder(id).limitRefill(value).build());
+            assertInvalid(GroupSettings.builder(id).limitInterval(value).build());
+        }
+        assertThat(groupCount()).isZero();
+    }
+
+    @Test
+    void invalidUpdatesLeaveTheCacheAndStoredSettingsIntact() {
+        GroupSettings original = groups.get(id);
+        assertInvalid(GroupSettings.builder(id).limitCapacity(0).aiPrompt("new").build());
+        for (double value : List.of(-0.1, 1.1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
+            assertInvalid(GroupSettings.builder(id).aiChatFrequency(value).limitCapacity(12).build());
+        }
+
+        assertThat(groups.get(id)).isSameAs(original);
+        transactions.executeWithoutResult(_ -> assertThat(groups.get(id)).isEqualTo(original));
+    }
+
+    @Test
+    void partialUpdatesAcceptProbabilityEndpointsAndPositiveLimits() {
+        groups.update(GroupSettings.builder(id).aiChatFrequency(0.0).limitCapacity(1).build());
+        assertThat(groups.get(id).aiChatFrequency()).isZero();
+
+        groups.update(GroupSettings.builder(id).aiChatFrequency(1.0).limitRefill(1).limitInterval(1).build());
+
+        GroupSettings group = groups.get(id);
+        assertThat(group.aiChatFrequency()).isEqualTo(1.0);
+        assertThat(group.limitCapacity()).isOne();
+        assertThat(group.limitRefill()).isOne();
+        assertThat(group.limitInterval()).isOne();
     }
 
     @Test
@@ -78,6 +117,11 @@ class SettingTransactionTests {
 
         assertThat(groups.get(id).limitCapacity()).isEqualTo(19);
         assertThat(users.get(id).privateAiPrompt()).isEqualTo("saved");
+    }
+
+    private void assertInvalid(GroupSettings changes) {
+        assertThatThrownBy(() -> groups.update(changes)).isInstanceOfSatisfying(BotException.class,
+                error -> assertThat(error.kind()).isEqualTo(BotException.Kind.INVALID));
     }
 
     private int groupCount() {

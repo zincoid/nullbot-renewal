@@ -37,6 +37,14 @@ public class GroupSettingService implements GroupSettingOperations {
         if (changes == null) throw BotException.invalid("Missing key: setting");
         String groupId = changes.groupId();
         if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
+        requirePositive("limitCapacity", changes.limitCapacity());
+        requirePositive("limitRefill", changes.limitRefill());
+        requirePositive("limitInterval", changes.limitInterval());
+        Double frequency = changes.aiChatFrequency();
+        if (frequency != null && (!Double.isFinite(frequency) || frequency < 0 || frequency > 1)) {
+            throw BotException.invalid("aiChatFrequency must be between 0 and 1");
+        }
+
         GroupSetting row = GroupSetting.builder()
                 .groupId(groupId)
                 .language(changes.language())
@@ -51,7 +59,7 @@ public class GroupSettingService implements GroupSettingOperations {
                 .aiPrompt(changes.aiPrompt())
                 .aiEffort(changes.aiEffort())
                 .aiAutoChatEnabled(changes.aiAutoChatEnabled())
-                .aiChatFrequency(changes.aiChatFrequency())
+                .aiChatFrequency(frequency)
                 .aiInjectionGuardEnabled(changes.aiInjectionGuardEnabled())
                 .aiEpisodicMemoryEnabled(changes.aiEpisodicMemoryEnabled())
                 .aiSemanticMemoryEnabled(changes.aiSemanticMemoryEnabled())
@@ -99,6 +107,10 @@ public class GroupSettingService implements GroupSettingOperations {
         groupSettingMapper.insert(setting);
         log.info("Group setting created: {}", groupId);
         return snapshot(setting);
+    }
+
+    private static void requirePositive(String key, Integer value) {
+        if (value != null && value <= 0) throw BotException.invalid(key + " must be positive");
     }
 
     private static GroupSettings snapshot(GroupSetting setting) {

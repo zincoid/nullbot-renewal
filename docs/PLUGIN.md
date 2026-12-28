@@ -132,6 +132,8 @@ public class HelloPlugin implements Plugin {
 | `properties()`、`dataDir()` | `PluginConfigProperties`、`Path` | 读取插件自己的配置快照，定位私有数据 |
 | `model()`、`http()`、`renderer()` | `Model`、`HttpService`、`PluginRenderer` | 调用模型、发起网络请求、渲染图片 |
 
+调用 `groupSettings().update(...)` 时只填写要修改的字段。`limitCapacity`、`limitRefill` 和 `limitInterval`（分钟）必须为正整数，`aiChatFrequency` 必须是 0 到 1 之间的有限数，含两端。参数无效时宿主抛出 `BotException`（`Kind.INVALID`），本次更新不会写入。
+
 插件运行在宿主进程内。写入全局配置、修改权限、删除文件等操作会影响其他会话。按业务需要主动检查权限，不要向聊天或模型返回密钥、异常堆栈或本机文件路径。
 
 ## 指令与参数

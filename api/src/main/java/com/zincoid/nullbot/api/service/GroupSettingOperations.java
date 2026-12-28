@@ -24,7 +24,8 @@ public interface GroupSettingOperations {
      * <p>Writes non-null fields, creating settings if absent. An empty string clears the prompt.</p>
      *
      * @param changes the group ID and the fields to change
-     * @throws BotException if the settings or group ID are missing
+     * @throws BotException if the settings or group ID are missing, a limit is not positive,
+     *                      or the auto-chat probability is outside [0, 1] or non-finite
      */
     void update(GroupSettings changes);
 }

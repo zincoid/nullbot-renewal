@@ -11,9 +11,9 @@ package com.zincoid.nullbot.api.model;
  * @param antiRecallEnabled       whether anti-recall is enabled
  * @param limitEnabled            whether rate limiting is enabled
  * @param limitScope              the rate limit scope
- * @param limitCapacity           the rate limit capacity
- * @param limitRefill             the rate limit refill amount
- * @param limitInterval           the rate limit refill interval in minutes
+ * @param limitCapacity           positive rate limit capacity
+ * @param limitRefill             positive rate limit refill amount
+ * @param limitInterval           positive refill interval in minutes
  * @param aiPrompt                custom prompt, or an empty string to clear it
  * @param aiEffort                the AI reasoning effort
  * @param aiAutoChatEnabled       whether AI replies to ordinary group messages automatically
