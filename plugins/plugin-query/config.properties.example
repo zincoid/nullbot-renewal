@@ -1,7 +1,14 @@
-# 插件首次加载时自动创建 workspace/plugins/query/config.properties；也可手动复制本文件。
-# Created automatically on first load; you can also copy this file manually.
+# 可将本文件复制为 query/config.properties，路径相对于插件目录。
+# To configure manually, save as query/config.properties under the plugin directory.
+
+# 首次加载查询插件时创建默认配置，保留已有文件。
+# The query plugin creates this file on first load and preserves existing settings.
 aa.api-key=
 saucenao.api-key=
+
+# AA 与 PRTS 的缓存时间以秒为单位，最短为 30 秒。
+# Cache lifetimes for AA and PRTS are in seconds, with a minimum of 30 seconds.
 aa.cache-ttl=600
 prts.cache-ttl=600
+
 http.user-agent=NullBot-Query/1.0

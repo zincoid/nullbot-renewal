@@ -14,14 +14,6 @@ import org.junit.jupiter.api.TestInstance;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
-import javax.tools.Diagnostic;
-import javax.tools.DiagnosticCollector;
-import javax.tools.JavaFileObject;
-import javax.tools.ToolProvider;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.xpath.XPath;
-import javax.xml.xpath.XPathFactory;
-import javax.xml.xpath.XPathNodes;
 import java.io.IOException;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
@@ -37,6 +29,14 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.tools.Diagnostic;
+import javax.tools.DiagnosticCollector;
+import javax.tools.JavaFileObject;
+import javax.tools.ToolProvider;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.xpath.XPath;
+import javax.xml.xpath.XPathFactory;
+import javax.xml.xpath.XPathNodes;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -398,8 +398,9 @@ class ArchitectureTests {
         return name.equals(root) || name.startsWith(root + ".");
     }
 
-    private static void checkCycles(String name, Map<String, Set<String>> graph, Set<String> visited,
-                                    Set<String> path, List<String> violations) {
+    private static void checkCycles(
+            String name, Map<String, Set<String>> graph, Set<String> visited,
+            Set<String> path, List<String> violations) {
         if (path.contains(name)) {
             violations.add(String.join(" -> ", path) + " -> " + name);
             return;

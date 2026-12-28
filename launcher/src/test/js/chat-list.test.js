@@ -85,7 +85,9 @@ test('switching chats clears the memory filter and cancels a pending deletion', 
     const page = await import(views + 'memories.js?confirm');
     const deleted = [];
     request = (path, options) => {
-        if (options?.method === 'DELETE') deleted.push(path);
+        if (options?.method === 'DELETE') {
+            deleted.push(path);
+        }
         return path.endsWith('/chats') ? [group, user] : {semantic: [{id: 1, content: 'fact'}]};
     };
     page.bind();
@@ -106,7 +108,9 @@ test('confirmed memory actions target the displayed chat and the intended resour
     const page = await import(views + 'memories.js?delete');
     const deleted = [];
     request = (path, options) => {
-        if (options?.method === 'DELETE') deleted.push(path);
+        if (options?.method === 'DELETE') {
+            deleted.push(path);
+        }
         return path.endsWith('/chats') ? [group] : {semantic: [{id: 7}], episodic: {content: 'fact'}};
     };
     page.bind();

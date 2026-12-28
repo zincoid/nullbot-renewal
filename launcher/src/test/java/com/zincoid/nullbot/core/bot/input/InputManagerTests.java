@@ -94,7 +94,9 @@ class InputManagerTests {
 
         int accepted = 0;
         for (Future<Boolean> reply : replies) {
-            if (reply.get(2, TimeUnit.SECONDS)) accepted++;
+            if (reply.get(2, TimeUnit.SECONDS)) {
+                accepted++;
+            }
         }
         assertThat(accepted).isOne();
         assertThat(result.get(2, TimeUnit.SECONDS)).hasSize(1);

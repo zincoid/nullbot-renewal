@@ -1,7 +1,4 @@
-# ═══════ NullBot 基础配置文件 ═══════ #
-# 基础固定配置.                        #
-# ══════════════════════════════════ #
-
+# NullBot 基础配置。部署时可通过 nullbot.* 覆盖对应设置。
 server:
   port: ${nullbot.port:0}
 
@@ -55,6 +52,7 @@ mybatis-plus:
     banner: false
   mapper-locations: classpath:mapper/*.xml
 
+# 将部署配置映射到宿主各模块的属性。
 bot:
   db:
     type: ${nullbot.db.type:sqlite}

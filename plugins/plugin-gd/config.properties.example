@@ -1,5 +1,8 @@
-# 插件首次加载时自动创建 workspace/plugins/gd/config.properties；也可手动复制本文件。
-# Created automatically on first load; you can also copy this file manually.
+# 可将本文件复制为 gd/config.properties，路径相对于插件目录。
+# To configure manually, save as gd/config.properties under the plugin directory.
+
+# 首次加载 GD 插件时创建默认配置，保留已有文件。
+# The GD plugin creates this file on first load and preserves existing settings.
 
 # GDDL 与缩略图使用的 HTTP 代理，host:port；留空表示不使用代理。
 # HTTP proxy for GDDL and thumbnails, host:port; empty disables it.
@@ -7,10 +10,13 @@
 # Proxy authentication is not supported.
 http.proxy=
 
-# 网络较慢时可适当增大；单位为秒。
-# Increase these on a slow network; values are in seconds.
+# 连接和请求超时，单位为秒。
+# Connection and request timeouts in seconds.
 http.connect-timeout=8
 http.request-timeout=15
+
+# 首次请求失败后的重试次数，范围为 0 到 5。
+# Number of retries after the initial request, from 0 to 5.
 http.retries=1
 
 http.user-agent=NullBot-GD/1.0

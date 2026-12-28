@@ -224,8 +224,9 @@ class PluginLoaderTests {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (JarOutputStream jar = new JarOutputStream(bytes)) {
             jar.putNextEntry(new JarEntry("META-INF/services/" + Plugin.class.getName()));
-            for (Class<?> provider : providers)
+            for (Class<?> provider : providers) {
                 jar.write((provider.getName() + "\n").getBytes(StandardCharsets.UTF_8));
+            }
             jar.closeEntry();
         }
         return bytes.toByteArray();
@@ -251,15 +252,6 @@ class PluginLoaderTests {
             record("stop");
         }
 
-        private void record(String event) {
-            try {
-                String previous = Files.exists(lifecycle) ? Files.readString(lifecycle) + " " : "";
-                Files.writeString(lifecycle, previous + event);
-            } catch (IOException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-
         @Override
         public List<Cmd> cmds() {
             return List.of(new TrialCmd());
@@ -268,6 +260,15 @@ class PluginLoaderTests {
         @Override
         public List<Tool> tools() {
             return List.of(new TrialTool());
+        }
+
+        private void record(String event) {
+            try {
+                String previous = Files.exists(lifecycle) ? Files.readString(lifecycle) + " " : "";
+                Files.writeString(lifecycle, previous + event);
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
         }
     }
 

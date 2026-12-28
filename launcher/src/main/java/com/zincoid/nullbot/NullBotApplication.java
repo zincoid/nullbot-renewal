@@ -5,8 +5,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 /**
- * NullBot 应用启动入口。
- * <p>NullBot application entry point.</p>
+ * 启动 NullBot 并扫描各模块的配置属性。
+ * <p>Starts NullBot and discovers configuration properties across modules.</p>
  */
 @SpringBootApplication
 @ConfigurationPropertiesScan

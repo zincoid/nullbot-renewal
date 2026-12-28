@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.api;
 
-import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.exception.BotException.Kind;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.i18n.LocalizedText;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.BizType;

@@ -38,8 +38,9 @@ class PluginDataServiceTests {
     private PluginDataService data;
 
     @BeforeEach
-    void setUp(@Autowired CmdRegistry commands, @Autowired ToolRegistry tools,
-               @Autowired PluginContextFactory contexts) throws IOException {
+    void setUp(
+            @Autowired CmdRegistry commands, @Autowired ToolRegistry tools,
+            @Autowired PluginContextFactory contexts) throws IOException {
         Files.writeString(plugins.resolve("plugin-ids.txt"), JAR + "=trial\n");
         PluginProperties properties = new PluginProperties();
         properties.setDir(plugins.toString());

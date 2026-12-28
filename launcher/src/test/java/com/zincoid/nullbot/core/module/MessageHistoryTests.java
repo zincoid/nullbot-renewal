@@ -59,7 +59,9 @@ class MessageHistoryTests {
                         }
                     })))
                     .toList();
-            for (var attempt : attempts) assertThat(attempt.get(5, TimeUnit.SECONDS)).isOne();
+            for (var attempt : attempts) {
+                assertThat(attempt.get(5, TimeUnit.SECONDS)).isOne();
+            }
         }
     }
 
@@ -136,7 +138,9 @@ class MessageHistoryTests {
     void withMemoryEnabledTrimmingStopsAtTheOldestReadMessage(@Autowired GroupSettingService settings) {
         String chat = "g:protected";
         settings.update(GroupSettings.builder("protected").aiEpisodicMemoryEnabled(true).build());
-        for (String id : List.of("a", "b", "c")) messages.record(message(id, chat));
+        for (String id : List.of("a", "b", "c")) {
+            messages.record(message(id, chat));
+        }
         messages.markRead(List.of("b"));
         config.update(ConfigKey.MESSAGE_HISTORY_MAX_LENGTH, "1");
 
@@ -159,14 +163,14 @@ class MessageHistoryTests {
         assertThat(messages.getUncompacted("g:one")).extracting(Message::getId).containsExactly("b");
     }
 
-    private static Message message(String id, String chatId) {
-        return Message.builder().id(id).chatId(chatId).userId("u").nickname("User")
-                .role(MessageRole.USER).content("Message " + id).build();
-    }
-
     private void attach(String messageId) {
         attachmentMapper.insert(Attachment.builder().messageId(messageId).userId("u")
                 .original("image.png").stored("test-" + messageId + ".png")
                 .size(42L).createdAt(LocalDateTime.now()).build());
+    }
+
+    private static Message message(String id, String chatId) {
+        return Message.builder().id(id).chatId(chatId).userId("u").nickname("User")
+                .role(MessageRole.USER).content("Message " + id).build();
     }
 }

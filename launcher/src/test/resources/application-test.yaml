@@ -1,22 +1,15 @@
-# ═══════ NullBot 测试配置文件 ═══════ #
-# 测试运行数据统一写入 target/.       #
-# ══════════════════════════════════ #
-
+# 集成测试的日志、数据库、文件和插件都隔离在当前模块的 target/test-runtime 下。
 nullbot:
-  # ─── 日志 ─────────── #
   log:
     path: ./target/test-runtime/logs/output.log
 
-  # ─── 数据 ─────────── #
   db:
     sqlite:
       path: ./target/test-runtime/data/sqlite.db
 
-  # ─── 文件 ─────────── #
   file:
     root: ./target/test-runtime/files
 
-  # ─── 插件 ─────────── #
   plugin:
     enabled: true
     dir: ./target/test-runtime/plugins
