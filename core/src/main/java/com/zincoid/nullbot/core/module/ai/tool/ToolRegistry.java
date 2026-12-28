@@ -17,8 +17,8 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * 工具注册表：按名称索引内置与插件工具。
- * <p>Tool registry: indexes built-in and plugin tools by name.</p>
+ * 按名称查找内置与插件工具，读操作共享同一份已发布快照。
+ * <p>Indexes built-in and plugin tools by name and publishes a snapshot for readers.</p>
  */
 @Component
 public class ToolRegistry {
@@ -58,11 +58,12 @@ public class ToolRegistry {
     // ════ Register ════════════════
 
     /**
-     * 原子注册一组工具并返回声明顺序下的名称，任一定义非法或名称冲突时整组不注册。
-     * <p>Registers tools atomically and returns their names in declaration order; rejects the whole batch on invalid or conflicting entries.</p>
+     * 按声明顺序注册工具，定义无效或重名时整批拒绝。
+     * <p>Registers tools in declaration order and rejects the batch on invalid or duplicate definitions.</p>
      *
-     * @param tools the tools to register
-     * @return the registered tool names in declaration order
+     * @param tools tools to register
+     * @return the registered names in declaration order
+     * @throws BotException if a definition is invalid or a name conflicts
      */
     public synchronized List<String> register(Collection<Tool> tools) {
         if (tools == null || tools.isEmpty()) return List.of();
@@ -71,14 +72,17 @@ public class ToolRegistry {
         for (Tool tool : tools) {
             if (tool == null) throw BotException.invalid("Tool must not be null");
             ToolDefinition definition = tool.definition();
-            if (definition == null)
+            if (definition == null) {
                 throw BotException.invalid("Missing tool definition: " + tool.getClass().getSimpleName());
+            }
             String name = definition.name();
-            if (name == null || !NAME_PATTERN.matcher(name).matches())
+            if (name == null || !NAME_PATTERN.matcher(name).matches()) {
                 throw BotException.invalid("Invalid tool name: " + name);
+            }
             Entry registered = next.put(name, new Entry(tool, definition));
-            if (registered != null && registered.tool() != tool)
+            if (registered != null && registered.tool() != tool) {
                 throw BotException.conflict("Tool name conflict: " + name);
+            }
             names.add(name);
         }
         snapshot = new Snapshot(next);
@@ -96,7 +100,9 @@ public class ToolRegistry {
         Set<Tool> targets = Collections.newSetFromMap(new IdentityHashMap<>());
         targets.addAll(tools);
         Map<String, Entry> next = new LinkedHashMap<>(snapshot.entries());
-        if (next.values().removeIf(entry -> targets.contains(entry.tool()))) snapshot = new Snapshot(next);
+        if (next.values().removeIf(entry -> targets.contains(entry.tool()))) {
+            snapshot = new Snapshot(next);
+        }
     }
 
     // ════ Records ═════════════════

@@ -40,6 +40,13 @@ public enum ConfigKey {
         this.secret = secret;
     }
 
+    /**
+     * 按配置键或枚举名查找，忽略大小写。
+     * <p>Looks up a setting by key or enum name, ignoring case.</p>
+     *
+     * @param raw key or enum name
+     * @return the matching setting, or null if unknown
+     */
     public static ConfigKey find(String raw) {
         for (ConfigKey entry : values()) {
             if (entry.key.equalsIgnoreCase(raw) || entry.name().equalsIgnoreCase(raw)) return entry;
@@ -47,6 +54,13 @@ public enum ConfigKey {
         return null;
     }
 
+    /**
+     * 记录缺失或值为 null 时使用默认值，保留已存储的空字符串。
+     * <p>Uses the default for absent or null values and preserves stored empty strings.</p>
+     *
+     * @param stored stored row, if present
+     * @return the effective setting value
+     */
     public String valueOrDefault(Config stored) {
         return stored == null || stored.getValue() == null ? defaultValue : stored.getValue();
     }
@@ -83,8 +97,9 @@ public enum ConfigKey {
 
     private String requireEnum(String value, String... allowed) {
         String input = value.trim();
-        for (String option : allowed)
+        for (String option : allowed) {
             if (option.equalsIgnoreCase(input)) return option;
+        }
         throw BotException.invalid(key + " must be one of " + String.join(", ", allowed));
     }
 

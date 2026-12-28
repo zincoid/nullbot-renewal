@@ -77,8 +77,8 @@ public class CmdDisableService {
     }
 
     public CmdDisable findPrivate(String userId, String cmd) {
-        String uid = require(userId, "userId");
-        return find(ChatType.PRIVATE, uid, uid, require(cmd, "cmd"));
+        String privateChatId = require(userId, "userId");
+        return find(ChatType.PRIVATE, privateChatId, privateChatId, require(cmd, "cmd"));
     }
 
     /**
@@ -91,13 +91,13 @@ public class CmdDisableService {
      * @return the stored rule
      */
     public CmdDisable addPrivate(String userId, String cmd, Duration duration) {
-        String uid = require(userId, "userId");
-        return add(ChatType.PRIVATE, uid, uid, require(cmd, "cmd"), duration);
+        String privateChatId = require(userId, "userId");
+        return add(ChatType.PRIVATE, privateChatId, privateChatId, require(cmd, "cmd"), duration);
     }
 
     public boolean removePrivate(String userId, String cmd) {
-        String uid = require(userId, "userId");
-        return remove(ChatType.PRIVATE, uid, uid, require(cmd, "cmd"));
+        String privateChatId = require(userId, "userId");
+        return remove(ChatType.PRIVATE, privateChatId, privateChatId, require(cmd, "cmd"));
     }
 
     // ════ Helpers ═════════════════

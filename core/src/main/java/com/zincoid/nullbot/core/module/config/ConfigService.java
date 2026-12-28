@@ -28,7 +28,18 @@ public class ConfigService implements ConfigOperations {
 
     private final ConfigMapper configMapper;
 
-    // ════ Plugin API ══════════════
+    // ════ Read ════════════════════
+
+    /**
+     * 按键索引已存储的配置，不补入缺失的默认项。
+     * <p>Indexes stored settings by key without adding defaults for absent rows.</p>
+     *
+     * @return stored entries keyed by configuration name
+     */
+    public Map<String, Config> storedEntries() {
+        return configMapper.selectList(null).stream()
+                .collect(Collectors.toMap(Config::getKey, Function.identity()));
+    }
 
     @Override
     public ConfigInfo get(String key) {
@@ -37,9 +48,17 @@ public class ConfigService implements ConfigOperations {
         return new ConfigInfo(entry.getKey(), entry.getValue(), entry.getDescription(), entry.getUpdatedAt());
     }
 
+    public Config get(ConfigKey key) {
+        return configMapper.selectOne(byKey(key));
+    }
+
     @Override
     public String getString(String key) {
         return getString(ConfigKey.require(key));
+    }
+
+    public String getString(ConfigKey key) {
+        return key.valueOrDefault(get(key));
     }
 
     @Override
@@ -47,33 +66,15 @@ public class ConfigService implements ConfigOperations {
         return getInt(ConfigKey.require(key));
     }
 
+    public int getInt(ConfigKey key) {
+        return key.parseInt(getString(key));
+    }
+
+    // ════ Write ═══════════════════
+
     @Override
     public void update(String key, String value) {
         update(ConfigKey.require(key), value);
-    }
-
-    @Override
-    public void delete(String key) {
-        delete(ConfigKey.require(key));
-    }
-
-    // ════ Configuration ═══════════
-
-    public Map<String, Config> storedEntries() {
-        return configMapper.selectList(null).stream()
-                .collect(Collectors.toMap(Config::getKey, Function.identity()));
-    }
-
-    public Config get(ConfigKey key) {
-        return configMapper.selectOne(byKey(key));
-    }
-
-    public String getString(ConfigKey key) {
-        return key.valueOrDefault(get(key));
-    }
-
-    public int getInt(ConfigKey key) {
-        return key.parseInt(getString(key));
     }
 
     public void update(ConfigKey key, String value) {
@@ -88,8 +89,15 @@ public class ConfigService implements ConfigOperations {
         log.info("Config updated: {}", key.getKey());
     }
 
+    @Override
+    public void delete(String key) {
+        delete(ConfigKey.require(key));
+    }
+
     public void delete(ConfigKey key) {
-        if (configMapper.delete(byKey(key)) == 0) throw BotException.notFound("Config not found: " + key.getKey());
+        if (configMapper.delete(byKey(key)) == 0) {
+            throw BotException.notFound("Config not found: " + key.getKey());
+        }
         log.info("Config deleted: {}", key.getKey());
     }
 

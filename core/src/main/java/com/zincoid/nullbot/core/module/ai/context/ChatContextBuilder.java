@@ -10,13 +10,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * 上下文管理器：把上下文信息包组织为模型消息，文本包拼接为系统提示词，图片包附在历史之后。
- * <p>Context manager: turns context packets into model messages, joining text packets into the system prompt and attaching image packets after the history.</p>
+ * 将文本上下文合并为系统提示词，并把图片按描述分组添加到历史消息之后。
+ * <p>Combines text into a system prompt and appends images grouped by description after the history.</p>
  */
 @Component
-public class ContextManager {
-
-    // ════ Build ══════════════════
+public class ChatContextBuilder {
 
     /**
      * 组装本次对话的模型消息：系统提示词、历史消息与附带的图片。
@@ -29,21 +27,14 @@ public class ContextManager {
     public List<AiMsg> build(List<AiMsg> history, List<ContextPacket> context) {
         List<AiMsg> messages = new ArrayList<>();
         AiMsg system = system(context);
-        if (system != null) messages.add(system);
+        if (system != null) {
+            messages.add(system);
+        }
         messages.addAll(history);
         messages.addAll(images(context));
         return messages;
     }
 
-    // ════ Helpers ═════════════════
-
-    /**
-     * 拼接文本信息包为系统消息，没有文本时返回 null。
-     * <p>Joins text packets into the system message, returning null when there is no text.</p>
-     *
-     * @param packets the context packets
-     * @return the system message, or null when there is no text
-     */
     private static AiMsg system(List<ContextPacket> packets) {
         String text = packets.stream()
                 .filter(TextPacket.class::isInstance)

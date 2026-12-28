@@ -22,14 +22,22 @@ public class SemanticMemory {
 
     private final MemoryService memoryService;
 
+    /**
+     * 将最近的语义记忆合并为上下文，读取失败时返回空列表。
+     * <p>Combines recent semantic memories into context and returns an empty list if loading fails.</p>
+     *
+     * @param chatId chat identifier
+     * @return the context packet, if available
+     */
     public List<ContextPacket> context(String chatId) {
         try {
             List<Memory> memories = memoryService.latestSemantic(chatId, CONTEXT_LIMIT);
             if (memories.isEmpty()) return List.of();
             StringBuilder text = new StringBuilder("[Semantic memory]");
-            for (Memory memory : memories)
+            for (Memory memory : memories) {
                 text.append("\n- id=").append(memory.getId())
                         .append(": ").append(memory.getContent());
+            }
             return List.of(new TextPacket(text.toString()));
         } catch (RuntimeException e) {
             log.warn("Failed to load long-term memory: {}", e.getMessage());

@@ -20,6 +20,13 @@ public class WorkingMemory {
 
     private final MessageService messageService;
 
+    /**
+     * 在会话锁内读取未压缩消息，并将其中的未读消息标为已读。
+     * <p>Reads uncompacted messages under the chat lock and marks unread messages as read.</p>
+     *
+     * @param chatId chat identifier
+     * @return model messages in chronological order
+     */
     public List<AiMsg> read(String chatId) {
         return messageService.callLocked(chatId, () -> {
             List<Message> messages = messageService.getUncompacted(chatId);
@@ -40,7 +47,9 @@ public class WorkingMemory {
      */
     private static AiMsg toAiMsg(Message message) {
         String content = message.getContent();
-        if (content == null || content.isEmpty()) content = "(No content)";
+        if (content == null || content.isEmpty()) {
+            content = "(No content)";
+        }
         if (message.getRole() == MessageRole.ASSISTANT) {
             return AiMsg.assistant(content).withReasoning(message.getReasoning());
         }

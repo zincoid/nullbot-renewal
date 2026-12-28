@@ -41,6 +41,13 @@ public class MemoryService {
         return queryEpisodic(chatId);
     }
 
+    /**
+     * 为会话创建摘要或替换现有摘要。
+     * <p>Creates or replaces the summary for a chat.</p>
+     *
+     * @param chatId  chat identifier
+     * @param content nonblank summary text
+     */
     public void putEpisodic(String chatId, String content) {
         requireChatId(chatId);
         if (content == null || content.isBlank()) throw BotException.invalid("Missing content");
@@ -156,7 +163,9 @@ public class MemoryService {
                 .eq(Memory::getId, id)
                 .eq(Memory::getChatId, chatId)
                 .eq(Memory::getType, MemoryType.SEMANTIC)) > 0;
-        if (removed) log.info("Memory deleted: chat={}, id={}", chatId, id);
+        if (removed) {
+            log.info("Memory deleted: chat={}, id={}", chatId, id);
+        }
         return removed;
     }
 
@@ -164,8 +173,12 @@ public class MemoryService {
         clearByType(chatId, MemoryType.SEMANTIC);
     }
 
-    // ════ Chats ═══════════════════
-
+    /**
+     * 按最近更新时间倒序列出有记忆的会话。
+     * <p>Lists chats with memories by most recent update first.</p>
+     *
+     * @return memory counts and the latest update for each chat
+     */
     public List<ChatSummary> chats() {
         return memoryMapper.chats().stream()
                 .map(row -> new ChatSummary(
@@ -203,7 +216,9 @@ public class MemoryService {
         boolean removed = memoryMapper.delete(Wrappers.lambdaQuery(Memory.class)
                 .eq(Memory::getChatId, chatId)
                 .eq(Memory::getType, type)) > 0;
-        if (removed) log.info("AI memory cleared: chat={}, type={}", chatId, type);
+        if (removed) {
+            log.info("AI memory cleared: chat={}, type={}", chatId, type);
+        }
     }
 
     private static long count(Long value) {

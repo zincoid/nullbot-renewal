@@ -21,8 +21,6 @@ public class CmdUsageService {
 
     private final CmdUsageMapper mapper;
 
-    // ════ Increase ════════════════
-
     /**
      * 增加一次指令使用计数。
      * <p>Increases the command usage count by one.</p>

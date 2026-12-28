@@ -26,16 +26,16 @@ class OpenAiMappingTests {
     void textChatOmitsToolsAndPreservesReasoningAndUsage() {
         List<AiMsg> messages = List.of(AiMsg.system("Be brief"), AiMsg.user("Hi"));
         ModelRequest request = ModelRequest.of(messages, Effort.HIGH, 512);
-        JsonNode body = json.readTree(json.writeValueAsString(OpenAiReq.from(request, "test")));
+        JsonNode body = json.readTree(json.writeValueAsString(OpenAiRequest.from(request, "test")));
 
         assertThat(body).isEqualTo(json.readTree("""
                 {"model":"test","messages":[{"role":"system","content":"Be brief"},{"role":"user","content":"Hi"}],
                  "stream":false,"temperature":1.0,"reasoning_effort":"high","max_tokens":512}
                 """));
-        OpenAiRes response = json.readValue("""
+        OpenAiResponse response = json.readValue("""
                 {"choices":[{"message":{"content":"Hello","reasoning_content":"brief"}}],
                  "usage":{"prompt_tokens":8,"completion_tokens":3}}
-                """, OpenAiRes.class);
+                """, OpenAiResponse.class);
         assertThat(response.toModelResponse())
                 .isEqualTo(ModelResponse.text("Hello", "brief", new ModelUsage(8, 3)));
     }
@@ -49,11 +49,11 @@ class OpenAiMappingTests {
                 .addEnum("size", "Image size", Set.of("small", "large"), true)
                 .build();
         String arguments = "{\"query\":\"猫\",\"size\":\"small\"}";
-        OpenAiRes response = json.readValue("""
+        OpenAiResponse response = json.readValue("""
                 {"choices":[{"message":{"reasoning_content":"search","tool_calls":[
                   {"id":"call-1","function":{"name":"lookup","arguments":%s}}
                 ]}}]}
-                """.formatted(json.writeValueAsString(arguments)), OpenAiRes.class);
+                """.formatted(json.writeValueAsString(arguments)), OpenAiResponse.class);
         ModelResponse result = response.toModelResponse();
         assertThat(result.toolCalls()).containsExactly(new ToolCall("call-1", "lookup", arguments));
         assertThat(result.usage()).isNull();
@@ -63,7 +63,7 @@ class OpenAiMappingTests {
                 AiMsg.tool("call-1", "Found"),
                 AiMsg.user("alice", "Preview", List.of("https://example.org/image")));
         ModelRequest request = ModelRequest.of(messages, List.of(tool), null, 128);
-        JsonNode body = json.readTree(json.writeValueAsString(OpenAiReq.from(request, "test")));
+        JsonNode body = json.readTree(json.writeValueAsString(OpenAiRequest.from(request, "test")));
 
         assertThat(body.at("/tools/0")).isEqualTo(json.readTree("""
                 {"type":"function","function":{"name":"lookup","description":"Look up images","parameters":{
@@ -88,9 +88,9 @@ class OpenAiMappingTests {
 
     @Test
     void reasoningAloneIsNotACompletedAnswer() {
-        OpenAiRes response = json.readValue("""
+        OpenAiResponse response = json.readValue("""
                 {"choices":[{"message":{"reasoning_content":"unfinished"}}]}
-                """, OpenAiRes.class);
+                """, OpenAiResponse.class);
         assertThatThrownBy(response::toModelResponse)
                 .isInstanceOf(BotException.class)
                 .hasMessageContaining("reasoning truncated");

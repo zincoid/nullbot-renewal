@@ -27,15 +27,15 @@ public class OpenAiModel implements Model {
     @Override
     public ModelResponse invoke(ModelRequest request) {
         OpenAiProvider.Provider provider = openAiProvider.current();
-        OpenAiReq apiReq = OpenAiReq.from(request, provider.model());
-        OpenAiRes apiRes;
+        OpenAiRequest apiRequest = OpenAiRequest.from(request, provider.model());
+        OpenAiResponse apiResponse;
         try {
-            apiRes = client.post()
+            apiResponse = client.post()
                     .uri(resolveUrl(provider.apiUrl()))
                     .header("Authorization", "Bearer " + provider.apiKey())
-                    .body(apiReq)
+                    .body(apiRequest)
                     .retrieve()
-                    .body(OpenAiRes.class);
+                    .body(OpenAiResponse.class);
         } catch (RestClientResponseException e) {
             String body = e.getResponseBodyAsString();
             if (e.getStatusCode().is4xxClientError() && insufficient(body)) {
@@ -44,9 +44,8 @@ public class OpenAiModel implements Model {
             }
             throw BotException.external("AI request failed: status=" + e.getStatusCode().value(), e);
         }
-        if (apiRes == null)
-            throw BotException.external("AI empty response");
-        return apiRes.toModelResponse();
+        if (apiResponse == null) throw BotException.external("AI empty response");
+        return apiResponse.toModelResponse();
     }
 
     /**

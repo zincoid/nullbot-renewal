@@ -98,6 +98,13 @@ public class AttachmentService {
                 .toList();
     }
 
+    /**
+     * 按附件 ID 升序返回消息关联的本地文件 URI。
+     * <p>Returns local file URIs for a message in ascending attachment ID order.</p>
+     *
+     * @param messageId source message identifier
+     * @return the ordered file URIs
+     */
     public List<String> urisByMessageId(String messageId) {
         return attachmentMapper.<String>selectObjs(byMessage(messageId).select(Attachment::getStored))
                 .stream()
@@ -105,6 +112,13 @@ public class AttachmentService {
                 .toList();
     }
 
+    /**
+     * 按消息统计附件数量，结果只包含有附件的消息。
+     * <p>Counts attachments for each requested message that has at least one.</p>
+     *
+     * @param messageIds message identifiers to include
+     * @return attachment counts keyed by message ID
+     */
     public Map<String, Long> countByMessageIds(Collection<String> messageIds) {
         if (messageIds == null || messageIds.isEmpty()) return Map.of();
         return attachmentMapper.selectList(Wrappers.lambdaQuery(Attachment.class)

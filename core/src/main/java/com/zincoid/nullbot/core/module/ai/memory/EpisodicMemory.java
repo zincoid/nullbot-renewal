@@ -57,8 +57,13 @@ public class EpisodicMemory {
     private final AiUsageService aiUsageService;
     private final ConfigService configService;
 
-    // ════ Context ═════════════════
-
+    /**
+     * 读取当前会话摘要，摘要缺失或读取失败时返回空列表。
+     * <p>Loads the current chat summary and returns an empty list if it is unavailable.</p>
+     *
+     * @param chatId chat identifier
+     * @return the summary packet, if available
+     */
     public List<ContextPacket> context(String chatId) {
         try {
             Memory memory = store.current(chatId);
@@ -71,8 +76,6 @@ public class EpisodicMemory {
             return List.of();
         }
     }
-
-    // ════ Compact ═════════════════
 
     /**
      * 压缩待处理的已读消息，优先压缩最老的一半。
@@ -87,13 +90,13 @@ public class EpisodicMemory {
             if (snapshot == null) return;
             Batch batch = input(snapshot.previous(), snapshot.messages(),
                     configService.getInt(ConfigKey.AI_COMPACT_INPUT_MAX_LENGTH));
-            ModelResponse res = model.invoke(ModelRequest.of(
+            ModelResponse response = model.invoke(ModelRequest.of(
                     List.of(AiMsg.system(COMPACT_PROMPT), AiMsg.user(batch.text())),
                     Effort.LOW,
                     configService.getInt(ConfigKey.AI_COMPACT_OUTPUT_MAX_TOKENS)
             ));
-            recordUsage(chatId, res.usage());
-            String content = res.content();
+            recordUsage(chatId, response.usage());
+            String content = response.content();
             if (content == null || content.isBlank()) {
                 log.warn("Episodic memory compaction empty: chat={}", chatId);
                 return;
@@ -110,8 +113,6 @@ public class EpisodicMemory {
             compacting.remove(chatId);
         }
     }
-
-    // ════ Helpers ═════════════════
 
     /**
      * 记录一次情景压缩的模型用量。
@@ -135,10 +136,11 @@ public class EpisodicMemory {
 
     private static Batch input(Memory previous, List<Message> read, int maxLength) {
         StringBuilder text = new StringBuilder();
-        if (previous != null && previous.getContent() != null && !previous.getContent().isBlank())
+        if (previous != null && previous.getContent() != null && !previous.getContent().isBlank()) {
             text.append("Previous summary:\n")
                     .append(previous.getContent())
                     .append("\n\n");
+        }
         text.append("New messages:\n");
         List<Message> messages = new ArrayList<>();
         int used = 0;
@@ -157,9 +159,12 @@ public class EpisodicMemory {
         content = content == null
                 ? ""
                 : content.strip().replaceAll("\\s+", " ");
-        if (content.isEmpty()) content = "(No content)";
-        if (content.length() > COMPACT_INPUT_LINE_MAX_LENGTH)
+        if (content.isEmpty()) {
+            content = "(No content)";
+        }
+        if (content.length() > COMPACT_INPUT_LINE_MAX_LENGTH) {
             content = truncate(content, COMPACT_INPUT_LINE_MAX_LENGTH) + "...";
+        }
         String speaker = message.getRole() == MessageRole.ASSISTANT
                 ? message.getNickname()
                 : UserLabels.of(message.getNickname(), message.getUserId());

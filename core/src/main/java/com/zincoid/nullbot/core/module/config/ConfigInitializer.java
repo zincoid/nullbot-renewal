@@ -18,6 +18,8 @@ public class ConfigInitializer implements ApplicationRunner {
 
     @Override
     public void run(@NonNull ApplicationArguments args) {
-        for (ConfigKey key : ConfigKey.values()) configService.initializeIfMissing(key);
+        for (ConfigKey key : ConfigKey.values()) {
+            configService.initializeIfMissing(key);
+        }
     }
 }

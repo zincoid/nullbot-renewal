@@ -32,48 +32,41 @@ import java.util.Map;
  */
 @Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record OpenAiReq(String model, List<Map<String, Object>> messages,
-                        List<Tool> tools, boolean stream, double temperature,
-                        @JsonProperty("reasoning_effort") String effort,
-                        @JsonProperty("max_tokens") int maxTokens) {
+public record OpenAiRequest(
+        String model, List<Map<String, Object>> messages,
+        List<Tool> tools, boolean stream, double temperature,
+        @JsonProperty("reasoning_effort") String effort,
+        @JsonProperty("max_tokens") int maxTokens) {
 
-    private static final String REASONING_FALLBACK = """
-            (reasoning content unavailable)""";
-
-    @Builder
-    public record Tool(String type, Function function) {}
-
-    @Builder
-    public record Function(String name, String description,
-                           @JsonRawValue String parameters) {}
+    private static final String REASONING_FALLBACK = "(reasoning content unavailable)";
 
     /**
      * 由模型请求构造 API 请求体。
      * <p>Builds the API request body from a model request.</p>
      *
-     * @param req       the model request
+     * @param request   the model request
      * @param modelName the model name
      * @return the API request body
      */
-    public static OpenAiReq from(ModelRequest req, String modelName) {
-        OpenAiReqBuilder builder = OpenAiReq.builder()
+    public static OpenAiRequest from(ModelRequest request, String modelName) {
+        OpenAiRequestBuilder builder = OpenAiRequest.builder()
                 .model(modelName)
-                .messages(req.messages().stream().map(OpenAiReq::toMap).toList())
+                .messages(request.messages().stream().map(OpenAiRequest::toMap).toList())
                 .stream(false)
                 .temperature(1.0)
-                .effort(req.effort() == null ? null : req.effort().getLabel())
-                .maxTokens(req.maxTokens());
+                .effort(request.effort() == null ? null : request.effort().getLabel())
+                .maxTokens(request.maxTokens());
 
-        List<ToolDefinition> toolDefinitions = req.tools();
+        List<ToolDefinition> toolDefinitions = request.tools();
         if (!toolDefinitions.isEmpty()) {
             List<Tool> tools = new ArrayList<>();
-            for (ToolDefinition td : toolDefinitions) {
+            for (ToolDefinition definition : toolDefinitions) {
                 tools.add(Tool.builder()
                         .type("function")
                         .function(Function.builder()
-                                .name(td.name())
-                                .description(td.description())
-                                .parameters(td.parameters().toString())
+                                .name(definition.name())
+                                .description(definition.description())
+                                .parameters(definition.parameters().toString())
                                 .build())
                         .build());
             }
@@ -81,8 +74,6 @@ public record OpenAiReq(String model, List<Map<String, Object>> messages,
         }
         return builder.build();
     }
-
-    // ════ Messages ═══════════════
 
     /**
      * 将领域消息转换为 OpenAI 消息 JSON。
@@ -93,45 +84,47 @@ public record OpenAiReq(String model, List<Map<String, Object>> messages,
      */
     private static Map<String, Object> toMap(AiMsg message) {
         return switch (message) {
-            case SystemMsg m -> system(m);
-            case ToolMsg m -> tool(m);
-            case UserMsg m -> user(m);
-            case AssistantMsg m -> assistant(m);
+            case SystemMsg msg -> system(msg);
+            case ToolMsg msg -> tool(msg);
+            case UserMsg msg -> user(msg);
+            case AssistantMsg msg -> assistant(msg);
         };
     }
 
-    private static Map<String, Object> system(SystemMsg m) {
+    private static Map<String, Object> system(SystemMsg msg) {
         Map<String, Object> map = new HashMap<>();
         map.put("role", "system");
-        map.put("content", m.content());
+        map.put("content", msg.content());
         return map;
     }
 
-    private static Map<String, Object> tool(ToolMsg m) {
+    private static Map<String, Object> tool(ToolMsg msg) {
         Map<String, Object> map = new HashMap<>();
         map.put("role", "tool");
-        map.put("content", m.content());
-        map.put("tool_call_id", m.toolCallId());
+        map.put("content", msg.content());
+        map.put("tool_call_id", msg.toolCallId());
         return map;
     }
 
-    private static Map<String, Object> user(UserMsg m) {
+    private static Map<String, Object> user(UserMsg msg) {
         Map<String, Object> map = new HashMap<>();
         map.put("role", "user");
-        String name = m.name();
-        if (name != null)
+        String name = msg.name();
+        if (name != null) {
             map.put("name", name);
-        List<String> images = m.images();
+        }
+        List<String> images = msg.images();
         if (images.isEmpty()) {
-            map.put("content", m.content());
+            map.put("content", msg.content());
             return map;
         }
         List<Map<String, Object>> parts = new ArrayList<>();
-        String content = m.content();
-        if (content != null)
+        String content = msg.content();
+        if (content != null) {
             parts.add(Map.of(
                     "type", "text",
                     "text", content));
+        }
         for (String image : images) {
             Map<String, Object> url = new HashMap<>();
             url.put("url", image);
@@ -143,25 +136,35 @@ public record OpenAiReq(String model, List<Map<String, Object>> messages,
         return map;
     }
 
-    private static Map<String, Object> assistant(AssistantMsg m) {
+    private static Map<String, Object> assistant(AssistantMsg msg) {
         Map<String, Object> map = new HashMap<>();
         map.put("role", "assistant");
-        String content = m.content();
-        if (content != null)
+        String content = msg.content();
+        if (content != null) {
             map.put("content", content);
-        String reasoning = m.reasoning() == null || m.reasoning().isBlank()
-                ? REASONING_FALLBACK : m.reasoning();
+        }
+        String reasoning = msg.reasoning() == null || msg.reasoning().isBlank()
+                ? REASONING_FALLBACK : msg.reasoning();
         map.put("reasoning_content", reasoning);
-        List<ToolCall> toolCalls = m.toolCalls();
-        if (!toolCalls.isEmpty())
+        List<ToolCall> toolCalls = msg.toolCalls();
+        if (!toolCalls.isEmpty()) {
             map.put("tool_calls", toolCalls.stream()
-                    .map(tc -> Map.of(
-                            "id", tc.id(),
+                    .map(toolCall -> Map.of(
+                            "id", toolCall.id(),
                             "type", "function",
                             "function", Map.of(
-                                    "name", tc.name(),
-                                    "arguments", tc.args())))
+                                    "name", toolCall.name(),
+                                    "arguments", toolCall.args())))
                     .toList());
+        }
         return map;
     }
+
+    @Builder
+    public record Tool(String type, Function function) {}
+
+    @Builder
+    public record Function(
+            String name, String description,
+            @JsonRawValue String parameters) {}
 }

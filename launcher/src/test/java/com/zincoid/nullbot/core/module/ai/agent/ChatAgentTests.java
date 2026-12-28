@@ -12,7 +12,7 @@ import com.zincoid.nullbot.api.ai.tool.ToolHost;
 import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Effort;
-import com.zincoid.nullbot.core.module.ai.context.ContextManager;
+import com.zincoid.nullbot.core.module.ai.context.ChatContextBuilder;
 import com.zincoid.nullbot.core.module.ai.context.ImagePacket;
 import com.zincoid.nullbot.core.module.ai.context.TextPacket;
 import com.zincoid.nullbot.core.module.ai.memory.EpisodicMemory;
@@ -141,7 +141,7 @@ class ChatAgentTests {
             return ModelResponse.text("Answer", null, null);
         };
         var agent = new ChatAgent(model, working, episodic, semantic,
-                new ToolRegistry(List.of(tool)), new ContextManager());
+                new ToolRegistry(List.of(tool)), new ChatContextBuilder());
 
         agent.chat(new ChatOptions(Effort.MEDIUM, 256, 1, true, true), host,
                 List.of(new TextPacket("prompt"), new ImagePacket("image", "photo")));
@@ -162,7 +162,7 @@ class ChatAgentTests {
         when(workingMemory.read("test")).thenReturn(List.of(AiMsg.user("Find images")));
         ChatAgent agent = new ChatAgent(model, workingMemory,
                 mock(EpisodicMemory.class), mock(SemanticMemory.class),
-                new ToolRegistry(List.of(tool)), new ContextManager());
+                new ToolRegistry(List.of(tool)), new ChatContextBuilder());
         return agent.chat(new ChatOptions(Effort.MEDIUM, 256, maxToolCalls, false, false), host, List.of());
     }
 }

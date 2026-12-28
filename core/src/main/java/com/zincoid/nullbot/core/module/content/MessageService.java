@@ -77,8 +77,12 @@ public class MessageService {
         if (message.getContent() == null || message.getContent().isEmpty()) {
             throw BotException.invalid("Missing content");
         }
-        if (message.getStatus() == null) message.setStatus(MessageStatus.UNREAD);
-        if (message.getReasoning() != null && message.getReasoning().isEmpty()) message.setReasoning(null);
+        if (message.getStatus() == null) {
+            message.setStatus(MessageStatus.UNREAD);
+        }
+        if (message.getReasoning() != null && message.getReasoning().isEmpty()) {
+            message.setReasoning(null);
+        }
         String chatId = message.getChatId();
         boolean blocked = callLocked(chatId, () -> {
             message.setCreatedAt(LocalDateTime.now());
@@ -98,6 +102,13 @@ public class MessageService {
 
     // ════ Window ══════════════════
 
+    /**
+     * 读取消息保留窗口大小，拒绝非正数。
+     * <p>Reads the configured retention window and rejects nonpositive sizes.</p>
+     *
+     * @return the number of messages to retain
+     * @throws BotException if the configured value is invalid
+     */
     public int windowSize() {
         int size = configService.getInt(ConfigKey.MESSAGE_HISTORY_MAX_LENGTH);
         if (size <= 0) throw BotException.invalid("Malformed value: " + size);
@@ -124,10 +135,25 @@ public class MessageService {
 
     // ════ Status ══════════════════
 
+    /**
+     * 按时间顺序读取已读且未压缩的消息。
+     * <p>Reads all messages marked as read and awaiting compaction.</p>
+     *
+     * @param chatId chat identifier
+     * @return the matching messages in chronological order
+     */
     public List<Message> getRead(String chatId) {
         return getRead(chatId, Integer.MAX_VALUE);
     }
 
+    /**
+     * 从最早的已读消息开始读取待压缩批次。
+     * <p>Reads a bounded batch of messages awaiting compaction, oldest first.</p>
+     *
+     * @param chatId chat identifier
+     * @param limit  maximum batch size, with nonpositive values yielding an empty batch
+     * @return the matching messages in chronological order
+     */
     public List<Message> getRead(String chatId, int limit) {
         requireChatId(chatId);
         if (limit <= 0) return List.of();
@@ -155,6 +181,12 @@ public class MessageService {
                 .orderByAsc(Message::getId));
     }
 
+    /**
+     * 只将未读消息标为已读，保留已经压缩的状态。
+     * <p>Marks unread messages as read while preserving the state of compacted messages.</p>
+     *
+     * @param ids message identifiers
+     */
     public void markRead(Collection<String> ids) {
         updateStatus(ids, MessageStatus.UNREAD, MessageStatus.READ);
     }
@@ -170,6 +202,12 @@ public class MessageService {
         return updateStatus(ids, MessageStatus.READ, MessageStatus.COMPACTED);
     }
 
+    /**
+     * 按最后消息时间倒序列出有历史消息的会话。
+     * <p>Lists chats in descending order of their latest retained message time.</p>
+     *
+     * @return message counts and last message times by chat
+     */
     public List<ChatSummary> chats() {
         return messageMapper.chats().stream()
                 .map(row -> new ChatSummary(
@@ -201,6 +239,13 @@ public class MessageService {
         return removed;
     }
 
+    /**
+     * 在会话锁内分批删除消息及其附件。
+     * <p>Deletes messages and attachments in batches under the chat lock.</p>
+     *
+     * @param chatId chat identifier
+     * @return the number of messages removed
+     */
     public int clear(String chatId) {
         requireChatId(chatId);
         return callLocked(chatId, () -> {

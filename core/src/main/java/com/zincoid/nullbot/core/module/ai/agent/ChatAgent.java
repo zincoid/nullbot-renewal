@@ -10,7 +10,7 @@ import com.zincoid.nullbot.api.ai.tool.ToolCall;
 import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.api.ai.tool.ToolHost;
 import com.zincoid.nullbot.api.ai.tool.ToolResult;
-import com.zincoid.nullbot.core.module.ai.context.ContextManager;
+import com.zincoid.nullbot.core.module.ai.context.ChatContextBuilder;
 import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
 import com.zincoid.nullbot.core.module.ai.memory.EpisodicMemory;
 import com.zincoid.nullbot.core.module.ai.memory.SemanticMemory;
@@ -24,8 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 聊天代理：带系统提示词、会话记忆与多轮工具调用的模型对话。
- * <p>Chat agent: model conversation with a system prompt, chat memory, and multi-round tool calls.</p>
+ * 结合会话记忆和工具结果生成回复，限制每次对话的工具轮次。
+ * <p>Generates a reply from chat memory and tool results within a bounded number of tool rounds.</p>
  */
 @Slf4j
 @Component
@@ -43,7 +43,7 @@ public class ChatAgent {
     private final EpisodicMemory episodicMemory;
     private final SemanticMemory semanticMemory;
     private final ToolRegistry toolRegistry;
-    private final ContextManager contextManager;
+    private final ChatContextBuilder contextBuilder;
 
     /**
      * 读取会话记忆并执行工具轮次，达到上限后只请求最终回复。
@@ -58,9 +58,13 @@ public class ChatAgent {
         String chatId = host.chatId();
         List<AiMsg> history = workingMemory.read(chatId);
         List<ContextPacket> packets = new ArrayList<>(context);
-        if (options.episodicMemoryEnabled()) packets.addAll(episodicMemory.context(chatId));
-        if (options.semanticMemoryEnabled()) packets.addAll(semanticMemory.context(chatId));
-        List<AiMsg> messages = contextManager.build(history, packets);
+        if (options.episodicMemoryEnabled()) {
+            packets.addAll(episodicMemory.context(chatId));
+        }
+        if (options.semanticMemoryEnabled()) {
+            packets.addAll(semanticMemory.context(chatId));
+        }
+        List<AiMsg> messages = contextBuilder.build(history, packets);
 
         ModelUsage usage = null;
         for (int round = 0; ; round++) {
@@ -123,11 +127,13 @@ public class ChatAgent {
         }
     }
 
-    private static String summary(ToolResult res) {
-        String text = res.text() == null ? "" : res.text().replaceAll("\\s+", " ");
-        if (text.length() > 200) text = "%s...".formatted(text.substring(0, 200));
-        if (res.images().isEmpty()) return text;
-        int count = res.images().size();
+    private static String summary(ToolResult result) {
+        String text = result.text() == null ? "" : result.text().replaceAll("\\s+", " ");
+        if (text.length() > 200) {
+            text = "%s...".formatted(text.substring(0, 200));
+        }
+        if (result.images().isEmpty()) return text;
+        int count = result.images().size();
         return "%s (+%d image%s)".formatted(text, count, count == 1 ? "" : "s");
     }
 }

@@ -91,7 +91,8 @@ public enum Text implements LocalizedText {
 
     PROMPT_VIEW("当前提示词：%s", "Current prompt: %s"),
     PROMPT_MISSING("缺少提示词", "Missing prompt"),
-    PROMPT_GROUP_HINT("该指令用于管理私聊提示词，群提示词请通过群设置修改", "This command manages private-chat prompts; change group prompts through group settings"),
+    PROMPT_GROUP_HINT("该指令用于管理私聊提示词，群提示词请通过群设置修改",
+            "This command manages private-chat prompts; change group prompts through group settings"),
     PROMPT_UPDATED("提示词已更新", "Prompt updated"),
     PROMPT_RESET("提示词已重置", "Prompt reset"),
     PROMPT_UNKNOWN_OP("未知操作", "Unknown operation"),
