@@ -1,4 +1,4 @@
-/* ═══ Status ══════════════════════ */
+/* ════ Status ═══════════════ */
 
 .status {
     color: var(--color-text-secondary);
@@ -13,7 +13,7 @@
     color: var(--color-danger);
 }
 
-/* ═══ Tabs ════════════════════════ */
+/* ════ Tabs ═════════════════ */
 
 .tabs {
     display: flex;
@@ -46,7 +46,7 @@
     font-weight: var(--weight-semibold);
 }
 
-/* ═══ Tables ══════════════════════ */
+/* ════ Tables ═══════════════ */
 
 .table-wrap {
     overflow-x: auto;
@@ -152,7 +152,7 @@ td.actions > .actions-divider {
     text-align: center;
 }
 
-/* Checkbox / Type / Size / Uploader / Time columns are centered. */
+/* 选择框、类型、大小、上传者和时间列采用居中对齐。 */
 #view-files thead th:nth-child(1),
 #view-files tbody td:nth-child(1),
 #view-files thead th:nth-child(5),
@@ -168,7 +168,7 @@ td.actions > .actions-divider {
     text-align: center;
 }
 
-/* Fixed column widths for the file table; description takes the remaining space. */
+/* 文件描述列占用剩余宽度。 */
 #view-files table {
     table-layout: fixed;
     min-width: 1220px;
@@ -202,7 +202,7 @@ td.actions > .actions-divider {
     width: 300px;
 }
 
-/* Fixed column widths for the role tables; name columns take the remaining space. */
+/* 群名或用户名列占用剩余宽度。 */
 #tab-users table,
 #tab-groups table {
     table-layout: fixed;
@@ -249,7 +249,7 @@ td.actions > .actions-divider {
     vertical-align: middle;
 }
 
-/* Fixed column widths for the quote table; content takes the remaining space. */
+/* 语录正文列占用剩余宽度。 */
 #view-quotes table {
     table-layout: fixed;
     min-width: 900px;
@@ -281,7 +281,7 @@ td.actions > .actions-divider {
     white-space: nowrap;
 }
 
-/* Fixed column widths for the plugin table; command and tool lists share the remaining space. */
+/* 指令列表和工具列表共享剩余宽度。 */
 #view-plugins table {
     table-layout: fixed;
     min-width: 1220px;

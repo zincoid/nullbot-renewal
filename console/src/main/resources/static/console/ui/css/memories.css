@@ -1,5 +1,3 @@
-/* ═══ Memories ══════════════════════ */
-
 .nav a[data-view="memories"] {
     --nav-accent: #7c3aed;
     --nav-accent-bg: rgba(124, 58, 237, 0.12);
@@ -27,7 +25,7 @@
     box-shadow: var(--shadow-sm);
 }
 
-/* ═══ Chat list ═════════════════════ */
+/* ════ Chat list ════════════ */
 
 .memories-chats {
     display: flex;
@@ -225,7 +223,7 @@
     color: #0f1117;
 }
 
-/* ═══ Panel ══════════════════════════ */
+/* ════ Panel ════════════════ */
 
 .memories-panel {
     display: flex;
@@ -339,7 +337,7 @@
     text-align: center;
 }
 
-/* ═══ Blocks ═════════════════════════ */
+/* ════ Blocks ═══════════════ */
 
 .memories-block {
     border: 1px solid var(--color-border);
@@ -511,7 +509,7 @@
     padding: var(--spacing-xl);
 }
 
-/* ═══ Responsive ═════════════════════ */
+/* ════ Responsive ═══════════ */
 
 @media (max-width: 857px) {
     .memories-layout {

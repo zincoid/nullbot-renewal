@@ -1,4 +1,4 @@
-/* ═══ Usage ═══════════════════════ */
+/* ════ Usage ════════════════ */
 
 .usage-section-head {
     display: flex;
@@ -352,7 +352,7 @@
     border-radius: inherit;
 }
 
-/* ═══ Config ═════════════════════ */
+/* ════ Config ═══════════════ */
 
 #configs {
     overflow: hidden;
@@ -505,7 +505,7 @@
     color: var(--color-danger);
 }
 
-/* ═══ Upload ══════════════════════ */
+/* ════ Upload ═══════════════ */
 
 .upload-card {
     margin-bottom: var(--spacing-xl);

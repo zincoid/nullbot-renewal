@@ -1,4 +1,4 @@
-/* ═══ Forms ═══════════════════════ */
+/* ════ Form controls ════════ */
 
 input,
 select,
@@ -176,7 +176,7 @@ label.field.inline select {
     letter-spacing: 0.08em;
 }
 
-/* ═══ Buttons ═════════════════════ */
+/* ════ Buttons ══════════════ */
 
 button {
     display: inline-flex;

@@ -1,11 +1,8 @@
-/* =============================================
-   NullBot Console — mirrors Zincoid-vue design tokens
-   ============================================= */
-
 :root {
     color-scheme: light;
 
-    /* ── Colors ── */
+    /* ════ Colors ═══════════════ */
+
     --color-primary: #ec66a6;
     --color-primary-hover: #d94f92;
     --color-primary-light: rgba(236, 102, 166, 0.1);
@@ -45,7 +42,8 @@
     --color-text-tertiary: #b0b7c3;
     --color-text-inverse: #ffffff;
 
-    /* ── Typography ── */
+    /* ════ Typography ═══════════ */
+
     --font-body: 'JetBrains Mono', 'Zen Kaku Gothic New', 'Noto Sans SC', sans-serif;
     --font-mono: 'JetBrains Mono', 'Consolas', sans-serif, monospace;
 
@@ -67,7 +65,8 @@
     --weight-semibold: 600;
     --weight-bold: 700;
 
-    /* ── Spacing (2px base) ── */
+    /* ════ Spacing (2px) ════════ */
+
     --spacing-xxs: 2px;
     --spacing-xs: 4px;
     --spacing-sm: 8px;
@@ -78,30 +77,35 @@
     --spacing-3xl: 48px;
     --spacing-4xl: 64px;
 
-    /* ── Border Radius ── */
+    /* ════ Border radius ════════ */
+
     --rounded-sm: 4px;
     --rounded-md: 6px;
     --rounded-lg: 8px;
     --rounded-xl: 12px;
     --rounded-full: 9999px;
 
-    /* ── Shadows ── */
+    /* ════ Shadows ══════════════ */
+
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
     --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
 
-    /* ── Layout ── */
+    /* ════ Layout ═══════════════ */
+
     --navbar-height: 64px;
     --sidebar-width: 220px;
     --footer-height: 52px;
     --content-padding: var(--spacing-3xl);
 
-    /* ── Transitions ── */
+    /* ════ Transitions ══════════ */
+
     --transition-fast: 150ms ease;
     --transition-normal: 250ms ease;
 
-    /* ── Terminal palette ── */
+    /* ════ Terminal palette ═════ */
+
     --terminal-bg: #ffffff;
     --terminal-grid-line: rgba(0, 0, 0, 0.045);
     --terminal-text-base: #3d444d;

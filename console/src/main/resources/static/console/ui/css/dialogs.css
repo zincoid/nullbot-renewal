@@ -1,5 +1,3 @@
-/* ═══ Dialogs ═════════════════════ */
-
 dialog {
     width: min(900px, calc(100vw - 32px));
     max-height: 85vh;
@@ -59,8 +57,7 @@ dialog::backdrop {
     overflow-y: auto;
 }
 
-/* Tabs that hold a list: the dialog gets a definite height and the table body
-   takes the remaining space, so its header stays put while rows scroll. */
+/* 为列表对话框固定高度，让表体独立滚动，表头保持可见。 */
 dialog[open]:has(.dialog-table-tab) {
     display: flex;
     flex-direction: column;
@@ -121,7 +118,7 @@ dialog[open]:has(.dialog-table-tab) .dialog-body {
     margin-top: var(--spacing-xs);
 }
 
-/* ═══ Preview dialog ════════════ */
+/* ════ Preview dialog ═══════ */
 
 .preview-dialog {
     position: fixed;
@@ -261,7 +258,7 @@ audio.preview-media {
     }
 }
 
-/* ═══ About dialog ══════════════ */
+/* ════ About dialog ═════════ */
 
 .about-dialog {
     width: min(560px, calc(100vw - 32px));
@@ -352,7 +349,7 @@ audio.preview-media {
     font-size: var(--text-xs);
 }
 
-/* ═══ Confirm dialog ════════════ */
+/* ════ Confirm dialog ═══════ */
 
 .confirm-dialog {
     position: fixed;
@@ -523,7 +520,7 @@ audio.preview-media {
     }
 }
 
-/* ═══ Toast ═══════════════════════ */
+/* ════ Toast ════════════════ */
 
 .toast {
     position: fixed;
