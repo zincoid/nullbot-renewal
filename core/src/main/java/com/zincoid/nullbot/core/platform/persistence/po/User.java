@@ -5,6 +5,10 @@ import com.zincoid.nullbot.api.model.Access;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * 保存用户身份、权限及私聊功能开关。
+ * <p>Stores user identity, access level and private chat feature flags.</p>
+ */
 @Data
 @NoArgsConstructor
 @TableName("`user`")

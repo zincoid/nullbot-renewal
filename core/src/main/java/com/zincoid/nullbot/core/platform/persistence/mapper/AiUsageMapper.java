@@ -16,8 +16,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * AI 使用记录 Mapper。
- * <p>AI usage record mapper.</p>
+ * 按天累加 AI 调用和用量，支持按来源、用户和会话统计。
+ * <p>Accumulates daily AI usage and aggregates it by source, user and chat.</p>
  */
 @Mapper
 public interface AiUsageMapper extends BaseMapper<AiUsage> {

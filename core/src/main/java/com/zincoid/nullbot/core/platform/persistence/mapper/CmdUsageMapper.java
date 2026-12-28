@@ -13,6 +13,10 @@ import org.apache.ibatis.annotations.Select;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * 按天累加指令调用次数，支持按指令、用户和会话统计。
+ * <p>Counts daily command invocations and aggregates them by command, user and chat.</p>
+ */
 @Mapper
 public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
 

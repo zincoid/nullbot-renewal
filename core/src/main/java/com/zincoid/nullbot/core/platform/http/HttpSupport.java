@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * JDK HTTP 客户端的共享支持：URL 校验、客户端构建与复用。
- * <p>Shared support for JDK HTTP clients: URL validation, client construction, and reuse.</p>
+ * 校验 HTTP 地址，按代理、超时和协议版本复用客户端。
+ * <p>Validates HTTP URLs and reuses clients by proxy, timeout and protocol version.</p>
  */
 final class HttpSupport {
 

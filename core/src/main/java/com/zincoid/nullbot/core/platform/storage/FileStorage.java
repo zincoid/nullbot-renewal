@@ -23,8 +23,8 @@ import static org.springframework.transaction.support.TransactionSynchronization
 import static org.springframework.transaction.support.TransactionSynchronization.STATUS_ROLLED_BACK;
 
 /**
- * 文件服务的平铺磁盘存储：存储名生成与原始字节读写。
- * <p>Flat disk storage for the file service: stored naming and raw byte IO.</p>
+ * 按存储名在同一目录读写文件，并随事务结果清理磁盘文件。
+ * <p>Stores files in a single directory and coordinates cleanup with transaction completion.</p>
  */
 @Slf4j
 @Component
@@ -47,7 +47,9 @@ public class FileStorage {
     public StoredFile save(String original, InputStream in) throws IOException {
         byte[] header = in.readNBytes(16);
         String mime = MimeUtils.mime(header);
-        if (mime == null) mime = MimeUtils.mime(original);
+        if (mime == null) {
+            mime = MimeUtils.mime(original);
+        }
         String extension = MimeUtils.extension(mime);
         String corrected = corrected(original, extension);
         String stored = stored(corrected);
@@ -62,7 +64,7 @@ public class FileStorage {
             try {
                 Files.deleteIfExists(target);
             } catch (IOException ignored) {
-                // keep the original failure
+                // 保留写入失败时的原始异常。
             }
             throw e;
         }
@@ -170,7 +172,9 @@ public class FileStorage {
 
     private void deleteOnCompletion(String stored, int outcome) {
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
-            if (outcome == STATUS_COMMITTED) deleteQuietly(stored);
+            if (outcome == STATUS_COMMITTED) {
+                deleteQuietly(stored);
+            }
             return;
         }
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -185,41 +189,33 @@ public class FileStorage {
             @Override
             public void savepointRollback(Object savepoint) {
                 // 回滚到文件操作之前的保存点时，该操作不再随外层事务提交。
-                if (!laterSavepoints.contains(savepoint)) rolledBack = true;
+                if (!laterSavepoints.contains(savepoint)) {
+                    rolledBack = true;
+                }
             }
 
             @Override
             public void afterCompletion(int status) {
-                if ((rolledBack ? STATUS_ROLLED_BACK : status) == outcome) deleteQuietly(stored);
+                if ((rolledBack ? STATUS_ROLLED_BACK : status) == outcome) {
+                    deleteQuietly(stored);
+                }
             }
         });
     }
 
     // ════ Helpers ═════════════════
 
-    /**
-     * 返回存储根目录。
-     * <p>Returns the storage root directory.</p>
-     *
-     * @return the storage root
-     */
     private Path root() {
         return Path.of(fileProperties.getRoot());
     }
 
-    /**
-     * 用推断出的扩展名纠正原始文件名的后缀。
-     * <p>Corrects the extension of the original filename with the inferred extension.</p>
-     *
-     * @param original  original filename, may be null or blank
-     * @param extension inferred extension, nullable
-     * @return the corrected filename, or the original when no extension was inferred
-     */
     private static String corrected(String original, String extension) {
         String name = original == null ? "" : original;
         if (extension == null) return name.isBlank() ? "unnamed" : name;
         String base = FilenameUtils.removeExtension(name);
-        if (base.isBlank()) base = "unnamed";
+        if (base.isBlank()) {
+            base = "unnamed";
+        }
         return base + "." + extension;
     }
 
@@ -232,14 +228,16 @@ public class FileStorage {
      */
     private static String stored(String original) {
         String ext = original == null ? "" : FilenameUtils.getExtension(original);
-        if (ext.isEmpty()) ext = "bin";
+        if (ext.isEmpty()) {
+            ext = "bin";
+        }
         String id = UUID.randomUUID().toString();
         return id + "." + ext.toLowerCase(Locale.ROOT);
     }
 
     /**
-     * 存储结果：生成的存储名、纠正后缀后的原始文件名与实际写入字节数。
-     * <p>Storage result: the generated stored name, the extension-corrected original filename, and the bytes written.</p>
+     * 记录存储名、修正后的原始文件名和实际写入字节数。
+     * <p>Captures the stored name, corrected filename and byte count.</p>
      *
      * @param stored   stored filename
      * @param original extension-corrected original filename

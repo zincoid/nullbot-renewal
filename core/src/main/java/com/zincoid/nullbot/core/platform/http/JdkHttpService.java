@@ -38,7 +38,8 @@ class JdkHttpService implements HttpService {
     }
 
     @Override
-    public Response upload(String url, String fieldName, String filename,
+    public Response upload(
+            String url, String fieldName, String filename,
             byte[] content, Options options) {
         if (fieldName == null || fieldName.isBlank()) {
             throw BotException.invalid("Blank multipart field name");
@@ -76,7 +77,8 @@ class JdkHttpService implements HttpService {
         }
     }
 
-    private static HttpRequest request(String method, URI uri, byte[] body,
+    private static HttpRequest request(
+            String method, URI uri, byte[] body,
             String contentType, Options options) {
         try {
             HttpRequest.Builder builder = HttpRequest.newBuilder(uri)

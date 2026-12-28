@@ -1,17 +1,10 @@
--- =============================================
--- NullBot Database Schema (MySQL)
--- Mirrors core/src/main/resources/schema/schema-sqlite.sql.
--- Applied manually.
--- Version: 1.0
--- Engine: InnoDB, Charset: utf8mb4
--- =============================================
+-- NullBot MySQL 表结构，由部署者手动执行。
+-- 与 core/src/main/resources/schema/schema-sqlite.sql 保持一致。
 
 CREATE DATABASE IF NOT EXISTS nullbot_renewal DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE nullbot_renewal;
 
--- =============================================
--- 1. Config Table
--- =============================================
+-- 全局配置
 CREATE TABLE IF NOT EXISTS `config` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `key`           VARCHAR(100)    NOT NULL                 COMMENT 'Configuration key',
@@ -22,26 +15,25 @@ CREATE TABLE IF NOT EXISTS `config` (
     UNIQUE KEY `uk_key` (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Config table';
 
--- =============================================
--- 2. User Table
--- =============================================
+-- 用户
 CREATE TABLE IF NOT EXISTS `user` (
     `id`                      VARCHAR(64)  NOT NULL                 COMMENT 'Platform user id',
     `name`                    VARCHAR(255) NOT NULL                 COMMENT 'User nickname',
-    `access`                  TINYINT      NOT NULL DEFAULT 0       COMMENT 'Access level: -2=BANNED, -1=RESTRICTED, 0=NORMAL, 1=MANAGER, 2=ADMIN',
+    `access`                  TINYINT      NOT NULL DEFAULT 0
+        COMMENT 'Access level: -2=BANNED, -1=RESTRICTED, 0=NORMAL, 1=MANAGER, 2=ADMIN',
     `private_cmd_enabled`     BOOLEAN      NOT NULL DEFAULT FALSE   COMMENT 'Whether private commands are enabled',
     `private_ai_chat_enabled` BOOLEAN      NOT NULL DEFAULT FALSE   COMMENT 'Whether private AI chat is enabled',
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='User table';
 
--- =============================================
--- 3. User Setting Table
--- =============================================
+-- 用户设置
 CREATE TABLE IF NOT EXISTS `user_setting` (
     `id`                         BIGINT      NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `user_id`                    VARCHAR(64) NOT NULL                 COMMENT 'Platform user id',
-    `private_ai_prompt`          TEXT        DEFAULT NULL             COMMENT 'Private chat system prompt, blank uses the global prompt',
-    `private_ai_effort`          TINYINT     NOT NULL DEFAULT 3       COMMENT 'AI reasoning effort: 0=MINIMAL, 1=LOW, 2=MEDIUM, 3=HIGH, 4=XHIGH, 5=MAX, 6=ULTRA',
+    `private_ai_prompt`          TEXT        DEFAULT NULL
+        COMMENT 'Private chat system prompt, blank uses the global prompt',
+    `private_ai_effort`          TINYINT     NOT NULL DEFAULT 3
+        COMMENT 'AI reasoning effort: 0=MINIMAL, 1=LOW, 2=MEDIUM, 3=HIGH, 4=XHIGH, 5=MAX, 6=ULTRA',
     `private_ai_injection_guard_enabled` BOOLEAN NOT NULL DEFAULT TRUE  COMMENT 'Anti prompt injection',
     `private_ai_episodic_memory_enabled` BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'Episodic memory enabled',
     `private_ai_semantic_memory_enabled` BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'Semantic memory enabled',
@@ -49,21 +41,18 @@ CREATE TABLE IF NOT EXISTS `user_setting` (
     UNIQUE KEY `uk_user_id` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='User setting table';
 
--- =============================================
--- 4. Group Table
--- =============================================
+-- 群组
 CREATE TABLE IF NOT EXISTS `group` (
     `id`              VARCHAR(64)  NOT NULL                 COMMENT 'Platform group id',
     `name`            VARCHAR(255) NOT NULL                 COMMENT 'Group name',
-    `access`          TINYINT      NOT NULL DEFAULT 0       COMMENT 'Access level: -2=BANNED, -1=RESTRICTED, 0=NORMAL, 1=MANAGER, 2=ADMIN',
+    `access`          TINYINT      NOT NULL DEFAULT 0
+        COMMENT 'Access level: -2=BANNED, -1=RESTRICTED, 0=NORMAL, 1=MANAGER, 2=ADMIN',
     `cmd_enabled`     BOOLEAN      NOT NULL DEFAULT TRUE    COMMENT 'Whether commands are enabled',
     `ai_chat_enabled` BOOLEAN      NOT NULL DEFAULT TRUE    COMMENT 'Whether AI chat is enabled',
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Group table';
 
--- =============================================
--- 5. Group Setting Table
--- =============================================
+-- 群组设置
 CREATE TABLE IF NOT EXISTS `group_setting` (
     `id`                   BIGINT      NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `group_id`             VARCHAR(64) NOT NULL                 COMMENT 'Platform group id',
@@ -76,8 +65,10 @@ CREATE TABLE IF NOT EXISTS `group_setting` (
     `limit_capacity`       INT         NOT NULL DEFAULT 5       COMMENT 'Rate limit capacity',
     `limit_refill`         INT         NOT NULL DEFAULT 2       COMMENT 'Rate limit refill amount',
     `limit_interval`       INT         NOT NULL DEFAULT 1       COMMENT 'Rate limit refill interval in minutes',
-    `ai_prompt`            TEXT        DEFAULT NULL             COMMENT 'Group system prompt, blank uses the global prompt',
-    `ai_effort`            TINYINT     NOT NULL DEFAULT 3       COMMENT 'AI reasoning effort: 0=MINIMAL, 1=LOW, 2=MEDIUM, 3=HIGH, 4=XHIGH, 5=MAX, 6=ULTRA',
+    `ai_prompt`            TEXT        DEFAULT NULL
+        COMMENT 'Group system prompt, blank uses the global prompt',
+    `ai_effort`            TINYINT     NOT NULL DEFAULT 3
+        COMMENT 'AI reasoning effort: 0=MINIMAL, 1=LOW, 2=MEDIUM, 3=HIGH, 4=XHIGH, 5=MAX, 6=ULTRA',
     `ai_auto_chat_enabled` BOOLEAN     NOT NULL DEFAULT FALSE   COMMENT 'AI auto chat',
     `ai_chat_frequency`    DOUBLE      NOT NULL DEFAULT 0.001   COMMENT 'AI auto chat frequency (0..1)',
     `ai_injection_guard_enabled` BOOLEAN NOT NULL DEFAULT TRUE  COMMENT 'Anti prompt injection',
@@ -87,9 +78,7 @@ CREATE TABLE IF NOT EXISTS `group_setting` (
     UNIQUE KEY `uk_group_id` (`group_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Group setting table';
 
--- =============================================
--- 6. Group Keyword Table
--- =============================================
+-- 群关键词
 CREATE TABLE IF NOT EXISTS `group_keyword` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `group_id`      VARCHAR(64)     NOT NULL                 COMMENT 'Platform group id',
@@ -101,9 +90,7 @@ CREATE TABLE IF NOT EXISTS `group_keyword` (
     UNIQUE KEY `uk_group_keyword` (`group_id`, `keyword`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Group keyword rule table';
 
--- =============================================
--- 7. Command Disable Table
--- =============================================
+-- 指令禁用规则
 CREATE TABLE IF NOT EXISTS `cmd_disable` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `chat_type`     TINYINT         NOT NULL                 COMMENT 'Chat type: 0=group, 1=private',
@@ -115,9 +102,7 @@ CREATE TABLE IF NOT EXISTS `cmd_disable` (
     UNIQUE KEY `uk_cmd_disable` (`chat_type`, `chat_id`, `cmd`, `user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Command disable rule table';
 
--- =============================================
--- 8. File Table
--- =============================================
+-- 文件
 CREATE TABLE IF NOT EXISTS `file` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `user_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Uploader platform user id',
@@ -133,9 +118,7 @@ CREATE TABLE IF NOT EXISTS `file` (
     KEY `idx_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='File table';
 
--- =============================================
--- 9. Message Table
--- =============================================
+-- 消息
 CREATE TABLE IF NOT EXISTS `message` (
     `id`            VARCHAR(64)     NOT NULL                 COMMENT 'Platform message id',
     `chat_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Chat identifier',
@@ -151,9 +134,7 @@ CREATE TABLE IF NOT EXISTS `message` (
     KEY `idx_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Chat message table';
 
--- =============================================
--- 10. Memory Table
--- =============================================
+-- 记忆
 CREATE TABLE IF NOT EXISTS `memory` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `chat_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Chat identifier',
@@ -165,9 +146,7 @@ CREATE TABLE IF NOT EXISTS `memory` (
     KEY `idx_memory_chat_type` (`chat_id`, `type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='AI memory table';
 
--- =============================================
--- 11. Attachment Table
--- =============================================
+-- 附件
 CREATE TABLE IF NOT EXISTS `attachment` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `message_id`    VARCHAR(64)     DEFAULT NULL             COMMENT 'Owning message id',
@@ -180,9 +159,7 @@ CREATE TABLE IF NOT EXISTS `attachment` (
     KEY `idx_attachment_message_id` (`message_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Chat attachment table';
 
--- =============================================
--- 12. Quote Table
--- =============================================
+-- 语录
 CREATE TABLE IF NOT EXISTS `quote` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `time`          DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Record time',
@@ -194,9 +171,7 @@ CREATE TABLE IF NOT EXISTS `quote` (
     KEY `idx_time` (`time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Quote table';
 
--- =============================================
--- 13. Cmd Usage Table
--- =============================================
+-- 指令用量
 CREATE TABLE IF NOT EXISTS `cmd_usage` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `time`          DATE            NOT NULL                 COMMENT 'Statistics date',
@@ -209,16 +184,15 @@ CREATE TABLE IF NOT EXISTS `cmd_usage` (
     UNIQUE KEY `uk_cmd_usage_key` (`time`, `chat_type`, `target_id`, `user_id`, `cmd`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Daily command usage table';
 
--- =============================================
--- 14. AI Usage Table
--- =============================================
+-- AI 用量
 CREATE TABLE IF NOT EXISTS `ai_usage` (
     `id`             BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `time`           DATE            NOT NULL                 COMMENT 'Statistics date',
     `chat_type`      TINYINT         NOT NULL                 COMMENT 'Chat type: 0=group, 1=private',
     `target_id`      VARCHAR(64)     NOT NULL                 COMMENT 'Raw group id or user id',
     `user_id`        VARCHAR(64)     NOT NULL                 COMMENT 'Triggering platform user id',
-    `source`         TINYINT         NOT NULL                 COMMENT 'Source: 0=group_chat, 1=group_auto_chat, 2=group_poke, 3=private_chat, 4=private_poke, 5=compact',
+    `source`         TINYINT         NOT NULL
+        COMMENT 'Source: 0=group_chat, 1=group_auto_chat, 2=group_poke, 3=private_chat, 4=private_poke, 5=compact',
     `count`          BIGINT          NOT NULL DEFAULT 0       COMMENT 'AI call count',
     `input_tokens`   BIGINT          NOT NULL DEFAULT 0       COMMENT 'Input token count',
     `output_tokens`  BIGINT          NOT NULL DEFAULT 0       COMMENT 'Output token count',

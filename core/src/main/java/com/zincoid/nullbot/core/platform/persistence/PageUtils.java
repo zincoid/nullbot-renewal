@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * 分页参数归一化工具：页码从 1 开始，页大小限制在 1..100。
- * <p>Pagination normalization: page numbers start at one and page sizes are clamped to 1..100.</p>
+ * 规范化从 1 开始的页码，将每页条数限制在 1 到 100 之间。
+ * <p>Normalizes one-based page numbers and limits each page to 1–100 items.</p>
  */
 public final class PageUtils {
 

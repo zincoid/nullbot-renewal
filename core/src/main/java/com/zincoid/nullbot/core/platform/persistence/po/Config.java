@@ -11,6 +11,10 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * 以配置键保存全局设置及其说明。
+ * <p>Stores each global setting and its description by key.</p>
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

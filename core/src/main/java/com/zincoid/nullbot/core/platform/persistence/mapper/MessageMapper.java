@@ -9,6 +9,10 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
+/**
+ * 按会话汇总消息并读取保留窗口之外的历史记录。
+ * <p>Summarizes chat activity and reads messages outside the retention window.</p>
+ */
 @Mapper
 public interface MessageMapper extends BaseMapper<Message> {
 

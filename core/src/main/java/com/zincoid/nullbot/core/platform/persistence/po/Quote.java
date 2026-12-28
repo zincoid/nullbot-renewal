@@ -10,6 +10,10 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * 记录收藏的原文、发言人和时间。
+ * <p>Stores a saved quote with the speaker and timestamp.</p>
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

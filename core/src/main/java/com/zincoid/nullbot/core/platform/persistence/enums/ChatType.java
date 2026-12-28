@@ -29,11 +29,19 @@ public enum ChatType {
         return value;
     }
 
+    /**
+     * 按持久化数值查找会话类型。
+     * <p>Resolves the chat type from its persisted value.</p>
+     *
+     * @param value stored numeric code
+     * @return the matching constant, or null for a missing or unknown code
+     */
     @JsonCreator
     public static ChatType fromValue(Integer value) {
         if (value == null) return null;
-        for (ChatType type : values())
+        for (ChatType type : values()) {
             if (type.value.equals(value)) return type;
+        }
         return null;
     }
 }

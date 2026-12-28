@@ -1,9 +1,7 @@
--- =============================================
--- NullBot Database Schema (SQLite)
--- Mirrors schema-mysql.sql. Applied automatically.
--- =============================================
+-- NullBot SQLite 表结构，启动时自动执行。
+-- 与仓库根目录的 schema-mysql.sql 保持一致。
 
--- 1. Config
+-- 全局配置
 CREATE TABLE IF NOT EXISTS `config` (
     `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
     `key`           VARCHAR(100)    NOT NULL,
@@ -13,7 +11,7 @@ CREATE TABLE IF NOT EXISTS `config` (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_config_key` ON `config` (`key`);
 
--- 2. User
+-- 用户
 CREATE TABLE IF NOT EXISTS `user` (
     `id`                      VARCHAR(64)  NOT NULL PRIMARY KEY,
     `name`                    VARCHAR(255) NOT NULL,
@@ -22,7 +20,7 @@ CREATE TABLE IF NOT EXISTS `user` (
     `private_ai_chat_enabled` BOOLEAN      NOT NULL DEFAULT 0
 );
 
--- 3. User Setting
+-- 用户设置
 CREATE TABLE IF NOT EXISTS `user_setting` (
     `id`                         INTEGER     PRIMARY KEY AUTOINCREMENT,
     `user_id`                    VARCHAR(64) NOT NULL,
@@ -34,7 +32,7 @@ CREATE TABLE IF NOT EXISTS `user_setting` (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_user_setting_user_id` ON `user_setting` (`user_id`);
 
--- 4. Group
+-- 群组
 CREATE TABLE IF NOT EXISTS `group` (
     `id`              VARCHAR(64)     NOT NULL PRIMARY KEY,
     `name`            VARCHAR(255)    NOT NULL,
@@ -43,7 +41,7 @@ CREATE TABLE IF NOT EXISTS `group` (
     `ai_chat_enabled` BOOLEAN         NOT NULL DEFAULT 1
 );
 
--- 5. Group Setting
+-- 群组设置
 CREATE TABLE IF NOT EXISTS `group_setting` (
     `id`                   INTEGER     PRIMARY KEY AUTOINCREMENT,
     `group_id`             VARCHAR(64) NOT NULL,
@@ -66,7 +64,7 @@ CREATE TABLE IF NOT EXISTS `group_setting` (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_group_setting_group_id` ON `group_setting` (`group_id`);
 
--- 6. Group Keyword
+-- 群关键词
 CREATE TABLE IF NOT EXISTS `group_keyword` (
     `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
     `group_id`      VARCHAR(64)     NOT NULL,
@@ -77,19 +75,19 @@ CREATE TABLE IF NOT EXISTS `group_keyword` (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_group_keyword` ON `group_keyword` (`group_id`, `keyword`);
 
--- 7. Command Disable
+-- 指令禁用规则
 CREATE TABLE IF NOT EXISTS `cmd_disable` (
     `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
-    `chat_type`     TINYINT         NOT NULL,              -- 0 = group, 1 = private
-    `chat_id`       VARCHAR(64)     NOT NULL,              -- group id or private user id
-    `user_id`       VARCHAR(64)     NOT NULL,              -- target user; '*' for whole group
+    `chat_type`     TINYINT         NOT NULL,              -- 0 为群聊，1 为私聊
+    `chat_id`       VARCHAR(64)     NOT NULL,              -- 群号或私聊用户 ID
+    `user_id`       VARCHAR(64)     NOT NULL,              -- 目标用户 ID，'*' 表示全群
     `cmd`           VARCHAR(100)    NOT NULL,
-    `expires_at`    DATETIME        DEFAULT NULL           -- NULL means permanent
+    `expires_at`    DATETIME        DEFAULT NULL           -- NULL 表示永久生效
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_cmd_disable`
     ON `cmd_disable` (`chat_type`, `chat_id`, `cmd`, `user_id`);
 
--- 8. File
+-- 文件
 CREATE TABLE IF NOT EXISTS `file` (
     `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
     `user_id`       VARCHAR(64)     NOT NULL,
@@ -104,13 +102,13 @@ CREATE INDEX IF NOT EXISTS `idx_file_user_id` ON `file` (`user_id`);
 CREATE INDEX IF NOT EXISTS `idx_file_type` ON `file` (`type`);
 CREATE INDEX IF NOT EXISTS `idx_file_created_at` ON `file` (`created_at`);
 
--- 9. Message
+-- 消息
 CREATE TABLE IF NOT EXISTS `message` (
     `id`            VARCHAR(64)     NOT NULL PRIMARY KEY,
     `chat_id`       VARCHAR(64)     NOT NULL,
     `user_id`       VARCHAR(64)     NOT NULL,
     `role`          TINYINT         NOT NULL DEFAULT 0,
-    `status`        TINYINT         NOT NULL DEFAULT 0,    -- 0=UNREAD, 1=READ, 2=COMPACTED
+    `status`        TINYINT         NOT NULL DEFAULT 0,    -- 0 为未读，1 为已读，2 为已压缩
     `nickname`      VARCHAR(255)    NOT NULL,
     `content`       TEXT            DEFAULT NULL,
     `reasoning`     TEXT            DEFAULT NULL,
@@ -119,18 +117,18 @@ CREATE TABLE IF NOT EXISTS `message` (
 CREATE INDEX IF NOT EXISTS `idx_message_chat_created` ON `message` (`chat_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `idx_message_created_at` ON `message` (`created_at`);
 
--- 10. Memory
+-- 记忆
 CREATE TABLE IF NOT EXISTS `memory` (
     `id`            INTEGER     PRIMARY KEY AUTOINCREMENT,
     `chat_id`       VARCHAR(64) NOT NULL,
-    `type`          TINYINT     NOT NULL,              -- 0 = episodic, 1 = semantic
+    `type`          TINYINT     NOT NULL,              -- 0 为情景记忆，1 为语义记忆
     `content`       TEXT        NOT NULL,
     `created_at`    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at`    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS `idx_memory_chat_type` ON `memory` (`chat_id`, `type`);
 
--- 11. Attachment
+-- 附件
 CREATE TABLE IF NOT EXISTS `attachment` (
     `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
     `message_id`    VARCHAR(64)     DEFAULT NULL,
@@ -142,7 +140,7 @@ CREATE TABLE IF NOT EXISTS `attachment` (
 );
 CREATE INDEX IF NOT EXISTS `idx_attachment_message_id` ON `attachment` (`message_id`);
 
--- 12. Quote
+-- 语录
 CREATE TABLE IF NOT EXISTS `quote` (
     `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
     `time`          DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -153,28 +151,28 @@ CREATE TABLE IF NOT EXISTS `quote` (
 CREATE INDEX IF NOT EXISTS `idx_quote_user_id` ON `quote` (`user_id`);
 CREATE INDEX IF NOT EXISTS `idx_quote_time` ON `quote` (`time`);
 
--- 13. Cmd Usage
+-- 指令用量
 CREATE TABLE IF NOT EXISTS `cmd_usage` (
     `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
-    `time`          DATE            NOT NULL,              -- statistics date
-    `chat_type`     TINYINT         NOT NULL,              -- 0 = group, 1 = private
-    `target_id`     VARCHAR(64)     NOT NULL,              -- raw group id or user id
-    `user_id`       VARCHAR(64)     NOT NULL,              -- operator user id
-    `cmd`           VARCHAR(100)    NOT NULL,              -- command name
-    `count`         BIGINT          NOT NULL DEFAULT 0     -- usage count
+    `time`          DATE            NOT NULL,
+    `chat_type`     TINYINT         NOT NULL,              -- 0 为群聊，1 为私聊
+    `target_id`     VARCHAR(64)     NOT NULL,              -- 原始群号或用户 ID
+    `user_id`       VARCHAR(64)     NOT NULL,              -- 操作用户 ID
+    `cmd`           VARCHAR(100)    NOT NULL,
+    `count`         BIGINT          NOT NULL DEFAULT 0
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_cmd_usage_key`
     ON `cmd_usage` (`time`, `chat_type`, `target_id`, `user_id`, `cmd`);
 
--- 14. AI Usage
+-- AI 用量
 CREATE TABLE IF NOT EXISTS `ai_usage` (
     `id`             INTEGER         PRIMARY KEY AUTOINCREMENT,
-    `time`           DATE            NOT NULL,              -- statistics date
-    `chat_type`      TINYINT         NOT NULL,              -- 0 = group, 1 = private
-    `target_id`      VARCHAR(64)     NOT NULL,              -- raw group id or user id
-    `user_id`        VARCHAR(64)     NOT NULL,              -- triggering user id
-    `source`         TINYINT         NOT NULL,              -- 0=group_chat, 1=group_auto_chat, 2=group_poke, 3=private_chat, 4=private_poke, 5=compact
-    `count`          BIGINT          NOT NULL DEFAULT 0,    -- AI call count
+    `time`           DATE            NOT NULL,
+    `chat_type`      TINYINT         NOT NULL,              -- 0 为群聊，1 为私聊
+    `target_id`      VARCHAR(64)     NOT NULL,              -- 原始群号或用户 ID
+    `user_id`        VARCHAR(64)     NOT NULL,              -- 触发用户 ID
+    `source`         TINYINT         NOT NULL,              -- AI 调用来源，对应 AiSource 的持久化数值
+    `count`          BIGINT          NOT NULL DEFAULT 0,
     `input_tokens`   BIGINT          NOT NULL DEFAULT 0,
     `output_tokens`  BIGINT          NOT NULL DEFAULT 0
 );

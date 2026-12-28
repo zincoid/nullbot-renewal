@@ -15,8 +15,8 @@ import java.io.InputStream;
 import java.util.Map;
 
 /**
- * 渲染字体注册：把随包字体注册到 Java2D。
- * <p>Render font registration: registers bundled fonts with Java2D.</p>
+ * 将内置和插件提供的字体注册到 Java2D。
+ * <p>Registers bundled and plugin fonts with Java2D.</p>
  */
 @Slf4j
 @Component
@@ -27,6 +27,10 @@ public class FontRegistry {
             SvgText.EMOJI_FONT_FAMILY, "fonts/NotoEmoji-VariableFont_wght.ttf"
     );
 
+    /**
+     * 启动时注册内置的等宽字体和表情字体。
+     * <p>Registers the bundled monospace and emoji fonts at startup.</p>
+     */
     @PostConstruct
     public void register() {
         GraphicsEnvironment env = GraphicsEnvironment.getLocalGraphicsEnvironment();
@@ -67,8 +71,11 @@ public class FontRegistry {
             log.debug("Font already registered: {}", name);
             return false;
         }
-        if (resource == null) log.debug("Font registered: {}", name);
-        else log.debug("Font registered: {} ({})", name, resource);
+        if (resource == null) {
+            log.debug("Font registered: {}", name);
+        } else {
+            log.debug("Font registered: {} ({})", name, resource);
+        }
         return true;
     }
 }

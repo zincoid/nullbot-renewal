@@ -8,8 +8,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * 异步执行配置：为入站机器人事件提供虚拟线程执行器。
- * <p>Async configuration: provides a virtual-thread executor for inbound bot events.</p>
+ * 为入站机器人事件提供虚拟线程执行器。
+ * <p>Runs inbound bot events on virtual threads.</p>
  */
 @Configuration
 @EnableAsync

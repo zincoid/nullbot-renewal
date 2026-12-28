@@ -9,15 +9,15 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.util.StringUtils;
 
-import javax.sql.DataSource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
+import javax.sql.DataSource;
 
 /**
- * 数据源配置：根据 {@code nullbot.db.type} 显式选择 MySQL 或 SQLite。
- * <p>Data source configuration: explicitly selects MySQL or SQLite according to {@code nullbot.db.type}.</p>
+ * 根据 {@code nullbot.db.type} 建立连接池，使用 SQLite 时自动初始化表结构。
+ * <p>Opens the configured connection pool and initializes the schema for SQLite.</p>
  */
 @Slf4j
 @Configuration
@@ -28,11 +28,12 @@ public class DataSourceConfiguration {
     private static final String SQLITE_SCHEMA = "schema/schema-sqlite.sql";
 
     /**
-     * 创建数据源：按配置的数据库类型选择 MySQL 或 SQLite。
-     * <p>Creates the data source: selects MySQL or SQLite according to the configured database type.</p>
+     * 验证数据库连接，初始化失败时关闭连接池。
+     * <p>Verifies connectivity and closes the pool on initialization failure.</p>
      *
-     * @param properties the database properties
-     * @return the data source
+     * @param properties database selection and connection settings
+     * @return the initialized connection pool
+     * @throws BotException if required settings are missing or initialization fails
      */
     @Bean
     public DataSource dataSource(DbProperties properties) {
@@ -44,16 +45,10 @@ public class DataSourceConfiguration {
         };
     }
 
-    /**
-     * 创建并验证 MySQL 连接池。
-     * <p>Creates and verifies the MySQL connection pool.</p>
-     *
-     * @param config the MySQL connection properties
-     * @return the MySQL data source
-     */
     private static HikariDataSource mysql(DbProperties.Mysql config) {
-        if (!StringUtils.hasText(config.getDatabase()) || !StringUtils.hasText(config.getUsername()))
+        if (!StringUtils.hasText(config.getDatabase()) || !StringUtils.hasText(config.getUsername())) {
             throw BotException.invalid("MySQL is selected but nullbot.db.mysql.database or username is missing");
+        }
         String host = StringUtils.hasText(config.getHost()) ? config.getHost() : "localhost";
         int port = config.getPort() > 0 ? config.getPort() : 3306;
         String url = "jdbc:mysql://" + host + ":" + port + "/" + config.getDatabase();
@@ -82,15 +77,18 @@ public class DataSourceConfiguration {
      * @return the SQLite data source
      */
     private static HikariDataSource sqlite(String path) {
-        if (!StringUtils.hasText(path)) throw BotException.invalid("nullbot.db.sqlite.path must not be blank");
+        if (!StringUtils.hasText(path)) {
+            throw BotException.invalid("nullbot.db.sqlite.path must not be blank");
+        }
         Path file = Path.of(path).toAbsolutePath().normalize();
         Path parent = file.getParent();
-        if (parent != null)
+        if (parent != null) {
             try {
                 Files.createDirectories(parent);
             } catch (IOException exception) {
                 throw BotException.internal("Cannot create SQLite directory: " + parent, exception);
             }
+        }
         String url = "jdbc:sqlite:" + file.toString().replace('\\', '/') + "?journal_mode=WAL&busy_timeout=5000";
         HikariDataSource dataSource = new HikariDataSource();
         dataSource.setPoolName("nullbot-sqlite");

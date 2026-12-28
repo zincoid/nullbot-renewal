@@ -11,6 +11,10 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * 保存会话中一条情景记忆或语义记忆及其更新时间。
+ * <p>Stores an episodic or semantic memory and its update time for a chat.</p>
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

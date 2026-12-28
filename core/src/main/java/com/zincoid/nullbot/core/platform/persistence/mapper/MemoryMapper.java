@@ -8,6 +8,10 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
+/**
+ * 按会话汇总情景记忆和语义记忆。
+ * <p>Aggregates episodic and semantic memory by chat.</p>
+ */
 @Mapper
 public interface MemoryMapper extends BaseMapper<Memory> {
 

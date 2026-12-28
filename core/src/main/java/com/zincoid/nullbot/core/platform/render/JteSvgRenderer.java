@@ -19,8 +19,8 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
 /**
- * JTE SVG 渲染器：宿主与插件共用模板渲染和 PNG 输出管线。
- * <p>JTE SVG renderer shared by host and plugin template rendering and PNG output.</p>
+ * 分别加载宿主与插件的 JTE 模板，共用 SVG 转 PNG 的渲染流程。
+ * <p>Loads host and plugin JTE templates separately and shares SVG rasterization.</p>
  */
 @Slf4j
 @Component
@@ -86,8 +86,6 @@ public class JteSvgRenderer implements PluginRenderer {
         return FontRegistry.register(font);
     }
 
-    // ════ Helpers ═════════════════
-
     private void registerBundledFonts(Path jar) {
         try (JarFile file = new JarFile(jar.toFile())) {
             Enumeration<JarEntry> entries = file.entries();
@@ -143,10 +141,14 @@ public class JteSvgRenderer implements PluginRenderer {
                 Class<?> loaded = findLoadedClass(name);
                 if (loaded == null) {
                     byte[] bytes = read(name);
-                    if (bytes != null) loaded = defineClass(name, bytes, 0, bytes.length);
+                    if (bytes != null) {
+                        loaded = defineClass(name, bytes, 0, bytes.length);
+                    }
                 }
                 if (loaded != null) {
-                    if (resolve) resolveClass(loaded);
+                    if (resolve) {
+                        resolveClass(loaded);
+                    }
                     return loaded;
                 }
             }

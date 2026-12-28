@@ -9,6 +9,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * 保存用户在私聊中的 AI 提示词、推理强度与记忆开关。
+ * <p>Stores a user's private chat prompt, reasoning effort and memory preferences.</p>
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

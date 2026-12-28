@@ -13,7 +13,9 @@ public final class ChatLocks {
     private final ReentrantLock[] locks = new ReentrantLock[64];
 
     public ChatLocks() {
-        for (int i = 0; i < locks.length; i++) locks[i] = new ReentrantLock();
+        for (int i = 0; i < locks.length; i++) {
+            locks[i] = new ReentrantLock();
+        }
     }
 
     /**

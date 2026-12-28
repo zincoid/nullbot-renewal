@@ -29,11 +29,19 @@ public enum MemoryType {
         return value;
     }
 
+    /**
+     * 按持久化数值查找记忆类型。
+     * <p>Resolves the memory type from its persisted value.</p>
+     *
+     * @param value stored numeric code
+     * @return the matching constant, or null for a missing or unknown code
+     */
     @JsonCreator
     public static MemoryType fromValue(Integer value) {
         if (value == null) return null;
-        for (MemoryType type : values())
+        for (MemoryType type : values()) {
             if (type.value.equals(value)) return type;
+        }
         return null;
     }
 }

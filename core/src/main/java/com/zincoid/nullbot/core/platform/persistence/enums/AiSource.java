@@ -33,11 +33,19 @@ public enum AiSource {
         return value;
     }
 
+    /**
+     * 按持久化数值查找AI 调用来源。
+     * <p>Resolves the AI invocation source from its persisted value.</p>
+     *
+     * @param value stored numeric code
+     * @return the matching constant, or null for a missing or unknown code
+     */
     @JsonCreator
     public static AiSource fromValue(Integer value) {
         if (value == null) return null;
-        for (AiSource source : values())
+        for (AiSource source : values()) {
             if (source.value.equals(value)) return source;
+        }
         return null;
     }
 }
