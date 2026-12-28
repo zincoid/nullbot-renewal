@@ -56,12 +56,12 @@ public class PrtsService {
                 + "?action=parse&page=" + URLEncoder.encode(keyword, StandardCharsets.UTF_8)
                 + "&prop=text&format=json&formatversion=2";
         HttpService.Response response = http.get(url);
-        if (response.status() != 200)
-            throw new QueryException("PRTS HTTP " + response.status());
+        if (response.status() != 200) throw new QueryException("PRTS HTTP " + response.status());
         PrtsResponse body = JsonUtils.parse(response.text(), PrtsResponse.class);
         if (body == null || body.parse() == null || body.parse().text() == null
-                || body.parse().text().isBlank())
+                || body.parse().text().isBlank()) {
             throw new QueryException("PRTS page not found: " + keyword);
+        }
         String html = body.parse().text();
         cache.put(keyword, new Cached(Instant.now(), html));
         log.info("PRTS fetched: {}, chars={}", keyword, html.length());

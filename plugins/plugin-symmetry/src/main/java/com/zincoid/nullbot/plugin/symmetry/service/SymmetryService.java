@@ -48,8 +48,7 @@ public final class SymmetryService {
         BufferedImage sourceImage = decode(fetch(source));
         BufferedImage result = symmetry(sourceImage, mode);
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            if (!ImageIO.write(result, "png", out))
-                throw new SymmetryException("No PNG writer");
+            if (!ImageIO.write(result, "png", out)) throw new SymmetryException("No PNG writer");
             return out.toByteArray();
         } catch (IOException e) {
             throw new SymmetryException("PNG encoding failed", e);
@@ -60,16 +59,16 @@ public final class SymmetryService {
 
     private byte[] fetch(String source) {
         try {
-            if (source.startsWith(MsgContent.BASE64_PREFIX))
+            if (source.startsWith(MsgContent.BASE64_PREFIX)) {
                 return ImageData.decodeBase64(source.substring(MsgContent.BASE64_PREFIX.length()));
+            }
             if (source.startsWith("data:")) {
                 int comma = source.indexOf(',');
                 if (comma < 0) throw new SymmetryException("Malformed data URI");
                 return ImageData.decodeBase64(source.substring(comma + 1));
             }
             if (source.startsWith("http://") || source.startsWith("https://")) return download(source);
-            if (source.startsWith("file:"))
-                return Files.readAllBytes(Path.of(URI.create(source)));
+            if (source.startsWith("file:")) return Files.readAllBytes(Path.of(URI.create(source)));
             return Files.readAllBytes(Path.of(source));
         } catch (IOException e) {
             throw new SymmetryException("Image download failed", e);

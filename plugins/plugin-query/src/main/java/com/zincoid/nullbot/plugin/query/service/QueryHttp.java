@@ -47,8 +47,9 @@ public final class QueryHttp {
      */
     public HttpService.Response get(String url, String apiKey) {
         HttpService.Options options = base.withHeader("Accept", "application/json");
-        if (apiKey != null && !apiKey.isBlank())
+        if (apiKey != null && !apiKey.isBlank()) {
             options = options.withHeader("x-api-key", apiKey);
+        }
         HttpService.Options finalOptions = options;
         return send(() -> http.get(url, finalOptions));
     }
@@ -74,8 +75,7 @@ public final class QueryHttp {
     public HttpService.Response getBytes(String url) {
         HttpService.Options options = base.withMaxBytes(MAX_IMAGE_BYTES);
         HttpService.Response response = send(() -> http.get(url, options));
-        if (response.status() != 200)
-            throw new QueryException("HTTP " + response.status());
+        if (response.status() != 200) throw new QueryException("HTTP " + response.status());
         return response;
     }
 
@@ -92,8 +92,6 @@ public final class QueryHttp {
         HttpService.Options options = base.withHeader("Accept", "application/json");
         return send(() -> http.upload(url, "file", filename, bytes, options));
     }
-
-    // ════ Helpers ═════════════════
 
     private static HttpService.Response send(Supplier<HttpService.Response> request) {
         try {

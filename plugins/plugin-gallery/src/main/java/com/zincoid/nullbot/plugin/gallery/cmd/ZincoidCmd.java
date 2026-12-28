@@ -16,8 +16,6 @@ public class ZincoidCmd extends GalleryCmd {
         super(resources, "zincoid");
     }
 
-    // ════ Cmd ═════════════════════
-
     @Override
     public Access getAccess() {
         return Access.ADMIN;

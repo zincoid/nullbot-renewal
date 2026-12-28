@@ -30,13 +30,12 @@ public class PrtsCmd implements Cmd {
 
     private final PrtsService service;
 
-    // ════ Run ═════════════════════
+    // ════ Command ═════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String first = args.next("");
-        if (first.isBlank())
-            throw ctx.warn(QueryText.PRTS_MISSING_KEYWORD);
+        if (first.isBlank()) throw ctx.warn(QueryText.PRTS_MISSING_KEYWORD);
         Option option = Option.from(first);
         String keyword;
         if (option != null) {
@@ -45,8 +44,7 @@ public class PrtsCmd implements Cmd {
             option = Option.SUMMARY;
             keyword = (first + " " + args.rest("")).trim();
         }
-        if (keyword.isEmpty())
-            throw ctx.warn(QueryText.PRTS_MISSING_KEYWORD);
+        if (keyword.isEmpty()) throw ctx.warn(QueryText.PRTS_MISSING_KEYWORD);
 
         Document document;
         try {
@@ -63,16 +61,42 @@ public class PrtsCmd implements Cmd {
             case RECORD -> sectionText(document, "干员密录");
             case PARADOX -> sectionText(document, "悖论模拟");
         };
-        if (body == null || body.isBlank())
+        if (body == null || body.isBlank()) {
             throw ctx.warn(QueryText.PRTS_SECTION_NOT_FOUND, option.label(ctx.language()));
+        }
 
         String header = "PRTS " + keyword;
-        if (option != Option.SUMMARY) header += " [" + option.label(ctx.language()) + "]";
+        if (option != Option.SUMMARY) {
+            header += " [" + option.label(ctx.language()) + "]";
+        }
         ctx.send(header + "\n" + truncate(ctx, body));
         log.info("PRTS sent: keyword={}, option={}", keyword, option.name());
     }
 
-    // ════ Extract ═════════════════
+    @Override
+    public String getHelp(Language language) {
+        return language == Language.EN ? """
+                PRTS
+                Queries a PRTS operator page.
+                Usage: PRTS [section] <keyword>
+                Sections: 语音/档案/密录/悖论, default summary
+                Example: PRTS 能天使
+                         PRTS 档案 能天使
+                Aliases: PRTS查询
+                Access: >=0(normal)
+                Note: output is plain text and may be truncated.""" : """
+                PRTS
+                查询 PRTS 干员页面。
+                用法：PRTS [栏目] <关键词>
+                栏目：语音/档案/密录/悖论，默认概要
+                示例：PRTS 能天使
+                      PRTS 档案 能天使
+                别名：PRTS查询
+                权限：>=0(normal)
+                说明：输出为纯文本，过长会截断。""";
+    }
+
+    // ════ Content extraction ══════
 
     private static String summaryText(CmdContext ctx, Document document) {
         StringBuilder summary = new StringBuilder();
@@ -85,7 +109,9 @@ public class PrtsCmd implements Cmd {
 
     private static void append(StringBuilder text, String header, String body) {
         if (body == null || body.isBlank()) return;
-        if (!text.isEmpty()) text.append('\n');
+        if (!text.isEmpty()) {
+            text.append('\n');
+        }
         text.append(header).append('\n').append(body);
     }
 
@@ -112,7 +138,9 @@ public class PrtsCmd implements Cmd {
                 .orElse(null);
         if (heading == null) return null;
         Element anchor = heading.parent();
-        if (anchor == null || !anchor.hasClass("mw-heading")) anchor = heading;
+        if (anchor == null || !anchor.hasClass("mw-heading")) {
+            anchor = heading;
+        }
         Element section = document.createElement("div");
         for (Element sibling : anchor.nextElementSiblings()) {
             if (isHeading(sibling)) break;
@@ -123,27 +151,37 @@ public class PrtsCmd implements Cmd {
         LinkedHashSet<String> lines = new LinkedHashSet<>();
         for (Element table : section.select("table")) {
             if (!includeNested
-                    && table.parents().stream().anyMatch(parent -> "table".equals(parent.tagName())))
+                    && table.parents().stream().anyMatch(parent -> "table".equals(parent.tagName()))) {
                 continue;
+            }
             for (Element row : table.select("tr")) {
                 List<String> cells = new ArrayList<>();
                 for (Element cell : row.children()) {
                     if (!"th".equals(cell.tagName()) && !"td".equals(cell.tagName())) continue;
                     String value = clean(cell.text());
-                    if (!value.isBlank()) cells.add(value);
+                    if (!value.isBlank()) {
+                        cells.add(value);
+                    }
                 }
-                if (!cells.isEmpty()) lines.add(String.join(" | ", cells));
+                if (!cells.isEmpty()) {
+                    lines.add(String.join(" | ", cells));
+                }
             }
         }
         for (Element paragraph : section.select("p")) {
-            if (paragraph.parents().stream().anyMatch(parent -> "table".equals(parent.tagName())))
+            if (paragraph.parents().stream().anyMatch(parent -> "table".equals(parent.tagName()))) {
                 continue;
+            }
             String value = clean(paragraph.text());
-            if (!value.isBlank()) lines.add(value);
+            if (!value.isBlank()) {
+                lines.add(value);
+            }
         }
         if (lines.isEmpty()) return clean(section.text());
         return String.join("\n", lines);
     }
+
+    // ════ Text processing ═════════
 
     private static boolean isHeading(Element element) {
         if ("h2".equals(element.tagName())) return true;
@@ -161,8 +199,6 @@ public class PrtsCmd implements Cmd {
         if (text.length() <= MAX_TEXT) return text;
         return text.substring(0, MAX_TEXT) + ctx.text(QueryText.PRTS_TRUNCATED);
     }
-
-    // ════ Options ═════════════════
 
     private enum Option {
         SUMMARY("概要", "Summary"),
@@ -184,8 +220,9 @@ public class PrtsCmd implements Cmd {
             for (Option option : values()) {
                 if (option == SUMMARY) continue;
                 if (option.zh.equals(raw) || option.en.equalsIgnoreCase(raw)
-                        || option.name().equalsIgnoreCase(raw))
+                        || option.name().equalsIgnoreCase(raw)) {
                     return option;
+                }
             }
             return null;
         }
@@ -193,30 +230,5 @@ public class PrtsCmd implements Cmd {
         String label(Language language) {
             return language == Language.EN ? en : zh;
         }
-    }
-
-    // ════ Cmd ═════════════════════
-
-    @Override
-    public String getHelp(Language language) {
-        return language == Language.EN ? """
-                PRTS
-                Queries a PRTS operator page.
-                Usage: PRTS [section] <keyword>
-                Sections: 语音/档案/密录/悖论, default summary
-                Example: PRTS 能天使
-                         PRTS 档案 能天使
-                Aliases: PRTS查询
-                Access: >=0(normal)
-                Note: output is plain text and may be truncated.""" : """
-                PRTS
-                查询 PRTS 干员页面。
-                用法：PRTS [栏目] <关键词>
-                栏目：语音/档案/密录/悖论，默认概要
-                示例：PRTS 能天使
-                      PRTS 档案 能天使
-                别名：PRTS查询
-                权限：>=0(normal)
-                说明：输出为纯文本，过长会截断。""";
     }
 }

@@ -37,23 +37,21 @@ public final class SB6657Service {
         } catch (BotException e) {
             throw new SB6657Exception("Request failed", e);
         }
-        if (response.status() != 200)
-            throw new SB6657Exception("HTTP " + response.status());
+        if (response.status() != 200) throw new SB6657Exception("HTTP " + response.status());
 
-        MachineResp resp;
+        MachineResp payload;
         try {
-            resp = JsonUtils.parse(response.text(), MachineResp.class);
+            payload = JsonUtils.parse(response.text(), MachineResp.class);
         } catch (BotException e) {
             throw new SB6657Exception("Invalid response", e);
         }
-        if (resp == null || resp.code() == null || resp.code() != 200
-                || resp.data() == null || resp.data().barrage() == null
-                || resp.data().barrage().isBlank())
-            throw new SB6657Exception("Invalid response: " + resp);
-        return resp.data();
+        if (payload == null || payload.code() == null || payload.code() != 200
+                || payload.data() == null || payload.data().barrage() == null
+                || payload.data().barrage().isBlank()) {
+            throw new SB6657Exception("Invalid response: " + payload);
+        }
+        return payload.data();
     }
-
-    // ════ Records ═════════════════
 
     /**
      * 可直接发送的烂梗。

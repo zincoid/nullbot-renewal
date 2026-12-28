@@ -36,7 +36,6 @@ public class QuizCmd implements Cmd {
     private static final int MAX_TOKENS = 2048;
     private static final int MIN_TIMEOUT = 5;
     private static final int MAX_TIMEOUT = 120;
-
     private static final String PROMPT = """
             Create a multiple-choice question with exactly one correct answer.
             Topic: %s.
@@ -54,16 +53,14 @@ public class QuizCmd implements Cmd {
             3. Write the question and options in %s.""";
 
     private final Model model;
-
     private final Set<String> inGame = ConcurrentHashMap.newKeySet();
 
-    // ════ Run ═════════════════════
+    // ════ Command ═════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String userId = event.userId();
-        if (!inGame.add(userId))
-            throw ctx.info(GameText.QUIZ_ALREADY_IN_GAME);
+        if (!inGame.add(userId)) throw ctx.info(GameText.QUIZ_ALREADY_IN_GAME);
         try {
             String topic = args.rest(ctx.text(GameText.QUIZ_DEFAULT_TOPIC)).trim();
             ctx.send(GameText.QUIZ_GENERATING);
@@ -75,55 +72,15 @@ public class QuizCmd implements Cmd {
                 ctx.send(GameText.QUIZ_TIMEOUT, event.nickname(), data.answer());
                 return;
             }
-            if (data.answer().equalsIgnoreCase(inputs.getFirst().message()))
+            if (data.answer().equalsIgnoreCase(inputs.getFirst().message())) {
                 ctx.send(GameText.QUIZ_CORRECT, event.nickname());
-            else ctx.send(GameText.QUIZ_WRONG, event.nickname(), data.answer());
+            } else {
+                ctx.send(GameText.QUIZ_WRONG, event.nickname(), data.answer());
+            }
         } finally {
             inGame.remove(userId);
         }
     }
-
-    // ════ Helpers ═════════════════
-
-    private QuizData generate(CmdContext ctx, String topic) {
-        String language = ctx.text(GameText.QUIZ_LANGUAGE_NAME);
-        ModelResponse res;
-        try {
-            res = model.invoke(ModelRequest.of(
-                    List.of(AiMsg.system(PROMPT.formatted(topic, language))),
-                    Effort.HIGH,
-                    MAX_TOKENS));
-        } catch (RuntimeException e) {
-            log.warn("Quiz generation failed: {}", e.getMessage());
-            throw ctx.warn(GameText.QUIZ_GENERATE_FAILED);
-        }
-        String raw = res.content();
-        if (raw == null || raw.isBlank())
-            throw ctx.warn(GameText.QUIZ_EMPTY_RESPONSE);
-        try {
-            QuizData data = JsonUtils.parse(extractJson(ctx, raw), QuizData.class);
-            String answer = data.answer() == null
-                    ? "" : data.answer().trim().toUpperCase(Locale.ROOT);
-            String question = data.question() == null ? "" : data.question().trim();
-            if (!answer.matches("[A-Z]") || question.isEmpty())
-                throw ctx.warn(GameText.QUIZ_MALFORMED_RESPONSE);
-            int timeout = Math.clamp(data.timeout(), MIN_TIMEOUT, MAX_TIMEOUT);
-            return new QuizData(answer, timeout, question);
-        } catch (BotException e) {
-            throw ctx.warn(GameText.QUIZ_MALFORMED_RESPONSE);
-        }
-    }
-
-    private static String extractJson(CmdContext ctx, String raw) {
-        int start = raw.indexOf('{');
-        if (start < 0) throw ctx.warn(GameText.QUIZ_MALFORMED_RESPONSE);
-        return raw.substring(start);
-    }
-
-    private record QuizData(String answer, int timeout, String question) {
-    }
-
-    // ════ Cmd ═════════════════════
 
     @Override
     public String getHelp(Language language) {
@@ -138,5 +95,47 @@ public class QuizCmd implements Cmd {
                 用法：Quiz [topic]
                 别名：问答
                 权限：>=0(normal)""";
+    }
+
+    // ════ Quiz generation ═════════
+
+    private QuizData generate(CmdContext ctx, String topic) {
+        String language = ctx.text(GameText.QUIZ_LANGUAGE_NAME);
+        ModelResponse response;
+        try {
+            response = model.invoke(ModelRequest.of(
+                    List.of(AiMsg.system(PROMPT.formatted(topic, language))),
+                    Effort.HIGH,
+                    MAX_TOKENS));
+        } catch (RuntimeException e) {
+            log.warn("Quiz generation failed: {}", e.getMessage());
+            throw ctx.warn(GameText.QUIZ_GENERATE_FAILED);
+        }
+        String raw = response.content();
+        if (raw == null || raw.isBlank()) {
+            throw ctx.warn(GameText.QUIZ_EMPTY_RESPONSE);
+        }
+        try {
+            QuizData data = JsonUtils.parse(extractJson(ctx, raw), QuizData.class);
+            String answer = data.answer() == null
+                    ? "" : data.answer().trim().toUpperCase(Locale.ROOT);
+            String question = data.question() == null ? "" : data.question().trim();
+            if (!answer.matches("[A-Z]") || question.isEmpty()) {
+                throw ctx.warn(GameText.QUIZ_MALFORMED_RESPONSE);
+            }
+            int timeout = Math.clamp(data.timeout(), MIN_TIMEOUT, MAX_TIMEOUT);
+            return new QuizData(answer, timeout, question);
+        } catch (BotException e) {
+            throw ctx.warn(GameText.QUIZ_MALFORMED_RESPONSE);
+        }
+    }
+
+    private static String extractJson(CmdContext ctx, String raw) {
+        int start = raw.indexOf('{');
+        if (start < 0) throw ctx.warn(GameText.QUIZ_MALFORMED_RESPONSE);
+        return raw.substring(start);
+    }
+
+    private record QuizData(String answer, int timeout, String question) {
     }
 }

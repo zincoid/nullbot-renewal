@@ -52,7 +52,9 @@ final class PluginJarCheck {
             if (HOST_CLASS.matcher(name).matches()) {
                 throw new IllegalStateException("Plugin bundles host class: " + name);
             }
-            if (name.startsWith("META-INF/services/com.zincoid.nullbot.")) descriptors++;
+            if (name.startsWith("META-INF/services/com.zincoid.nullbot.")) {
+                descriptors++;
+            }
         }
         var descriptor = jar.getJarEntry(SERVICE);
         if (descriptors != 1 || descriptor == null) {

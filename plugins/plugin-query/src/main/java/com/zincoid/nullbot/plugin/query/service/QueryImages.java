@@ -26,20 +26,22 @@ final class QueryImages {
      * @return the image bytes
      */
     static byte[] load(String source, QueryHttp http) {
-        if (source == null || source.isBlank())
+        if (source == null || source.isBlank()) {
             throw new QueryException("Missing image source");
+        }
         try {
-            if (source.startsWith(MsgContent.BASE64_PREFIX))
+            if (source.startsWith(MsgContent.BASE64_PREFIX)) {
                 return ImageData.decodeBase64(source.substring(MsgContent.BASE64_PREFIX.length()));
+            }
             if (source.startsWith("data:")) {
                 int comma = source.indexOf(',');
                 if (comma < 0) throw new QueryException("Malformed data URI");
                 return ImageData.decodeBase64(source.substring(comma + 1));
             }
-            if (source.startsWith("http://") || source.startsWith("https://"))
+            if (source.startsWith("http://") || source.startsWith("https://")) {
                 return http.getBytes(source).body();
-            if (source.startsWith("file:"))
-                return Files.readAllBytes(Path.of(URI.create(source)));
+            }
+            if (source.startsWith("file:")) return Files.readAllBytes(Path.of(URI.create(source)));
             return Files.readAllBytes(Path.of(source));
         } catch (IOException e) {
             throw new QueryException("Image download failed", e);

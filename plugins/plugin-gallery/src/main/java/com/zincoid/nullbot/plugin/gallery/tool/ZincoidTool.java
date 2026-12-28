@@ -35,8 +35,9 @@ public class ZincoidTool implements Tool {
         try {
             path = resources.random("zincoid");
             if (path == null) return ToolResult.error("No Zincoid photos available");
-            if (!Files.isReadable(path) || Files.size(path) == 0)
+            if (!Files.isReadable(path) || Files.size(path) == 0) {
                 return ToolResult.error("Failed to read Zincoid photo");
+            }
         } catch (IOException | UncheckedIOException | SecurityException e) {
             return ToolResult.error("Failed to read Zincoid photo");
         }

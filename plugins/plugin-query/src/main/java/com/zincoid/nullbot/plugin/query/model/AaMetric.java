@@ -36,8 +36,9 @@ public enum AaMetric {
         for (AaMetric metric : values()) {
             if (metric.zh.equals(raw)
                     || metric.en.equalsIgnoreCase(raw)
-                    || metric.name().equalsIgnoreCase(raw))
+                    || metric.name().equalsIgnoreCase(raw)) {
                 return metric;
+            }
         }
         return null;
     }

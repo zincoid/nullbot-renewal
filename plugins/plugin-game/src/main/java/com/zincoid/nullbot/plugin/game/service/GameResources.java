@@ -11,8 +11,8 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
 
 /**
- * 游戏资源索引：扫描插件数据目录下的分类、角色与变体图片。
- * <p>Game resource index scanning category, character, and variant images under the plugin data directory.</p>
+ * 按分类、角色和图片变体索引插件目录中的游戏资源。
+ * <p>Indexes game images by category, character and variant in the plugin data directory.</p>
  */
 public final class GameResources {
 
@@ -30,17 +30,7 @@ public final class GameResources {
         this.root = root;
     }
 
-    /**
-     * 一条游戏图片资源。
-     * <p>One game image resource.</p>
-     *
-     * @param category  the category directory name
-     * @param character the character name
-     * @param variant   the variant label, empty when absent
-     * @param path      the image path
-     */
-    public record Resource(String category, String character, String variant, Path path) {
-    }
+    // ════ Images ══════════════════
 
     /**
      * 随机选取一个匹配分类或角色名的资源，关键词为空时从全部资源中选取。
@@ -73,10 +63,12 @@ public final class GameResources {
                     .filter(path -> !hidden(path))
                     .forEach(path -> scanCategory(path, resources));
         } catch (IOException ignored) {
-            // Keep the resources found so far.
+            // 扫描中断时保留已找到的资源。
         }
         return resources;
     }
+
+    // ════ Resource discovery ══════
 
     /**
      * 扫描一个分类目录。
@@ -89,11 +81,14 @@ public final class GameResources {
         String name = category.getFileName().toString();
         try (Stream<Path> entries = Files.list(category)) {
             entries.filter(path -> !hidden(path)).forEach(entry -> {
-                if (Files.isDirectory(entry)) scanCharacter(name, entry, resources);
-                else if (isImage(entry)) addFile(name, entry, resources);
+                if (Files.isDirectory(entry)) {
+                    scanCharacter(name, entry, resources);
+                } else if (isImage(entry)) {
+                    addFile(name, entry, resources);
+                }
             });
         } catch (IOException ignored) {
-            // Skip an unreadable category.
+            // 跳过不可读分类，继续扫描其他分类。
         }
     }
 
@@ -113,7 +108,7 @@ public final class GameResources {
                     .forEach(file -> resources.add(
                             new Resource(category, character, baseName(file), file)));
         } catch (IOException ignored) {
-            // Skip an unreadable character directory.
+            // 跳过不可读的角色目录。
         }
     }
 
@@ -173,5 +168,17 @@ public final class GameResources {
      */
     private static boolean hidden(Path path) {
         return path.getFileName().toString().startsWith(".");
+    }
+
+    /**
+     * 一条游戏图片资源。
+     * <p>One game image resource.</p>
+     *
+     * @param category  the category directory name
+     * @param character the character name
+     * @param variant   the variant label, empty when absent
+     * @param path      the image path
+     */
+    public record Resource(String category, String character, String variant, Path path) {
     }
 }

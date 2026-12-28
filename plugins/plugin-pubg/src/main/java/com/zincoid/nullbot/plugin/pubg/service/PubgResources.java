@@ -61,8 +61,6 @@ public final class PubgResources {
         return file == null ? null : root.resolve(file);
     }
 
-    // ════ Helpers ═════════════════
-
     private static Map<String, String> createMaps() {
         Map<String, String> maps = new LinkedHashMap<>();
         addMap(maps, "艾伦格", "alg", "Erangel.png");

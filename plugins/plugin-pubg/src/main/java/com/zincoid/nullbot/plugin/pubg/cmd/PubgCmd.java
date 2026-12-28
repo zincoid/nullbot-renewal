@@ -24,8 +24,6 @@ public class PubgCmd implements Cmd {
 
     private final PubgResources resources;
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String name = args.hasNext() ? args.next().trim() : "";
@@ -34,13 +32,10 @@ public class PubgCmd implements Cmd {
             return;
         }
         Path path = resources.path(name);
-        if (path == null)
-            throw ctx.warn(PubgText.UNSUPPORTED_MAP, name);
+        if (path == null) throw ctx.warn(PubgText.UNSUPPORTED_MAP, name);
         ctx.send(MsgContent.builder().image(path.toUri().toString()).build());
         log.info("PUBG map sent: {}", path.getFileName());
     }
-
-    // ════ Cmd ═════════════════════
 
     @Override
     public String getHelp(Language language) {

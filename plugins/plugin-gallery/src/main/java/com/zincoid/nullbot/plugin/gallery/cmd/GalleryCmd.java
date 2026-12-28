@@ -26,13 +26,10 @@ abstract class GalleryCmd implements Cmd {
         this.category = category;
     }
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         Path resource = resources.random(category);
-        if (resource == null)
-            throw ctx.info(CmdText.NO_IMAGES);
+        if (resource == null) throw ctx.info(CmdText.NO_IMAGES);
         ctx.send(MsgContent.builder().image(resource.toUri().toString()).build());
         log.info("{} image sent: {}", name(), resource);
     }

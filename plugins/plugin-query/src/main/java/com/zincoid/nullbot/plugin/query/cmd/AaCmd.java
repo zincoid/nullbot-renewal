@@ -32,17 +32,15 @@ public class AaCmd implements Cmd {
     private final AaService service;
     private final QueryConfig config;
 
-    // ════ Run ═════════════════════
+    // ════ Command ═════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String option = args.next("智能");
         AaMetric metric = AaMetric.from(option);
-        if (metric == null)
-            throw ctx.warn(QueryText.AA_UNKNOWN_METRIC, option);
+        if (metric == null) throw ctx.warn(QueryText.AA_UNKNOWN_METRIC, option);
         int limit = limit(ctx, args);
-        if (config.aaApiKey().isBlank())
-            throw ctx.warn(QueryText.AA_NO_API_KEY);
+        if (config.aaApiKey().isBlank()) throw ctx.warn(QueryText.AA_NO_API_KEY);
         List<AaModel> models;
         try {
             models = service.top(metric, limit);
@@ -58,7 +56,28 @@ public class AaCmd implements Cmd {
         log.info("AA sent: metric={}, rows={}", metric.name(), models.size());
     }
 
-    // ════ Format ══════════════════
+    @Override
+    public String getHelp(Language language) {
+        return language == Language.EN ? """
+                AA
+                Shows Artificial Analysis model rankings.
+                Usage: AA [metric] [count]
+                Metrics: 智能/历史/性价比/速度/编程/成本/定价
+                Count: 1..25, default 10
+                Aliases: 模型查询
+                Access: >=0(normal)
+                Note: requires aa.api-key in the query plugin config.""" : """
+                AA
+                查看 Artificial Analysis 模型排行。
+                用法：AA [查询项] [数量]
+                查询项：智能/历史/性价比/速度/编程/成本/定价
+                数量：1~25，默认 10
+                别名：模型查询
+                权限：>=0(normal)
+                说明：需要在 query 插件配置 aa.api-key。""";
+    }
+
+    // ════ Formatting ══════════════
 
     private static String format(CmdContext ctx, AaMetric metric, List<AaModel> models) {
         StringBuilder text = new StringBuilder()
@@ -67,7 +86,9 @@ public class AaCmd implements Cmd {
         int index = 1;
         for (AaModel model : models) {
             text.append(index++).append(". ").append(model.name());
-            if (!model.creator().isBlank()) text.append(" (").append(model.creator()).append(')');
+            if (!model.creator().isBlank()) {
+                text.append(" (").append(model.creator()).append(')');
+            }
             text.append(" — ").append(value(ctx, metric, model)).append('\n');
         }
         return text.toString().stripTrailing();
@@ -105,8 +126,6 @@ public class AaCmd implements Cmd {
         return String.format(Locale.ROOT, "$%.2f", value);
     }
 
-    // ════ Helpers ═════════════════
-
     private static int limit(CmdContext ctx, CmdArgs args) {
         if (!args.hasNext()) return DEFAULT_LIMIT;
         String raw = args.next();
@@ -115,28 +134,5 @@ public class AaCmd implements Cmd {
         } catch (NumberFormatException e) {
             throw ctx.warn(QueryText.AA_MALFORMED_COUNT, raw);
         }
-    }
-
-    // ════ Cmd ═════════════════════
-
-    @Override
-    public String getHelp(Language language) {
-        return language == Language.EN ? """
-                AA
-                Shows Artificial Analysis model rankings.
-                Usage: AA [metric] [count]
-                Metrics: 智能/历史/性价比/速度/编程/成本/定价
-                Count: 1..25, default 10
-                Aliases: 模型查询
-                Access: >=0(normal)
-                Note: requires aa.api-key in the query plugin config.""" : """
-                AA
-                查看 Artificial Analysis 模型排行。
-                用法：AA [查询项] [数量]
-                查询项：智能/历史/性价比/速度/编程/成本/定价
-                数量：1~25，默认 10
-                别名：模型查询
-                权限：>=0(normal)
-                说明：需要在 query 插件配置 aa.api-key。""";
     }
 }

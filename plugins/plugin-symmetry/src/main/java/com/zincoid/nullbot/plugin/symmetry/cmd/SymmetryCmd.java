@@ -6,8 +6,8 @@ import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.plugin.symmetry.service.SymmetryException;
-import com.zincoid.nullbot.plugin.symmetry.service.SymmetryService;
 import com.zincoid.nullbot.plugin.symmetry.service.SymmetryService.Mode;
+import com.zincoid.nullbot.plugin.symmetry.service.SymmetryService;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgDetail;
@@ -31,7 +31,7 @@ public class SymmetryCmd implements Cmd {
 
     private final SymmetryService images;
 
-    // ════ Run ═════════════════════
+    // ════ Command ═════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
@@ -46,19 +46,23 @@ public class SymmetryCmd implements Cmd {
         }
         String replyId = content.replyId();
         List<String> sources = new ArrayList<>();
-        if (replyId != null) sources.addAll(replyImages(ctx, replyId));
+        if (replyId != null) {
+            sources.addAll(replyImages(ctx, replyId));
+        }
         for (MsgSegment segment : content.segments()) {
             if (segment instanceof MsgSegment.Image image
-                    && image.url() != null && !image.url().isBlank())
+                    && image.url() != null && !image.url().isBlank()) {
                 sources.add(image.url());
+            }
         }
         if (args.hasNext()) {
             long userId = args.nextLong();
             sources.add(avatar(ctx, Long.toString(userId)));
         } else {
             for (String userId : content.atIds()) {
-                if (userId != null && !userId.isBlank())
+                if (userId != null && !userId.isBlank()) {
                     sources.add(avatar(ctx, userId));
+                }
             }
         }
         if (sources.isEmpty()) {
@@ -77,12 +81,34 @@ public class SymmetryCmd implements Cmd {
                 log.warn("Symmetry image failed: {}", e.getMessage());
             }
         }
-        if (sent == 0)
-            throw ctx.warn(SymmetryText.IMAGE_FAILED);
+        if (sent == 0) throw ctx.warn(SymmetryText.IMAGE_FAILED);
         log.info("Symmetry sent: mode={}, images={}", mode, sent);
     }
 
-    // ════ Helpers ═════════════════
+    @Override
+    public String getHelp(Language language) {
+        return language == Language.EN ? """
+                Symmetry
+                Mirrors one half of an image onto the other side.
+                Usage:
+                1. [reply image] Symmetry [mode]
+                2. Symmetry [mode] [attached image]
+                3. Symmetry [mode] <QQ id | @user>
+                Mode: left/right/top/bottom (default left)
+                Aliases: 图像对称/对称
+                Access: >=0(normal)""" : """
+                Symmetry
+                将图片的一半镜像到另一侧。
+                用法：
+                1. [引用图片] Symmetry [方式]
+                2. Symmetry [方式] [附加图片]
+                3. Symmetry [方式] <QQ号 | @用户>
+                方式：左/右/上/下（默认左）
+                别名：图像对称/对称
+                权限：>=0(normal)""";
+    }
+
+    // ════ Input ═══════════════════
 
     private static List<String> replyImages(CmdContext ctx, String replyId) {
         MsgDetail detail;
@@ -108,8 +134,9 @@ public class SymmetryCmd implements Cmd {
             log.warn("Cannot fetch avatar: {}", userId, e);
             throw ctx.warn(SymmetryText.AVATAR_FAILED);
         }
-        if (info == null || info.avatar() == null || info.avatar().isBlank())
+        if (info == null || info.avatar() == null || info.avatar().isBlank()) {
             throw ctx.warn(SymmetryText.NO_AVATAR);
+        }
         return info.avatar();
     }
 
@@ -122,30 +149,5 @@ public class SymmetryCmd implements Cmd {
             case "下", "bottom" -> Mode.BOTTOM;
             default -> null;
         };
-    }
-
-    // ════ Cmd ═════════════════════
-
-    @Override
-    public String getHelp(Language language) {
-        return language == Language.EN ? """
-                Symmetry
-                Mirrors one half of an image onto the other side.
-                Usage:
-                1. [reply image] Symmetry [mode]
-                2. Symmetry [mode] [attached image]
-                3. Symmetry [mode] <QQ id | @user>
-                Mode: left/right/top/bottom (default left)
-                Aliases: 图像对称/对称
-                Access: >=0(normal)""" : """
-                Symmetry
-                将图片的一半镜像到另一侧。
-                用法：
-                1. [引用图片] Symmetry [方式]
-                2. Symmetry [方式] [附加图片]
-                3. Symmetry [方式] <QQ号 | @用户>
-                方式：左/右/上/下（默认左）
-                别名：图像对称/对称
-                权限：>=0(normal)""";
     }
 }

@@ -37,18 +37,20 @@ public class TraceService {
     public List<TraceResult> search(String imageSource, int count) {
         byte[] image = QueryImages.load(imageSource, http);
         String url = API_URL + "?output_type=2&db=999&numres=" + count;
-        if (!config.sauceNaoApiKey().isBlank())
+        if (!config.sauceNaoApiKey().isBlank()) {
             url += "&api_key=" + URLEncoder.encode(config.sauceNaoApiKey(), StandardCharsets.UTF_8);
+        }
 
         HttpService.Response response = http.postFile(url, "image.jpg", image);
-        if (response.status() != 200)
-            throw new QueryException("SauceNAO HTTP " + response.status());
+        if (response.status() != 200) throw new QueryException("SauceNAO HTTP " + response.status());
 
         TraceResponse body = JsonUtils.parse(response.text(), TraceResponse.class);
-        if (body == null || body.header() == null || body.header().status() == null)
+        if (body == null || body.header() == null || body.header().status() == null) {
             throw new QueryException("SauceNAO returned an invalid response");
-        if (body.header().status() != 0)
+        }
+        if (body.header().status() != 0) {
             throw new QueryException("SauceNAO status " + body.header().status());
+        }
         if (body.results() == null || body.results().isEmpty()) return List.of();
 
         List<TraceResult> results = new ArrayList<>();

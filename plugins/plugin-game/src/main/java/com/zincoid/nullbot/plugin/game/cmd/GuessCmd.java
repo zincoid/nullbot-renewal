@@ -26,8 +26,8 @@ import java.util.regex.Pattern;
 import javax.imageio.ImageIO;
 
 /**
- * 猜图指令：从共享资源目录按分类或角色随机抽取图片，裁剪后由群成员抢答。
- * <p>Guess command: draws a random image by category or character from the shared resource directory, crops it, and lets group members guess.</p>
+ * 按分类或角色随机抽取图片，截取局部供群成员抢答。
+ * <p>Picks an image by category or character and shows the group a cropped clue.</p>
  */
 @Slf4j
 @CmdMapping({"Guess", "猜"})
@@ -45,28 +45,24 @@ public class GuessCmd implements Cmd {
 
     private final ConfigOperations config;
     private final GameResources resources;
-
     private final Map<String, Guess> games = new ConcurrentHashMap<>();
 
-    // ════ Run ═════════════════════
+    // ════ Command ═════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String groupId = event.groupId();
         String prefix = config.getString(PREFIX_KEY);
         if (args.hasOpt("forfeit", "f")) {
-            if (!games.containsKey(groupId))
-                throw ctx.info(GameText.GUESS_NOT_PLAYING);
+            if (!games.containsKey(groupId)) throw ctx.info(GameText.GUESS_NOT_PLAYING);
             ctx.cancelInput(InputMode.GS);
             log.info("Guess forfeited: group={}", groupId);
             return;
         }
-        if (games.containsKey(groupId))
-            throw ctx.info(GameText.GUESS_ALREADY_PLAYING);
+        if (games.containsKey(groupId)) throw ctx.info(GameText.GUESS_ALREADY_PLAYING);
 
         Guess guess = create(ctx, args);
-        if (games.putIfAbsent(groupId, guess) != null)
-            throw ctx.info(GameText.GUESS_ALREADY_PLAYING);
+        if (games.putIfAbsent(groupId, guess) != null) throw ctx.info(GameText.GUESS_ALREADY_PLAYING);
         try {
             ctx.send(MsgContent.builder()
                     .text(ctx.text(GameText.GUESS_START))
@@ -78,6 +74,27 @@ public class GuessCmd implements Cmd {
         } finally {
             games.remove(groupId);
         }
+    }
+
+    @Override
+    public String getHelp(Language language) {
+        String prefix = config.getString(PREFIX_KEY);
+        return (language == Language.EN ? """
+                Guess
+                Plays a multiplayer image-guessing game.
+                Usage: Guess [keyword]
+                Options: -f/--forfeit  forfeit the game
+                Notes: picks a random image by exact category or character name and sends a cropped part;\
+                 answer with "%sanswer" or give up with "%s%s".
+                Aliases: 猜
+                Access: >=0(normal)""" : """
+                Guess
+                多人猜图。
+                用法：Guess [关键词]
+                选项：-f/--forfeit  放弃游戏
+                说明：按分类或角色名精确随机抽取图片并发送裁剪图；回答格式为 %s答案，发送 %s%s 放弃。
+                别名：猜
+                权限：>=0(normal)""").formatted(prefix, prefix, prefix);
     }
 
     // ════ Game ════════════════════
@@ -122,17 +139,14 @@ public class GuessCmd implements Cmd {
         log.info("Guess ended: group={}, answer={}", groupId, guess.answer);
     }
 
-    // ════ Create ══════════════════
-
     private Guess create(CmdContext ctx, CmdArgs args) {
         String keyword = args.rest("").trim();
         GameResources.Resource resource = resources.random(keyword);
-        if (resource == null)
-            throw ctx.info(GameText.GUESS_NO_IMAGES);
+        if (resource == null) throw ctx.info(GameText.GUESS_NO_IMAGES);
         return new Guess(resource, resource.character(), crop(ctx, resource));
     }
 
-    // ════ Crop ════════════════════
+    // ════ Image processing ════════
 
     private String crop(CmdContext ctx, GameResources.Resource resource) {
         BufferedImage image;
@@ -141,34 +155,32 @@ public class GuessCmd implements Cmd {
         } catch (IOException | RuntimeException e) {
             throw ctx.warn(GameText.GUESS_CROP_FAILED);
         }
-        if (image == null)
-            throw ctx.warn(GameText.GUESS_CROP_FAILED);
+        if (image == null) throw ctx.warn(GameText.GUESS_CROP_FAILED);
 
         int width = image.getWidth();
         int height = image.getHeight();
-        int pad = Math.min(CROP_PADDING, Math.min(width, height) / 4);
-        int w = Math.clamp((int) (width * CROP_RATIO), 1, width - 2 * pad);
-        int h = Math.clamp((int) (height * CROP_RATIO), 1, height - 2 * pad);
-        int xMax = Math.max(pad, width - w - pad);
-        int yMax = Math.max(pad, height - h - pad);
+        int padding = Math.min(CROP_PADDING, Math.min(width, height) / 4);
+        int cropWidth = Math.clamp((int) (width * CROP_RATIO), 1, width - 2 * padding);
+        int cropHeight = Math.clamp((int) (height * CROP_RATIO), 1, height - 2 * padding);
+        int xMax = Math.max(padding, width - cropWidth - padding);
+        int yMax = Math.max(padding, height - cropHeight - padding);
 
-        if (!image.getColorModel().hasAlpha())
+        if (!image.getColorModel().hasAlpha()) {
             return encode(ctx, image.getSubimage(
-                    random(pad, xMax), random(pad, yMax), w, h));
+                    random(padding, xMax), random(padding, yMax), cropWidth, cropHeight));
+        }
 
         for (int attempt = 0; attempt < MAX_CROP_ATTEMPTS; attempt++) {
-            BufferedImage sub = image.getSubimage(
-                    random(pad, xMax), random(pad, yMax), w, h);
-            if (transparentRatio(sub) <= TRANSPARENT_RATIO)
-                return encode(ctx, sub);
+            BufferedImage crop = image.getSubimage(
+                    random(padding, xMax), random(padding, yMax), cropWidth, cropHeight);
+            if (transparentRatio(crop) <= TRANSPARENT_RATIO) return encode(ctx, crop);
         }
         throw ctx.warn(GameText.GUESS_CROP_FAILED);
     }
 
     private static String encode(CmdContext ctx, BufferedImage image) {
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            if (!ImageIO.write(image, "png", out))
-                throw new IOException("No PNG writer");
+            if (!ImageIO.write(image, "png", out)) throw new IOException("No PNG writer");
             return Base64.getEncoder().encodeToString(out.toByteArray());
         } catch (IOException e) {
             throw ctx.warn(GameText.GUESS_CROP_FAILED);
@@ -184,12 +196,15 @@ public class GuessCmd implements Cmd {
         int height = image.getHeight();
         int[] pixels = image.getRGB(0, 0, width, height, null, 0, width);
         int transparent = 0;
-        for (int pixel : pixels)
-            if (((pixel >>> 24) & 0xff) == 0) transparent++;
+        for (int pixel : pixels) {
+            if (((pixel >>> 24) & 0xff) == 0) {
+                transparent++;
+            }
+        }
         return (double) transparent / (width * height);
     }
 
-    // ════ Helpers ═════════════════
+    // ════ Answers ═════════════════
 
     private static String inputPattern(String prefix) {
         String quoted = Pattern.quote(prefix);
@@ -218,27 +233,5 @@ public class GuessCmd implements Cmd {
             this.answer = answer;
             this.cropped = cropped;
         }
-    }
-
-    // ════ Cmd ═════════════════════
-
-    @Override
-    public String getHelp(Language language) {
-        String prefix = config.getString(PREFIX_KEY);
-        return (language == Language.EN ? """
-                Guess
-                Plays a multiplayer image-guessing game.
-                Usage: Guess [keyword]
-                Options: -f/--forfeit  forfeit the game
-                Notes: picks a random image by exact category or character name and sends a cropped part; answer with "%sanswer" or give up with "%s%s".
-                Aliases: 猜
-                Access: >=0(normal)""" : """
-                Guess
-                多人猜图。
-                用法：Guess [关键词]
-                选项：-f/--forfeit  放弃游戏
-                说明：按分类或角色名精确随机抽取图片并发送裁剪图；回答格式为 %s答案，发送 %s%s 放弃。
-                别名：猜
-                权限：>=0(normal)""").formatted(prefix, prefix, prefix);
     }
 }

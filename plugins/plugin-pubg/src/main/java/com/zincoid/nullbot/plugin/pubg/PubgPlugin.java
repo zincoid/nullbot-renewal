@@ -32,8 +32,9 @@ public class PubgPlugin implements Plugin {
     public void start(PluginContext context) {
         Path dir = context.dataDir();
         PubgResources resources = new PubgResources(dir);
-        for (String file : resources.files())
+        for (String file : resources.files()) {
             PluginResources.extract(PubgPlugin.class, "/" + file, dir);
+        }
         commands = List.of(new PubgCmd(resources));
     }
 

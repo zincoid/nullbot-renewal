@@ -58,11 +58,14 @@ public final class GalleryResources {
         try (Stream<Path> entries = Files.list(directory)) {
             entries.forEach(entry -> {
                 if (hidden(entry)) return;
-                if (Files.isDirectory(entry, LinkOption.NOFOLLOW_LINKS)) collect(entry, resources);
-                else if (Files.isRegularFile(entry) && isImage(entry)) resources.add(entry);
+                if (Files.isDirectory(entry, LinkOption.NOFOLLOW_LINKS)) {
+                    collect(entry, resources);
+                } else if (Files.isRegularFile(entry) && isImage(entry)) {
+                    resources.add(entry);
+                }
             });
         } catch (IOException ignored) {
-            // Skip an unreadable directory.
+            // 跳过不可读目录，其他目录中的图片仍可使用。
         }
     }
 

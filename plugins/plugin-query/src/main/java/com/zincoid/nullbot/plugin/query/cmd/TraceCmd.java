@@ -29,15 +29,13 @@ public class TraceCmd implements Cmd {
     private final TraceService service;
     private final QueryConfig config;
 
-    // ════ Run ═════════════════════
+    // ════ Command ═════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String replyId = event.content().replyId();
-        if (replyId == null)
-            throw ctx.warn(QueryText.TRACE_MISSING_IMAGE);
-        if (config.sauceNaoApiKey().isBlank())
-            throw ctx.warn(QueryText.TRACE_NO_API_KEY);
+        if (replyId == null) throw ctx.warn(QueryText.TRACE_MISSING_IMAGE);
+        if (config.sauceNaoApiKey().isBlank()) throw ctx.warn(QueryText.TRACE_NO_API_KEY);
         int count = count(ctx, args);
         MsgDetail detail;
         try {
@@ -51,8 +49,7 @@ public class TraceCmd implements Cmd {
                 .map(MsgSegment.Image.class::cast)
                 .findFirst()
                 .orElse(null);
-        if (image == null)
-            throw ctx.warn(QueryText.TRACE_NO_IMAGE);
+        if (image == null) throw ctx.warn(QueryText.TRACE_NO_IMAGE);
 
         List<TraceService.TraceResult> results;
         try {
@@ -61,19 +58,38 @@ public class TraceCmd implements Cmd {
             log.warn("Trace query failed", e);
             throw ctx.warn(QueryText.TRACE_FAILED);
         }
-        if (results.isEmpty())
-            throw ctx.info(QueryText.TRACE_NO_MATCHES);
+        if (results.isEmpty()) throw ctx.info(QueryText.TRACE_NO_MATCHES);
 
         for (TraceService.TraceResult result : results) {
             MsgContent.Builder builder = MsgContent.builder().text(format(ctx, result));
-            if (result.thumbnail() != null && !result.thumbnail().isBlank())
+            if (result.thumbnail() != null && !result.thumbnail().isBlank()) {
                 builder.image(result.thumbnail());
+            }
             ctx.send(builder.build());
         }
         log.info("Trace sent: results={}", results.size());
     }
 
-    // ════ Helpers ═════════════════
+    @Override
+    public String getHelp(Language language) {
+        return language == Language.EN ? """
+                Trace
+                Finds the source of a replied image through SauceNAO.
+                Usage: [reply image] Trace [count]
+                Count: 1..5, default 1
+                Aliases: 图溯源/溯源
+                Access: >=0(normal)
+                Note: set saucenao.api-key for higher quota.""" : """
+                Trace
+                通过 SauceNAO 查询引用图片的出处。
+                用法：[引用图片] Trace [数量]
+                数量：1~5，默认 1
+                别名：图溯源/溯源
+                权限：>=0(normal)
+                说明：配置 saucenao.api-key 可提高额度。""";
+    }
+
+    // ════ Results ═════════════════
 
     private static int count(CmdContext ctx, CmdArgs args) {
         if (!args.hasNext()) return 1;
@@ -95,30 +111,10 @@ public class TraceCmd implements Cmd {
                 .append(result.title())
                 .append('\n').append(ctx.text(QueryText.TRACE_AUTHOR)).append(": ")
                 .append(result.author());
-        if (result.url() != null && !result.url().isBlank())
+        if (result.url() != null && !result.url().isBlank()) {
             text.append('\n').append(ctx.text(QueryText.TRACE_LINK)).append(": ")
                     .append(result.url());
+        }
         return text.toString();
-    }
-
-    // ════ Cmd ═════════════════════
-
-    @Override
-    public String getHelp(Language language) {
-        return language == Language.EN ? """
-                Trace
-                Finds the source of a replied image through SauceNAO.
-                Usage: [reply image] Trace [count]
-                Count: 1..5, default 1
-                Aliases: 图溯源/溯源
-                Access: >=0(normal)
-                Note: set saucenao.api-key for higher quota.""" : """
-                Trace
-                通过 SauceNAO 查询引用图片的出处。
-                用法：[引用图片] Trace [数量]
-                数量：1~5，默认 1
-                别名：图溯源/溯源
-                权限：>=0(normal)
-                说明：配置 saucenao.api-key 可提高额度。""";
     }
 }

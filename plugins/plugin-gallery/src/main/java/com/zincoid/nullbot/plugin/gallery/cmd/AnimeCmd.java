@@ -15,8 +15,6 @@ public class AnimeCmd extends GalleryCmd {
         super(resources, "anime");
     }
 
-    // ════ Cmd ═════════════════════
-
     @Override
     public String getHelp(Language language) {
         return language == Language.EN ? """

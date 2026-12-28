@@ -29,8 +29,6 @@ public class SayCmd implements Cmd {
     private final PluginRenderer renderer;
     private final AvatarService avatars;
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         QuoteInfo quote = quote(ctx, event.content(), args);
@@ -39,37 +37,6 @@ public class SayCmd implements Cmd {
         ctx.send(MsgContent.builder().imageBase64(png).build());
         log.info("Say sent: quote={}", quote.id());
     }
-
-    // ════ Helpers ═════════════════
-
-    private QuoteInfo quote(CmdContext ctx, MsgContent content, CmdArgs args) {
-        if (args.hasOpt("id", "i")) {
-            long id = quoteId(ctx, args);
-            QuoteInfo quote = quotes.find(id);
-            if (quote == null) throw ctx.info(CmdText.QUOTE_NOT_FOUND, id);
-            return quote;
-        }
-        String userId = content.atIds().stream().findFirst().orElse(null);
-        if (userId == null && args.hasNext()) userId = args.next();
-        QuoteInfo quote = userId == null
-                ? quotes.random()
-                : quotes.random(userId);
-        if (quote == null) throw ctx.info(CmdText.NO_QUOTES);
-        return quote;
-    }
-
-    private static long quoteId(CmdContext ctx, CmdArgs args) {
-        String value = args.getOpt("id", "i", "");
-        if ("true".equals(value)) value = args.next("");
-        if (value.isBlank()) throw ctx.warn(CmdText.ARG_MISSING);
-        try {
-            return Long.parseLong(value);
-        } catch (NumberFormatException ignored) {
-            throw ctx.warn(CmdText.ARG_MALFORMED);
-        }
-    }
-
-    // ════ Cmd ═════════════════════
 
     @Override
     public String getHelp(Language language) {
@@ -86,5 +53,36 @@ public class SayCmd implements Cmd {
                       Say [--id=语录ID | -i=语录ID]
                 别名：说
                 权限：>=0(normal)""";
+    }
+
+    private QuoteInfo quote(CmdContext ctx, MsgContent content, CmdArgs args) {
+        if (args.hasOpt("id", "i")) {
+            long id = quoteId(ctx, args);
+            QuoteInfo quote = quotes.find(id);
+            if (quote == null) throw ctx.info(CmdText.QUOTE_NOT_FOUND, id);
+            return quote;
+        }
+        String userId = content.atIds().stream().findFirst().orElse(null);
+        if (userId == null && args.hasNext()) {
+            userId = args.next();
+        }
+        QuoteInfo quote = userId == null
+                ? quotes.random()
+                : quotes.random(userId);
+        if (quote == null) throw ctx.info(CmdText.NO_QUOTES);
+        return quote;
+    }
+
+    private static long quoteId(CmdContext ctx, CmdArgs args) {
+        String value = args.getOpt("id", "i", "");
+        if ("true".equals(value)) {
+            value = args.next("");
+        }
+        if (value.isBlank()) throw ctx.warn(CmdText.ARG_MISSING);
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException ignored) {
+            throw ctx.warn(CmdText.ARG_MALFORMED);
+        }
     }
 }

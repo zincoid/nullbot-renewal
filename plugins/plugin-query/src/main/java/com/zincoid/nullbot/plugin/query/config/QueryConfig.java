@@ -8,11 +8,11 @@ import java.time.Duration;
  * 查询插件配置：从插件 config.properties 读取。
  * <p>Query plugin configuration read from the plugin config.properties.</p>
  *
- * @param aaApiKey        Artificial Analysis API key
- * @param sauceNaoApiKey  SauceNAO API key
- * @param aaCacheTtl      AA cache lifetime
- * @param prtsCacheTtl    PRTS cache lifetime
- * @param userAgent       HTTP user agent
+ * @param aaApiKey       Artificial Analysis API key
+ * @param sauceNaoApiKey SauceNAO API key
+ * @param aaCacheTtl     AA cache lifetime
+ * @param prtsCacheTtl   PRTS cache lifetime
+ * @param userAgent      HTTP user agent
  */
 public record QueryConfig(
         String aaApiKey,

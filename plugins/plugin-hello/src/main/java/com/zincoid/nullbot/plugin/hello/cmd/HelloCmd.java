@@ -37,6 +37,11 @@ public class HelloCmd implements Cmd {
         }
     }
 
+    @Override
+    public String getHelp(Language language) {
+        return HelloText.HELP.of(language);
+    }
+
     private void sendCard(CmdContext ctx) {
         byte[] png = renderer.template("hello.jte", Map.of(
                 "title", ctx.text(HelloText.CARD_TITLE),
@@ -45,10 +50,5 @@ public class HelloCmd implements Cmd {
         ));
         ctx.send(MsgContent.builder().imageBase64(png).build());
         log.info("Hello image sent: bytes={}", png.length);
-    }
-
-    @Override
-    public String getHelp(Language language) {
-        return HelloText.HELP.of(language);
     }
 }

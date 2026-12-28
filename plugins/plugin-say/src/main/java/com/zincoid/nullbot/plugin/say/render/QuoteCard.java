@@ -34,8 +34,12 @@ public final class QuoteCard {
      */
     public static byte[] render(PluginRenderer renderer, QuoteInfo quote, String avatar) {
         String text = quote.text().strip();
-        if (!text.startsWith("“")) text = "“" + text;
-        if (!text.endsWith("”")) text += "”";
+        if (!text.startsWith("“")) {
+            text = "“" + text;
+        }
+        if (!text.endsWith("”")) {
+            text += "”";
+        }
         List<String> lines = wrap(text);
         if (lines.size() > MAX_LINES) {
             lines = new ArrayList<>(lines.subList(0, MAX_LINES));
@@ -43,7 +47,9 @@ public final class QuoteCard {
             lines.set(last, truncated(lines.get(last)));
         }
         String author = quote.nickname() == null ? "" : quote.nickname();
-        if (quote.id() != null) author += " (" + quote.userId() + ")";
+        if (quote.id() != null) {
+            author += " (" + quote.userId() + ")";
+        }
         return renderer.template("say.jte", Map.of(
                 "avatar", avatar,
                 "lines", lines.stream().map(line -> SvgText.fontSegments(line, TEXT_FAMILY)).toList(),
@@ -51,14 +57,14 @@ public final class QuoteCard {
         ));
     }
 
-    // ════ Text ════════════════════
-
     private static List<String> wrap(String text) {
         List<String> lines = new ArrayList<>();
         for (String paragraph : text.strip().split("\\R")) {
             String value = paragraph.strip();
             if (value.isEmpty()) {
-                if (!lines.isEmpty()) lines.add("");
+                if (!lines.isEmpty()) {
+                    lines.add("");
+                }
                 continue;
             }
             BreakIterator iterator = BreakIterator.getLineInstance(Locale.ROOT);
@@ -77,15 +83,21 @@ public final class QuoteCard {
                 line.append(chunk);
                 units += width;
             }
-            if (!line.isEmpty()) lines.add(line.toString().stripTrailing());
+            if (!line.isEmpty()) {
+                lines.add(line.toString().stripTrailing());
+            }
         }
-        if (lines.isEmpty()) lines.add("");
+        if (lines.isEmpty()) {
+            lines.add("");
+        }
         return lines;
     }
 
     private static String truncated(String line) {
         String suffix = "…”";
-        if (line.endsWith("”")) line = line.substring(0, line.length() - 1);
+        if (line.endsWith("”")) {
+            line = line.substring(0, line.length() - 1);
+        }
         while (!line.isEmpty() && units(line) + units(suffix) > MAX_UNITS) {
             line = line.substring(0, line.offsetByCodePoints(line.length(), -1));
         }

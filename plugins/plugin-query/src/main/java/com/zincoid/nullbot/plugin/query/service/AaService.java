@@ -18,8 +18,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * AA 查询服务：调用 Free API、分页合并、缓存与排序。
- * <p>AA query service: calls the Free API, merges pages, caches, and sorts.</p>
+ * 合并并缓存 Artificial Analysis 的分页结果，再按选定指标排序。
+ * <p>Combines and caches Artificial Analysis pages and ranks models by the selected metric.</p>
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -31,8 +31,6 @@ public class AaService {
     private final QueryConfig config;
     private final QueryHttp http;
     private volatile Snapshot cache;
-
-    // ════ Query ═══════════════════
 
     /**
      * 返回指定查询项的 Top N 模型。
@@ -66,19 +64,7 @@ public class AaService {
                 .toList();
     }
 
-    private static boolean present(AaMetric metric, AaModel model) {
-        return switch (metric) {
-            case INTELLIGENCE -> model.intelligence() != null;
-            case HISTORY -> model.releaseDate() != null && model.intelligence() != null;
-            case VALUE -> model.valueRatio() != null;
-            case SPEED -> model.outputSpeed() != null;
-            case CODING -> model.coding() != null;
-            case COST -> model.costPerTask() != null && model.costPerTask() > 0;
-            case PRICING -> model.inputPrice() != null && model.inputPrice() > 0;
-        };
-    }
-
-    // ════ Cache ═══════════════════
+    // ════ Model data ══════════════
 
     private List<AaModel> models() {
         Snapshot current = cache;
@@ -100,23 +86,23 @@ public class AaService {
         }
     }
 
-    // ════ Fetch ═══════════════════
-
     private List<AaModel> fetchAll() {
-        if (config.aaApiKey().isBlank())
-            throw new QueryException("AA API key is not configured");
+        if (config.aaApiKey().isBlank()) throw new QueryException("AA API key is not configured");
         List<AaModel> models = new ArrayList<>();
         int page = 1;
         int totalPages = 1;
         while (page <= totalPages && page <= MAX_PAGES) {
             AaResponse response = fetchPage(page);
             if (response == null) break;
-            if (response.pagination() != null && response.pagination().totalPages() != null)
+            if (response.pagination() != null && response.pagination().totalPages() != null) {
                 totalPages = Math.max(1, response.pagination().totalPages());
+            }
             if (response.data() != null) {
                 for (Item item : response.data()) {
                     AaModel model = normalize(item);
-                    if (model != null) models.add(model);
+                    if (model != null) {
+                        models.add(model);
+                    }
                 }
             }
             page++;
@@ -128,9 +114,22 @@ public class AaService {
     private AaResponse fetchPage(int page) {
         String url = API_URL + "?page=" + page;
         HttpService.Response response = http.get(url, config.aaApiKey());
-        if (response.status() != 200)
-            throw new QueryException("AA HTTP " + response.status());
+        if (response.status() != 200) throw new QueryException("AA HTTP " + response.status());
         return JsonUtils.parse(response.text(), AaResponse.class);
+    }
+
+    // ════ Ranking ═════════════════
+
+    private static boolean present(AaMetric metric, AaModel model) {
+        return switch (metric) {
+            case INTELLIGENCE -> model.intelligence() != null;
+            case HISTORY -> model.releaseDate() != null && model.intelligence() != null;
+            case VALUE -> model.valueRatio() != null;
+            case SPEED -> model.outputSpeed() != null;
+            case CODING -> model.coding() != null;
+            case COST -> model.costPerTask() != null && model.costPerTask() > 0;
+            case PRICING -> model.inputPrice() != null && model.inputPrice() > 0;
+        };
     }
 
     private static AaModel normalize(Item item) {
@@ -153,8 +152,9 @@ public class AaService {
 
     private static Double cost(Cost cost) {
         if (cost == null) return null;
-        if (cost.costPerTask() != null && cost.costPerTask().totalCost() != null)
+        if (cost.costPerTask() != null && cost.costPerTask().totalCost() != null) {
             return cost.costPerTask().totalCost();
+        }
         return cost.totalCost();
     }
 
@@ -171,7 +171,7 @@ public class AaService {
         return value == null ? "" : value;
     }
 
-    // ════ DTOs ════════════════════
+    // ════ Response types ══════════
 
     private record Snapshot(Instant fetchedAt, List<AaModel> models) {
         boolean fresh(Duration ttl) {
