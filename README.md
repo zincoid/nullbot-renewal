@@ -80,8 +80,8 @@ Maven 每次只选一个适配器。三个启动器都生成在 `launcher/target
 | --- | --- | --- | --- |
 | 群聊、私聊 | `RESTRICTED` | `#Help` | 查看帮助 |
 | 群聊、私聊 | `NORMAL` | `#Echo`、`#Info`、`#Usage` | 回显文本、查看系统信息和个人指令用量 |
-| 群聊 | `RESTRICTED` | `#Quote` | 随机发送语录 |
-| 群聊 | `NORMAL` | `#Save`、`#Get`、`#Image`、`#Video`、`#Audio` | 保存、查询或随机发送收藏 |
+| 群聊 | `RESTRICTED` | `#Quote`、`#Image`、`#Video`、`#Audio` | 随机发送语录、图片、视频或音频 |
+| 群聊 | `NORMAL` | `#Save`、`#Get` | 保存或查询收藏 |
 | 群聊 | `MANAGER` | `#Delete`、`#History`、`#Recall`、`#Mute`、`#Setting` | 删除收藏、管理历史、撤回、禁言和设置群功能 |
 | 群聊 | `ADMIN` | `#Config` | 查看和修改全局配置 |
 | 私聊 | `NORMAL` | `#Prompt` | 查看和修改个人 AI 提示词 |
