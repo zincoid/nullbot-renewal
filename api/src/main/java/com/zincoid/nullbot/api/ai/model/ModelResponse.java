@@ -24,14 +24,39 @@ public record ModelResponse(
         toolCalls = toolCalls != null ? toolCalls : List.of();
     }
 
+    /**
+     * 构造不请求工具的文本回复。
+     * <p>Creates a text response with no tool calls.</p>
+     *
+     * @param content   reply text
+     * @param reasoning optional reasoning text
+     * @param usage     optional token counts
+     * @return the text response
+     */
     public static ModelResponse text(String content, String reasoning, ModelUsage usage) {
         return new ModelResponse(List.of(), content, reasoning, usage);
     }
 
+    /**
+     * 构造工具调用请求，保留模型给出的顺序。
+     * <p>Preserves the order of tool calls requested by the model.</p>
+     *
+     * @param toolCalls calls in execution order
+     * @param reasoning optional reasoning text
+     * @param usage     optional token counts
+     * @return a tool response without reply text
+     */
     public static ModelResponse tool(List<ToolCall> toolCalls, String reasoning, ModelUsage usage) {
         return new ModelResponse(toolCalls, null, reasoning, usage);
     }
 
+    /**
+     * 用指定的用量替换本轮统计，保留回复内容。
+     * <p>Copies this response with replacement token counts.</p>
+     *
+     * @param usage replacement counts, or null if unknown
+     * @return the updated response
+     */
     public ModelResponse withUsage(ModelUsage usage) {
         return new ModelResponse(toolCalls, content, reasoning, usage);
     }

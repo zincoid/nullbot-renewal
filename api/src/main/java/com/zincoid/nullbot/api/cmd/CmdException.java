@@ -6,15 +6,6 @@ package com.zincoid.nullbot.api.cmd;
  */
 public final class CmdException extends RuntimeException {
 
-    /**
-     * 指令提示级别。
-     * <p>Severity kind of a command flow-control signal.</p>
-     */
-    public enum Kind {
-        INFO,
-        WARN
-    }
-
     private final Kind kind;
 
     private CmdException(Kind kind, String message) {
@@ -52,5 +43,14 @@ public final class CmdException extends RuntimeException {
      */
     public static CmdException warn(String message) {
         return new CmdException(Kind.WARN, message);
+    }
+
+    /**
+     * 指令提示级别。
+     * <p>Severity kind of a command flow-control signal.</p>
+     */
+    public enum Kind {
+        INFO,
+        WARN
     }
 }

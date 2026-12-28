@@ -3,7 +3,6 @@ package com.zincoid.nullbot.api.render;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.util.MimeUtils;
 
-import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -11,6 +10,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Base64;
+import javax.imageio.ImageIO;
 
 /**
  * 图片数据工具：data URI、居中裁剪缩放与 PNG 编码。

@@ -6,16 +6,6 @@ package com.zincoid.nullbot.spi;
  */
 public class SpiException extends RuntimeException {
 
-    /**
-     * 异常语义分类。
-     * <p>Semantic classification of an SPI failure.</p>
-     */
-    public enum Kind {
-        UNSUPPORTED,
-        INVALID,
-        FAILURE
-    }
-
     private final Kind kind;
 
     /**
@@ -117,5 +107,15 @@ public class SpiException extends RuntimeException {
      */
     public static SpiException failure(String message, Throwable cause) {
         return new SpiException(Kind.FAILURE, message, cause);
+    }
+
+    /**
+     * 异常语义分类。
+     * <p>Semantic classification of an SPI failure.</p>
+     */
+    public enum Kind {
+        UNSUPPORTED,
+        INVALID,
+        FAILURE
     }
 }

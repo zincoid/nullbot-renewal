@@ -11,246 +11,550 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 指令参数解析结果：选项与位置参数。
- * <p>Parsed command arguments: options and positional values.</p>
+ * 分离选项与位置参数。索引读取保留游标，顺序读取即使数值解析失败也会消耗参数。
+ * <p>Indexed reads preserve the cursor. Sequential reads consume a token even if numeric parsing fails.</p>
  */
 public final class CmdArgs {
 
     private final List<String> raw;
-    private final Map<String, String> opt;
-    private final List<String> pos;
+    private final Map<String, String> options;
+    private final List<String> positionals;
     private final Language language;
     private int cursor;
 
-    private CmdArgs(List<String> raw, Map<String, String> opt, List<String> pos, Language language) {
+    private CmdArgs(
+            List<String> raw, Map<String, String> options, List<String> positionals, Language language) {
         this.raw = List.copyOf(raw);
-        this.opt = Collections.unmodifiableMap(opt);
-        this.pos = Collections.unmodifiableList(pos);
+        this.options = Collections.unmodifiableMap(options);
+        this.positionals = Collections.unmodifiableList(positionals);
         this.language = language == null ? Language.ZH : language;
     }
 
     /**
-     * 原始参数解析。选项（--flag、-f、--key=value、-k=v）被提取并从位置参数中删除。
-     * <p>长选项名至少两个字符，短选项只接受单个字母；不符合形式的参数保留为位置参数。</p>
-     * <p>Parses raw params. Options (--flag, -f, --key=value, -k=v) are extracted and removed from positional.</p>
-     * <p>Long option names need at least two characters; short options are a single letter.
-     * Tokens that do not match either form stay positional.</p>
+     * 解析指令参数，默认使用中文提示。
+     * <p>Parses arguments with Chinese error messages.</p>
      *
-     * @param params the raw parameters
+     * @param params raw argument tokens
+     * @return a new cursor at the first positional argument
      */
     public static CmdArgs of(List<String> params) {
         return of(params, Language.ZH);
     }
 
     /**
-     * 原始参数解析，并绑定错误提示使用的语言。
-     * <p>Parses raw params and binds the language used by error messages.</p>
+     * 识别长选项和单字母短选项。无值标志按 true 处理，同名选项取最后一次。
+     * <p>Parses long names of at least two characters and single-letter flags. Bare flags mean true. The last
+     * value wins.</p>
      *
-     * @param params   the raw parameters
-     * @param language the reply language
+     * @param params   tokens such as {@code --name=value}, {@code -n=v} or positional text
+     * @param language language for argument errors, defaulting to Chinese
+     * @return a new cursor over the remaining positional arguments
      */
     public static CmdArgs of(List<String> params, Language language) {
         if (params.isEmpty()) return new CmdArgs(List.of(), Map.of(), List.of(), language);
-        Map<String, String> opt = new LinkedHashMap<>();
-        List<String> pos = new ArrayList<>();
+        Map<String, String> options = new LinkedHashMap<>();
+        List<String> positionals = new ArrayList<>();
         for (String param : params) {
-            if (!tryParseOpt(param, opt)) {
-                pos.add(param);
+            if (!tryParseOption(param, options)) {
+                positionals.add(param);
             }
         }
-        return new CmdArgs(params, opt, pos, language);
+        return new CmdArgs(params, options, positionals, language);
     }
 
+    /**
+     * 按映射顺序替换原始参数中的占位符，重新解析后从头读取。
+     * <p>Expands placeholders in map order and reparses the raw tokens with a fresh cursor.</p>
+     *
+     * @param variables replacement text keyed by placeholder name without braces
+     * @return a new argument list in the same language
+     */
+    public CmdArgs resolve(Map<String, String> variables) {
+        return CmdArgs.of(raw.stream().map(token -> {
+            for (var entry : variables.entrySet()) {
+                token = token.replace("{" + entry.getKey() + "}", entry.getValue());
+            }
+            return token;
+        }).toList(), language);
+    }
+
+    /**
+     * 保留选项和原始顺序。
+     * <p>Preserves the original order, including options.</p>
+     *
+     * @return all input tokens in an immutable list
+     */
     public List<String> getRaw() {
         return raw;
     }
 
+    /**
+     * 返回去掉前导短横线的选项。
+     * <p>Lists parsed options without leading dashes.</p>
+     *
+     * @return the read-only option map in insertion order
+     */
     public Map<String, String> getOpt() {
-        return opt;
+        return options;
     }
 
+    /**
+     * 返回全部位置参数，包含已读取的部分。
+     * <p>Includes positional arguments already consumed by the cursor.</p>
+     *
+     * @return the read-only positional arguments
+     */
     public List<String> getPos() {
-        return pos;
+        return positionals;
     }
 
     public Language getLanguage() {
         return language;
     }
 
+    /**
+     * 返回下一次顺序读取的位置。
+     * <p>Identifies the next positional argument.</p>
+     *
+     * @return the zero-based cursor, or the total size at the end
+     */
     public int getCursor() {
         return cursor;
     }
 
     // ════ Option access ═══════════
 
+    /**
+     * 按长名称或别名检查选项是否存在。
+     * <p>Checks for an option by name or alias.</p>
+     *
+     * @param name  long name of at least two characters without a leading dash
+     * @param alias single-letter alias, or null
+     * @return true if either form is present
+     * @throws BotException if the option name or alias is invalid
+     */
     public boolean hasOpt(String name, String alias) {
         return getOpt(name, alias, null) != null;
     }
 
+    /**
+     * 优先按长名称读取字符串选项。
+     * <p>Reads a string by name before trying the alias.</p>
+     *
+     * @param name  long name of at least two characters without a leading dash
+     * @param alias single-letter alias, or null
+     * @return the parsed value
+     * @throws BotException if the option name or alias is invalid
+     * @throws CmdException if the value is missing
+     */
     public String getOpt(String name, String alias) {
-        String v = getOpt(name, alias, null);
-        if (v == null) throw missingOpt(name, alias);
-        return v;
+        String value = getOpt(name, alias, null);
+        if (value == null) throw missingOpt(name, alias);
+        return value;
     }
 
-    public String getOpt(String name, String alias, String or) {
-        checkOpt(name, alias);
-        String v = opt.get(name);
-        if (v != null) return v;
+    /**
+     * 优先按长名称读取字符串选项，缺失时返回默认值。
+     * <p>Reads a string by name before trying the alias with a fallback for missing input.</p>
+     *
+     * @param name         long name of at least two characters without a leading dash
+     * @param alias        single-letter alias, or null
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     * @throws BotException if the option name or alias is invalid
+     */
+    public String getOpt(String name, String alias, String defaultValue) {
+        checkOption(name, alias);
+        String value = options.get(name);
+        if (value != null) return value;
         if (alias != null) {
-            v = opt.get(alias);
-            if (v != null) return v;
+            value = options.get(alias);
+            if (value != null) return value;
         }
-        return or;
+        return defaultValue;
     }
 
+    /**
+     * 优先按长名称读取整数选项。
+     * <p>Reads an integer by name before trying the alias.</p>
+     *
+     * @param name  long name of at least two characters without a leading dash
+     * @param alias single-letter alias, or null
+     * @return the parsed value
+     * @throws BotException if the option name or alias is invalid
+     * @throws CmdException if the value is missing or malformed
+     */
     public int optInt(String name, String alias) {
         return parseInt(getOpt(name, alias));
     }
 
-    public int optInt(String name, String alias, int or) {
-        String v = getOpt(name, alias, null);
-        return v == null ? or : parseInt(v);
+    /**
+     * 优先按长名称读取整数选项，缺失时返回默认值。
+     * <p>Reads an integer by name before trying the alias with a fallback for missing input.</p>
+     *
+     * @param name         long name of at least two characters without a leading dash
+     * @param alias        single-letter alias, or null
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     * @throws BotException if the option name or alias is invalid
+     * @throws CmdException if a supplied number is malformed
+     */
+    public int optInt(String name, String alias, int defaultValue) {
+        String value = getOpt(name, alias, null);
+        return value == null ? defaultValue : parseInt(value);
     }
 
+    /**
+     * 优先按长名称读取长整数选项。
+     * <p>Reads a long by name before trying the alias.</p>
+     *
+     * @param name  long name of at least two characters without a leading dash
+     * @param alias single-letter alias, or null
+     * @return the parsed value
+     * @throws BotException if the option name or alias is invalid
+     * @throws CmdException if the value is missing or malformed
+     */
     public long optLong(String name, String alias) {
         return parseLong(getOpt(name, alias));
     }
 
-    public long optLong(String name, String alias, long or) {
-        String v = getOpt(name, alias, null);
-        return v == null ? or : parseLong(v);
+    /**
+     * 优先按长名称读取长整数选项，缺失时返回默认值。
+     * <p>Reads a long by name before trying the alias with a fallback for missing input.</p>
+     *
+     * @param name         long name of at least two characters without a leading dash
+     * @param alias        single-letter alias, or null
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     * @throws BotException if the option name or alias is invalid
+     * @throws CmdException if a supplied number is malformed
+     */
+    public long optLong(String name, String alias, long defaultValue) {
+        String value = getOpt(name, alias, null);
+        return value == null ? defaultValue : parseLong(value);
     }
 
+    /**
+     * 优先按长名称读取浮点数选项。
+     * <p>Reads a double by name before trying the alias.</p>
+     *
+     * @param name  long name of at least two characters without a leading dash
+     * @param alias single-letter alias, or null
+     * @return the parsed value
+     * @throws BotException if the option name or alias is invalid
+     * @throws CmdException if the value is missing or malformed
+     */
     public double optDouble(String name, String alias) {
         return parseDouble(getOpt(name, alias));
     }
 
-    public double optDouble(String name, String alias, double or) {
-        String v = getOpt(name, alias, null);
-        return v == null ? or : parseDouble(v);
+    /**
+     * 优先按长名称读取浮点数选项，缺失时返回默认值。
+     * <p>Reads a double by name before trying the alias with a fallback for missing input.</p>
+     *
+     * @param name         long name of at least two characters without a leading dash
+     * @param alias        single-letter alias, or null
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     * @throws BotException if the option name or alias is invalid
+     * @throws CmdException if a supplied number is malformed
+     */
+    public double optDouble(String name, String alias, double defaultValue) {
+        String value = getOpt(name, alias, null);
+        return value == null ? defaultValue : parseDouble(value);
     }
 
-    // ════ Positional iterator ═════
+    // ════ Sequential access ═══════
 
+    /**
+     * 检查是否还可读取位置参数。
+     * <p>Checks for unread positional arguments.</p>
+     *
+     * @return true if the next read can consume a token
+     */
     public boolean hasNext() {
-        return cursor < pos.size();
+        return cursor < positionals.size();
     }
 
+    /**
+     * 统计全部位置参数，包含已读取的部分。
+     * <p>Counts positional arguments, including those already consumed.</p>
+     *
+     * @return the total positional count
+     */
     public int size() {
-        return pos.size();
+        return positionals.size();
     }
 
+    /**
+     * 检查原始输入中是否没有位置参数。
+     * <p>Checks whether the input contained any positional arguments.</p>
+     *
+     * @return true if the total positional count is zero
+     */
     public boolean isEmpty() {
-        return pos.isEmpty();
+        return positionals.isEmpty();
     }
 
+    /**
+     * 预览下一个位置参数，保留游标。
+     * <p>Reads the next positional argument without advancing.</p>
+     *
+     * @return the next token
+     * @throws CmdException if the cursor is at the end
+     */
     public String peek() {
         return get(cursor);
     }
 
+    /**
+     * 消耗下一个位置参数并按字符串读取。
+     * <p>Consumes the next argument as a string.</p>
+     *
+     * @return the parsed value
+     * @throws CmdException if the value is missing
+     */
     public String next() {
-        String v = get(cursor);
+        String value = get(cursor);
         cursor++;
-        return v;
+        return value;
     }
 
-    public String next(String or) {
-        if (!hasNext()) return or;
-        return pos.get(cursor++);
+    /**
+     * 消耗下一个位置参数并按字符串读取，缺失时返回默认值。
+     * <p>Consumes the next argument as a string with a fallback for missing input.</p>
+     *
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     */
+    public String next(String defaultValue) {
+        if (!hasNext()) return defaultValue;
+        return positionals.get(cursor++);
     }
 
+    /**
+     * 用空格连接并消耗剩余参数。
+     * <p>Joins and consumes the remaining arguments.</p>
+     *
+     * @return the space-separated remainder
+     * @throws CmdException if the value is missing
+     */
     public String rest() {
-        if (cursor >= pos.size()) throw missingArg();
-        String result = String.join(" ", pos.subList(cursor, pos.size()));
-        cursor = pos.size();
+        if (cursor >= positionals.size()) throw missingArg();
+        String result = String.join(" ", positionals.subList(cursor, positionals.size()));
+        cursor = positionals.size();
         return result;
     }
 
-    public String rest(String or) {
-        if (cursor >= pos.size()) return or;
-        String result = String.join(" ", pos.subList(cursor, pos.size()));
-        cursor = pos.size();
+    /**
+     * 用空格连接并消耗剩余参数，缺失时返回默认值。
+     * <p>Joins and consumes the remaining arguments with a fallback for missing input.</p>
+     *
+     * @param defaultValue fallback for a missing value
+     * @return the space-separated remainder or the default
+     */
+    public String rest(String defaultValue) {
+        if (cursor >= positionals.size()) return defaultValue;
+        String result = String.join(" ", positionals.subList(cursor, positionals.size()));
+        cursor = positionals.size();
         return result;
     }
 
+    /**
+     * 消耗下一个位置参数并按整数读取。
+     * <p>Consumes the next argument as an integer.</p>
+     *
+     * @return the parsed value
+     * @throws CmdException if the value is missing or malformed
+     */
     public int nextInt() {
         return parseInt(next());
     }
 
-    public int nextInt(int or) {
-        return hasNext() ? parseInt(pos.get(cursor++)) : or;
+    /**
+     * 消耗下一个位置参数并按整数读取，缺失时返回默认值。
+     * <p>Consumes the next argument as an integer with a fallback for missing input.</p>
+     *
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     * @throws CmdException if a supplied number is malformed
+     */
+    public int nextInt(int defaultValue) {
+        return hasNext() ? parseInt(positionals.get(cursor++)) : defaultValue;
     }
 
+    /**
+     * 消耗下一个位置参数并按长整数读取。
+     * <p>Consumes the next argument as a long.</p>
+     *
+     * @return the parsed value
+     * @throws CmdException if the value is missing or malformed
+     */
     public long nextLong() {
         return parseLong(next());
     }
 
-    public long nextLong(long or) {
-        return hasNext() ? parseLong(pos.get(cursor++)) : or;
+    /**
+     * 消耗下一个位置参数并按长整数读取，缺失时返回默认值。
+     * <p>Consumes the next argument as a long with a fallback for missing input.</p>
+     *
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     * @throws CmdException if a supplied number is malformed
+     */
+    public long nextLong(long defaultValue) {
+        return hasNext() ? parseLong(positionals.get(cursor++)) : defaultValue;
     }
 
+    /**
+     * 消耗下一个位置参数并按浮点数读取。
+     * <p>Consumes the next argument as a double.</p>
+     *
+     * @return the parsed value
+     * @throws CmdException if the value is missing or malformed
+     */
     public double nextDouble() {
         return parseDouble(next());
     }
 
-    public double nextDouble(double or) {
-        return hasNext() ? parseDouble(pos.get(cursor++)) : or;
+    /**
+     * 消耗下一个位置参数并按浮点数读取，缺失时返回默认值。
+     * <p>Consumes the next argument as a double with a fallback for missing input.</p>
+     *
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     * @throws CmdException if a supplied number is malformed
+     */
+    public double nextDouble(double defaultValue) {
+        return hasNext() ? parseDouble(positionals.get(cursor++)) : defaultValue;
     }
 
-    // ════ Positional indexed ══════
+    // ════ Indexed access ══════════
 
+    /**
+     * 按索引读取字符串，保留游标。
+     * <p>Reads a string by index without moving the cursor.</p>
+     *
+     * @param index zero-based positional index
+     * @return the parsed value
+     * @throws CmdException if the value is missing
+     */
     public String get(int index) {
-        if (index >= pos.size()) throw missingArg();
-        return pos.get(index);
+        if (index >= positionals.size()) throw missingArg();
+        return positionals.get(index);
     }
 
-    public String get(int index, String or) {
-        return index < pos.size() ? pos.get(index) : or;
+    /**
+     * 按索引读取字符串，缺失时返回默认值，保留游标。
+     * <p>Reads a string by index with a fallback for missing input without moving the cursor.</p>
+     *
+     * @param index        zero-based positional index
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     */
+    public String get(int index, String defaultValue) {
+        return index < positionals.size() ? positionals.get(index) : defaultValue;
     }
 
+    /**
+     * 从指定位置开始用空格连接参数，保留游标。
+     * <p>Joins arguments from the given index without moving the cursor.</p>
+     *
+     * @param index zero-based positional index
+     * @return the space-separated suffix
+     * @throws CmdException if the value is missing
+     */
     public String rest(int index) {
-        if (index >= pos.size()) throw missingArg();
-        return String.join(" ", pos.subList(index, pos.size()));
+        if (index >= positionals.size()) throw missingArg();
+        return String.join(" ", positionals.subList(index, positionals.size()));
     }
 
-    public String rest(int index, String or) {
-        if (index >= pos.size()) return or;
-        return String.join(" ", pos.subList(index, pos.size()));
+    /**
+     * 从指定位置开始用空格连接参数，缺失时返回默认值，保留游标。
+     * <p>Joins arguments from the given index without moving the cursor.</p>
+     *
+     * @param index        zero-based positional index
+     * @param defaultValue fallback for a missing value
+     * @return the space-separated suffix or the default
+     */
+    public String rest(int index, String defaultValue) {
+        if (index >= positionals.size()) return defaultValue;
+        return String.join(" ", positionals.subList(index, positionals.size()));
     }
 
+    /**
+     * 按索引读取整数，保留游标。
+     * <p>Reads an integer by index without moving the cursor.</p>
+     *
+     * @param index zero-based positional index
+     * @return the parsed value
+     * @throws CmdException if the value is missing or malformed
+     */
     public int getInt(int index) {
         return parseInt(get(index));
     }
 
-    public int getInt(int index, int or) {
-        return index < pos.size() ? parseInt(pos.get(index)) : or;
+    /**
+     * 按索引读取整数，缺失时返回默认值，保留游标。
+     * <p>Reads an integer by index with a fallback for missing input without moving the cursor.</p>
+     *
+     * @param index        zero-based positional index
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     * @throws CmdException if a supplied number is malformed
+     */
+    public int getInt(int index, int defaultValue) {
+        return index < positionals.size() ? parseInt(positionals.get(index)) : defaultValue;
     }
 
+    /**
+     * 按索引读取长整数，保留游标。
+     * <p>Reads a long by index without moving the cursor.</p>
+     *
+     * @param index zero-based positional index
+     * @return the parsed value
+     * @throws CmdException if the value is missing or malformed
+     */
     public long getLong(int index) {
         return parseLong(get(index));
     }
 
-    public long getLong(int index, long or) {
-        return index < pos.size() ? parseLong(pos.get(index)) : or;
+    /**
+     * 按索引读取长整数，缺失时返回默认值，保留游标。
+     * <p>Reads a long by index with a fallback for missing input without moving the cursor.</p>
+     *
+     * @param index        zero-based positional index
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     * @throws CmdException if a supplied number is malformed
+     */
+    public long getLong(int index, long defaultValue) {
+        return index < positionals.size() ? parseLong(positionals.get(index)) : defaultValue;
     }
 
+    /**
+     * 按索引读取浮点数，保留游标。
+     * <p>Reads a double by index without moving the cursor.</p>
+     *
+     * @param index zero-based positional index
+     * @return the parsed value
+     * @throws CmdException if the value is missing or malformed
+     */
     public double getDouble(int index) {
         return parseDouble(get(index));
     }
 
-    public double getDouble(int index, double or) {
-        return index < pos.size() ? parseDouble(pos.get(index)) : or;
-    }
-
-    // ════ Placeholder ═════════════
-
-    public CmdArgs resolve(Map<String, String> vars) {
-        return CmdArgs.of(raw.stream().map(s -> {
-            for (Map.Entry<String, String> e : vars.entrySet())
-                s = s.replace("{" + e.getKey() + "}", e.getValue());
-            return s;
-        }).toList(), language);
+    /**
+     * 按索引读取浮点数，缺失时返回默认值，保留游标。
+     * <p>Reads a double by index with a fallback for missing input without moving the cursor.</p>
+     *
+     * @param index        zero-based positional index
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     * @throws CmdException if a supplied number is malformed
+     */
+    public double getDouble(int index, double defaultValue) {
+        return index < positionals.size() ? parseDouble(positionals.get(index)) : defaultValue;
     }
 
     // ════ Helpers ═════════════════
@@ -293,33 +597,35 @@ public final class CmdArgs {
                 : CmdText.ARG_MISSING_OPTION.of(language, name));
     }
 
-    private static void checkOpt(String name, String alias) {
-        if (name == null || name.length() < 2 || name.startsWith("-"))
+    private static void checkOption(String name, String alias) {
+        if (name == null || name.length() < 2 || name.startsWith("-")) {
             throw BotException.invalid(
                     "Long option name must be at least 2 characters and not start with '-': " + name);
-        if (alias != null && (alias.length() != 1 || !Character.isLetter(alias.charAt(0))))
+        }
+        if (alias != null && (alias.length() != 1 || !Character.isLetter(alias.charAt(0)))) {
             throw BotException.invalid("Short option alias must be a single letter: " + alias);
+        }
     }
 
-    private static boolean tryParseOpt(String p, Map<String, String> opt) {
-        if (p.startsWith("--")) {
-            String body = p.substring(2);
+    private static boolean tryParseOption(String token, Map<String, String> options) {
+        if (token.startsWith("--")) {
+            String body = token.substring(2);
             if (body.isEmpty() || body.startsWith("-")) return false;
-            int eq = body.indexOf('=');
-            String name = eq < 0 ? body : body.substring(0, eq);
+            int separator = body.indexOf('=');
+            String name = separator < 0 ? body : body.substring(0, separator);
             if (name.length() < 2) return false;
-            opt.put(name, eq < 0 ? "true" : body.substring(eq + 1));
+            options.put(name, separator < 0 ? "true" : body.substring(separator + 1));
             return true;
         }
-        if (p.startsWith("-") && p.length() >= 2 &&
-                Character.isLetter(p.charAt(1))) {
-            String name = p.substring(1, 2);
-            if (p.length() > 2 && p.charAt(2) == '=') {
-                opt.put(name, p.substring(3));
+        if (token.startsWith("-") && token.length() >= 2
+                && Character.isLetter(token.charAt(1))) {
+            String name = token.substring(1, 2);
+            if (token.length() > 2 && token.charAt(2) == '=') {
+                options.put(name, token.substring(3));
                 return true;
             }
-            if (p.length() == 2) {
-                opt.put(name, "true");
+            if (token.length() == 2) {
+                options.put(name, "true");
                 return true;
             }
         }

@@ -25,6 +25,7 @@ public interface HttpService {
      * @param url     the request URL
      * @param options the request options
      * @return the response
+     * @throws BotException if the request fails or the body exceeds the configured limit
      */
     Response get(String url, Options options);
 
@@ -37,6 +38,7 @@ public interface HttpService {
      * @param contentType the content type, null or blank for application/octet-stream
      * @param options     the request options
      * @return the response
+     * @throws BotException if the request fails or the body exceeds the configured limit
      */
     Response post(String url, byte[] body, String contentType, Options options);
 
@@ -50,6 +52,7 @@ public interface HttpService {
      * @param content   the file content
      * @param options   the request options
      * @return the response
+     * @throws BotException if the request fails or the body exceeds the configured limit
      */
     Response upload(String url, String fieldName, String filename, byte[] content, Options options);
 
@@ -326,8 +329,6 @@ public interface HttpService {
         public Options withProxy(String proxy) {
             return new Options(headers, connectTimeout, requestTimeout, retries, maxBytes, parseProxy(proxy));
         }
-
-        // ════ Helpers ═════════════════
 
         private static Duration positive(Duration value, String name) {
             if (value == null || value.isZero() || value.isNegative()) {

@@ -28,13 +28,11 @@ public final class PluginResources {
      */
     public static Path extract(Class<?> anchor, String resource, Path dir) {
         Path name = Path.of(resource).getFileName();
-        if (name == null)
-            throw BotException.invalid("Invalid plugin resource: " + resource);
+        if (name == null) throw BotException.invalid("Invalid plugin resource: " + resource);
         Path target = dir.resolve(name);
         if (Files.isRegularFile(target)) return target;
         try (InputStream in = anchor.getResourceAsStream(resource)) {
-            if (in == null)
-                throw BotException.notFound("Plugin resource missing: " + resource);
+            if (in == null) throw BotException.notFound("Plugin resource missing: " + resource);
             AtomicFiles.copy(in, target);
             return target;
         } catch (IOException e) {

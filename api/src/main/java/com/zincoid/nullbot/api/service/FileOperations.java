@@ -26,6 +26,7 @@ public interface FileOperations {
      * @param url      source URL
      * @param original optional original filename
      * @return the saved file metadata
+     * @throws BotException if the owner or type is missing, or the download or save fails
      */
     FileInfo saveFromUrl(String userId, BizType type, String url, String original);
 
@@ -39,6 +40,7 @@ public interface FileOperations {
      * @param input       source stream
      * @param description optional description
      * @return the saved file metadata
+     * @throws BotException if required input is missing or storage fails
      */
     FileInfo save(String userId, BizType type, String original, InputStream input, String description);
 
@@ -61,6 +63,7 @@ public interface FileOperations {
      * @param keyword optional search term
      * @param limit   result limit, at least one
      * @return matching files, newest first
+     * @throws BotException if the type is missing
      */
     List<FileInfo> search(BizType type, String keyword, int limit);
 
@@ -82,6 +85,7 @@ public interface FileOperations {
      *
      * @param type business type
      * @return a matching file, or null if none exist
+     * @throws BotException if the type is missing
      */
     FileInfo random(BizType type);
 
@@ -93,6 +97,7 @@ public interface FileOperations {
      *
      * @param file metadata returned by the host
      * @return file contents
+     * @throws BotException if the file is missing or cannot be read
      */
     byte[] read(FileInfo file);
 

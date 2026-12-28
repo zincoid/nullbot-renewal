@@ -92,8 +92,6 @@ public final class SvgTable {
         return cells;
     }
 
-    // ════ Helpers ═════════════════
-
     private static void add(List<SvgCell> cells, String text, double start, SvgColumn column,
             int y, int size, String color) {
         if (text == null || text.isEmpty()) return;

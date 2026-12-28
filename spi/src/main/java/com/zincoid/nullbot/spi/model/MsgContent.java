@@ -24,19 +24,40 @@ public record MsgContent(List<MsgSegment> segments) {
         segments = List.copyOf(segments);
     }
 
+    /**
+     * 创建仅含一个文本段的消息。
+     * <p>Creates a message containing a single text segment.</p>
+     *
+     * @param text message text
+     * @return the text message
+     */
     public static MsgContent of(String text) {
         return of(new MsgSegment.Text(text));
     }
 
+    /**
+     * 按给定顺序复制消息段。
+     * <p>Copies message segments in the supplied order.</p>
+     *
+     * @param segments ordered message segments
+     * @return an immutable message
+     */
     public static MsgContent of(MsgSegment... segments) {
         return new MsgContent(List.of(segments));
     }
 
+    /**
+     * 按给定顺序复制消息段。
+     * <p>Copies message segments in the supplied order.</p>
+     *
+     * @param segments ordered message segments
+     * @return an immutable message
+     */
     public static MsgContent of(List<MsgSegment> segments) {
         return new MsgContent(segments);
     }
 
-    // ════ Get ═════════════════════
+    // ════ Segments ════════════════
 
     /**
      * 是否不含任何消息段。
@@ -67,8 +88,9 @@ public record MsgContent(List<MsgSegment> segments) {
      */
     public boolean hasAt(String userId) {
         if (userId == null) return false;
-        for (MsgSegment segment : segments)
+        for (MsgSegment segment : segments) {
             if (segment instanceof MsgSegment.At(String id) && userId.equals(id)) return true;
+        }
         return false;
     }
 
@@ -80,8 +102,11 @@ public record MsgContent(List<MsgSegment> segments) {
      */
     public String text() {
         StringBuilder text = new StringBuilder();
-        for (MsgSegment segment : segments)
-            if (segment instanceof MsgSegment.Text(String s)) text.append(s);
+        for (MsgSegment segment : segments) {
+            if (segment instanceof MsgSegment.Text(String s)) {
+                text.append(s);
+            }
+        }
         return text.toString();
     }
 
@@ -93,8 +118,11 @@ public record MsgContent(List<MsgSegment> segments) {
      */
     public List<String> atIds() {
         List<String> ids = new ArrayList<>();
-        for (MsgSegment segment : segments)
-            if (segment instanceof MsgSegment.At(String id)) ids.add(id);
+        for (MsgSegment segment : segments) {
+            if (segment instanceof MsgSegment.At(String id)) {
+                ids.add(id);
+            }
+        }
         return List.copyOf(ids);
     }
 
@@ -105,8 +133,9 @@ public record MsgContent(List<MsgSegment> segments) {
      * @return the replied message id, or null when absent
      */
     public String replyId() {
-        for (MsgSegment segment : segments)
+        for (MsgSegment segment : segments) {
             if (segment instanceof MsgSegment.Reply(String id)) return id;
+        }
         return null;
     }
 
@@ -115,6 +144,8 @@ public record MsgContent(List<MsgSegment> segments) {
     /**
      * 启动流式构建器。
      * <p>Starts a fluent builder.</p>
+     *
+     * @return a new message builder
      */
     public static Builder builder() {
         return new Builder();
@@ -136,6 +167,7 @@ public record MsgContent(List<MsgSegment> segments) {
          * <p>Appends a text segment.</p>
          *
          * @param text the text content
+         * @return this builder
          */
         public Builder text(String text) {
             segments.add(new MsgSegment.Text(text));
@@ -150,6 +182,7 @@ public record MsgContent(List<MsgSegment> segments) {
          *            local file (file:///...),
          *            base64 (base64://...),
          *            network url
+         * @return this builder
          */
         public Builder image(String url) {
             segments.add(new MsgSegment.Image(url));
@@ -161,6 +194,7 @@ public record MsgContent(List<MsgSegment> segments) {
          * <p>Appends a base64 image segment, encoding the given bytes.</p>
          *
          * @param bytes the raw image bytes
+         * @return this builder
          */
         public Builder imageBase64(byte[] bytes) {
             if (bytes == null) throw SpiException.invalid("Missing image bytes");
@@ -172,6 +206,7 @@ public record MsgContent(List<MsgSegment> segments) {
          * <p>Appends an image segment with an already base64-encoded payload.</p>
          *
          * @param base64 the base64 payload without the prefix
+         * @return this builder
          */
         public Builder imageBase64(String base64) {
             if (base64 == null) throw SpiException.invalid("Missing base64 payload");
@@ -185,6 +220,7 @@ public record MsgContent(List<MsgSegment> segments) {
          * @param url the video source:
          *            local file (file:///...),
          *            network url
+         * @return this builder
          */
         public Builder video(String url) {
             segments.add(new MsgSegment.Video(url));
@@ -199,6 +235,7 @@ public record MsgContent(List<MsgSegment> segments) {
          *            local file (file:///...),
          *            base64 (base64://...),
          *            network url
+         * @return this builder
          */
         public Builder voice(String url) {
             segments.add(new MsgSegment.Voice(url));
@@ -210,6 +247,7 @@ public record MsgContent(List<MsgSegment> segments) {
          * <p>Appends a mention segment.</p>
          *
          * @param userId mentioned user's id
+         * @return true if the message mentions the bot
          */
         public Builder at(String userId) {
             segments.add(new MsgSegment.At(userId));
@@ -221,6 +259,7 @@ public record MsgContent(List<MsgSegment> segments) {
          * <p>Appends a reply segment.</p>
          *
          * @param messageId the quoted message id
+         * @return this builder
          */
         public Builder reply(String messageId) {
             segments.add(new MsgSegment.Reply(messageId));
@@ -232,6 +271,7 @@ public record MsgContent(List<MsgSegment> segments) {
          * <p>Appends a face segment.</p>
          *
          * @param id the face id
+         * @return this builder
          */
         public Builder face(String id) {
             segments.add(new MsgSegment.Face(id));
@@ -241,6 +281,8 @@ public record MsgContent(List<MsgSegment> segments) {
         /**
          * 构建消息内容。
          * <p>Builds the message content.</p>
+         *
+         * @return a snapshot of the accumulated segments
          */
         public MsgContent build() {
             return new MsgContent(segments);

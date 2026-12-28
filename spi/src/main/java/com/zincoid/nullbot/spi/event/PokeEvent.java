@@ -11,12 +11,16 @@ public sealed interface PokeEvent extends BotEvent permits
     /**
      * 戳人者 ID。
      * <p>The poker's id.</p>
+     *
+     * @return the sender ID
      */
     String userId();
 
     /**
      * 被戳者 ID。
      * <p>The poked user's id.</p>
+     *
+     * @return the account being poked
      */
     String targetId();
 }

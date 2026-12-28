@@ -6,19 +6,6 @@ package com.zincoid.nullbot.api.exception;
  */
 public final class BotException extends RuntimeException {
 
-    /**
-     * 异常语义分类。
-     * <p>Semantic classification of a failure.</p>
-     */
-    public enum Kind {
-        INVALID,
-        NOT_FOUND,
-        CONFLICT,
-        UNAVAILABLE,
-        EXTERNAL,
-        INTERNAL
-    }
-
     private final Kind kind;
 
     private BotException(Kind kind, String message, Throwable cause) {
@@ -35,8 +22,6 @@ public final class BotException extends RuntimeException {
     public Kind kind() {
         return kind;
     }
-
-    // ════ Factories ═══════════════
 
     /**
      * 构造「参数或输入非法」异常。
@@ -174,5 +159,18 @@ public final class BotException extends RuntimeException {
      */
     public static BotException internal(String message, Throwable cause) {
         return new BotException(Kind.INTERNAL, message, cause);
+    }
+
+    /**
+     * 异常语义分类。
+     * <p>Semantic classification of a failure.</p>
+     */
+    public enum Kind {
+        INVALID,
+        NOT_FOUND,
+        CONFLICT,
+        UNAVAILABLE,
+        EXTERNAL,
+        INTERNAL
     }
 }

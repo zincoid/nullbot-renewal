@@ -31,6 +31,13 @@ public enum BizType {
         return label;
     }
 
+    /**
+     * 按持久化或 JSON 数值查找枚举项。
+     * <p>Looks up a stored or serialized numeric value.</p>
+     *
+     * @param value numeric code
+     * @return the matching constant, or null for an unknown or missing code
+     */
     @JsonCreator
     public static BizType fromValue(Integer value) {
         if (value == null) return null;
@@ -40,6 +47,13 @@ public enum BizType {
         return null;
     }
 
+    /**
+     * 忽略首尾空白和大小写匹配标签。
+     * <p>Matches a trimmed label without regard to case.</p>
+     *
+     * @param label display label
+     * @return the matching constant, or null if there is no match
+     */
     public static BizType fromLabel(String label) {
         if (label == null) return null;
         String normalized = label.trim();

@@ -18,8 +18,6 @@ public final class AtomicFiles {
     private AtomicFiles() {
     }
 
-    // ════ Write ═══════════════════
-
     /**
      * 先写入同目录临时文件，写入成功后替换目标文件。自动创建缺失的父目录。
      * <p>Creates missing parent directories and replaces the target only after the writer succeeds.</p>
@@ -62,8 +60,6 @@ public final class AtomicFiles {
         write(target, temp -> Files.copy(source, temp, StandardCopyOption.REPLACE_EXISTING));
     }
 
-    // ════ Move ════════════════════
-
     /**
      * 优先原子替换目标文件，文件系统不支持时回退为普通替换。
      * <p>Replaces the target atomically when supported, falling back to a regular move.</p>
@@ -91,11 +87,9 @@ public final class AtomicFiles {
      */
     public static void moveNew(Path source, Path target) throws IOException {
         checkPaths(source, target);
-        // ATOMIC_MOVE allows the file system to replace an existing target.
+        // ATOMIC_MOVE 可能覆盖已有目标，要求保留目标时使用普通移动。
         Files.move(source, target);
     }
-
-    // ════ Helpers ═════════════════
 
     private static void checkPaths(Path source, Path target) {
         if (source == null) throw BotException.invalid("Missing source");
@@ -109,8 +103,6 @@ public final class AtomicFiles {
             failure.addSuppressed(e);
         }
     }
-
-    // ════ Types ═══════════════════
 
     @FunctionalInterface
     public interface TempWriter {

@@ -13,12 +13,16 @@ public interface LocalizedText {
     /**
      * 获取中文模板。
      * <p>Returns the Chinese template.</p>
+     *
+     * @return the Chinese template
      */
     String getZh();
 
     /**
      * 获取英文模板。
      * <p>Returns the English template.</p>
+     *
+     * @return the English template
      */
     String getEn();
 

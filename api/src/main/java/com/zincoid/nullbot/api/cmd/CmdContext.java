@@ -95,14 +95,14 @@ public record CmdContext(
      * 在指令来源会话中等待回复，可允许后续等待覆盖本次等待。
      * <p>Waits for replies in the current chat and optionally allows a later wait to replace this one.</p>
      *
-     * @param mode      the wait mode
-     * @param pattern   the regular expression matching the entire message
-     * @param timeout   the timeout in seconds
-     * @param coverable whether a later wait may replace this one
+     * @param mode        the wait mode
+     * @param pattern     the regular expression matching the entire message
+     * @param timeout     the timeout in seconds
+     * @param replaceable whether a later wait may replace this one
      * @return the matched inputs, empty if none arrived
      */
-    public List<InputResult> input(InputMode mode, String pattern, long timeout, boolean coverable) {
-        return inputs.request(mode, event, pattern, timeout, coverable);
+    public List<InputResult> input(InputMode mode, String pattern, long timeout, boolean replaceable) {
+        return inputs.request(mode, event, pattern, timeout, replaceable);
     }
 
     /**

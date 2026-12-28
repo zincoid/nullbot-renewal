@@ -26,11 +26,30 @@ public record ModelRequest(
         tools = tools != null ? tools : List.of();
     }
 
-    public static ModelRequest of(List<AiMsg> messages, List<ToolDefinition> tools,
-            Effort effort, int maxTokens) {
+    /**
+     * 构造带工具定义的模型请求。
+     * <p>Creates a request with optional tools.</p>
+     *
+     * @param messages  conversation in model order
+     * @param tools     available definitions, or null to disable tools
+     * @param effort    optional reasoning effort
+     * @param maxTokens output token limit
+     * @return the model request
+     */
+    public static ModelRequest of(
+            List<AiMsg> messages, List<ToolDefinition> tools, Effort effort, int maxTokens) {
         return new ModelRequest(messages, tools, effort, maxTokens);
     }
 
+    /**
+     * 构造不带工具的模型请求。
+     * <p>Creates a request without tools.</p>
+     *
+     * @param messages  conversation in model order
+     * @param effort    optional reasoning effort
+     * @param maxTokens output token limit
+     * @return the model request
+     */
     public static ModelRequest of(List<AiMsg> messages, Effort effort, int maxTokens) {
         return new ModelRequest(messages, null, effort, maxTokens);
     }

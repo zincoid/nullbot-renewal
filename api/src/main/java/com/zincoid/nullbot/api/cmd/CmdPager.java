@@ -30,7 +30,7 @@ public final class CmdPager<T> {
     private final int pages;
     private final long timeout;
     private final boolean continuous;
-    private final boolean coverable;
+    private final boolean replaceable;
 
     private int current;
 
@@ -44,7 +44,7 @@ public final class CmdPager<T> {
         this.pages = pages;
         this.timeout = builder.timeout;
         this.continuous = builder.continuous;
-        this.coverable = builder.coverable;
+        this.replaceable = builder.replaceable;
         this.current = current;
     }
 
@@ -58,8 +58,8 @@ public final class CmdPager<T> {
      * @param <T>      the item type
      * @return the builder
      */
-    public static <T> Builder<T> builder(String title, List<T> values,
-                                         Function<? super T, String> renderer) {
+    public static <T> Builder<T> builder(
+            String title, List<T> values, Function<? super T, String> renderer) {
         return new Builder<>(title, values, renderer);
     }
 
@@ -70,11 +70,12 @@ public final class CmdPager<T> {
      * @param ctx the command context
      */
     public void start(CmdContext ctx) {
-        if (!coverable && ctx.isInputting(InputMode.PS))
+        if (!replaceable && ctx.isInputting(InputMode.PS)) {
             throw BotException.conflict("Input wait already active: " + ctx.event().userId());
+        }
         sendPage(ctx);
         while (true) {
-            List<InputResult> inputs = ctx.input(InputMode.PS, INPUT_PATTERN, timeout, coverable);
+            List<InputResult> inputs = ctx.input(InputMode.PS, INPUT_PATTERN, timeout, replaceable);
             if (inputs.isEmpty()) {
                 ctx.send(CmdText.PAGE_TIMEOUT);
                 return;
@@ -113,7 +114,9 @@ public final class CmdPager<T> {
                 ctx.send(CmdText.PAGE_INVALID, input);
                 continue;
             }
-            if (action != null) action.accept(values.get(index - 1));
+            if (action != null) {
+                action.accept(values.get(index - 1));
+            }
             if (!continuous) {
                 ctx.send(CmdText.PAGE_END);
                 return;
@@ -121,14 +124,14 @@ public final class CmdPager<T> {
         }
     }
 
-    // ════ Helpers ═════════════════
-
     private void sendPage(CmdContext ctx) {
         int from = (current - 1) * size;
         int to = Math.min(from + size, total);
         StringBuilder body = new StringBuilder();
         for (int i = from; i < to; i++) {
-            if (i > from) body.append('\n');
+            if (i > from) {
+                body.append('\n');
+            }
             body.append(i + 1).append(". ").append(renderer.apply(values.get(i)));
         }
         ctx.send(ctx.text(CmdText.PAGE_HEADER, title, total)
@@ -153,7 +156,7 @@ public final class CmdPager<T> {
         private int initialPage = Integer.MAX_VALUE;
         private long timeout = DEFAULT_TIMEOUT;
         private boolean continuous;
-        private boolean coverable;
+        private boolean replaceable;
 
         private Builder(String title, List<T> values, Function<? super T, String> renderer) {
             this.title = title;
@@ -161,33 +164,75 @@ public final class CmdPager<T> {
             this.renderer = renderer;
         }
 
+        /**
+         * 选择有效条目后执行回调。
+         * <p>Runs a callback when the user selects a valid item.</p>
+         *
+         * @param action callback receiving the selected item
+         * @return this builder
+         */
         public Builder<T> action(Consumer<? super T> action) {
             this.action = action;
             return this;
         }
 
+        /**
+         * 设置每页条数，默认为 10。
+         * <p>Sets the number of items per page, defaulting to 10.</p>
+         *
+         * @param size positive page size
+         * @return this builder
+         */
         public Builder<T> size(int size) {
             this.size = size;
             return this;
         }
 
+        /**
+         * 设置初始页，默认从末页开始。
+         * <p>Sets the first page to show, defaulting to the last page.</p>
+         *
+         * @param initialPage one-based page number clamped to the available range
+         * @return this builder
+         */
         public Builder<T> initialPage(int initialPage) {
             this.initialPage = initialPage;
             return this;
         }
 
+        /**
+         * 设置每次等待输入的超时时间，默认为 30 秒。
+         * <p>Sets the per-reply timeout, defaulting to 30 seconds.</p>
+         *
+         * @param timeout positive timeout in seconds
+         * @return this builder
+         */
         public Builder<T> timeout(long timeout) {
             this.timeout = timeout;
             return this;
         }
 
+        /**
+         * 指定选中条目后是否继续等待操作。
+         * <p>Controls whether a selection ends the session.</p>
+         *
+         * @param continuous true to keep accepting input after selection
+         * @return this builder
+         */
         public Builder<T> continuous(boolean continuous) {
             this.continuous = continuous;
             return this;
         }
 
-        public Builder<T> coverable(boolean coverable) {
-            this.coverable = coverable;
+        /**
+         * 允许后续等待替换当前分页会话。
+         * <p>Controls whether a later wait may replace the active pager.</p>
+         *
+         * @param replaceable true to allow replacement
+         * @return this builder
+         */
+        public Builder<T> coverable(boolean replaceable) {
+            this.replaceable = replaceable;
             return this;
         }
 

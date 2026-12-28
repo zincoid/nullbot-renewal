@@ -9,8 +9,8 @@ import com.zincoid.nullbot.spi.model.UserInfo;
 import java.util.List;
 
 /**
- * 出站端口：向业务代码暴露的机器人能力；未实现能力或调用失败统一抛 {@link SpiException}。
- * <p>Outbound port: bot capabilities available to business code; unsupported operations and failures throw {@link SpiException}.</p>
+ * 提供机器人出站操作，能力不受支持或调用失败时抛出 {@link SpiException}。
+ * <p>Exposes outbound operations. Unsupported or failed calls throw {@link SpiException}.</p>
  */
 public interface BotClient {
 

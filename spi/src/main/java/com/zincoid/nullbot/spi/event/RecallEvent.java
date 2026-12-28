@@ -11,12 +11,16 @@ public sealed interface RecallEvent extends BotEvent permits
     /**
      * 被撤回消息的发送者 ID。
      * <p>The recalled message's author id.</p>
+     *
+     * @return the sender ID
      */
     String userId();
 
     /**
      * 被撤回的消息 ID。
      * <p>The recalled message id.</p>
+     *
+     * @return the message ID
      */
     String messageId();
 }

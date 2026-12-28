@@ -59,6 +59,7 @@ public interface QuoteOperations {
      * @param nickname author's nickname
      * @param text     quote content
      * @return the saved quote with its ID and collection time
+     * @throws BotException if the owner, nickname or quote content is missing
      */
     QuoteInfo add(String userId, String nickname, String text);
 

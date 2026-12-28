@@ -73,6 +73,12 @@ public record UserSettings(
             return this;
         }
 
+        /**
+         * 生成部分更新，未指定的字段仍为 null。
+         * <p>Builds a partial update with unspecified fields left null.</p>
+         *
+         * @return the settings update
+         */
         public UserSettings build() {
             return new UserSettings(
                     userId, privateAiPrompt, privateAiEffort, privateAiInjectionGuardEnabled,
