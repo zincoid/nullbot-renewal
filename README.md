@@ -125,6 +125,7 @@ Maven 每次只选一个适配器。三个启动器都生成在 `launcher/target
 
 - [部署指南](docs/DEPLOY.md)涵盖启动参数、协议接入、数据库、控制台和日常维护。
 - [插件开发指南](docs/PLUGIN.md)从 [plugin-hello](plugins/plugin-hello/) 讲解 `com.zincoid.nullbot.api.Plugin` 和打包方式。
+- [协作指南](AGENTS.md)说明模块边界、编码规范、验证命令和提交要求。
 - [变更记录](CHANGELOG.md)按版本整理项目变化。
 
 ## 许可
