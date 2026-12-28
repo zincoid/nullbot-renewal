@@ -229,42 +229,56 @@ async function deleteGroup(button) {
     }
 }
 
+function beginSettings(type, id) {
+    const form = $(type + '-setting-form');
+    form.reset();
+    const account = {id, form, path: '/' + type + 's/' + encodeURIComponent(id) + '/setting'};
+    setSettingsEnabled(account, false);
+    return account;
+}
+
+function setSettingsEnabled(account, enabled) {
+    account.enabled = enabled;
+    for (const field of account.form.elements) {
+        field.disabled = !enabled;
+    }
+}
+
 function openUserDialog(user) {
-    currentUser = user;
+    currentUser = beginSettings('user', user.id);
     $('user-dialog-subtitle').textContent = user.name ? user.name + ' · ' + user.id : user.id;
     setStatus($('us-status'), '');
-    $('us-effort').value = '3';
-    $('us-guard').checked = true;
-    $('us-episodic-memory').checked = false;
-    $('us-semantic-memory').checked = false;
-    $('us-prompt').value = '';
     switchUserTab('setting');
     $('user-dialog').showModal();
-    loadUserSetting();
+    loadUserSetting(currentUser);
     userCommands.open(user.id);
 }
 
-async function loadUserSetting() {
-    if (!currentUser) return;
+async function loadUserSetting(user) {
     try {
-        const setting = await api('/users/' + encodeURIComponent(currentUser.id) + '/setting');
+        const setting = await api(user.path);
+        if (currentUser !== user) return;
         $('us-effort').value = String(setting.privateAiEffort);
         $('us-guard').checked = setting.privateAiInjectionGuardEnabled;
         $('us-episodic-memory').checked = setting.privateAiEpisodicMemoryEnabled;
         $('us-semantic-memory').checked = setting.privateAiSemanticMemoryEnabled;
         $('us-prompt').value = setting.privateAiPrompt || '';
+        setSettingsEnabled(user, true);
         setStatus($('us-status'), '');
     } catch (e) {
+        if (currentUser !== user) return;
         setStatus($('us-status'), e.message, 'error');
     }
 }
 
 async function saveUserSetting(event) {
     event.preventDefault();
-    if (!currentUser) return;
+    const user = currentUser;
+    if (!user?.enabled) return;
     setStatus($('us-status'), t('accounts.saving'));
+    setSettingsEnabled(user, false);
     try {
-        await api('/users/' + encodeURIComponent(currentUser.id) + '/setting', {
+        await api(user.path, {
             method: 'PUT',
             body: JSON.stringify({
                 privateAiEffort: Number($('us-effort').value),
@@ -274,21 +288,24 @@ async function saveUserSetting(event) {
                 privateAiSemanticMemoryEnabled: $('us-semantic-memory').checked
             })
         });
+        if (currentUser !== user) return;
         $('user-dialog').close();
         toast(t('accounts.userSettingSaved'), 'ok');
     } catch (e) {
+        if (currentUser !== user) return;
+        setSettingsEnabled(user, true);
         setStatus($('us-status'), e.message, 'error');
     }
 }
 
 function openGroupDialog(group) {
-    currentGroup = group;
+    currentGroup = beginSettings('group', group.id);
     $('group-dialog-title').textContent = group.name || group.id;
     $('group-dialog-subtitle').textContent = t('group.id', {id: group.id});
     setStatus($('gs-status'), '');
     switchGroupTab('setting');
     $('group-dialog').showModal();
-    loadGroupSetting();
+    loadGroupSetting(currentGroup);
     groupKeywords.open(group.id);
     groupCommands.open(group.id);
 }
@@ -308,10 +325,10 @@ function switchUserTab(tab) {
     $('user-tab-commands').hidden = tab !== 'commands';
 }
 
-async function loadGroupSetting() {
-    if (!currentGroup) return;
+async function loadGroupSetting(group) {
     try {
-        const setting = await api('/groups/' + encodeURIComponent(currentGroup.id) + '/setting');
+        const setting = await api(group.path);
+        if (currentGroup !== group) return;
         $('gs-language').value = String(setting.language);
         $('gs-join-notice').checked = setting.joinNoticeEnabled;
         $('gs-leave-notice').checked = setting.leaveNoticeEnabled;
@@ -328,15 +345,18 @@ async function loadGroupSetting() {
         $('gs-episodic-memory').checked = setting.aiEpisodicMemoryEnabled;
         $('gs-semantic-memory').checked = setting.aiSemanticMemoryEnabled;
         $('gs-prompt').value = setting.aiPrompt || '';
+        setSettingsEnabled(group, true);
         setStatus($('gs-status'), '');
     } catch (e) {
+        if (currentGroup !== group) return;
         setStatus($('gs-status'), e.message, 'error');
     }
 }
 
 async function saveGroupSetting(event) {
     event.preventDefault();
-    if (!currentGroup) return;
+    const group = currentGroup;
+    if (!group?.enabled) return;
     const capacity = Number($('gs-capacity').value);
     const refill = Number($('gs-refill').value);
     const interval = Number($('gs-interval').value);
@@ -353,8 +373,9 @@ async function saveGroupSetting(event) {
         return;
     }
     setStatus($('gs-status'), t('group.saving'));
+    setSettingsEnabled(group, false);
     try {
-        await api('/groups/' + encodeURIComponent(currentGroup.id) + '/setting', {
+        await api(group.path, {
             method: 'PUT',
             body: JSON.stringify({
                 language: Number($('gs-language').value),
@@ -375,9 +396,12 @@ async function saveGroupSetting(event) {
                 aiPrompt: $('gs-prompt').value
             })
         });
+        if (currentGroup !== group) return;
         toast(t('group.saved'), 'ok');
-        loadGroupSetting();
+        loadGroupSetting(group);
     } catch (e) {
+        if (currentGroup !== group) return;
+        setSettingsEnabled(group, true);
         setStatus($('gs-status'), e.message, 'error');
     }
 }
@@ -472,10 +496,12 @@ export function bind() {
     userCommands.bind();
 
     $('user-dialog').addEventListener('close', () => {
+        if ($('user-dialog').open) return;
         currentUser = null;
         userCommands.close();
     });
     $('group-dialog').addEventListener('close', () => {
+        if ($('group-dialog').open) return;
         currentGroup = null;
         groupKeywords.close();
         groupCommands.close();
