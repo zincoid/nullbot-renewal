@@ -128,6 +128,9 @@ public class SettingCmd implements Cmd {
             }
             case "interval" -> {
                 int value = positive(ctx, args.nextInt());
+                if (value > GroupSettings.MAX_LIMIT_INTERVAL_MINUTES) {
+                    throw ctx.warn(Text.SETTING_INTERVAL_MAX, GroupSettings.MAX_LIMIT_INTERVAL_MINUTES);
+                }
                 update.limitInterval(value);
                 message = ctx.text(Text.SETTING_LIMIT_INTERVAL, value);
             }

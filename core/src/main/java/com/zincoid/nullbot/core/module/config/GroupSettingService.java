@@ -39,7 +39,11 @@ public class GroupSettingService implements GroupSettingOperations {
         if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
         requirePositive("limitCapacity", changes.limitCapacity());
         requirePositive("limitRefill", changes.limitRefill());
-        requirePositive("limitInterval", changes.limitInterval());
+        Integer interval = changes.limitInterval();
+        requirePositive("limitInterval", interval);
+        if (interval != null && interval > GroupSettings.MAX_LIMIT_INTERVAL_MINUTES) {
+            throw BotException.invalid("limitInterval must not exceed " + GroupSettings.MAX_LIMIT_INTERVAL_MINUTES);
+        }
         Double frequency = changes.aiChatFrequency();
         if (frequency != null && (!Double.isFinite(frequency) || frequency < 0 || frequency > 1)) {
             throw BotException.invalid("aiChatFrequency must be between 0 and 1");
@@ -55,7 +59,7 @@ public class GroupSettingService implements GroupSettingOperations {
                 .limitScope(changes.limitScope())
                 .limitCapacity(changes.limitCapacity())
                 .limitRefill(changes.limitRefill())
-                .limitInterval(changes.limitInterval())
+                .limitInterval(interval)
                 .aiPrompt(changes.aiPrompt())
                 .aiEffort(changes.aiEffort())
                 .aiAutoChatEnabled(changes.aiAutoChatEnabled())

@@ -91,6 +91,19 @@ class AdminCmdTests {
     }
 
     @Test
+    void settingRejectsAnUnrepresentableRefillInterval() {
+        var command = new SettingCmd(mock(GroupSettingService.class), mock(LanguageService.class));
+        var context = new CmdContext(mock(BotClient.class), mock(InputOperations.class),
+                event, command, List.of(), Language.EN, true);
+        CmdArgs args = CmdArgs.of(List.of("--limit", "interval", "153722868"));
+
+        assertThatThrownBy(() -> command.run(context, event, args))
+                .isInstanceOfSatisfying(CmdException.class,
+                        e -> assertThat(e.kind()).isEqualTo(CmdException.Kind.WARN))
+                .hasMessage("Rate limit interval must not exceed 153722867 minutes");
+    }
+
+    @Test
     void settingPropagatesStorageFailures() {
         GroupSettingService settings = mock(GroupSettingService.class);
         var command = new SettingCmd(settings, mock(LanguageService.class));

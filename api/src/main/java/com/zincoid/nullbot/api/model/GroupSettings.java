@@ -13,7 +13,7 @@ package com.zincoid.nullbot.api.model;
  * @param limitScope              the rate limit scope
  * @param limitCapacity           positive rate limit capacity
  * @param limitRefill             positive rate limit refill amount
- * @param limitInterval           positive refill interval in minutes
+ * @param limitInterval           refill interval in minutes, from 1 to {@link #MAX_LIMIT_INTERVAL_MINUTES}
  * @param aiPrompt                custom prompt, or an empty string to clear it
  * @param aiEffort                the AI reasoning effort
  * @param aiAutoChatEnabled       whether AI replies to ordinary group messages automatically
@@ -41,6 +41,12 @@ public record GroupSettings(
         Boolean aiEpisodicMemoryEnabled,
         Boolean aiSemanticMemoryEnabled
 ) {
+
+    /**
+     * 限流器用纳秒计时，间隔换算后必须能用 long 表示。
+     * <p>Largest whole-minute interval that fits in a signed 64-bit nanosecond count.</p>
+     */
+    public static final int MAX_LIMIT_INTERVAL_MINUTES = (int) (Long.MAX_VALUE / 60_000_000_000L);
 
     /**
      * 创建仅包含群 ID 的构建器，按需指定要修改的字段。

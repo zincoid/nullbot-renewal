@@ -137,6 +137,7 @@ public enum Text implements LocalizedText {
     SETTING_UNKNOWN_AI("未知 AI 项：%s", "Unknown AI setting: %s"),
     SETTING_MALFORMED_BOOLEAN("布尔值格式错误：%s", "Malformed boolean: %s"),
     SETTING_POSITIVE_VALUE("值必须为正数：%d", "Value must be positive: %d"),
+    SETTING_INTERVAL_MAX("限速间隔不能超过 %d 分钟", "Rate limit interval must not exceed %d minutes"),
     SETTING_FREQUENCY_RANGE("频率必须在 0~1 之间：%s", "Frequency must be between 0 and 1: %s"),
     SETTING_UNKNOWN_SCOPE("未知范围：%s", "Unknown scope: %s"),
     SETTING_UNKNOWN_EFFORT("未知强度：%s", "Unknown effort: %s"),

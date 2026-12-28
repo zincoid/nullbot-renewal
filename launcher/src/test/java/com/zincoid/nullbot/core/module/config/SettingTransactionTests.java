@@ -5,6 +5,7 @@ import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.UserSettings;
 import com.zincoid.nullbot.api.service.GroupSettingOperations;
 import com.zincoid.nullbot.api.service.UserSettingOperations;
+import com.zincoid.nullbot.core.module.rule.GroupRateLimiter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -48,6 +50,16 @@ class SettingTransactionTests {
             assertInvalid(GroupSettings.builder(id).limitInterval(value).build());
         }
         assertThat(groupCount()).isZero();
+    }
+
+    @Test
+    void refillIntervalMustFitTheNanosecondClock(@Autowired GroupRateLimiter limiter) {
+        int maxMinutes = Math.toIntExact(Duration.ofNanos(Long.MAX_VALUE).toMinutes());
+        groups.update(GroupSettings.builder(id).limitInterval(maxMinutes).build());
+        assertThat(limiter.tryConsume(id, "user", "Echo")).isTrue();
+
+        assertInvalid(GroupSettings.builder(id).limitInterval(maxMinutes + 1).build());
+        assertThat(groups.get(id).limitInterval()).isEqualTo(maxMinutes);
     }
 
     @Test

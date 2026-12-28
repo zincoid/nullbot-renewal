@@ -1,10 +1,12 @@
 package com.zincoid.nullbot.console.dto;
 
 import com.zincoid.nullbot.api.model.Effort;
+import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.model.LimitScope;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
@@ -59,6 +61,7 @@ public record GroupSettingUpdate(
 
         @NotNull(message = "limitInterval is required")
         @Positive(message = "limitInterval must be positive")
+        @Max(value = GroupSettings.MAX_LIMIT_INTERVAL_MINUTES, message = "limitInterval must not exceed {value}")
         Integer limitInterval,
 
         @Size(max = 20000, message = "aiPrompt must not exceed 20000 characters")
