@@ -181,6 +181,16 @@ class CmdDispatcherTests {
     }
 
     @Test
+    void unexpectedCommandFailuresUseALocalizedReply() {
+        when(client.sendGroupMsg("unexpected", MsgContent.of("ping")))
+                .thenThrow(new IllegalStateException("implementation detail"));
+
+        dispatchGroup("unexpected", "#Echo ping");
+
+        verify(client).sendGroupMsg("unexpected", MsgContent.of("❌ 处理失败，请稍后重试"));
+    }
+
+    @Test
     void helpAndWarningsUseTheGroupLanguage(@Autowired GroupSettingService settings) {
         settings.update(GroupSettings.builder("english-room").language(Language.EN).build());
         dispatchGroup("english-room", "#Echo --help");

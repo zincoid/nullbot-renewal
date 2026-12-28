@@ -95,7 +95,7 @@ public class CmdDispatcher {
             }
         } catch (Exception e) {
             log.error("Cmd fatal: {}", e.getMessage(), e);
-            ctx.send(Text.CMD_ERROR, e.getMessage());
+            ctx.send(Text.error(ctx.language(), e));
         }
         log.info("Command done: {}", request.name());
     }

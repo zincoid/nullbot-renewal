@@ -163,7 +163,7 @@ public class HelloPlugin implements Plugin {
 
 将双语文案集中在实现 [LocalizedText](../api/src/main/java/com/zincoid/nullbot/api/i18n/LocalizedText.java) 的 `XxxText` 中，参考 [HelloText](../plugins/plugin-hello/src/main/java/com/zincoid/nullbot/plugin/hello/cmd/HelloText.java)。`ctx.text(...)` 按会话语言格式化，`ctx.send(...)` 直接发送。需要提前结束时，`throw ctx.info(...)` 发普通提示，`throw ctx.warn(...)` 发警告。两者都会交给指令分发器处理。
 
-宿主服务用 [BotException](../api/src/main/java/com/zincoid/nullbot/api/exception/BotException.java) 表达参数错误、未找到、冲突、不可用、外部服务和内部错误。协议层使用 [SpiException](../spi/src/main/java/com/zincoid/nullbot/spi/SpiException.java)。在能提供具体处理办法的边界转换错误，保留原因，避免将包含凭据的原始异常消息传给用户。
+宿主服务用 [BotException](../api/src/main/java/com/zincoid/nullbot/api/exception/BotException.java) 表达参数错误、未找到、冲突、不可用、外部服务和内部错误。协议层使用 [SpiException](../spi/src/main/java/com/zincoid/nullbot/spi/SpiException.java)。指令和 AI 对话会向会话显示这两类异常的非空说明，其他未预期异常只显示通用提示。在能提供具体处理办法的边界转换错误，保留原因。异常说明中不要包含凭据、文件路径或原始响应。
 
 ## 多轮输入
 

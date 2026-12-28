@@ -1,6 +1,9 @@
 package com.zincoid.nullbot.core.module.i18n;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.i18n.LocalizedText;
+import com.zincoid.nullbot.api.model.Language;
+import com.zincoid.nullbot.spi.SpiException;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -40,6 +43,7 @@ public enum Text implements LocalizedText {
     HELP_DETAIL("指令名 -H 查看详情", "Cmd -H for details"),
     CMD_WARN("⚠️ 警告：%s", "⚠️ Warn: %s"),
     CMD_ERROR("❌ 错误：%s", "❌ Error: %s"),
+    UNEXPECTED_ERROR("❌ 处理失败，请稍后重试", "❌ Something went wrong. Try again later."),
 
     // ════ Media ═══════════════════
 
@@ -179,4 +183,21 @@ public enum Text implements LocalizedText {
 
     private final String zh;
     private final String en;
+
+    /**
+     * 保留业务和协议异常的说明，其他异常只向会话返回通用提示。
+     * <p>Shows business and protocol error details and uses a generic reply for unexpected failures.</p>
+     *
+     * @param language the reply language
+     * @param error    the command or chat failure
+     * @return the localized reply
+     */
+    public static String error(Language language, Exception error) {
+        String detail = error.getMessage();
+        if ((error instanceof BotException || error instanceof SpiException)
+                && detail != null && !detail.isBlank()) {
+            return CMD_ERROR.of(language, detail);
+        }
+        return UNEXPECTED_ERROR.of(language);
+    }
 }

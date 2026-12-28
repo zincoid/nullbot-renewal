@@ -73,7 +73,7 @@ public class ChatMiddleware implements Middleware {
             }
         } catch (RuntimeException e) {
             log.error("AI chat failed: {}", e.getMessage(), e);
-            send(client, event, MsgContent.of(Text.CMD_ERROR.of(language, e.getMessage())));
+            send(client, event, MsgContent.of(Text.error(language, e)));
         } finally {
             chain.consume();
         }
