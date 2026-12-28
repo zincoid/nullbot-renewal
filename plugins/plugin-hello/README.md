@@ -1,6 +1,6 @@
 # plugin-hello
 
-示例插件 `hello` 展示双语指令、配置读取、JTE 图片渲染和 AI 工具注册。想用它开发插件，可从[运行示例](../../docs/PLUGIN.md#运行示例)开始。
+示例插件 `hello` 展示双语指令、配置读取、字体加载、JTE 图片渲染和 AI 工具注册。想用它开发插件，可从[运行示例](../../docs/PLUGIN.md#运行示例)开始。
 
 ## 指令
 
@@ -24,6 +24,8 @@
 
 `hello` 工具接受可选字符串 `text`。不传时返回 `Hello from the hello plugin.`，传入 `NullBot` 时返回 `Hello, NullBot!`。结果交给模型，工具本身不会向群里发送卡片。
 
-## 资源
+## 字体加载
 
-中英文卡片都使用宿主提供的 [JetBrains Maple Mono NF](../../core/src/main/resources/fonts/JetBrainsMapleMono-OFL.txt)。
+在控制台「角色」页打开「群设置」，将语言设为 `en` 并保存。发送 `#Hello -i`，英文标题使用插件自带的 **Anton**。将语言切换为 `zh` 后再次发送，中文标题使用宿主提供的 JetBrains Maple Mono NF。
+
+宿主加载插件时会自动注册 [fonts/](src/main/resources/fonts/) 下的 `Anton-Regular.ttf`。[卡片模板](src/main/resources/templates/hello.jte) 通过 `font-family="Anton"` 使用字体族名。字体来自 [Google Fonts](https://github.com/google/fonts/tree/main/ofl/anton)，随包附带 [SIL OFL 1.1 许可](src/main/resources/fonts/Anton-OFL.txt)。

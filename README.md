@@ -109,7 +109,7 @@ Maven 每次只选一个适配器。三个启动器都生成在 `launcher/target
 
 | 插件 | 指令 | 功能 |
 | --- | --- | --- |
-| [hello](plugins/plugin-hello/README.md) | `#Hello` | 文字、图片和 AI 工具示例 |
+| [hello](plugins/plugin-hello/README.md) | `#Hello` | 双语指令、字体加载、图片卡片和 AI 工具示例 |
 | [gallery](plugins/plugin-gallery/README.md) | `#Anime`、`#Zincoid` | 随机发送图库图片 |
 | [game](plugins/plugin-game/README.md) | `#Wife`、`#Guess`、`#Quiz` | 每日抽取、猜图和问答 |
 | [gd](plugins/plugin-gd/README.md) | `#GD`、`#GDDL` | Geometry Dash 关卡查询与 B20 |
@@ -133,4 +133,4 @@ Maven 每次只选一个适配器。三个启动器都生成在 `launcher/target
 除另有说明外，项目采用 [MIT 许可](LICENSE)，版权归 Zincoid 所有。
 
 - `adapter-shiro` 依赖 `com.mikuac:shiro`。该模块和包含它的 `shiro-launcher.jar` 分发产物整体受 [AGPL-3.0](adapters/adapter-shiro/LICENSE) 约束。分发时请一并提供许可证和对应源码。
-- [JetBrains Maple Mono NF](core/src/main/resources/fonts/JetBrainsMapleMono-OFL.txt)、[Noto Emoji](core/src/main/resources/fonts/NotoEmoji-OFL.txt) 与 [Noto Serif CJK SC](plugins/plugin-say/src/main/resources/fonts/NotoSerifCJKsc-OFL.txt) 各自遵循随附的 OFL。
+- [JetBrains Maple Mono NF](core/src/main/resources/fonts/JetBrainsMapleMono-OFL.txt)、[Noto Emoji](core/src/main/resources/fonts/NotoEmoji-OFL.txt)、[Anton](plugins/plugin-hello/src/main/resources/fonts/Anton-OFL.txt) 与 [Noto Serif CJK SC](plugins/plugin-say/src/main/resources/fonts/NotoSerifCJKsc-OFL.txt) 各自遵循随附的 OFL。

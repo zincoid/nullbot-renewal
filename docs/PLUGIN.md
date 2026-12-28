@@ -212,7 +212,9 @@ public class HelloPlugin implements Plugin {
 2. 通过 `context.renderer()` 获取 [PluginRenderer](../api/src/main/java/com/zincoid/nullbot/api/render/PluginRenderer.java)。`template("hello.jte", model)` 和 `svg(svg)` 都返回 PNG 字节。模板名相对于模板根目录，模型键要与模板参数匹配。
 3. [HelloCmd](../plugins/plugin-hello/src/main/java/com/zincoid/nullbot/plugin/hello/cmd/HelloCmd.java) 使用 `ctx.send(MsgContent.builder().imageBase64(png).build())` 发送图片。复杂表格和长文本可复用 [render.layout](../api/src/main/java/com/zincoid/nullbot/api/render/layout/) 中的排版类。
 
-宿主提供 JetBrains Maple Mono NF 和 Noto Emoji。Hello 直接使用宿主字体，Say 在插件 JAR 的 `fonts/` 下提供 Noto Serif CJK SC。宿主自动注册该目录中的 TTF 和 OTF 文件，插件也可调用 `font(byte[])` 注册。字体在 JVM 内全局生效，卸载插件不会注销。分发前核对[字体许可](../README.md#许可)。
+宿主提供 JetBrains Maple Mono NF 和 Noto Emoji。将 TTF 或 OTF 文件放入插件的 `src/main/resources/fonts/`，宿主加载插件时会自动注册 JAR 中 `fonts/` 下的字体。[Hello 示例](../plugins/plugin-hello/README.md#字体加载) 的英文标题使用插件自带的 Anton，中文标题使用宿主字体。Say 随包提供 Noto Serif CJK SC。
+
+模板的 `font-family` 填写字体族名。动态加载时可将字体字节传给 `context.renderer().font(bytes)`。注册的字体在 JVM 内全局生效，卸载插件不会注销。分发前核对[字体许可](../README.md#许可)。
 
 ## 配置与资源
 

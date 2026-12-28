@@ -45,7 +45,8 @@ public class HelloCmd implements Cmd {
     private void sendCard(CmdContext ctx) {
         byte[] png = renderer.template("hello.jte", Map.of(
                 "title", ctx.text(HelloText.CARD_TITLE),
-                "subtitle", subtitle
+                "subtitle", subtitle,
+                "english", ctx.language() == Language.EN
         ));
         ctx.send(MsgContent.builder().imageBase64(png).build());
         log.info("Hello image sent: bytes={}", png.length);
