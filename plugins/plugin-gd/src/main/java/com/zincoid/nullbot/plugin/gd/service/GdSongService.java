@@ -43,31 +43,31 @@ public final class GdSongService {
         HttpService.Response response = http.postForm(SONG_INFO_URL,
                 Map.of("songID", Long.toString(id), "secret", SONG_SECRET),
                 MAX_SONG_INFO_BYTES);
-        if (!response.ok())
-            throw new GdException("GD song info returned HTTP " + response.status());
+        if (!response.ok()) throw new GdException("GD song info returned HTTP " + response.status());
         String body = response.text().trim();
         if (body.startsWith("-")) return null;
 
         Map<String, String> fields = parse(body);
         String name = fields.get("2");
         String encodedUrl = fields.get("10");
-        if (name == null || name.isBlank() || encodedUrl == null || encodedUrl.isBlank())
+        if (name == null || name.isBlank() || encodedUrl == null || encodedUrl.isBlank()) {
             throw new GdException("Unexpected GD song info response");
+        }
         String url = URLDecoder.decode(encodedUrl, StandardCharsets.UTF_8);
         String lower = url.toLowerCase(Locale.ROOT);
-        if (!lower.startsWith("https://") && !lower.startsWith("http://"))
+        if (!lower.startsWith("https://") && !lower.startsWith("http://")) {
             throw new GdException("Unsupported song download url");
+        }
         String author = fields.getOrDefault("4", "");
         return new GdSong(id, name, author, url);
     }
 
-    // ════ Helpers ═════════════════
-
     private static Map<String, String> parse(String body) {
         String[] parts = body.split("~\\|~", -1);
         Map<String, String> fields = new HashMap<>();
-        for (int i = 0; i + 1 < parts.length; i += 2)
+        for (int i = 0; i + 1 < parts.length; i += 2) {
             fields.put(parts[i], parts[i + 1]);
+        }
         return fields;
     }
 

@@ -51,8 +51,9 @@ public final class GdHttp {
      */
     HttpService.Response get(String url, String accept, int maxBytes) {
         HttpService.Options options = base.withMaxBytes(maxBytes);
-        if (accept != null && !accept.isBlank())
+        if (accept != null && !accept.isBlank()) {
             options = options.withHeader("Accept", accept);
+        }
         try {
             return http.get(url, options);
         } catch (BotException e) {
@@ -74,7 +75,9 @@ public final class GdHttp {
     HttpService.Response postForm(String url, Map<String, String> form, int maxBytes) {
         StringBuilder body = new StringBuilder();
         for (Map.Entry<String, String> entry : form.entrySet()) {
-            if (!body.isEmpty()) body.append('&');
+            if (!body.isEmpty()) {
+                body.append('&');
+            }
             body.append(URLEncoder.encode(entry.getKey(), StandardCharsets.UTF_8))
                     .append('=')
                     .append(URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8));

@@ -11,9 +11,9 @@ import com.zincoid.nullbot.plugin.gd.model.B20View;
 import com.zincoid.nullbot.plugin.gd.render.GdPresenter;
 import com.zincoid.nullbot.plugin.gd.render.GdText;
 import com.zincoid.nullbot.plugin.gd.render.GdViewMapper;
-import com.zincoid.nullbot.plugin.gd.service.GddlService;
 import com.zincoid.nullbot.plugin.gd.service.GddlService.GddlB20Result;
 import com.zincoid.nullbot.plugin.gd.service.GddlService.GddlUser;
+import com.zincoid.nullbot.plugin.gd.service.GddlService;
 import com.zincoid.nullbot.plugin.gd.store.GdBindings;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import lombok.RequiredArgsConstructor;
@@ -24,8 +24,8 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
- * GDDL 指令：B20 评分与账号绑定。
- * <p>GDDL command: B20 ratings and account bindings.</p>
+ * 管理 GDDL 账号绑定并查询玩家的 B20 评分。
+ * <p>Manages GDDL account bindings and looks up a player's B20 score.</p>
  */
 @Slf4j
 @CmdMapping("GDDL")
@@ -36,35 +36,71 @@ public class GddlCmd implements Cmd {
     private final GdPresenter presenter;
     private final GdBindings bindings;
 
-    // ════ Run ═════════════════════
+    // ════ Command ═════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String userId = event.userId();
-        String sub = args.next("").toLowerCase(Locale.ROOT);
-        if (sub.isBlank()) throw CmdException.info(getHelp(ctx.language()));
-        switch (sub) {
+        String subcommand = args.next("").toLowerCase(Locale.ROOT);
+        if (subcommand.isBlank()) throw CmdException.info(getHelp(ctx.language()));
+        switch (subcommand) {
             case "bind" -> bindUser(ctx, userId, bindName(ctx, args));
             case "unbind" -> unbindUser(ctx, userId);
             case "b20" -> b20(ctx, args, userId);
-            default -> throw ctx.warn(GdText.UNKNOWN_SUBCOMMAND, sub);
+            default -> throw ctx.warn(GdText.UNKNOWN_SUBCOMMAND, subcommand);
         }
     }
 
-    private static String bindName(CmdContext ctx, CmdArgs args) {
-        String value = args.rest("").trim();
-        if (value.isEmpty())
-            throw ctx.warn(GdText.MISSING_USER);
-        return value;
+    @Override
+    public String getHelp(Language language) {
+        return language == Language.EN ? """
+                GDDL
+                GDDL user B20 rating lookup and account binding.
+
+                Usage:
+                  GDDL bind <GDDL username|id>
+                  GDDL unbind
+                  GDDL b20 [GDDL username|id] [--all]
+
+                Options:
+                  --all, -a       show the full B20 list
+
+                Access: >=0(normal)
+                Notes: b20 without a username shows the bound account's B20.
+                       GDDL bindings are stored in the plugin data directory; each chat user can bind one\
+                 account and must unbind before changing it.
+                       B20 = average of the best 20 rt values, where
+                       rt = rating^E × (progress/100)^1.5 and E defaults to 1.5.
+                       rating is the raw decimal GDDL rating. Set score.tier-exponent=2 in the plugin\
+                 config to use squared ratings.
+                       User scores only count GDDL submissions (beaten/beating).""" : """
+                GDDL
+                GDDL 用户 B20 评分查询与账号绑定。
+
+                用法：
+                  GDDL bind <GDDL用户名|ID>
+                  GDDL unbind
+                  GDDL b20 [GDDL用户名|ID] [--all]
+
+                选项：
+                  --all, -a       显示完整 B20 列表
+
+                权限：>=0(normal)
+                说明：b20 不带用户名时查看当前绑定账号的 B20。
+                      GDDL 绑定保存在插件数据目录；每个聊天用户只能绑定一个账号，更换需先解绑。
+                      B20 = 取 rt = rating^E × (进度/100)^1.5 最高的 20 条求平均；
+                      rating 使用 GDDL 原始小数评分；E 默认 1.5，可在插件配置中将 score.tier-exponent 设为 2 使用平方。
+                      用户评分仅统计 GDDL 提交记录（beaten/beating），未提交的关卡不计入。""";
     }
+
+    // ════ Ratings and accounts ════
 
     private void b20(CmdContext ctx, CmdArgs args, String userId) {
         boolean all = args.hasOpt("all", "a");
         String raw = args.rest("").trim();
         if (raw.isEmpty()) {
             GdBindings.Binding binding = bindings.get(userId);
-            if (binding == null)
-                throw ctx.info(GdText.NO_BINDING);
+            if (binding == null) throw ctx.info(GdText.NO_BINDING);
             showB20(ctx, new GddlUser(binding.id(), binding.name(), binding.avatar()), all);
             return;
         }
@@ -73,8 +109,7 @@ public class GddlCmd implements Cmd {
 
     private void bindUser(CmdContext ctx, String userId, String raw) {
         GdBindings.Binding current = bindings.get(userId);
-        if (current != null)
-            throw ctx.info(GdText.BIND_ALREADY, current.name(), current.id());
+        if (current != null) throw ctx.info(GdText.BIND_ALREADY, current.name(), current.id());
         GddlUser user = resolveUser(ctx, raw);
         GdBindings.Binding existing;
         try {
@@ -83,8 +118,7 @@ public class GddlCmd implements Cmd {
             log.warn("GDDL binding save failed: user={}", userId, e);
             throw ctx.warn(GdText.BIND_SAVE_FAILED);
         }
-        if (existing != null)
-            throw ctx.info(GdText.BIND_ALREADY, existing.name(), existing.id());
+        if (existing != null) throw ctx.info(GdText.BIND_ALREADY, existing.name(), existing.id());
         log.info("GDDL binding saved: user={}, gddl={} ({})", userId, user.id(), user.name());
         ctx.send(GdText.BIND_SUCCESS, user.name(), user.id());
     }
@@ -97,8 +131,7 @@ public class GddlCmd implements Cmd {
             log.warn("GDDL binding removal failed: user={}", userId, e);
             throw ctx.warn(GdText.BIND_SAVE_FAILED);
         }
-        if (existing == null)
-            throw ctx.info(GdText.UNBIND_NONE);
+        if (existing == null) throw ctx.info(GdText.UNBIND_NONE);
         log.info("GDDL binding removed: user={}, gddl={} ({})",
                 userId, existing.id(), existing.name());
         ctx.send(GdText.UNBIND_SUCCESS, existing.name(), existing.id());
@@ -109,7 +142,9 @@ public class GddlCmd implements Cmd {
         if (current.avatar() == null || current.avatar().isBlank()) {
             try {
                 GddlUser loaded = gddl.user(current.id());
-                if (loaded != null) current = loaded;
+                if (loaded != null) {
+                    current = loaded;
+                }
             } catch (GdException e) {
                 log.warn("GDDL user refresh failed: user={}", current.id(), e);
             }
@@ -121,8 +156,7 @@ public class GddlCmd implements Cmd {
             log.warn("GDDL score query failed: user={}", current.id(), e);
             throw ctx.warn(GdText.GDDL_FAILED);
         }
-        if (score.b20().sample() == 0)
-            throw ctx.info(GdText.NO_RECORDS);
+        if (score.b20().sample() == 0) throw ctx.info(GdText.NO_RECORDS);
         byte[] avatar = gddl.avatar(current.id(), current.avatar());
         B20View view = GdViewMapper.gddlB20(score, all, avatar);
         ctx.send(presenter.b20(ctx.language(), view));
@@ -156,8 +190,7 @@ public class GddlCmd implements Cmd {
             log.warn("GDDL user search failed: name={}", raw, e);
             throw ctx.warn(GdText.GDDL_FAILED);
         }
-        if (users.isEmpty())
-            throw ctx.info(GdText.GDDL_USER_NOT_FOUND, raw);
+        if (users.isEmpty()) throw ctx.info(GdText.GDDL_USER_NOT_FOUND, raw);
         GddlUser exact = users.stream()
                 .filter(user -> user.name().equalsIgnoreCase(raw))
                 .findFirst()
@@ -171,45 +204,9 @@ public class GddlCmd implements Cmd {
         throw ctx.info(GdText.MULTIPLE_USERS, candidates);
     }
 
-    // ════ Cmd ═════════════════════
-
-    @Override
-    public String getHelp(Language language) {
-        return language == Language.EN ? """
-                GDDL
-                GDDL user B20 rating lookup and account binding.
-
-                Usage:
-                  GDDL bind <GDDL username|id>
-                  GDDL unbind
-                  GDDL b20 [GDDL username|id] [--all]
-
-                Options:
-                  --all, -a       show the full B20 list
-
-                Access: >=0(normal)
-                Notes: b20 without a username shows the bound account's B20.
-                       GDDL bindings are stored in the plugin data directory; each chat user can bind one account and must unbind before changing it.
-                       B20 = average of the best 20 rt values, where
-                       rt = rating^E × (progress/100)^1.5 and E defaults to 1.5.
-                       rating is the raw decimal GDDL rating. Set score.tier-exponent=2 in the plugin config to use squared ratings.
-                       User scores only count GDDL submissions (beaten/beating).""" : """
-                GDDL
-                GDDL 用户 B20 评分查询与账号绑定。
-
-                用法：
-                  GDDL bind <GDDL用户名|ID>
-                  GDDL unbind
-                  GDDL b20 [GDDL用户名|ID] [--all]
-
-                选项：
-                  --all, -a       显示完整 B20 列表
-
-                权限：>=0(normal)
-                说明：b20 不带用户名时查看当前绑定账号的 B20。
-                      GDDL 绑定保存在插件数据目录；每个聊天用户只能绑定一个账号，更换需先解绑。
-                      B20 = 取 rt = rating^E × (进度/100)^1.5 最高的 20 条求平均；
-                      rating 使用 GDDL 原始小数评分；E 默认 1.5，可在插件配置中将 score.tier-exponent 设为 2 使用平方。
-                      用户评分仅统计 GDDL 提交记录（beaten/beating），未提交的关卡不计入。""";
+    private static String bindName(CmdContext ctx, CmdArgs args) {
+        String value = args.rest("").trim();
+        if (value.isEmpty()) throw ctx.warn(GdText.MISSING_USER);
+        return value;
     }
 }

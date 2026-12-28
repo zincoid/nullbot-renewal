@@ -5,17 +5,17 @@ import com.zincoid.nullbot.api.PluginConfigProperties;
 import java.time.Duration;
 
 /**
- * GD 插件配置：从插件 config.properties 读取。
- * <p>GD plugin configuration read from the plugin config.properties.</p>
+ * 读取 GD 插件的网络、缓存与评分配置。
+ * <p>Reads network, cache and scoring settings for the GD plugin.</p>
  *
- * @param userAgent      HTTP user agent
- * @param gddlBase       GDDL API base URL
- * @param gddlAvatarBase GDDL avatar CDN base URL
- * @param thumbnailBase  thumbnail service base URL
- * @param connectTimeout HTTP connect timeout
- * @param requestTimeout HTTP request timeout
- * @param retries        HTTP retry count after the first attempt
- * @param proxy          optional HTTP proxy, host:port
+ * @param userAgent       HTTP user agent
+ * @param gddlBase        GDDL API base URL
+ * @param gddlAvatarBase  GDDL avatar CDN base URL
+ * @param thumbnailBase   thumbnail service base URL
+ * @param connectTimeout  HTTP connect timeout
+ * @param requestTimeout  HTTP request timeout
+ * @param retries         HTTP retry count after the first attempt
+ * @param proxy           optional HTTP proxy, host:port
  * @param cacheTtl        cache lifetime for GDDL data and thumbnails
  * @param tierCacheTtl    cache lifetime for rated GDDL levels
  * @param unratedCacheTtl cache lifetime for unrated or missing GDDL levels
@@ -87,17 +87,19 @@ public record GdConfig(
         );
     }
 
-    // ════ Helpers ═════════════════
-
     private static String trimSlash(String raw, String fallback) {
         String value = raw == null ? "" : raw.trim();
-        while (value.endsWith("/")) value = value.substring(0, value.length() - 1);
+        while (value.endsWith("/")) {
+            value = value.substring(0, value.length() - 1);
+        }
         return value.isEmpty() ? fallback : value;
     }
 
     private static String ensureSlash(String raw, String fallback) {
         String value = raw == null ? "" : raw.trim();
-        if (value.isEmpty()) value = fallback;
+        if (value.isEmpty()) {
+            value = fallback;
+        }
         return value.endsWith("/") ? value : value + "/";
     }
 }

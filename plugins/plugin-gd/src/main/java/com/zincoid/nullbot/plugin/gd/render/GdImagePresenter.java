@@ -22,8 +22,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * GD 图片呈现器：用 JTE/SVG 模板渲染搜索列表、关卡详情与 B20 卡片。
- * <p>GD image presenter: renders search lists, level details, and B20 cards with JTE/SVG templates.</p>
+ * 用 JTE 和 SVG 渲染关卡列表、详情及 B20 卡片。
+ * <p>Renders level lists, details and B20 cards with JTE and SVG.</p>
  */
 @Slf4j
 public final class GdImagePresenter implements GdPresenter {
@@ -57,7 +57,7 @@ public final class GdImagePresenter implements GdPresenter {
         this.fallback = fallback;
     }
 
-    // ════ Present ═════════════════
+    // ════ Cards ═══════════════════
 
     @Override
     public MsgContent search(Language language, SearchView view) {
@@ -172,10 +172,12 @@ public final class GdImagePresenter implements GdPresenter {
                     + " · " + GdText.IN_PROGRESS.of(language) + " " + view.beatingTotal();
             String stats2 = GdText.HIGHEST_TIER.of(language) + " " + view.highestTier()
                     + " · " + GdText.SAMPLE.of(language) + " " + view.sample();
-            if (view.sample() < GdScore.B20_SIZE)
+            if (view.sample() < GdScore.B20_SIZE) {
                 stats2 += " (" + GdText.FEWER_THAN_20.of(language) + ")";
-            if (view.unratedTotal() > 0)
+            }
+            if (view.unratedTotal() > 0) {
                 stats2 += " · " + GdText.UNRATED_SKIPPED.of(language, view.unratedTotal());
+            }
             int height = 360 + (rows.size() + 1) * 32 + 50;
             String userId = "#" + view.userId();
             String userName = SvgText.fit(view.userName(),
@@ -200,7 +202,7 @@ public final class GdImagePresenter implements GdPresenter {
         }
     }
 
-    // ════ Helpers ═════════════════
+    // ════ Card content ════════════
 
     private static MsgContent image(byte[] png) {
         return MsgContent.builder().imageBase64(png).build();
@@ -235,15 +237,20 @@ public final class GdImagePresenter implements GdPresenter {
                     "", "#8F98A3");
         }
         StringBuilder extra = new StringBuilder();
-        if (view.ratingCount() != null)
+        if (view.ratingCount() != null) {
             extra.append(GdFormat.number(view.ratingCount())).append(' ')
                     .append(GdText.RATINGS.of(language));
+        }
         if (view.aredlPosition() != null) {
-            if (!extra.isEmpty()) extra.append(" · ");
+            if (!extra.isEmpty()) {
+                extra.append(" · ");
+            }
             extra.append("AREDL #").append(view.aredlPosition());
         }
         String enjoyment = GdFormat.decimal(view.enjoyment());
-        if (!"-".equals(enjoyment)) enjoyment += "/10";
+        if (!"-".equals(enjoyment)) {
+            enjoyment += "/10";
+        }
         List<GddlPart> mainParts = new ArrayList<>();
         double x = 190;
         x = addGddlPart(mainParts, GdText.RATING.of(language), x, true, false, "#8F98A3");
@@ -257,8 +264,9 @@ public final class GdImagePresenter implements GdPresenter {
                 tierAccent(tier));
     }
 
-    private static double addGddlPart(List<GddlPart> parts, String text, double x,
-                                      boolean bold, boolean italic, String color) {
+    private static double addGddlPart(
+            List<GddlPart> parts, String text, double x,
+            boolean bold, boolean italic, String color) {
         parts.add(new GddlPart(SvgText.escape(text), x, bold, italic, color));
         return x + SvgText.width(text, 15);
     }
@@ -270,6 +278,8 @@ public final class GdImagePresenter implements GdPresenter {
     private static String statLabel(String icon, GdText text, Language language) {
         return SvgText.escape(icon + " " + text.of(language).toUpperCase(Locale.ROOT));
     }
+
+    // ════ Colors and layout ═══════
 
     private static List<String> b20RowColors(int tier) {
         String color = tierAccent(tier);
@@ -307,21 +317,31 @@ public final class GdImagePresenter implements GdPresenter {
                 int next = text.offsetByCodePoints(end, 1);
                 if (SvgText.width(text.substring(start, next), size) > maxWidth) break;
                 end = next;
-                if (text.charAt(end - 1) == ' ') lastSpace = end;
+                if (text.charAt(end - 1) == ' ') {
+                    lastSpace = end;
+                }
             }
-            if (end == start) end = text.offsetByCodePoints(start, 1);
+            if (end == start) {
+                end = text.offsetByCodePoints(start, 1);
+            }
             if (end >= text.length()) {
                 lines.add(text.substring(start));
                 break;
             }
             int cut = lastSpace > start ? lastSpace : end;
             String line = text.substring(start, cut).strip();
-            if (!line.isEmpty()) lines.add(line);
+            if (!line.isEmpty()) {
+                lines.add(line);
+            }
             start = cut;
-            while (start < text.length() && text.charAt(start) == ' ') start++;
+            while (start < text.length() && text.charAt(start) == ' ') {
+                start++;
+            }
         }
         return lines;
     }
+
+    // ════ Card models ═════════════
 
     /**
      * 关卡统计卡片。
@@ -346,8 +366,9 @@ public final class GdImagePresenter implements GdPresenter {
      * @param extra     the secondary rating details
      * @param accent    the accent color
      */
-    public record GddlCard(String tier, String label, List<GddlPart> mainParts,
-                           String extra, String accent) {
+    public record GddlCard(
+            String tier, String label, List<GddlPart> mainParts,
+            String extra, String accent) {
     }
 
     /**

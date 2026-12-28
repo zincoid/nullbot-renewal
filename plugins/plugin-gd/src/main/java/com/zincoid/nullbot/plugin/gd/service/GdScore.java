@@ -20,14 +20,16 @@ public final class GdScore {
      * 计算单关 rt：rating^E × (进度/100)^1.5。
      * <p>Computes a single-play rt: rating^E × (progress / 100)^1.5.</p>
      *
-     * @param play          the play
-     * @param tierExponent  the exponent applied to the GDDL rating
+     * @param play         the play
+     * @param tierExponent the exponent applied to the GDDL rating
      * @return the rt value
      */
     static double rt(Play play, double tierExponent) {
         int progress = Math.clamp(play.progress(), 0, 100);
         double rating = play.rating();
-        if (Double.isNaN(rating) || rating < 0) rating = 0;
+        if (Double.isNaN(rating) || rating < 0) {
+            rating = 0;
+        }
         return Math.pow(rating, tierExponent)
                 * Math.pow(progress / 100.0, PROGRESS_EXPONENT);
     }
@@ -36,13 +38,15 @@ public final class GdScore {
      * 计算 B20：按 rt 降序取前 min(20, size) 条求平均。
      * <p>Computes B20: sorts by rt descending and averages the best min(20, size) values.</p>
      *
-     * @param plays         the candidate plays
-     * @param tierExponent  the exponent applied to the tier
+     * @param plays        the candidate plays
+     * @param tierExponent the exponent applied to the tier
      * @return the B20 result
      */
     static B20 b20(List<Play> plays, double tierExponent) {
         List<Scored> scored = new ArrayList<>(plays.size());
-        for (Play play : plays) scored.add(new Scored(play, rt(play, tierExponent)));
+        for (Play play : plays) {
+            scored.add(new Scored(play, rt(play, tierExponent)));
+        }
         scored.sort(Comparator.comparingDouble(Scored::rt).reversed());
         int sample = Math.min(B20_SIZE, scored.size());
         double score = scored.stream()

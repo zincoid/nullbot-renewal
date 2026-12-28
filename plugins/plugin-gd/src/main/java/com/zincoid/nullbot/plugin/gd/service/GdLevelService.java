@@ -16,8 +16,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * GD 关卡数据服务：JDash 关卡搜索、详情与缩略图。
- * <p>GD level data service: JDash level search, details, and thumbnails.</p>
+ * 通过 JDash 搜索关卡、查询详情，并获取关卡缩略图。
+ * <p>Searches levels and retrieves details through JDash, with separate thumbnail downloads.</p>
  */
 @Slf4j
 public final class GdLevelService {
@@ -95,12 +95,16 @@ public final class GdLevelService {
             HttpService.Response response = http.get(
                     config.thumbnailBase() + levelId, "image/*", MAX_THUMBNAIL_BYTES);
             if (response.status() == 404) return null;
-            if (!response.ok())
+            if (!response.ok()) {
                 throw new GdException("Thumbnail service returned HTTP " + response.status());
-            if (response.body().length == 0 || !response.contentType().startsWith("image/"))
+            }
+            if (response.body().length == 0 || !response.contentType().startsWith("image/")) {
                 return null;
+            }
             byte[] bytes = response.body();
-            if (thumbnailCache.size() > 64) thumbnailCache.clear();
+            if (thumbnailCache.size() > 64) {
+                thumbnailCache.clear();
+            }
             thumbnailCache.put(levelId, new GdCacheEntry<>(bytes));
             return bytes;
         } catch (RuntimeException e) {
@@ -114,14 +118,13 @@ public final class GdLevelService {
         }
     }
 
-    // ════ Helpers ═════════════════
-
     private static boolean isNotFound(Throwable error) {
         for (Throwable current = error; current != null; current = current.getCause()) {
             if (current instanceof ActionFailedException
                     && current.getMessage() != null
-                    && current.getMessage().contains("Failed to load levels"))
+                    && current.getMessage().contains("Failed to load levels")) {
                 return true;
+            }
         }
         return false;
     }

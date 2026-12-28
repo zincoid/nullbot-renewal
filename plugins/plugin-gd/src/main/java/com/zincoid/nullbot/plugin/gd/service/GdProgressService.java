@@ -27,8 +27,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 /**
- * GD 进度服务：注册、进度维护与本地 B20 计算。
- * <p>GD progress service: registration, progress maintenance, and local B20 calculation.</p>
+ * 管理本地玩家进度，按缓存时效更新评级并计算 B20。
+ * <p>Tracks local progress, refreshes stale ratings and calculates B20 scores.</p>
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -102,12 +102,15 @@ public final class GdProgressService implements AutoCloseable {
      * @return the stored level details, or empty when the level does not exist
      */
     public Optional<UpdateResult> update(String userId, long levelId, int progress) {
-        if (progress < 1 || progress > 100)
+        if (progress < 1 || progress > 100) {
             throw new GdException("Progress must be between 1 and 100");
+        }
         GDLevel level = levels.level(levelId);
         if (level == null) return Optional.empty();
         String name = level.name();
-        if (name == null || name.isBlank()) name = "#" + levelId;
+        if (name == null || name.isBlank()) {
+            name = "#" + levelId;
+        }
         String author = level.creatorName().orElse(null);
         store.upsertProgress(userId, levelId, progress, name, author);
         return Optional.of(new UpdateResult(name, author));
@@ -139,10 +142,13 @@ public final class GdProgressService implements AutoCloseable {
         try {
             HttpService.Response response = http.get(url, "image/*", MAX_USER_AVATAR_BYTES);
             if (!response.ok()) return null;
-            if (response.body().length == 0 || !response.contentType().startsWith("image/"))
+            if (response.body().length == 0 || !response.contentType().startsWith("image/")) {
                 return null;
+            }
             byte[] bytes = response.body();
-            if (userAvatarCache.size() > 128) userAvatarCache.clear();
+            if (userAvatarCache.size() > 128) {
+                userAvatarCache.clear();
+            }
             userAvatarCache.put(url, new GdCacheEntry<>(bytes));
             return bytes;
         } catch (RuntimeException e) {
@@ -166,32 +172,42 @@ public final class GdProgressService implements AutoCloseable {
      */
     public LocalB20Result localB20(String userId) {
         List<ProgressRecord> records = store.progress(userId);
-        if (records.isEmpty())
-            return new LocalB20Result(userId, 0, 0, 0, 0, 0, 0, 0, List.of());
+        if (records.isEmpty()) return new LocalB20Result(userId, 0, 0, 0, 0, 0, 0, 0, List.of());
 
         Set<Long> levelIds = new LinkedHashSet<>();
-        for (ProgressRecord record : records) levelIds.add(record.levelId());
+        for (ProgressRecord record : records) {
+            levelIds.add(record.levelId());
+        }
         Map<Long, CachedRating> effective = new HashMap<>(store.cachedRatings(levelIds));
 
         long now = System.currentTimeMillis();
         List<Long> stale = new ArrayList<>();
         for (long levelId : levelIds) {
             CachedRating cached = effective.get(levelId);
-            if (cached == null || expired(cached, now)) stale.add(levelId);
+            if (cached == null || expired(cached, now)) {
+                stale.add(levelId);
+            }
         }
-        if (!stale.isEmpty()) refresh(stale, effective);
+        if (!stale.isEmpty()) {
+            refresh(stale, effective);
+        }
 
         List<GdScore.Play> plays = new ArrayList<>();
         int beaten = 0;
         int beating = 0;
         int rated = 0;
         for (ProgressRecord record : records) {
-            if (record.progress() == 100) beaten++;
-            else beating++;
+            if (record.progress() == 100) {
+                beaten++;
+            } else {
+                beating++;
+            }
             CachedRating cached = effective.get(record.levelId());
             if (cached == null || cached.rating() == null) continue;
             String name = record.levelName();
-            if (name == null || name.isBlank()) name = "#" + record.levelId();
+            if (name == null || name.isBlank()) {
+                name = "#" + record.levelId();
+            }
             plays.add(new GdScore.Play(record.levelId(), name, cached.rating(), record.progress()));
             rated++;
         }
@@ -230,7 +246,9 @@ public final class GdProgressService implements AutoCloseable {
                 fatal = result.error();
             }
         }
-        if (!ratings.isEmpty()) store.saveRatings(ratings);
+        if (!ratings.isEmpty()) {
+            store.saveRatings(ratings);
+        }
         if (fatal != null) throw fatal;
     }
 
@@ -239,7 +257,9 @@ public final class GdProgressService implements AutoCloseable {
         int threads = Math.min(FETCH_THREADS, ids.size());
         try (ExecutorService executor = Executors.newFixedThreadPool(threads)) {
             List<Future<FetchResult>> futures = new ArrayList<>(ids.size());
-            for (long levelId : ids) futures.add(executor.submit(() -> fetchOne(levelId)));
+            for (long levelId : ids) {
+                futures.add(executor.submit(() -> fetchOne(levelId)));
+            }
             List<FetchResult> results = new ArrayList<>(ids.size());
             for (Future<FetchResult> future : futures) {
                 try {
@@ -259,10 +279,13 @@ public final class GdProgressService implements AutoCloseable {
         try {
             GddlLevel level = gddl.gddlLevel(levelId, false);
             long now = System.currentTimeMillis();
-            if (level == null)
+            if (level == null) {
                 return new FetchResult(levelId, new CachedRating(levelId, null, now), null);
+            }
             Double rating = level.rating();
-            if (rating == null || rating.isNaN()) rating = null;
+            if (rating == null || rating.isNaN()) {
+                rating = null;
+            }
             return new FetchResult(levelId, new CachedRating(levelId, rating, now), null);
         } catch (RuntimeException e) {
             GdException error = e instanceof GdException gdException

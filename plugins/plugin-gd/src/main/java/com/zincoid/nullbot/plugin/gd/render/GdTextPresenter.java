@@ -8,12 +8,10 @@ import com.zincoid.nullbot.plugin.gd.service.GdScore;
 import com.zincoid.nullbot.spi.model.MsgContent;
 
 /**
- * GD 文本呈现器：当前以文字（关卡详情附带缩略图）输出视图。
- * <p>GD text presenter: currently renders views as text (with the thumbnail attached to level details).</p>
+ * 以文字展示查询结果，关卡详情可附带缩略图。
+ * <p>Formats text results with an optional thumbnail for level details.</p>
  */
 public final class GdTextPresenter implements GdPresenter {
-
-    // ════ Present ═════════════════
 
     @Override
     public MsgContent search(Language language, SearchView view) {
@@ -34,7 +32,9 @@ public final class GdTextPresenter implements GdPresenter {
     @Override
     public MsgContent level(Language language, LevelView view) {
         MsgContent.Builder builder = MsgContent.builder().text(levelText(language, view));
-        if (view.thumbnail() != null) builder.imageBase64(view.thumbnail());
+        if (view.thumbnail() != null) {
+            builder.imageBase64(view.thumbnail());
+        }
         return builder.build();
     }
 
@@ -42,7 +42,9 @@ public final class GdTextPresenter implements GdPresenter {
     public MsgContent b20(Language language, B20View view) {
         StringBuilder body = new StringBuilder();
         String label = GdFormat.b20Label(view, language);
-        if (view.local()) body.append(label).append(": ");
+        if (view.local()) {
+            body.append(label).append(": ");
+        }
         body.append(view.userName()).append(" #").append(view.userId()).append('\n');
         body.append(GdText.COMPLETED.of(language)).append(" ")
                 .append(view.beatenTotal()).append(" · ")
@@ -54,10 +56,12 @@ public final class GdTextPresenter implements GdPresenter {
                 .append(view.highestTier()).append(" · ")
                 .append(GdText.SAMPLE.of(language)).append(": ")
                 .append(view.sample());
-        if (view.sample() < GdScore.B20_SIZE)
+        if (view.sample() < GdScore.B20_SIZE) {
             body.append(" (").append(GdText.FEWER_THAN_20.of(language)).append(")");
-        if (view.unratedTotal() > 0)
+        }
+        if (view.unratedTotal() > 0) {
             body.append(" · ").append(GdText.UNRATED_SKIPPED.of(language, view.unratedTotal()));
+        }
         body.append('\n');
         int limit = view.top().size();
         if (limit > 0) {
@@ -75,8 +79,6 @@ public final class GdTextPresenter implements GdPresenter {
         body.append(GdFormat.b20Note(view, language));
         return MsgContent.of(body.toString());
     }
-
-    // ════ Level ═══════════════════
 
     private static String levelText(Language language, LevelView view) {
         StringBuilder body = new StringBuilder();
@@ -101,11 +103,13 @@ public final class GdTextPresenter implements GdPresenter {
                     .append(GdFormat.decimal(view.rating()))
                     .append(" · ").append(GdText.ENJOYMENT.of(language)).append(" ")
                     .append(GdFormat.decimal(view.enjoyment()));
-            if (view.ratingCount() != null)
+            if (view.ratingCount() != null) {
                 body.append(" · ").append(GdFormat.number(view.ratingCount())).append(" ")
                         .append(GdText.RATINGS.of(language));
-            if (view.aredlPosition() != null)
+            }
+            if (view.aredlPosition() != null) {
                 body.append(" · AREDL #").append(view.aredlPosition());
+            }
             body.append('\n');
         } else {
             body.append("GDDL: ").append(view.gddlFailed()
@@ -114,12 +118,15 @@ public final class GdTextPresenter implements GdPresenter {
         }
         if (view.song() != null && !view.song().isBlank()) {
             body.append(GdText.SONG.of(language)).append(": ").append(view.song());
-            if (view.songId() != null) body.append(" · ID ").append(view.songId());
+            if (view.songId() != null) {
+                body.append(" · ID ").append(view.songId());
+            }
             body.append('\n');
         }
         String description = GdFormat.description(view.description(), 200);
-        if (!description.isEmpty())
+        if (!description.isEmpty()) {
             body.append(GdText.DESCRIPTION.of(language)).append(": ").append(description);
+        }
         return body.toString().stripTrailing();
     }
 }

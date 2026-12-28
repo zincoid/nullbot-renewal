@@ -83,6 +83,8 @@ public class GdPlugin implements Plugin {
         commands = List.of();
         GdProgressService current = progress;
         progress = null;
-        if (current != null) current.close();
+        if (current != null) {
+            current.close();
+        }
     }
 }

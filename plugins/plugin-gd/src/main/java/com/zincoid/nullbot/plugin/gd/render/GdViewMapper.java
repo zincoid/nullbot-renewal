@@ -25,6 +25,8 @@ public final class GdViewMapper {
     private GdViewMapper() {
     }
 
+    // ════ Views ═══════════════════
+
     /**
      * 把搜索结果映射为列表摘要。
      * <p>Maps search results to list summaries.</p>
@@ -60,8 +62,9 @@ public final class GdViewMapper {
                 .orElse(null);
         String length = lengthLabel(level.length());
         Integer seconds = gddl == null ? null : gddl.seconds();
-        if (seconds != null && seconds > 0)
+        if (seconds != null && seconds > 0) {
             length += " · " + duration(seconds);
+        }
         return new LevelView(
                 level.id(),
                 level.name(),
@@ -117,7 +120,7 @@ public final class GdViewMapper {
                 result.highestTier(), result.sample(), rows(result.top(), all));
     }
 
-    // ════ Helpers ═════════════════
+    // ════ Formatting ══════════════
 
     private static List<B20View.Play> rows(List<GdScore.Scored> top, boolean all) {
         return top.stream().limit(all ? top.size() : 5)

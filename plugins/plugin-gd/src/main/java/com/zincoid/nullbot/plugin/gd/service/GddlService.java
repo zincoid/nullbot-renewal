@@ -18,8 +18,8 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * GDDL 数据服务：关卡评级、用户、提交记录与 B20。
- * <p>GDDL data service: level ratings, users, submissions, and B20.</p>
+ * 查询 GDDL 关卡评级、玩家资料和提交记录，用于计算玩家 B20。
+ * <p>Loads GDDL ratings, user profiles and submissions for B20 scoring.</p>
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -60,8 +60,9 @@ public final class GddlService {
      */
     public GddlLevel gddlLevel(long id, boolean fallbackStale) {
         GdCacheEntry<Optional<GddlLevel>> cached = levelCache.get(id);
-        if (cached != null && !cached.expired(config.cacheTtl()))
+        if (cached != null && !cached.expired(config.cacheTtl())) {
             return cached.value().orElse(null);
+        }
         try {
             HttpService.Response response = http.get(
                     config.gddlBase() + "/levels/" + id, "application/json", MAX_JSON_BYTES);
@@ -87,7 +88,7 @@ public final class GddlService {
         }
     }
 
-    // ════ Users ═══════════════════
+    // ════ Users and ratings ═══════
 
     /**
      * 按用户名搜索 GDDL 用户。
@@ -132,31 +133,6 @@ public final class GddlService {
                     ? null : new GddlUser(item.id(), item.name(), item.avatar());
         } catch (RuntimeException e) {
             throw new GdException("GDDL user query failed", e);
-        }
-    }
-
-    /**
-     * 获取用户的 GDDL 提交记录。
-     * <p>Fetches a page of GDDL submissions for a user.</p>
-     *
-     * @param userId the GDDL user id
-     * @param status the submission status: beaten or beating
-     * @param page   the zero-based page
-     * @return the submission page, or null when not found
-     */
-    SubmissionsPage submissions(long userId, String status, int page) {
-        String url = config.gddlBase() + "/user/" + userId + "/submissions"
-                + "?limit=" + PAGE_SIZE
-                + "&page=" + page
-                + "&status=" + status
-                + "&sort=levelRating&sortDirection=desc";
-        HttpService.Response response = http.get(url, "application/json", MAX_JSON_BYTES);
-        if (response.status() == 404) return null;
-        if (!response.ok()) throw new GdException("GDDL returned HTTP " + response.status());
-        try {
-            return JsonUtils.parse(response.text(), SubmissionsPage.class);
-        } catch (RuntimeException e) {
-            throw new GdException("GDDL submissions query failed", e);
         }
     }
 
@@ -237,12 +213,14 @@ public final class GddlService {
                     config.gddlAvatarBase() + userId + "/" + avatarId + ".png?size=160",
                     "image/*", MAX_AVATAR_BYTES);
             if (response.status() == 404) return null;
-            if (!response.ok())
-                throw new GdException("Avatar CDN returned HTTP " + response.status());
-            if (response.body().length == 0 || !response.contentType().startsWith("image/"))
+            if (!response.ok()) throw new GdException("Avatar CDN returned HTTP " + response.status());
+            if (response.body().length == 0 || !response.contentType().startsWith("image/")) {
                 return null;
+            }
             byte[] bytes = response.body();
-            if (avatarCache.size() > 128) avatarCache.clear();
+            if (avatarCache.size() > 128) {
+                avatarCache.clear();
+            }
             avatarCache.put(key, new GdCacheEntry<>(bytes));
             return bytes;
         } catch (RuntimeException e) {
@@ -255,15 +233,41 @@ public final class GddlService {
         }
     }
 
-    // ════ Helpers ═════════════════
+    // ════ Submissions ═════════════
+
+    /**
+     * 获取用户的 GDDL 提交记录。
+     * <p>Fetches a page of GDDL submissions for a user.</p>
+     *
+     * @param userId the GDDL user id
+     * @param status the submission status: beaten or beating
+     * @param page   the zero-based page
+     * @return the submission page, or null when not found
+     */
+    SubmissionsPage submissions(long userId, String status, int page) {
+        String url = config.gddlBase() + "/user/" + userId + "/submissions"
+                + "?limit=" + PAGE_SIZE
+                + "&page=" + page
+                + "&status=" + status
+                + "&sort=levelRating&sortDirection=desc";
+        HttpService.Response response = http.get(url, "application/json", MAX_JSON_BYTES);
+        if (response.status() == 404) return null;
+        if (!response.ok()) throw new GdException("GDDL returned HTTP " + response.status());
+        try {
+            return JsonUtils.parse(response.text(), SubmissionsPage.class);
+        } catch (RuntimeException e) {
+            throw new GdException("GDDL submissions query failed", e);
+        }
+    }
 
     private int addPlays(List<GdScore.Play> plays, SubmissionsPage page, boolean beaten) {
         if (page == null || page.submissions() == null) return 0;
         int count = 0;
         for (Submission submission : page.submissions()) {
             count++;
-            if (submission == null || submission.level() == null || submission.level().rating() == null)
+            if (submission == null || submission.level() == null || submission.level().rating() == null) {
                 continue;
+            }
             double rating = submission.level().rating();
             if (Double.isNaN(rating)) continue;
             int progress = submission.progress() <= 0 && beaten ? 100 : submission.progress();
@@ -273,7 +277,7 @@ public final class GddlService {
         return count;
     }
 
-    // ════ GDDL DTO ════════════════
+    // ════ Response types ══════════
 
     public record GddlUser(long id, String name, String avatar) {
     }

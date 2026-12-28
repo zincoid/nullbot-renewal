@@ -84,8 +84,9 @@ public final class GdBindings {
         if (existing != null) return existing;
         properties.setProperty(userId + ID_SUFFIX, Long.toString(gddlId));
         properties.setProperty(userId + NAME_SUFFIX, name);
-        if (avatar != null && !avatar.isBlank())
+        if (avatar != null && !avatar.isBlank()) {
             properties.setProperty(userId + AVATAR_SUFFIX, avatar);
+        }
         try {
             save();
         } catch (IOException e) {
@@ -115,8 +116,9 @@ public final class GdBindings {
         } catch (IOException e) {
             properties.setProperty(userId + ID_SUFFIX, Long.toString(existing.id()));
             properties.setProperty(userId + NAME_SUFFIX, existing.name());
-            if (existing.avatar() != null && !existing.avatar().isBlank())
+            if (existing.avatar() != null && !existing.avatar().isBlank()) {
                 properties.setProperty(userId + AVATAR_SUFFIX, existing.avatar());
+            }
             throw new GdException("Failed to save GDDL binding", e);
         }
         return existing;

@@ -10,20 +10,20 @@ import com.zincoid.nullbot.api.input.InputMode;
 import com.zincoid.nullbot.api.input.InputResult;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.plugin.gd.exception.GdException;
-import com.zincoid.nullbot.plugin.gd.model.LevelView;
 import com.zincoid.nullbot.plugin.gd.model.B20View;
+import com.zincoid.nullbot.plugin.gd.model.LevelView;
 import com.zincoid.nullbot.plugin.gd.model.SearchView;
 import com.zincoid.nullbot.plugin.gd.render.GdPresenter;
 import com.zincoid.nullbot.plugin.gd.render.GdText;
 import com.zincoid.nullbot.plugin.gd.render.GdViewMapper;
 import com.zincoid.nullbot.plugin.gd.service.GdLevelService;
-import com.zincoid.nullbot.plugin.gd.service.GdProgressService;
 import com.zincoid.nullbot.plugin.gd.service.GdProgressService.LocalB20Result;
 import com.zincoid.nullbot.plugin.gd.service.GdProgressService.UpdateResult;
-import com.zincoid.nullbot.plugin.gd.service.GdSongService;
+import com.zincoid.nullbot.plugin.gd.service.GdProgressService;
 import com.zincoid.nullbot.plugin.gd.service.GdSongService.GdSong;
-import com.zincoid.nullbot.plugin.gd.service.GddlService;
+import com.zincoid.nullbot.plugin.gd.service.GdSongService;
 import com.zincoid.nullbot.plugin.gd.service.GddlService.GddlLevel;
+import com.zincoid.nullbot.plugin.gd.service.GddlService;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.UserInfo;
 import jdash.common.DemonDifficulty;
@@ -42,8 +42,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 
 /**
- * GD 指令：关卡搜索、详情与歌曲文件。
- * <p>GD command: level search, details, and song files.</p>
+ * 查询 GD 关卡、发送歌曲文件，并管理本地进度与 B20 评分。
+ * <p>Looks up GD levels, sends song files and manages local progress and B20 scores.</p>
  */
 @Slf4j
 @CmdMapping({"GD", "几何冲刺"})
@@ -60,14 +60,14 @@ public class GdCmd implements Cmd {
     private final GdProgressService progress;
     private final GdSongService songs;
 
-    // ════ Run ═════════════════════
+    // ════ Command ═════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        String sub = args.next("").toLowerCase(Locale.ROOT);
-        if (sub.isBlank()) throw CmdException.info(getHelp(ctx.language()));
+        String subcommand = args.next("").toLowerCase(Locale.ROOT);
+        if (subcommand.isBlank()) throw CmdException.info(getHelp(ctx.language()));
         String userId = event.userId();
-        switch (sub) {
+        switch (subcommand) {
             case "search" -> search(ctx, args);
             case "level" -> level(ctx, args);
             case "song" -> song(ctx, args, event.groupId());
@@ -77,8 +77,72 @@ public class GdCmd implements Cmd {
             case "remove" -> remove(ctx, args, userId);
             case "unregister" -> unregister(ctx, userId);
             case "b20" -> b20(ctx, args, userId);
-            default -> throw ctx.warn(GdText.UNKNOWN_SUBCOMMAND, sub);
+            default -> throw ctx.warn(GdText.UNKNOWN_SUBCOMMAND, subcommand);
         }
+    }
+
+    @Override
+    public String getHelp(Language language) {
+        return language == Language.EN ? """
+                GD
+                Geometry Dash level search, details, song files, and local progress.
+
+                Usage:
+                  GD search <keyword> [options]
+                  GD level <level id>
+                  GD song <song id>
+                  GD register
+                  GD update <level id> <progress>
+                  GD remove <level id>
+                  GD b20 [--all]
+                  GD unregister
+
+                Options:
+                  --diff, -d      difficulties: easy,normal,hard,harder,insane,demon (comma separated)
+                  --demon         demon difficulty: easy,medium,hard,insane,extreme (implies --diff=demon)
+                  --length, -l    lengths: tiny,short,medium,long,xl,platformer (comma separated)
+                  --filter        tags: star,no-star,featured,original,two-player,coins,epic,custom-song
+                                  (rated levels only by default; add no-star to include unrated)
+                  --page, -p      page number, starting at 1
+                  --all, -a       show the full B20 list
+
+                Aliases: 几何冲刺
+                Access: >=0(normal)
+                Notes: Reply with a number to view details, next for the next page, or end to cancel.
+                       update/remove/unregister/b20 require register; progress is 1-100.
+                       Local B20 uses your recorded progress and GDDL level ratings; it is not an official GDDL record.
+                       Use the GDDL command for GDDL B20 ratings.
+                       song sends a custom song MP3 as a group file. Only songs indexed by the GD server\
+                 are supported.""" : """
+                GD
+                几何冲刺关卡搜索、详情、歌曲文件与本地进度。
+
+                用法：
+                  GD search <关键词> [选项]
+                  GD level <关卡ID>
+                  GD song <歌曲ID>
+                  GD register
+                  GD update <关卡ID> <进度>
+                  GD remove <关卡ID>
+                  GD b20 [--all]
+                  GD unregister
+
+                选项：
+                  --diff, -d      难度：easy,normal,hard,harder,insane,demon（逗号分隔）
+                  --demon         恶魔难度：easy,medium,hard,insane,extreme（自动按 demon 难度搜索）
+                  --length, -l    长度：tiny,short,medium,long,xl,platformer（逗号分隔）
+                  --filter        标签：star,no-star,featured,original,two-player,coins,epic,custom-song
+                                  （默认只搜有星关卡；加 no-star 可包含未评级关卡）
+                  --page, -p      页码，从 1 开始
+                  --all, -a       B20 显示完整列表
+
+                别名：几何冲刺
+                权限：>=0(normal)
+                说明：回复序号查看详情，next 下一页，end 取消。
+                      update/remove/unregister/b20 需要先 register；进度为 1–100。
+                      本地 B20 使用自己记录的进度和 GDDL 关卡评级，非 GDDL 官方记录。
+                      GDDL B20 请使用 GDDL 指令。
+                      song 以群文件发送自定义歌曲，仅支持 GD 服务器收录的歌曲。""";
     }
 
     // ════ Local progress ══════════
@@ -109,8 +173,7 @@ public class GdCmd implements Cmd {
             log.warn("GD progress update failed: id={}", id, e);
             throw ctx.warn(GdText.SEARCH_FAILED);
         }
-        if (result.isEmpty())
-            throw ctx.info(GdText.LEVEL_NOT_FOUND);
+        if (result.isEmpty()) throw ctx.info(GdText.LEVEL_NOT_FOUND);
         UpdateResult value = result.get();
         String author = value.author() == null || value.author().isBlank()
                 ? "-" : value.author();
@@ -127,8 +190,7 @@ public class GdCmd implements Cmd {
             log.warn("GD progress removal failed: id={}", id, e);
             throw ctx.warn(GdText.STORAGE_FAILED);
         }
-        if (!removed)
-            throw ctx.info(GdText.REMOVE_NONE);
+        if (!removed) throw ctx.info(GdText.REMOVE_NONE);
         ctx.send(GdText.REMOVE_SUCCESS, id);
     }
 
@@ -144,8 +206,7 @@ public class GdCmd implements Cmd {
         if (count > 0) {
             ctx.send(GdText.UNREGISTER_CONFIRM, count, WAIT_SECONDS);
             String reply = waitForInput(ctx, CONFIRM_PATTERN, GdText.UNREGISTER_CANCELLED);
-            if (!confirmed(reply))
-                throw ctx.info(GdText.UNREGISTER_CANCELLED);
+            if (!confirmed(reply)) throw ctx.info(GdText.UNREGISTER_CANCELLED);
         }
         int removed;
         try {
@@ -155,12 +216,6 @@ public class GdCmd implements Cmd {
             throw ctx.warn(GdText.STORAGE_FAILED);
         }
         ctx.send(GdText.UNREGISTER_SUCCESS, removed);
-    }
-
-    private static boolean confirmed(String value) {
-        String text = value.toLowerCase(Locale.ROOT);
-        return text.equals("yes") || text.equals("y") || text.equals("是")
-                || text.equals("确认") || text.equals("确定");
     }
 
     private void b20(CmdContext ctx, CmdArgs args, String userId) {
@@ -174,8 +229,7 @@ public class GdCmd implements Cmd {
             throw ctx.warn(GdText.LOCAL_B20_FAILED);
         }
         if (result.ratedTotal() == 0) {
-            if (result.unratedTotal() == 0)
-                throw ctx.info(GdText.NO_LOCAL_RECORDS);
+            if (result.unratedTotal() == 0) throw ctx.info(GdText.NO_LOCAL_RECORDS);
             throw ctx.info(GdText.NO_RATED_RECORDS);
         }
 
@@ -184,14 +238,17 @@ public class GdCmd implements Cmd {
         try {
             UserInfo info = ctx.client().getUserInfo(userId);
             if (info != null) {
-                if (info.nickname() != null && !info.nickname().isBlank())
+                if (info.nickname() != null && !info.nickname().isBlank()) {
                     userName = info.nickname();
+                }
                 avatar = progress.avatar(info.avatar());
             }
         } catch (RuntimeException e) {
             log.warn("GD user profile fetch failed: user={}", userId, e);
         }
-        if (userName == null || userName.isBlank()) userName = userId;
+        if (userName == null || userName.isBlank()) {
+            userName = userId;
+        }
 
         B20View view = GdViewMapper.localB20(result, all, avatar, userName);
         ctx.send(presenter.b20(ctx.language(), view));
@@ -207,36 +264,17 @@ public class GdCmd implements Cmd {
             log.warn("GD registration check failed: user={}", userId, e);
             throw ctx.warn(GdText.STORAGE_FAILED);
         }
-        if (!registered)
-            throw ctx.info(GdText.NOT_REGISTERED);
-    }
-
-    private static int parseProgress(CmdContext ctx, CmdArgs args) {
-        String raw = args.next("").trim();
-        if (raw.isEmpty())
-            throw ctx.warn(GdText.MISSING_PROGRESS);
-        if (raw.endsWith("%")) raw = raw.substring(0, raw.length() - 1).trim();
-        int value;
-        try {
-            value = Integer.parseInt(raw);
-        } catch (NumberFormatException e) {
-            throw ctx.warn(GdText.INVALID_PROGRESS);
-        }
-        if (value < 1 || value > 100)
-            throw ctx.warn(GdText.INVALID_PROGRESS);
-        return value;
+        if (!registered) throw ctx.info(GdText.NOT_REGISTERED);
     }
 
     // ════ Search ══════════════════
 
     private void search(CmdContext ctx, CmdArgs args) {
         String query = args.rest("").trim();
-        if (query.isEmpty())
-            throw ctx.warn(GdText.MISSING_KEYWORD);
+        if (query.isEmpty()) throw ctx.warn(GdText.MISSING_KEYWORD);
         LevelSearchFilter filter = filter(ctx, args);
         int page = args.optInt("page", "p", 1);
-        if (page < 1)
-            throw ctx.warn(GdText.PAGE_FROM_ONE);
+        if (page < 1) throw ctx.warn(GdText.PAGE_FROM_ONE);
 
         List<GDLevel> found;
         try {
@@ -245,8 +283,7 @@ public class GdCmd implements Cmd {
             log.warn("GD search failed: query={}", query, e);
             throw ctx.warn(GdText.SEARCH_FAILED);
         }
-        if (found.isEmpty())
-            throw ctx.info(GdText.NO_LEVELS);
+        if (found.isEmpty()) throw ctx.info(GdText.NO_LEVELS);
         if (found.size() == 1) {
             showLevel(ctx, found.getFirst());
             return;
@@ -261,47 +298,61 @@ public class GdCmd implements Cmd {
         LevelSearchFilter filter = LevelSearchFilter.create();
         EnumSet<Difficulty> difficulties = EnumSet.noneOf(Difficulty.class);
         String diffValue = args.getOpt("diff", "d", "").trim();
-        if (!diffValue.isEmpty())
-            for (String part : diffValue.split(",")) difficulties.add(difficulty(ctx, part.trim()));
+        if (!diffValue.isEmpty()) {
+            for (String part : diffValue.split(",")) {
+                difficulties.add(difficulty(ctx, part.trim()));
+            }
+        }
 
         DemonDifficulty demon = null;
         String demonValue = args.getOpt("demon", null, "").trim();
         if (!demonValue.isEmpty()) {
             demon = demonDifficulty(ctx, demonValue);
             if (!difficulties.isEmpty()
-                    && !(difficulties.size() == 1 && difficulties.contains(Difficulty.AUTO)))
+                    && !(difficulties.size() == 1 && difficulties.contains(Difficulty.AUTO))) {
                 throw ctx.warn(GdText.DEMON_COMBINATION);
+            }
             difficulties.add(Difficulty.AUTO);
         }
-        if (!difficulties.isEmpty()) filter = filter.withDifficulties(difficulties);
-        if (demon != null) filter = filter.withDemonFilter(demon);
+        if (!difficulties.isEmpty()) {
+            filter = filter.withDifficulties(difficulties);
+        }
+        if (demon != null) {
+            filter = filter.withDemonFilter(demon);
+        }
 
         String lengths = args.getOpt("length", "l", "").trim();
         if (!lengths.isEmpty()) {
             EnumSet<Length> values = EnumSet.noneOf(Length.class);
-            for (String part : lengths.split(",")) values.add(length(ctx, part.trim()));
+            for (String part : lengths.split(",")) {
+                values.add(length(ctx, part.trim()));
+            }
             filter = filter.withLengths(values);
         }
-        // Rated (starred) levels only by default; NO_STAR explicitly opts out.
+        // 默认只查询有星关卡，显式指定 NO_STAR 时才取消限制。
         EnumSet<LevelSearchFilter.Toggle> values =
                 EnumSet.of(LevelSearchFilter.Toggle.STAR);
         String toggles = args.getOpt("filter", null, "").trim();
-        if (!toggles.isEmpty())
-            for (String part : toggles.split(",")) values.add(toggle(ctx, part.trim()));
-        if (values.contains(LevelSearchFilter.Toggle.NO_STAR))
+        if (!toggles.isEmpty()) {
+            for (String part : toggles.split(",")) {
+                values.add(toggle(ctx, part.trim()));
+            }
+        }
+        if (values.contains(LevelSearchFilter.Toggle.NO_STAR)) {
             values.remove(LevelSearchFilter.Toggle.STAR);
+        }
         filter = filter.withToggles(values);
         return filter;
     }
 
-    private void waitAndShow(CmdContext ctx, String query, LevelSearchFilter filter,
-                             int page, List<GDLevel> initialLevels) {
+    private void waitAndShow(
+            CmdContext ctx, String query, LevelSearchFilter filter,
+            int page, List<GDLevel> initialLevels) {
         int currentPage = page;
         List<GDLevel> currentLevels = initialLevels;
         while (true) {
             String value = waitForInput(ctx, WAIT_PATTERN, GdText.SELECT_TIMEOUT);
-            if (value.equalsIgnoreCase("end"))
-                throw ctx.info(GdText.CANCELLED);
+            if (value.equalsIgnoreCase("end")) throw ctx.info(GdText.CANCELLED);
             if (value.equalsIgnoreCase("next")) {
                 try {
                     List<GDLevel> next = levels.search(query, filter, currentPage);
@@ -341,7 +392,7 @@ public class GdCmd implements Cmd {
         }
     }
 
-    // ════ Level ═══════════════════
+    // ════ Level details ═══════════
 
     private void level(CmdContext ctx, CmdArgs args) {
         long id = levelId(ctx, args);
@@ -352,8 +403,7 @@ public class GdCmd implements Cmd {
             log.warn("GD level query failed: id={}", id, e);
             throw ctx.warn(GdText.SEARCH_FAILED);
         }
-        if (level == null)
-            throw ctx.info(GdText.LEVEL_NOT_FOUND);
+        if (level == null) throw ctx.info(GdText.LEVEL_NOT_FOUND);
         showLevel(ctx, level);
     }
 
@@ -398,26 +448,7 @@ public class GdCmd implements Cmd {
         }
     }
 
-    private record GddlResult(GddlLevel level, boolean failed) {
-    }
-
-    private record LevelExtras(GddlLevel gddl, boolean gddlFailed, byte[] thumbnail) {
-    }
-
-    private static long levelId(CmdContext ctx, CmdArgs args) {
-        String raw = args.next("").trim();
-        if (raw.isEmpty())
-            throw ctx.warn(GdText.MISSING_LEVEL_ID);
-        try {
-            long id = Long.parseLong(raw);
-            if (id <= 0) throw new NumberFormatException();
-            return id;
-        } catch (NumberFormatException e) {
-            throw ctx.warn(GdText.INVALID_LEVEL_ID, raw);
-        }
-    }
-
-    // ════ Song ════════════════════
+    // ════ Interaction ═════════════
 
     private void song(CmdContext ctx, CmdArgs args, String groupId) {
         long id = songId(ctx, args);
@@ -428,8 +459,7 @@ public class GdCmd implements Cmd {
             log.warn("GD song query failed: id={}", id, e);
             throw ctx.warn(GdText.SONG_QUERY_FAILED);
         }
-        if (song == null)
-            throw ctx.info(GdText.SONG_NOT_FOUND);
+        if (song == null) throw ctx.info(GdText.SONG_NOT_FOUND);
 
         String fileName = songFileName(song);
         try {
@@ -441,10 +471,58 @@ public class GdCmd implements Cmd {
         log.info("GD song sent: id={}, name={}, target={}", id, song.name(), groupId);
     }
 
+    private String waitForInput(CmdContext ctx, String pattern, GdText timeout) {
+        List<InputResult> inputs;
+        try {
+            inputs = ctx.input(InputMode.PS, pattern, WAIT_SECONDS);
+        } catch (BotException e) {
+            throw ctx.warn(GdText.WAIT_CONFLICT);
+        }
+        if (inputs.isEmpty()) throw ctx.info(timeout);
+        return inputs.getFirst().message().trim();
+    }
+
+    // ════ Arguments ═══════════════
+
+    private static boolean confirmed(String value) {
+        String text = value.toLowerCase(Locale.ROOT);
+        return text.equals("yes") || text.equals("y") || text.equals("是")
+                || text.equals("确认") || text.equals("确定");
+    }
+
+    private static int parseProgress(CmdContext ctx, CmdArgs args) {
+        String raw = args.next("").trim();
+        if (raw.isEmpty()) throw ctx.warn(GdText.MISSING_PROGRESS);
+        if (raw.endsWith("%")) {
+            raw = raw.substring(0, raw.length() - 1).trim();
+        }
+        int value;
+        try {
+            value = Integer.parseInt(raw);
+        } catch (NumberFormatException e) {
+            throw ctx.warn(GdText.INVALID_PROGRESS);
+        }
+        if (value < 1 || value > 100) {
+            throw ctx.warn(GdText.INVALID_PROGRESS);
+        }
+        return value;
+    }
+
+    private static long levelId(CmdContext ctx, CmdArgs args) {
+        String raw = args.next("").trim();
+        if (raw.isEmpty()) throw ctx.warn(GdText.MISSING_LEVEL_ID);
+        try {
+            long id = Long.parseLong(raw);
+            if (id <= 0) throw new NumberFormatException();
+            return id;
+        } catch (NumberFormatException e) {
+            throw ctx.warn(GdText.INVALID_LEVEL_ID, raw);
+        }
+    }
+
     private static long songId(CmdContext ctx, CmdArgs args) {
         String raw = args.next("").trim();
-        if (raw.isEmpty())
-            throw ctx.warn(GdText.MISSING_SONG_ID);
+        if (raw.isEmpty()) throw ctx.warn(GdText.MISSING_SONG_ID);
         try {
             long id = Long.parseLong(raw);
             if (id <= 0) throw new NumberFormatException();
@@ -460,29 +538,19 @@ public class GdCmd implements Cmd {
         String author = song.author() == null ? "" : song.author().trim();
         String base = author.isEmpty() ? title : title + " - " + author;
         base = base.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
-        if (base.isEmpty()) base = "song-" + song.id();
-        if (base.length() > 80) base = base.substring(0, 80).trim();
+        if (base.isEmpty()) {
+            base = "song-" + song.id();
+        }
+        if (base.length() > 80) {
+            base = base.substring(0, 80).trim();
+        }
         return base + ".mp3";
     }
 
-    // ════ Helpers ═════════════════
-
-    private String waitForInput(CmdContext ctx, String pattern, GdText timeout) {
-        List<InputResult> inputs;
-        try {
-            inputs = ctx.input(InputMode.PS, pattern, WAIT_SECONDS);
-        } catch (BotException e) {
-            throw ctx.warn(GdText.WAIT_CONFLICT);
-        }
-        if (inputs.isEmpty()) throw ctx.info(timeout);
-        return inputs.getFirst().message().trim();
-    }
-
     private static Difficulty difficulty(CmdContext ctx, String value) {
-        // JDash's AUTO(-2) is the GD search marker for demon levels; DEMON(-3) is rejected by the server.
+        // GD 搜索恶魔关卡使用 JDash 的 AUTO(-2)，服务端会拒绝 DEMON(-3)。
         if ("demon".equalsIgnoreCase(value)) return Difficulty.AUTO;
-        if ("auto".equalsIgnoreCase(value))
-            throw ctx.warn(GdText.AUTO_UNSUPPORTED);
+        if ("auto".equalsIgnoreCase(value)) throw ctx.warn(GdText.AUTO_UNSUPPORTED);
         try {
             return Difficulty.valueOf(value.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
@@ -515,68 +583,11 @@ public class GdCmd implements Cmd {
         }
     }
 
-    // ════ Cmd ═════════════════════
+    // ════ Results ═════════════════
 
-    @Override
-    public String getHelp(Language language) {
-        return language == Language.EN ? """
-                GD
-                Geometry Dash level search, details, song files, and local progress.
+    private record GddlResult(GddlLevel level, boolean failed) {
+    }
 
-                Usage:
-                  GD search <keyword> [options]
-                  GD level <level id>
-                  GD song <song id>
-                  GD register
-                  GD update <level id> <progress>
-                  GD remove <level id>
-                  GD b20 [--all]
-                  GD unregister
-
-                Options:
-                  --diff, -d      difficulties: easy,normal,hard,harder,insane,demon (comma separated)
-                  --demon         demon difficulty: easy,medium,hard,insane,extreme (implies --diff=demon)
-                  --length, -l    lengths: tiny,short,medium,long,xl,platformer (comma separated)
-                  --filter        tags: star,no-star,featured,original,two-player,coins,epic,custom-song
-                                  (rated levels only by default; add no-star to include unrated)
-                  --page, -p      page number, starting at 1
-                  --all, -a       show the full B20 list
-
-                Aliases: 几何冲刺
-                Access: >=0(normal)
-                Notes: Reply with a number to view details, next for the next page, or end to cancel.
-                       update/remove/unregister/b20 require register; progress is 1-100.
-                       Local B20 uses your recorded progress and GDDL level ratings; it is not an official GDDL record.
-                       Use the GDDL command for GDDL B20 ratings.
-                       song sends a custom song MP3 as a group file. Only songs indexed by the GD server are supported.""" : """
-                GD
-                几何冲刺关卡搜索、详情、歌曲文件与本地进度。
-
-                用法：
-                  GD search <关键词> [选项]
-                  GD level <关卡ID>
-                  GD song <歌曲ID>
-                  GD register
-                  GD update <关卡ID> <进度>
-                  GD remove <关卡ID>
-                  GD b20 [--all]
-                  GD unregister
-
-                选项：
-                  --diff, -d      难度：easy,normal,hard,harder,insane,demon（逗号分隔）
-                  --demon         恶魔难度：easy,medium,hard,insane,extreme（自动按 demon 难度搜索）
-                  --length, -l    长度：tiny,short,medium,long,xl,platformer（逗号分隔）
-                  --filter        标签：star,no-star,featured,original,two-player,coins,epic,custom-song
-                                  （默认只搜有星关卡；加 no-star 可包含未评级关卡）
-                  --page, -p      页码，从 1 开始
-                  --all, -a       B20 显示完整列表
-
-                别名：几何冲刺
-                权限：>=0(normal)
-                说明：回复序号查看详情，next 下一页，end 取消。
-                      update/remove/unregister/b20 需要先 register；进度为 1–100。
-                      本地 B20 使用自己记录的进度和 GDDL 关卡评级，非 GDDL 官方记录。
-                      GDDL B20 请使用 GDDL 指令。
-                      song 以群文件发送自定义歌曲，仅支持 GD 服务器收录的歌曲。""";
+    private record LevelExtras(GddlLevel gddl, boolean gddlFailed, byte[] thumbnail) {
     }
 }

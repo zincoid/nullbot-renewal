@@ -21,8 +21,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * GD 本地进度存储：插件数据目录中的 SQLite 数据库。
- * <p>GD local progress store: a SQLite database in the plugin data directory.</p>
+ * 将玩家进度和评级缓存保存在插件目录下的 SQLite 数据库中。
+ * <p>Stores player progress and cached ratings in the plugin's SQLite database.</p>
  */
 @Slf4j
 public final class GdProgressStore implements AutoCloseable {
@@ -115,11 +115,11 @@ public final class GdProgressStore implements AutoCloseable {
      */
     public synchronized boolean isRegistered(String userId) {
         requireOpen();
-        try (PreparedStatement ps = connection.prepareStatement(
+        try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT 1 FROM gd_user WHERE user_id = ?")) {
-            ps.setString(1, userId);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next();
+            statement.setString(1, userId);
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next();
             }
         } catch (SQLException e) {
             throw error("Failed to read GD user", e);
@@ -136,15 +136,15 @@ public final class GdProgressStore implements AutoCloseable {
     public synchronized boolean register(String userId) {
         requireOpen();
         long now = System.currentTimeMillis();
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (PreparedStatement statement = connection.prepareStatement("""
                 INSERT INTO gd_user(user_id, created_at, updated_at)
                 VALUES (?, ?, ?)
                 ON CONFLICT(user_id) DO NOTHING
                 """)) {
-            ps.setString(1, userId);
-            ps.setLong(2, now);
-            ps.setLong(3, now);
-            return ps.executeUpdate() > 0;
+            statement.setString(1, userId);
+            statement.setLong(2, now);
+            statement.setLong(3, now);
+            return statement.executeUpdate() > 0;
         } catch (SQLException e) {
             throw error("Failed to register GD user", e);
         }
@@ -162,15 +162,15 @@ public final class GdProgressStore implements AutoCloseable {
         try {
             connection.setAutoCommit(false);
             int count;
-            try (PreparedStatement ps = connection.prepareStatement(
+            try (PreparedStatement statement = connection.prepareStatement(
                     "DELETE FROM gd_progress WHERE user_id = ?")) {
-                ps.setString(1, userId);
-                count = ps.executeUpdate();
+                statement.setString(1, userId);
+                count = statement.executeUpdate();
             }
-            try (PreparedStatement ps = connection.prepareStatement(
+            try (PreparedStatement statement = connection.prepareStatement(
                     "DELETE FROM gd_user WHERE user_id = ?")) {
-                ps.setString(1, userId);
-                ps.executeUpdate();
+                statement.setString(1, userId);
+                statement.executeUpdate();
             }
             connection.commit();
             return count;
@@ -194,13 +194,14 @@ public final class GdProgressStore implements AutoCloseable {
      * @param levelName the level name snapshot
      * @param author    the level author snapshot, nullable
      */
-    public synchronized void upsertProgress(String userId, long levelId, int progress,
-                                            String levelName, String author) {
+    public synchronized void upsertProgress(
+            String userId, long levelId, int progress,
+            String levelName, String author) {
         requireOpen();
         long now = System.currentTimeMillis();
         try {
             connection.setAutoCommit(false);
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (PreparedStatement statement = connection.prepareStatement("""
                     INSERT INTO gd_progress(
                         user_id, level_id, progress, level_name, author, created_at, updated_at
                     ) VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -210,14 +211,14 @@ public final class GdProgressStore implements AutoCloseable {
                         author = excluded.author,
                         updated_at = excluded.updated_at
                     """)) {
-                ps.setString(1, userId);
-                ps.setLong(2, levelId);
-                ps.setInt(3, progress);
-                ps.setString(4, levelName);
-                ps.setString(5, author);
-                ps.setLong(6, now);
-                ps.setLong(7, now);
-                ps.executeUpdate();
+                statement.setString(1, userId);
+                statement.setLong(2, levelId);
+                statement.setInt(3, progress);
+                statement.setString(4, levelName);
+                statement.setString(5, author);
+                statement.setLong(6, now);
+                statement.setLong(7, now);
+                statement.executeUpdate();
             }
             touchUser(userId, now);
             connection.commit();
@@ -243,13 +244,15 @@ public final class GdProgressStore implements AutoCloseable {
         try {
             connection.setAutoCommit(false);
             int count;
-            try (PreparedStatement ps = connection.prepareStatement(
+            try (PreparedStatement statement = connection.prepareStatement(
                     "DELETE FROM gd_progress WHERE user_id = ? AND level_id = ?")) {
-                ps.setString(1, userId);
-                ps.setLong(2, levelId);
-                count = ps.executeUpdate();
+                statement.setString(1, userId);
+                statement.setLong(2, levelId);
+                count = statement.executeUpdate();
             }
-            if (count > 0) touchUser(userId, now);
+            if (count > 0) {
+                touchUser(userId, now);
+            }
             connection.commit();
             return count > 0;
         } catch (SQLException e) {
@@ -269,23 +272,23 @@ public final class GdProgressStore implements AutoCloseable {
      */
     public synchronized List<ProgressRecord> progress(String userId) {
         requireOpen();
-        try (PreparedStatement ps = connection.prepareStatement("""
+        try (PreparedStatement statement = connection.prepareStatement("""
                 SELECT level_id, progress, level_name, author, created_at, updated_at
                 FROM gd_progress
                 WHERE user_id = ?
                 ORDER BY updated_at DESC, level_id
                 """)) {
-            ps.setString(1, userId);
+            statement.setString(1, userId);
             List<ProgressRecord> records = new ArrayList<>();
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
                     records.add(new ProgressRecord(
-                            rs.getLong("level_id"),
-                            rs.getInt("progress"),
-                            rs.getString("level_name"),
-                            rs.getString("author"),
-                            rs.getLong("created_at"),
-                            rs.getLong("updated_at")
+                            rows.getLong("level_id"),
+                            rows.getInt("progress"),
+                            rows.getString("level_name"),
+                            rows.getString("author"),
+                            rows.getLong("created_at"),
+                            rows.getLong("updated_at")
                     ));
                 }
             }
@@ -304,11 +307,11 @@ public final class GdProgressStore implements AutoCloseable {
      */
     public synchronized int progressCount(String userId) {
         requireOpen();
-        try (PreparedStatement ps = connection.prepareStatement(
+        try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT COUNT(*) FROM gd_progress WHERE user_id = ?")) {
-            ps.setString(1, userId);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getInt(1) : 0;
+            statement.setString(1, userId);
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next() ? rows.getInt(1) : 0;
             }
         } catch (SQLException e) {
             throw error("Failed to count GD progress", e);
@@ -334,15 +337,17 @@ public final class GdProgressStore implements AutoCloseable {
             String placeholders = String.join(", ", Collections.nCopies(chunk.size(), "?"));
             String sql = "SELECT level_id, rating, fetched_at FROM gd_level_cache "
                     + "WHERE level_id IN (" + placeholders + ")";
-            try (PreparedStatement ps = connection.prepareStatement(sql)) {
-                for (int i = 0; i < chunk.size(); i++) ps.setLong(i + 1, chunk.get(i));
-                try (ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        long levelId = rs.getLong("level_id");
-                        double ratingValue = rs.getDouble("rating");
-                        Double rating = rs.wasNull() ? null : ratingValue;
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                for (int i = 0; i < chunk.size(); i++) {
+                    statement.setLong(i + 1, chunk.get(i));
+                }
+                try (ResultSet rows = statement.executeQuery()) {
+                    while (rows.next()) {
+                        long levelId = rows.getLong("level_id");
+                        double ratingValue = rows.getDouble("rating");
+                        Double rating = rows.wasNull() ? null : ratingValue;
                         result.put(levelId, new CachedRating(
-                                levelId, rating, rs.getLong("fetched_at")));
+                                levelId, rating, rows.getLong("fetched_at")));
                     }
                 }
             } catch (SQLException e) {
@@ -363,7 +368,7 @@ public final class GdProgressStore implements AutoCloseable {
         if (ratings.isEmpty()) return;
         try {
             connection.setAutoCommit(false);
-            try (PreparedStatement ps = connection.prepareStatement("""
+            try (PreparedStatement statement = connection.prepareStatement("""
                     INSERT INTO gd_level_cache(level_id, rating, fetched_at)
                     VALUES (?, ?, ?)
                     ON CONFLICT(level_id) DO UPDATE SET
@@ -371,13 +376,16 @@ public final class GdProgressStore implements AutoCloseable {
                         fetched_at = excluded.fetched_at
                     """)) {
                 for (CachedRating cached : ratings) {
-                    ps.setLong(1, cached.levelId());
-                    if (cached.rating() == null) ps.setNull(2, Types.REAL);
-                    else ps.setDouble(2, cached.rating());
-                    ps.setLong(3, cached.fetchedAt());
-                    ps.addBatch();
+                    statement.setLong(1, cached.levelId());
+                    if (cached.rating() == null) {
+                        statement.setNull(2, Types.REAL);
+                    } else {
+                        statement.setDouble(2, cached.rating());
+                    }
+                    statement.setLong(3, cached.fetchedAt());
+                    statement.addBatch();
                 }
-                ps.executeBatch();
+                statement.executeBatch();
             }
             connection.commit();
         } catch (SQLException e) {
@@ -446,8 +454,8 @@ public final class GdProgressStore implements AutoCloseable {
 
     private int userVersion() {
         try (Statement statement = connection.createStatement();
-             ResultSet rs = statement.executeQuery("PRAGMA user_version")) {
-            return rs.next() ? rs.getInt(1) : 0;
+             ResultSet rows = statement.executeQuery("PRAGMA user_version")) {
+            return rows.next() ? rows.getInt(1) : 0;
         } catch (SQLException e) {
             throw error("Failed to read GD database version", e);
         }
@@ -462,11 +470,11 @@ public final class GdProgressStore implements AutoCloseable {
     }
 
     private void touchUser(String userId, long now) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement(
+        try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE gd_user SET updated_at = ? WHERE user_id = ?")) {
-            ps.setLong(1, now);
-            ps.setString(2, userId);
-            ps.executeUpdate();
+            statement.setLong(1, now);
+            statement.setString(2, userId);
+            statement.executeUpdate();
         }
     }
 
