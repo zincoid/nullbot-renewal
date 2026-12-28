@@ -2,7 +2,7 @@
 
 NullBot 是用 Java 25 和 Spring Boot 4 构建的聊天机器人。可以接入 OneBot 11 或 QQ 官方机器人，也可以直接在终端里运行，试用指令、插件和 Web 控制台。
 
-[快速开始](#快速开始) · [部署指南](docs/DEPLOY.md) · [插件开发](PLUGIN.md) · [变更记录](CHANGELOG.md)
+[快速开始](#快速开始) · [部署指南](docs/DEPLOY.md) · [插件开发](docs/PLUGIN.md) · [变更记录](CHANGELOG.md)
 
 ## 核心功能
 
@@ -124,7 +124,7 @@ Maven 每次只选一个适配器。三个启动器都生成在 `launcher/target
 ## 文档导航
 
 - [部署指南](docs/DEPLOY.md)涵盖启动参数、协议接入、数据库、控制台和日常维护。
-- [插件开发指南](PLUGIN.md)从 [plugin-hello](plugins/plugin-hello/) 讲解 `com.zincoid.nullbot.api.Plugin` 和打包方式。
+- [插件开发指南](docs/PLUGIN.md)从 [plugin-hello](plugins/plugin-hello/) 讲解 `com.zincoid.nullbot.api.Plugin` 和打包方式。
 - [变更记录](CHANGELOG.md)按版本整理项目变化。
 
 ## 许可

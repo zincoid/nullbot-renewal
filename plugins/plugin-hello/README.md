@@ -1,26 +1,29 @@
 # plugin-hello
 
-入门示例插件，演示指令、配置、图片渲染与 AI 工具。插件 ID `hello`。
-
-`HelloPlugin` 继承 `Plugin.apiVersion()` 的默认值 `"2.0"`。运行时可用 `version()` 查询插件自身版本，用 `apiVersion()` 查询最低宿主 API 要求。
+示例插件 `hello` 展示双语指令、配置读取、JTE 图片渲染和 AI 工具注册。想用它开发插件，可从[运行示例](../../docs/PLUGIN.md#运行示例)开始。
 
 ## 指令
 
-`#Hello`（别名 `#你好`），群聊指令，权限 normal。
+`#Hello` 的别名为 `#你好`。仅限群聊，最低权限为 `NORMAL`。
 
-- 中文回复为 `示例插件向你问好！数据：<hello.data>`，英文回复为 `Hello from plugin! Data: <hello.data>`。
-- 加上 `--image` 或 `-i` 可渲染对应语言的图片卡片。
+| 示例 | 效果 |
+| --- | --- |
+| `#Hello` | 按会话语言问好，显示 `hello.data` 的值 |
+| `#Hello -i` 或 `#Hello --image` | 发送[问候卡片](src/main/resources/templates/hello.jte)，副标题为插件 ID 和版本 |
+| `#Hello -H` | 查看用法 |
 
 ## 配置
 
-首次加载自动在插件数据目录创建 `config.properties`，已有文件不会覆盖。
+首次加载时将[默认配置](src/main/resources/config.properties)提取到 `hello/config.properties`，保留已有文件。修改后重载插件。
 
-| 键 | 默认值 | 说明 |
+| 配置键 | 默认值 | 作用 |
 | --- | --- | --- |
-| `hello.data` | `hello-plugin-test` | 文字回复中展示的数据 |
-
-修改后需重载插件。
+| `hello.data` | `hello-plugin-test` | 文字问候中展示的数据，群成员可见 |
 
 ## AI 工具
 
-`HelloPlugin.tools()` 注册独立的 `hello` 工具，接受可选参数 `text`，向模型返回问候语。`#Hello` 指令由 `cmds()` 单独注册。
+`hello` 工具接受可选字符串 `text`。不传时返回 `Hello from the hello plugin.`，传入 `NullBot` 时返回 `Hello, NullBot!`。结果交给模型，工具本身不会向群里发送卡片。
+
+## 资源
+
+卡片使用随包提供的 Bernard MT Condensed 商业字体。分发插件前请确认字体授权。

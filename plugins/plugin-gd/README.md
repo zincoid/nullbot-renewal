@@ -1,69 +1,67 @@
 # plugin-gd
 
-`#GD` 提供 Geometry Dash 关卡搜索、详情与本地进度管理，`#GDDL` 提供 GDDL B20 评分与账号绑定。两条指令仅支持群聊，权限 normal。插件 ID `gd`。搜索结果、关卡详情、本地 B20 与 GDDL B20 均以图片卡片输出。
+插件 `gd` 提供 Geometry Dash 关卡检索、本地进度记录和 GDDL 评分查询。`#GD`（别名 `#几何冲刺`）和 `#GDDL` 均限群聊，最低权限为 `NORMAL`。
 
-## 指令
+## 关卡与歌曲
 
-### GD
-
-`#GD` 的别名为 `#几何冲刺`。
-
-| 子命令 | 说明 |
+| 指令 | 效果 |
 | --- | --- |
-| `search <关键词> [选项]` | 搜索关卡；回复序号查看详情，`next` 翻页，`end` 取消 |
-| `level <关卡ID>` | 查看关卡详情，卡片内嵌社区缩略图（WebP 自动转为 PNG） |
-| `song <歌曲ID>` | 按 Newgrounds 音频 ID 从几何冲刺歌曲库获取 MP3 并作为群文件发送，仅支持 GD 服务器收录的歌曲 |
-| `register` | 注册本地进度用户；`update`、`remove`、`b20` 需要先注册 |
-| `update <关卡ID> <进度>` | 通过 JDash 验证关卡存在后，记录或更新 1–100 的进度；回复显示关卡名与作者 |
-| `remove <关卡ID>` | 删除本地进度记录 |
-| `b20 [--all]` | 用本地记录与 GDDL 关卡评级计算本地 B20；默认前 5 条，`--all` 显示完整 20 条 |
-| `unregister` | 注销本地用户并删除全部进度；有记录时会先要求确认 |
+| `#GD search <关键词> [选项]` | 搜索关卡。只有一个结果时直接显示详情，否则发送搜索卡片 |
+| `#GD level <关卡ID>` | 发送关卡详情卡片，尝试加载社区缩略图 |
+| `#GD song <歌曲ID>` | 按 Newgrounds 音频 ID 获取 GD 歌曲库收录的 MP3，作为群文件发送 |
 
-`search` 选项：
+例如，`#GD search Bloodbath --demon=extreme -p=1` 从第一页搜索极限恶魔关卡。搜索卡片出现后，发起人可在当前群回复序号查看详情，回复 `next` 翻页，回复 `end` 退出。每次等候 30 秒。
 
-- `--diff, -d`：`easy,normal,hard,harder,insane,demon`（逗号分隔）；
-- `--demon`：`easy,medium,hard,insane,extreme`（自动按 demon 难度搜索）；
-- `--length, -l`：`tiny,short,medium,long,xl,platformer`（逗号分隔）；
-- `--filter`：`star,no-star,featured,original,two-player,coins,epic,custom-song`；默认只搜有星（已评级）关卡，加 `no-star` 才包含未评级关卡；
-- `--page, -p`：页码，从 1 开始。
-
-搜索选择与注销确认等待 30 秒；群聊中只有发起者可以选择序号、`next` 或 `end`。
-
-### GDDL
-
-| 子命令 | 说明 |
+| 搜索选项 | 可用值 |
 | --- | --- |
-| `GDDL bind <GDDL用户名\|ID>` | 绑定当前聊天用户的 GDDL 账号；已有绑定不会覆盖 |
-| `GDDL unbind` | 解除当前聊天用户的 GDDL 绑定 |
-| `GDDL b20 [GDDL用户名\|ID] [--all]` | 查询指定用户的 B20；不带用户名时查询当前绑定账号。默认前 5 条，`--all` 显示完整 20 条 |
+| `--diff`、`-d` | `easy`、`normal`、`hard`、`harder`、`insane`、`demon` |
+| `--demon` | `easy`、`medium`、`hard`、`insane`、`extreme`，自动按恶魔难度搜索 |
+| `--length`、`-l` | `tiny`、`short`、`medium`、`long`、`xl`、`platformer` |
+| `--filter` | `star`、`no-star`、`featured`、`original`、`two-player`、`coins`、`epic`、`custom-song` |
+| `--page`、`-p` | 从 `1` 开始的页码，默认 `1` |
 
-## 数据与计算
+选项与值之间使用 `=`。难度、长度和标签可用英文逗号分隔，例如 `-d=hard,harder -l=medium,long`。默认只搜索有星关卡，添加 `--filter=no-star` 可纳入未评级关卡。发送歌曲需要协议端支持群文件。
 
-- 本地进度保存在插件数据目录的 `gd.db`（SQLite）；注册用户、关卡名/作者快照与进度记录都在其中。
-- GDDL 绑定保存在插件数据目录的 `gddl-bindings.properties`；每个聊天用户只能绑定一个账号，更换前需先解绑。
-- 本地 B20 使用自报进度，关卡评级来自 GDDL，**不是 GDDL 官方记录**；未评级关卡会被跳过并提示数量。
-- B20 单关 `rt = rating^E × (进度/100)^1.5`，取最高的 20 条求平均；`rating` 使用 GDDL 原始小数评分，`E` 默认 1.5，可在配置中设 `score.tier-exponent=2` 使用平方。
-- B20 列表的 tier 列显示四舍五入后的整数与原始评分，如 `25(25.33)`。
-- GDDL 用户评分仅统计 GDDL 已提交的记录（`beaten`/`beating`），未提交到 GDDL 的关卡不计入。
-- GDDL 评级缓存默认已评级 24 小时、未评级 1 小时，可通过 `gddl.tier-cache-ttl` / `gddl.unrated-cache-ttl` 调整。
+## 本地进度
+
+| 指令 | 效果 |
+| --- | --- |
+| `#GD register` | 为当前聊天用户创建本地记录 |
+| `#GD update <关卡ID> <进度>` | 通过 JDash 确认关卡存在后，记录或更新进度。输入 1–100 的整数，可带百分号，例如 `#GD update 10565740 75` |
+| `#GD remove <关卡ID>` | 删除该关卡的本地记录 |
+| `#GD b20` | 用本地进度和 GDDL 评级生成 B20 卡片 |
+| `#GD unregister` | 注销并删除全部本地进度。有记录时需本人在 30 秒内回复 `确认` 或 `yes`，回复 `取消` 或 `no` 可终止 |
+
+## GDDL 账号
+
+`#GDDL bind <用户名或ID>` 绑定当前聊天用户的 GDDL 账号。每人只能绑定一个，换绑前先用 `#GDDL unbind` 解除。`#GDDL b20` 查询绑定账号，`#GDDL b20 <用户名或ID>` 可直接查询其他账号。
+
+### B20 如何计算
+
+- `#GD b20` 基于自己登记的进度。未取得评级的关卡会跳过并提示数量。登记本地进度不会向 GDDL 提交成绩。
+- `#GDDL b20` 基于从 GDDL 获取的 `beaten` 和 `beating` 提交记录。
+- 单关分数为 `rt = rating^E × (进度 / 100)^1.5`。`rating` 使用原始小数评级，`E` 默认 `1.5`。卡片中的 `25(25.33)` 同时展示取整与原始评级。
+- 两种查询均取最高 20 项的平均分，不足 20 项按实际数量计算。默认展示前 5 项，追加 `--all` 或 `-a` 最多展示 20 项，例如 `#GDDL b20 --all`。
 
 ## 配置
 
-首次加载会自动在插件数据目录生成 `config.properties`，已有文件不会覆盖；模板见 [`config.properties.example`](config.properties.example)。
+首次加载将[默认配置](src/main/resources/config.properties)提取到 `gd/config.properties`，保留已有文件。可参考[配置示例](config.properties.example)，修改后重载插件。下表的时间单位均为秒。
 
-| 键 | 默认值 | 说明 |
+| 配置键 | 默认值 | 作用 |
 | --- | --- | --- |
-| `http.proxy` | 空 | `host:port` HTTP 代理，暂不支持认证 |
-| `http.connect-timeout` | `8` | 连接超时（秒） |
-| `http.request-timeout` | `15` | 请求超时（秒） |
-| `http.retries` | `1` | 首次请求后的重试次数 |
-| `http.user-agent` | `NullBot-GD/1.0` | User-Agent |
-| `cache-ttl` | `600` | GDDL、B20 与缩略图缓存（秒） |
-| `gddl.tier-cache-ttl` | `86400` | 已评级关卡缓存（秒） |
-| `gddl.unrated-cache-ttl` | `3600` | 未评级或未收录关卡缓存（秒） |
-| `score.tier-exponent` | `1.5` | B20 公式中的 rating 指数 |
-| `gddl.api-base` | `https://gdladder.com/api` | GDDL API 地址 |
-| `gddl.avatar-base` | `https://cdn.gdladder.com/avatars/` | GDDL 头像 CDN |
-| `thumbnail.base` | `https://levelthumbs.prevter.me/thumbnail/` | 缩略图服务 |
+| `http.proxy` | 空 | GDDL 和缩略图请求的 HTTP 代理，格式为 `host:port`，不支持认证 |
+| `http.connect-timeout` | `8` | 连接超时，范围 1–120 |
+| `http.request-timeout` | `15` | 请求超时，范围 1–300 |
+| `http.retries` | `1` | 首次请求后的重试次数，范围 0–5 |
+| `http.user-agent` | `NullBot-GD/1.0` | HTTP User-Agent |
+| `cache-ttl` | `600` | GDDL、B20 与缩略图缓存，至少 30 |
+| `gddl.tier-cache-ttl` | `86400` | 已评级关卡缓存，范围 60 秒至 30 天 |
+| `gddl.unrated-cache-ttl` | `3600` | 未评级或未收录关卡缓存，范围 60 秒至 7 天 |
+| `score.tier-exponent` | `1.5` | 评级指数 `E`，范围 1–3，取 `2` 时按平方计算 |
+| `gddl.api-base` | `https://gdladder.com/api` | GDDL API 基址 |
+| `gddl.avatar-base` | `https://cdn.gdladder.com/avatars/` | GDDL 头像地址前缀 |
+| `thumbnail.base` | `https://levelthumbs.prevter.me/thumbnail/` | 社区缩略图地址前缀 |
 
-服务器网络较慢时可使用代理或镜像地址，并适当增大超时；缩略图、GDDL 头像和本地 B20 头像成功获取后会缓存。
+## 数据与资源
+
+插件目录下的 `gd/gd.db` 是独立 SQLite 数据库，保存本地注册用户、关卡名称、作者快照与进度。`gd/gddl-bindings.properties` 保存 GDDL 绑定。备份时同时保存这两个文件和配置。

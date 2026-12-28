@@ -6,15 +6,7 @@
 
 ## 2.0.0-beta.1 - 2026-12-27
 
-2.0.0 首个测试版。插件 API 从 6 调整为 2.0，AI 工具与用户指令分开注册，私聊指令范围缩小。
-
-### 升级说明
-
-1. 停机后备份数据库、配置、文件和插件数据目录。建议先在独立工作目录试用，避免覆盖现有数据。
-2. 使用 JDK 25 构建和运行。启动脚本中的 `launcher-shiro.jar`、`launcher-qq.jar` 和 `launcher-stdin.jar` 分别改为 `shiro-launcher.jar`、`qq-launcher.jar` 和 `stdin-launcher.jar`。
-3. 将原来的 `nullbot.log.level` 拆为 `nullbot.log.level.app` 和 `nullbot.log.level.plugin`，默认分别为 `INFO` 和 `WARN`。参见[配置模板](application.yaml.template)。
-4. 第三方插件需按[迁移说明](PLUGIN.md#迁移旧插件)更新包名、服务入口和接口后重新编译。Maven 的 `groupId` 从 `com.zincoid` 改为 `com.zincoid.nullbot`。
-5. 将旧 JAR 移出插件目录，保留各插件的数据目录，每个插件只放一个新版 JAR。禁用状态按 JAR 文件名保存，启动前请核对 `disabled.txt` 中的文件名。
+2.0.0 首个测试版。插件入口、指令与 AI 工具的用法见[插件开发指南](docs/PLUGIN.md)。
 
 ### Added
 
