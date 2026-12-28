@@ -5,9 +5,12 @@ import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.core.platform.persistence.mapper.AttachmentMapper;
 import com.zincoid.nullbot.core.platform.persistence.mapper.FileMapper;
+import com.zincoid.nullbot.core.platform.persistence.mapper.MessageMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
+import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import com.zincoid.nullbot.core.platform.storage.FileProperties;
 import com.zincoid.nullbot.core.platform.storage.FileStorage;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -25,29 +28,53 @@ import static org.mockito.Mockito.when;
 
 class AttachmentServiceTests {
 
-    @Test
-    void failedInsertRemovesTheDownloadedFileAndPreservesTheCause(@TempDir Path root) {
+    @TempDir
+    private Path root;
+
+    private final HttpService http = mock(HttpService.class);
+    private final AttachmentMapper mapper = mock(AttachmentMapper.class);
+    private final MessageMapper owners = mock(MessageMapper.class);
+    private FileStorage storage;
+    private AttachmentService attachments;
+    private MessageService messages;
+
+    @BeforeEach
+    void prepare() {
         FileProperties properties = new FileProperties();
         properties.setRoot(root.toString());
-        HttpService http = mock(HttpService.class);
+        storage = new FileStorage(properties);
+        attachments = new AttachmentService(mapper, storage, http);
+        messages = new MessageService(owners, null, attachments, null, null);
+    }
+
+    @Test
+    void failedInsertRemovesTheDownloadedFileAndPreservesTheCause() {
         when(http.open("image")).thenReturn(new ByteArrayInputStream(new byte[]{1, 2, 3}));
-        AttachmentMapper mapper = mock(AttachmentMapper.class);
         var failure = new DataIntegrityViolationException("insert failed");
         when(mapper.insert(any(Attachment.class))).thenThrow(failure);
-        var attachments = new AttachmentService(mapper, new FileStorage(properties), http);
 
-        assertThatThrownBy(() -> attachments.save("m", "u", "image", "image.png"))
+        Message message = Message.builder().id("m").chatId("g:a").userId("u").build();
+        when(owners.selectById("m")).thenReturn(message);
+
+        assertThatThrownBy(() -> messages.attach(message, "image", "image.png"))
                 .isInstanceOf(BotException.class)
                 .hasCause(failure);
         assertThat(root).isEmptyDirectory();
     }
 
     @Test
-    void failedDownloadCloseLeavesNoFileOrRecord(@TempDir Path root) {
-        FileProperties properties = new FileProperties();
-        properties.setRoot(root.toString());
-        FileStorage storage = new FileStorage(properties);
-        HttpService http = mock(HttpService.class);
+    void ignoresReusedMessageIdInAnotherChat() {
+        when(http.open("image")).thenReturn(new ByteArrayInputStream(new byte[]{1}));
+        when(owners.selectById("m")).thenReturn(Message.builder().id("m").chatId("g:b").userId("u").build());
+
+        messages.attach(Message.builder().id("m").chatId("g:a").userId("u").build(), "image", "photo.png");
+
+        verifyNoInteractions(mapper);
+        assertThat(root).isEmptyDirectory();
+    }
+
+    @Test
+    void failedDownloadCloseLeavesNoFileOrRecord() {
         when(http.open("image")).thenAnswer(_ -> new ByteArrayInputStream(new byte[]{1}) {
             @Override
             public void close() throws IOException {
@@ -55,15 +82,13 @@ class AttachmentServiceTests {
             }
         });
         FileMapper fileMapper = mock(FileMapper.class);
-        AttachmentMapper attachmentMapper = mock(AttachmentMapper.class);
         var files = new FileService(fileMapper, storage, http);
-        var attachments = new AttachmentService(attachmentMapper, storage, http);
 
         assertThatThrownBy(() -> files.saveFromUrl("u", BizType.IMAGE, "image", "test.png"))
                 .isInstanceOf(BotException.class).hasCauseInstanceOf(IOException.class);
-        assertThatThrownBy(() -> attachments.save("m", "u", "image", "test.png"))
+        assertThatThrownBy(() -> attachments.download("m", "u", "image", "test.png"))
                 .isInstanceOf(BotException.class).hasCauseInstanceOf(IOException.class);
-        verifyNoInteractions(fileMapper, attachmentMapper);
+        verifyNoInteractions(fileMapper, mapper);
         assertThat(root).isEmptyDirectory();
     }
 }

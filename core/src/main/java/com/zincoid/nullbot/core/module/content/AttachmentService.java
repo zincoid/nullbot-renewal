@@ -36,43 +36,6 @@ public class AttachmentService {
         return attachmentMapper.selectById(id);
     }
 
-    /**
-     * 从 URL 下载附件并保存为指定消息的附件。
-     * <p>Downloads an attachment from a URL and stores it under the given message.</p>
-     *
-     * @param messageId owning message id
-     * @param userId    uploader platform user id
-     * @param url       source URL
-     * @param original  original filename, null falls back to unnamed
-     * @return the persisted record with generated id
-     */
-    public Attachment save(String messageId, String userId, String url, String original) {
-        if (messageId == null || messageId.isBlank()) throw BotException.invalid("Missing key: messageId");
-        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
-        FileStorage.StoredFile saved;
-        try {
-            saved = fileStorage.saveDownload(original, http.open(url));
-        } catch (IOException e) {
-            throw BotException.internal("Failed to store attachment: " + original, e);
-        }
-        Attachment attachment = Attachment.builder()
-                .messageId(messageId)
-                .userId(userId)
-                .original(saved.original())
-                .stored(saved.stored())
-                .size(saved.size())
-                .createdAt(LocalDateTime.now())
-                .build();
-        try {
-            attachmentMapper.insert(attachment);
-        } catch (RuntimeException e) {
-            fileStorage.deleteQuietly(saved.stored());
-            throw BotException.internal("Failed to save attachment record: " + saved.original(), e);
-        }
-        log.debug("Attachment saved: {}", attachment.getId());
-        return attachment;
-    }
-
     public byte[] read(Attachment attachment) {
         if (attachment == null) throw BotException.invalid("Missing key: attachment");
         try {
@@ -143,6 +106,36 @@ public class AttachmentService {
         attachmentMapper.deleteByIds(attachments.stream().map(Attachment::getId).toList());
         attachments.forEach(attachment -> fileStorage.deleteAfterCommit(attachment.getStored()));
         log.debug("Attachments deleted: count={}", attachments.size());
+    }
+
+    Attachment download(String messageId, String userId, String url, String original) {
+        FileStorage.StoredFile saved;
+        try {
+            saved = fileStorage.saveDownload(original, http.open(url));
+        } catch (IOException e) {
+            throw BotException.internal("Failed to store attachment: " + original, e);
+        }
+        return Attachment.builder()
+                .messageId(messageId)
+                .userId(userId)
+                .original(saved.original())
+                .stored(saved.stored())
+                .size(saved.size())
+                .createdAt(LocalDateTime.now())
+                .build();
+    }
+
+    void insert(Attachment attachment) {
+        try {
+            attachmentMapper.insert(attachment);
+        } catch (RuntimeException e) {
+            throw BotException.internal("Failed to save attachment record: " + attachment.getOriginal(), e);
+        }
+        log.debug("Attachment saved: {}", attachment.getId());
+    }
+
+    void discard(Attachment attachment) {
+        fileStorage.deleteQuietly(attachment.getStored());
     }
 
     private static LambdaQueryWrapper<Attachment> byMessage(String messageId) {

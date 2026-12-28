@@ -1,7 +1,6 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
 import com.zincoid.nullbot.core.bot.account.BotNameResolver;
-import com.zincoid.nullbot.core.module.content.AttachmentService;
 import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.module.identity.UserLabels;
@@ -37,7 +36,6 @@ public class HistoryMiddleware implements Middleware {
 
     private final BotNameResolver nameResolver;
     private final MessageService messageService;
-    private final AttachmentService attachmentService;
 
     /**
      * 记录消息与戳一戳事件，保存消息中的媒体附件后继续传递事件。
@@ -78,7 +76,7 @@ public class HistoryMiddleware implements Middleware {
                 case MsgSegment.Image s -> {
                     content.append("[Image]");
                     images.add(s);
-                }  // Only save image files to local
+                }
                 case MsgSegment.Video _ -> content.append("[Video]");
                 case MsgSegment.Voice _ -> content.append("[Voice]");
                 case MsgSegment.At s -> content.append(atText(client, event.selfId(), s.userId()));
@@ -98,7 +96,11 @@ public class HistoryMiddleware implements Middleware {
                 .build();
         messageService.record(message);
         for (MsgSegment.Image image : images) {
-            saveAttachment(message.getId(), event.userId(), image.url(), image.file());
+            try {
+                messageService.attach(message, image.url(), image.file());
+            } catch (RuntimeException e) {
+                log.warn("Failed to store attachment: message={}, user={}", message.getId(), event.userId(), e);
+            }
         }
     }
 
@@ -135,22 +137,5 @@ public class HistoryMiddleware implements Middleware {
     private String atText(BotClient client, String selfId, String userId) {
         if (userId.equals(selfId)) return "@you";
         return "@" + UserLabels.of(nameResolver.userName(client, userId), userId);
-    }
-
-    /**
-     * 保存一个媒体附件。
-     * <p>Stores one media attachment.</p>
-     *
-     * @param messageId owning message id
-     * @param userId    uploader platform user id
-     * @param url       media source url
-     * @param file      original filename, nullable
-     */
-    private void saveAttachment(String messageId, String userId, String url, String file) {
-        try {
-            attachmentService.save(messageId, userId, url, file);
-        } catch (RuntimeException e) {
-            log.warn("Failed to store attachment: message={}, user={}", messageId, userId, e);
-        }
     }
 }

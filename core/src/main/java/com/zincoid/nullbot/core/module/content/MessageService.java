@@ -7,6 +7,7 @@ import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageStatus;
 import com.zincoid.nullbot.core.platform.persistence.mapper.MessageMapper;
+import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import com.zincoid.nullbot.core.platform.runtime.ChatLocks;
 import lombok.RequiredArgsConstructor;
@@ -98,6 +99,34 @@ public class MessageService {
             }
         }
         return message;
+    }
+
+    /**
+     * 在锁外下载附件，仅在原消息仍属于该会话和发送者时保存。
+     * <p>Downloads outside the chat lock and attaches the file only if the message still has the same owner.</p>
+     *
+     * @param message  recorded message
+     * @param url      media source URL
+     * @param original original filename, nullable
+     */
+    public void attach(Message message, String url, String original) {
+        Attachment attachment = attachmentService.download(message.getId(), message.getUserId(), url, original);
+        boolean saved = false;
+        try {
+            saved = callLocked(message.getChatId(), () -> {
+                Message owner = find(message.getId());
+                if (owner == null || !message.getChatId().equals(owner.getChatId())
+                        || !message.getUserId().equals(owner.getUserId())) {
+                    return false;
+                }
+                attachmentService.insert(attachment);
+                return true;
+            });
+        } finally {
+            if (!saved) {
+                attachmentService.discard(attachment);
+            }
+        }
     }
 
     // ════ Window ══════════════════
