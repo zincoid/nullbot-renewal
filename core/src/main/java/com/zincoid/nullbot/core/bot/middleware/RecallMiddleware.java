@@ -33,8 +33,6 @@ public class RecallMiddleware implements Middleware {
     private final MessageService messageService;
     private final AttachmentService attachmentService;
 
-    // ════ Handle ══════════════════
-
     /**
      * 处理群撤回事件，需要时重发消息并消费事件。
      * <p>Handles group recall events, resending the message when needed and consuming the event.</p>
@@ -47,15 +45,14 @@ public class RecallMiddleware implements Middleware {
     public void handle(BotClient client, BotEvent event, MiddlewareChain chain) {
         if (event instanceof GroupRecallEvent e) {
             if (!e.selfId().equals(e.userId())
-                    && groupSettingService.get(e.groupId()).antiRecallEnabled())
+                    && groupSettingService.get(e.groupId()).antiRecallEnabled()) {
                 resend(client, e);
+            }
             chain.consume();
             return;
         }
         chain.doHandle(client, event);
     }
-
-    // ════ Helpers ═════════════════
 
     /**
      * 从会话窗口取出被撤回的用户消息并重发文本与图片。

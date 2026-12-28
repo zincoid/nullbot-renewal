@@ -33,8 +33,6 @@ final class ChatImages {
 
     private final HttpService http;
 
-    // ════ Images ═════════════════
-
     /**
      * 收集触发消息与被引用消息的图片上下文信息包。
      * <p>Collects image context packets from the triggering message and its quoted message.</p>
@@ -44,24 +42,23 @@ final class ChatImages {
      * @return the image context packets
      */
     List<ContextPacket> context(BotClient client, BotEvent event) {
-        if (!(event instanceof MsgEvent e)) return List.of();
-        MsgContent content = e.content();
+        if (!(event instanceof MsgEvent message)) return List.of();
+        MsgContent content = message.content();
         List<ContextPacket> packets = new ArrayList<>();
         collect(content, CURRENT, packets);
         String replyId = content.replyId();
         if (replyId != null && !replyId.isBlank()) {
             try {
                 MsgDetail detail = client.getMsg(replyId);
-                if (detail != null && detail.content() != null)
+                if (detail != null && detail.content() != null) {
                     collect(detail.content(), QUOTED.formatted(replyId), packets);
-            } catch (RuntimeException ex) {
-                log.debug("Quoted message unavailable: {}", ex.getMessage());
+                }
+            } catch (RuntimeException e) {
+                log.debug("Quoted message unavailable: {}", e.getMessage());
             }
         }
         return packets;
     }
-
-    // ════ Helpers ═════════════════
 
     /**
      * 提取消息内容中的图片并追加为上下文信息包。
@@ -75,7 +72,9 @@ final class ChatImages {
         for (MsgSegment segment : content.segments()) {
             if (!(segment instanceof MsgSegment.Image image)) continue;
             String data = dataUri(image.url());
-            if (!data.isEmpty()) packets.add(new ImagePacket(data, description));
+            if (!data.isEmpty()) {
+                packets.add(new ImagePacket(data, description));
+            }
         }
     }
 

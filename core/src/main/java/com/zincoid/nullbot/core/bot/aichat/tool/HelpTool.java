@@ -26,8 +26,6 @@ public class HelpTool implements Tool {
     private final BotCatalog catalog;
     private final LanguageService languageService;
 
-    // ════ Tool ════════════════════
-
     @Override
     public ToolDefinition definition() {
         return ToolDefinition.builder("help", """
@@ -50,8 +48,6 @@ public class HelpTool implements Tool {
         return overview();
     }
 
-    // ════ Queries ═════════════════
-
     private ToolResult overview() {
         return ToolResult.success("Built-in commands: " + names(catalog.builtinCommands())
                 + "\nLoaded plugins: " + names(catalog.pluginIds()));
@@ -70,16 +66,14 @@ public class HelpTool implements Tool {
                 .orElseGet(() -> ToolResult.error("Command not found: " + command));
     }
 
-    // ════ Helpers ═════════════════
-
-    private static String clean(String value) {
-        return value == null || value.isBlank() ? null : value.strip();
-    }
-
     private Language language(String chatId) {
         return ChatIds.type(chatId) == ChatType.GROUP
                 ? languageService.group(ChatIds.rawId(chatId))
                 : languageService.defaultLanguage();
+    }
+
+    private static String clean(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 
     private static String names(List<String> names) {

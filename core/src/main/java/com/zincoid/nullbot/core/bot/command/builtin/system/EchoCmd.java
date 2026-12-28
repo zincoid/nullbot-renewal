@@ -19,8 +19,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class EchoCmd implements Cmd {
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         handle(ctx, args);
@@ -30,14 +28,6 @@ public class EchoCmd implements Cmd {
     public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
         handle(ctx, args);
     }
-
-    private void handle(CmdContext ctx, CmdArgs args) {
-        String message = args.rest();
-        ctx.send(message);
-        log.info("Echo sent: {}", message);
-    }
-
-    // ════ Cmd ═════════════════════
 
     @Override
     public String getHelp(Language language) {
@@ -52,5 +42,11 @@ public class EchoCmd implements Cmd {
                 用法：Echo <文本>
                 别名: 回响
                 权限：>=0(normal)""";
+    }
+
+    private void handle(CmdContext ctx, CmdArgs args) {
+        String message = args.rest();
+        ctx.send(message);
+        log.info("Echo sent: {}", message);
     }
 }

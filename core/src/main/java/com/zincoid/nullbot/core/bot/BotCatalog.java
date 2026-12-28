@@ -27,7 +27,7 @@ public class BotCatalog {
 
     /**
      * 返回启动时注册的内置指令名，忽略大小写按字母排序，不含插件指令。
-     * <p>Returns the built-in command names registered at startup, sorted case-insensitively and excluding plugin commands.</p>
+     * <p>Returns built-in command names sorted without regard to case, excluding plugin commands.</p>
      *
      * @return the built-in command names
      */

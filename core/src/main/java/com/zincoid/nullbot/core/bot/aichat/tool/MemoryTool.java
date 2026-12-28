@@ -43,8 +43,9 @@ public class MemoryTool implements Tool {
     @Override
     public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
-        if (args.action == null || args.action.isBlank())
+        if (args.action == null || args.action.isBlank()) {
             return ToolResult.error("Missing action");
+        }
         String chatId = host.chatId();
         return switch (args.action) {
             case "add" -> add(chatId, args);
@@ -57,15 +58,15 @@ public class MemoryTool implements Tool {
     // ════ Actions ═════════════════
 
     private ToolResult add(String chatId, Args args) {
-        if (args.content == null || args.content.isBlank())
+        if (args.content == null || args.content.isBlank()) {
             return ToolResult.error("Missing content");
+        }
         return ToolResult.success("Memory saved: id="
                 + memoryService.addSemantic(chatId, args.content).getId());
     }
 
     private ToolResult delete(String chatId, Args args) {
-        if (args.id == null)
-            return ToolResult.error("Missing id");
+        if (args.id == null) return ToolResult.error("Missing id");
         return memoryService.deleteSemantic(chatId, args.id)
                 ? ToolResult.success("Memory deleted: id=" + args.id)
                 : ToolResult.error("Memory not found: id=" + args.id);
@@ -75,7 +76,9 @@ public class MemoryTool implements Tool {
         int limit = args.limit == null ? DEFAULT_LIMIT : args.limit;
         StringBuilder text = new StringBuilder();
         memoryService.searchSemantic(chatId, args.keyword, limit).forEach(memory -> {
-            if (!text.isEmpty()) text.append('\n');
+            if (!text.isEmpty()) {
+                text.append('\n');
+            }
             text.append("id=").append(memory.getId())
                     .append(": ").append(memory.getContent());
         });

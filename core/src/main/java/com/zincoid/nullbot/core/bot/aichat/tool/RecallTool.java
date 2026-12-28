@@ -26,8 +26,9 @@ public class RecallTool implements Tool {
     @Override
     public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
-        if (args.id == null || args.id.isBlank())
+        if (args.id == null || args.id.isBlank()) {
             return ToolResult.error("Missing message id");
+        }
         return host.recall(args.id);
     }
 

@@ -17,8 +17,6 @@ public class ImageCmd extends RandCmd {
         super(fileService, MediaType.IMAGE);
     }
 
-    // ════ Cmd ═════════════════════
-
     @Override
     public String getHelp(Language language) {
         return language == Language.EN ? """

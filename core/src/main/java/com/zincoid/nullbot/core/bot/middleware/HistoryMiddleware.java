@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
-import com.zincoid.nullbot.core.bot.account.BotNames;
+import com.zincoid.nullbot.core.bot.account.BotNameResolver;
 import com.zincoid.nullbot.core.module.content.AttachmentService;
 import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
@@ -35,11 +35,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class HistoryMiddleware implements Middleware {
 
-    private final BotNames botNames;
+    private final BotNameResolver nameResolver;
     private final MessageService messageService;
     private final AttachmentService attachmentService;
-
-    // ════ Handle ══════════════════
 
     /**
      * 记录消息与戳一戳事件，保存消息中的媒体附件后继续传递事件。
@@ -61,8 +59,6 @@ public class HistoryMiddleware implements Middleware {
         }
         chain.doHandle(client, event);
     }
-
-    // ════ Helpers ═════════════════
 
     /**
      * 记录事件消息，随后落盘其中的媒体附件；跳过机器人自身的消息回显。
@@ -101,8 +97,9 @@ public class HistoryMiddleware implements Middleware {
                 .content(content.toString())
                 .build();
         messageService.record(message);
-        for (MsgSegment.Image image : images)
+        for (MsgSegment.Image image : images) {
             saveAttachment(message.getId(), event.userId(), image.url(), image.file());
+        }
     }
 
     /**
@@ -121,7 +118,7 @@ public class HistoryMiddleware implements Middleware {
                 .chatId(chatId)
                 .userId(event.userId())
                 .role(MessageRole.USER)
-                .nickname(botNames.userName(client, event.userId()))
+                .nickname(nameResolver.userName(client, event.userId()))
                 .content("[Rubbed you]")
                 .build());
     }
@@ -137,7 +134,7 @@ public class HistoryMiddleware implements Middleware {
      */
     private String atText(BotClient client, String selfId, String userId) {
         if (userId.equals(selfId)) return "@you";
-        return "@" + UserLabels.of(botNames.userName(client, userId), userId);
+        return "@" + UserLabels.of(nameResolver.userName(client, userId), userId);
     }
 
     /**

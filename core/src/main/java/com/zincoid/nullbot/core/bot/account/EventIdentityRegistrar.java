@@ -10,18 +10,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 机器人实体懒注册：确保事件涉及的群与用户记录存在。
- * <p>Bot entity registrar: ensures the group and user records referenced by an event exist.</p>
+ * 在处理事件前按需登记群和用户。
+ * <p>Registers missing group and user records for incoming events.</p>
  */
 @Component
 @RequiredArgsConstructor
-public class BotRegistrar {
+public class EventIdentityRegistrar {
 
-    private final BotNames botNames;
+    private final BotNameResolver nameResolver;
     private final GroupService groupService;
     private final UserService userService;
-
-    // ════ Ensure ══════════════════
 
     /**
      * 确保事件涉及的群与用户记录存在。
@@ -32,12 +30,13 @@ public class BotRegistrar {
      */
     public void ensure(BotClient client, BotEvent event) {
         if (event == null || client == null) return;
-        if (event instanceof GroupEvent e)
-            groupService.register(e.groupId(), botNames.groupName(client, e.groupId()));
+        if (event instanceof GroupEvent e) {
+            groupService.register(e.groupId(), nameResolver.groupName(client, e.groupId()));
+        }
         String name = event instanceof MsgEvent e
                 && e.nickname() != null && !e.nickname().isBlank()
                 ? e.nickname()
-                : botNames.userName(client, event.userId());
+                : nameResolver.userName(client, event.userId());
         userService.register(event.userId(), name);
     }
 }

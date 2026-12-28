@@ -23,8 +23,6 @@ public class BotMessenger {
 
     private final MessageService messages;
 
-    // ════ Send ════════════════════
-
     /**
      * 平台发送成功后再写历史。缺少消息 ID 或写入失败时保留发送结果，避免重发。
      * <p>Records a delivered message when possible. A history failure must not cause a second send.</p>
@@ -35,11 +33,12 @@ public class BotMessenger {
      * @param reasoning optional reasoning for the assistant history
      * @return the platform receipt and whether the message was recorded
      */
-    public Delivery send(BotHolder.Session session, String chatId, MsgContent message, String reasoning) {
+    public Delivery send(BotSessionHolder.Session session, String chatId, MsgContent message, String reasoning) {
         ChatType type = ChatIds.type(chatId);
         String target = ChatIds.rawId(chatId);
-        if (type == null || target == null || target.isBlank())
+        if (type == null || target == null || target.isBlank()) {
             throw BotException.invalid("Unknown chat: " + chatId);
+        }
         if (session == null) throw BotException.unavailable("Bot offline");
         if (message == null) throw BotException.invalid("Missing message");
 
@@ -67,8 +66,6 @@ public class BotMessenger {
         }
     }
 
-    // ════ Helpers ═════════════════
-
     // 历史只保留媒体类型，避免把下载地址或 Base64 原文带入模型上下文。
     private static String memoryText(MsgContent message) {
         StringBuilder text = new StringBuilder();
@@ -86,8 +83,6 @@ public class BotMessenger {
         }
         return text.toString();
     }
-
-    // ════ Records ═════════════════
 
     public record Delivery(String messageId, boolean stored) {
     }

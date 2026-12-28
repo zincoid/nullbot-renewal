@@ -3,12 +3,13 @@ package com.zincoid.nullbot.core.bot.aichat;
 import java.util.regex.Pattern;
 
 /**
- * 聊天文本整理：移除模型复读的内部媒体注释与代码块外的空行，保留单个换行。
- * <p>Chat text cleanup: removes internal media notes echoed by the model and blank lines outside fenced code blocks while keeping single line breaks.</p>
+ * 清理模型回显的媒体标记和代码块外的空行，保留普通换行。
+ * <p>Removes echoed media markers and blank lines outside code fences while preserving single line breaks.</p>
  */
 public final class ChatText {
 
-    private static final Pattern SENT_FILE_PATTERN = Pattern.compile("\\(sent (?:image|video|voice|[^()]*file id=\\d+[^()]*)\\)");
+    private static final Pattern SENT_FILE_PATTERN = Pattern.compile(
+            "\\(sent (?:image|video|voice|[^()]*file id=\\d+[^()]*)\\)");
 
     private ChatText() {
     }
@@ -26,10 +27,13 @@ public final class ChatText {
         boolean fenced = false;
         for (String line : SENT_FILE_PATTERN.matcher(text).replaceAll("").lines().toList()) {
             String trimmed = line.stripLeading();
-            if (trimmed.startsWith("```") || trimmed.startsWith("~~~"))
+            if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
                 fenced = !fenced;
+            }
             if (!fenced && line.isBlank()) continue;
-            if (!out.isEmpty()) out.append('\n');
+            if (!out.isEmpty()) {
+                out.append('\n');
+            }
             out.append(line);
         }
         return out.toString().strip();

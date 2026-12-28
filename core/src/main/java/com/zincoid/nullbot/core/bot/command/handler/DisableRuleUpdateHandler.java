@@ -31,8 +31,6 @@ public class DisableRuleUpdateHandler implements CmdHandler {
     private final CmdDisableService cmdDisableService;
     private final UserService userService;
 
-    // ════ Handle ══════════════════
-
     @Override
     public void handle(CmdContext ctx, CmdChain chain) {
         CmdArgs args = chain.args();
@@ -47,8 +45,11 @@ public class DisableRuleUpdateHandler implements CmdHandler {
         Target target = target(ctx, args);
         if (!checkPermission(ctx, target)) return;
         String cmd = ctx.cmd().name();
-        if (unban) removeRule(ctx, args, target, cmd);
-        else addRule(ctx, args, target, cmd);
+        if (unban) {
+            removeRule(ctx, args, target, cmd);
+        } else {
+            addRule(ctx, args, target, cmd);
+        }
     }
 
     // ════ Rules ═══════════════════
@@ -68,49 +69,30 @@ public class DisableRuleUpdateHandler implements CmdHandler {
     }
 
     private void removeRule(CmdContext ctx, CmdArgs args, Target target, String cmd) {
-        if (args.hasOpt("temp", null))
-            throw ctx.warn(Text.DISABLE_TEMP_WITH_UNBAN);
+        if (args.hasOpt("temp", null)) throw ctx.warn(Text.DISABLE_TEMP_WITH_UNBAN);
         boolean removed = target.groupRule()
                 ? cmdDisableService.removeGroup(target.groupId(), target.userId(), cmd)
                 : cmdDisableService.removePrivate(target.userId(), cmd);
-        if (!removed)
-            throw ctx.warn(Text.DISABLE_NOT_FOUND);
+        if (!removed) throw ctx.warn(Text.DISABLE_NOT_FOUND);
         ctx.send(Text.DISABLE_REMOVED, cmd, targetLabel(ctx, target));
     }
-
-    // ════ Target ══════════════════
 
     private Target target(CmdContext ctx, CmdArgs args) {
         String user = userOption(ctx, args);
         if (ctx.event() instanceof GroupEvent e) {
             List<String> mentions = mentions(ctx);
-            if (mentions.size() > 1 || (user != null && !mentions.isEmpty()))
+            if (mentions.size() > 1 || (user != null && !mentions.isEmpty())) {
                 throw ctx.warn(Text.DISABLE_MULTIPLE_TARGETS);
+            }
             String userId = user;
-            if (userId == null)
+            if (userId == null) {
                 userId = mentions.isEmpty() ? CmdDisableService.WHOLE_GROUP : mentions.getFirst();
+            }
             return new Target(true, e.groupId(), userId);
         }
-        if (user == null)
-            throw ctx.warn(Text.DISABLE_MISSING_USER);
+        if (user == null) throw ctx.warn(Text.DISABLE_MISSING_USER);
         return new Target(false, "", user);
     }
-
-    private static String userOption(CmdContext ctx, CmdArgs args) {
-        String value = args.getOpt("user", null, null);
-        if (value == null) return null;
-        if ("true".equals(value) || value.isBlank())
-            throw ctx.warn(Text.DISABLE_EMPTY_USER);
-        return value.trim();
-    }
-
-    private static List<String> mentions(CmdContext ctx) {
-        return ctx.event().content().atIds().stream()
-                .filter(id -> id != null && !id.isBlank() && !id.equals(ctx.event().selfId()))
-                .toList();
-    }
-
-    // ════ Permission ══════════════
 
     private boolean checkPermission(CmdContext ctx, Target target) {
         Access required = target.groupRule() ? Access.MANAGER : Access.ADMIN;
@@ -124,14 +106,28 @@ public class DisableRuleUpdateHandler implements CmdHandler {
         return true;
     }
 
-    // ════ Duration ════════════════
+    // ════ Arguments ═══════════════
+
+    private static String userOption(CmdContext ctx, CmdArgs args) {
+        String value = args.getOpt("user", null, null);
+        if (value == null) return null;
+        if ("true".equals(value) || value.isBlank()) {
+            throw ctx.warn(Text.DISABLE_EMPTY_USER);
+        }
+        return value.trim();
+    }
+
+    private static List<String> mentions(CmdContext ctx) {
+        return ctx.event().content().atIds().stream()
+                .filter(id -> id != null && !id.isBlank() && !id.equals(ctx.event().selfId()))
+                .toList();
+    }
 
     private static Duration parseDuration(CmdContext ctx, CmdArgs args) {
         String raw = args.getOpt("temp", null, null);
         if (raw == null) return null;
         Duration duration = DurationParser.parse(raw);
-        if (duration == null)
-            throw ctx.warn(Text.DISABLE_MALFORMED_TEMP, raw);
+        if (duration == null) throw ctx.warn(Text.DISABLE_MALFORMED_TEMP, raw);
         return duration;
     }
 

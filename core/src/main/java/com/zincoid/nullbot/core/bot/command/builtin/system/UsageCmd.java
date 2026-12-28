@@ -39,8 +39,6 @@ public class UsageCmd implements Cmd {
     private final JteSvgRenderer renderer;
     private final HttpService http;
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         handle(ctx, event.userId());
@@ -49,6 +47,21 @@ public class UsageCmd implements Cmd {
     @Override
     public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
         handle(ctx, event.userId());
+    }
+
+    @Override
+    public String getHelp(Language language) {
+        return language == Language.EN ? """
+                Usage
+                Renders your all-time command usage card.
+                Usage: Usage
+                Aliases: 用量
+                Access: >=0(normal)""" : """
+                Usage
+                渲染当前用户的历史指令用量卡片。
+                用法：Usage
+                别名：用量
+                权限：>=0(normal)""";
     }
 
     private void handle(CmdContext ctx, String userId) {
@@ -62,8 +75,6 @@ public class UsageCmd implements Cmd {
                 .build());
         log.info("Usage sent: user={}, count={}", userId, total);
     }
-
-    // ════ Helpers ═════════════════
 
     private byte[] renderCard(byte[] avatar, String nickname, String userId, long times) {
         if (times < 0) throw BotException.invalid("Invalid usage count: " + times);
@@ -81,8 +92,6 @@ public class UsageCmd implements Cmd {
                 "times", String.format(Locale.ROOT, "%07d", times)
         ));
     }
-
-    // ════ Template ════════════════
 
     private UserInfo userInfo(CmdContext ctx, String userId) {
         try {
@@ -107,22 +116,5 @@ public class UsageCmd implements Cmd {
             log.warn("Usage avatar failed: user={}", info.userId(), e);
             return null;
         }
-    }
-
-    // ════ Cmd ═════════════════════
-
-    @Override
-    public String getHelp(Language language) {
-        return language == Language.EN ? """
-                Usage
-                Renders your all-time command usage card.
-                Usage: Usage
-                Aliases: 用量
-                Access: >=0(normal)""" : """
-                Usage
-                渲染当前用户的历史指令用量卡片。
-                用法：Usage
-                别名：用量
-                权限：>=0(normal)""";
     }
 }

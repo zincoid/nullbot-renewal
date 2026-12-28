@@ -21,13 +21,21 @@ public class CmdChain {
         this.context = context;
     }
 
+    /**
+     * 继续执行下一个处理器，处理器用尽后直接返回。
+     * <p>Runs the next handler if one remains.</p>
+     */
     public void next() {
-        if (handlers.hasNext()) handlers.next().handle(context, this);
+        if (handlers.hasNext()) {
+            handlers.next().handle(context, this);
+        }
     }
 
     // 权限和帮助处理器无需解析参数。执行前的处理器只检查选项，不移动游标。
     CmdArgs args() {
-        if (args == null) args = CmdArgs.of(context.params(), context.language());
+        if (args == null) {
+            args = CmdArgs.of(context.params(), context.language());
+        }
         return args;
     }
 }

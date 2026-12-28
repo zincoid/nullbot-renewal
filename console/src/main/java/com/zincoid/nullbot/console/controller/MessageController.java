@@ -9,8 +9,8 @@ import com.zincoid.nullbot.console.dto.MessageView;
 import com.zincoid.nullbot.console.service.ChatNameService;
 import com.zincoid.nullbot.console.web.ConsoleDownloads;
 import com.zincoid.nullbot.console.web.ConsoleValidation;
-import com.zincoid.nullbot.core.bot.account.BotHolder;
 import com.zincoid.nullbot.core.bot.account.BotMessenger;
+import com.zincoid.nullbot.core.bot.account.BotSessionHolder;
 import com.zincoid.nullbot.core.module.content.AttachmentService;
 import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
@@ -52,7 +52,7 @@ public class MessageController {
     private final MessageService messageService;
     private final AttachmentService attachmentService;
     private final ChatNameService chatNameService;
-    private final BotHolder botHolder;
+    private final BotSessionHolder sessionHolder;
     private final BotMessenger messenger;
 
     // ════ Chats ═══════════════════
@@ -130,7 +130,7 @@ public class MessageController {
     @PostMapping
     public MessageSendView send(@Valid @RequestBody MessageSend body) {
         String chatId = body.chatId().trim();
-        var delivery = messenger.send(botHolder.current(), chatId, MsgContent.of(body.content().trim()), null);
+        var delivery = messenger.send(sessionHolder.current(), chatId, MsgContent.of(body.content().trim()), null);
         if (delivery.messageId() == null) throw BotException.external("Missing message id");
         log.info("Console message sent: chat={}, id={}, stored={}", chatId, delivery.messageId(), delivery.stored());
         return new MessageSendView(delivery.messageId(), delivery.stored());

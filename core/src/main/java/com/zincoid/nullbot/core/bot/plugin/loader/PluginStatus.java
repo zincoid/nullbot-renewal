@@ -43,8 +43,9 @@ public record PluginStatus(
      * @param tools      the registered AI tool names
      * @return the plugin status
      */
-    static PluginStatus loaded(String jar, String id, String version, String apiVersion,
-                               List<String> cmds, List<String> tools) {
+    static PluginStatus loaded(
+            String jar, String id, String version, String apiVersion,
+            List<String> cmds, List<String> tools) {
         return new PluginStatus(jar, id, version, apiVersion, cmds, tools, State.LOADED, null);
     }
 

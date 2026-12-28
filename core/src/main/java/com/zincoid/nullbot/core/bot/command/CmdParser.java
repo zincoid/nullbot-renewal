@@ -20,8 +20,6 @@ public class CmdParser {
 
     private final ConfigService configService;
 
-    // ════ Parse ═══════════════════
-
     /**
      * 把事件解析为指令请求。
      * <p>Parses an event into a command request.</p>
@@ -52,8 +50,6 @@ public class CmdParser {
         return text != null && match(text) >= 0;
     }
 
-    // ════ Helpers ═════════════════
-
     private int match(String text) {
         String prefix = configService.getString(ConfigKey.CMD_PREFIX);
         if (prefix == null || prefix.isEmpty() || !text.startsWith(prefix)) return -1;
@@ -63,8 +59,12 @@ public class CmdParser {
     private static String text(MsgContent content) {
         List<MsgSegment> segments = content.segments();
         int i = 0;
-        if (i < segments.size() && segments.get(i) instanceof MsgSegment.Reply) i++;
-        while (i < segments.size() && segments.get(i) instanceof MsgSegment.At) i++;
+        if (i < segments.size() && segments.get(i) instanceof MsgSegment.Reply) {
+            i++;
+        }
+        while (i < segments.size() && segments.get(i) instanceof MsgSegment.At) {
+            i++;
+        }
         return i < segments.size() && segments.get(i) instanceof MsgSegment.Text(String text)
                 ? text
                 : null;

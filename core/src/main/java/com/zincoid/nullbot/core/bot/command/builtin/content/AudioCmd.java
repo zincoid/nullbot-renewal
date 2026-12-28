@@ -17,8 +17,6 @@ public class AudioCmd extends RandCmd {
         super(fileService, MediaType.AUDIO);
     }
 
-    // ════ Cmd ═════════════════════
-
     @Override
     public String getHelp(Language language) {
         return language == Language.EN ? """

@@ -27,10 +27,10 @@ public class MuteTool implements Tool {
     @Override
     public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
-        if (args.user == null || args.user.isBlank())
+        if (args.user == null || args.user.isBlank()) {
             return ToolResult.error("Missing user");
-        if (args.minutes == null)
-            return ToolResult.error("Missing minutes");
+        }
+        if (args.minutes == null) return ToolResult.error("Missing minutes");
         return host.mute(args.user, args.minutes);
     }
 

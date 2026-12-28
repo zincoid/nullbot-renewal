@@ -121,8 +121,8 @@ class InputManagerTests {
         assertThat(inputs.response(group("one", "a", "1"))).isFalse();
     }
 
-    private Future<List<InputResult>> request(InputMode mode, boolean coverable) {
-        var result = workers.submit(() -> inputs.request(mode, start, "[0-9]", 5, coverable));
+    private Future<List<InputResult>> request(InputMode mode, boolean replaceable) {
+        var result = workers.submit(() -> inputs.request(mode, start, "[0-9]", 5, replaceable));
         await().pollInterval(Duration.ofMillis(10)).atMost(Duration.ofSeconds(2))
                 .until(() -> inputs.isWaiting(mode, start));
         return result;

@@ -2,7 +2,7 @@ package com.zincoid.nullbot.core.bot.middleware;
 
 import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.bot.account.BotRegistrar;
+import com.zincoid.nullbot.core.bot.account.EventIdentityRegistrar;
 import com.zincoid.nullbot.core.bot.aichat.ChatPipeline;
 import com.zincoid.nullbot.core.bot.command.CmdParser;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
@@ -43,7 +43,7 @@ public class ChatMiddleware implements Middleware {
     private final CmdParser cmdParser;
     private final GroupSettingService groupSettingService;
     private final LanguageService languageService;
-    private final BotRegistrar botRegistrar;
+    private final EventIdentityRegistrar identityRegistrar;
     private final GroupService groupService;
     private final UserService userService;
     private final GroupRateLimiter groupRateLimiter;
@@ -65,13 +65,14 @@ public class ChatMiddleware implements Middleware {
             chain.doHandle(client, event);
             return;
         }
-        botRegistrar.ensure(client, event);
+        identityRegistrar.ensure(client, event);
         Language language = language(event);
         try {
             if (!isAllowed(event) || isLimited(client, event, language)) return;
             log.info("AI chat: source={}, user={}", source.getLabel(), event.userId());
-            if (!chatPipeline.chat(client, event, source))
+            if (!chatPipeline.chat(client, event, source)) {
                 send(client, event, MsgContent.of(Text.AI_GUARD_REFUSED.of(language)));
+            }
         } catch (RuntimeException e) {
             log.error("AI chat failed: {}", e.getMessage(), e);
             send(client, event, MsgContent.of(Text.CMD_ERROR.of(language, e.getMessage())));
@@ -92,9 +93,15 @@ public class ChatMiddleware implements Middleware {
     private AiSource source(BotEvent event) {
         return switch (event) {
             case GroupMsgEvent e -> {
-                if (e.selfId().equals(e.userId()) || cmdParser.isCmd(e.content())) yield null;
-                if (e.at()) yield AiSource.GROUP_CHAT;
-                if (!isAuto(e)) yield null;
+                if (e.selfId().equals(e.userId()) || cmdParser.isCmd(e.content())) {
+                    yield null;
+                }
+                if (e.at()) {
+                    yield AiSource.GROUP_CHAT;
+                }
+                if (!isAuto(e)) {
+                    yield null;
+                }
                 log.info("Auto chat: group={}, user={}", e.groupId(), e.userId());
                 yield AiSource.GROUP_AUTO_CHAT;
             }
@@ -128,11 +135,15 @@ public class ChatMiddleware implements Middleware {
     private boolean isAllowed(BotEvent event) {
         if (event instanceof GroupEvent e) {
             boolean allowed = groupService.isAiChatEnabled(e.groupId());
-            if (!allowed) log.info("AI disabled: group={}", e.groupId());
+            if (!allowed) {
+                log.info("AI disabled: group={}", e.groupId());
+            }
             return allowed;
         }
         boolean allowed = userService.isPrivateAiChatEnabled(event.userId());
-        if (!allowed) log.info("AI disabled: user={}", event.userId());
+        if (!allowed) {
+            log.info("AI disabled: user={}", event.userId());
+        }
         return allowed;
     }
 
@@ -176,7 +187,10 @@ public class ChatMiddleware implements Middleware {
      * @param content the message content
      */
     private static void send(BotClient client, BotEvent event, MsgContent content) {
-        if (event instanceof GroupEvent e) client.sendGroupMsg(e.groupId(), content);
-        else client.sendPrivateMsg(event.userId(), content);
+        if (event instanceof GroupEvent e) {
+            client.sendGroupMsg(e.groupId(), content);
+        } else {
+            client.sendPrivateMsg(event.userId(), content);
+        }
     }
 }

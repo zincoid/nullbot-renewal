@@ -22,8 +22,6 @@ public class MuteCmd implements Cmd {
 
     private static final int MAX_MUTE_MINUTES = 30 * 24 * 60;
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String targetId;
@@ -37,15 +35,14 @@ public class MuteCmd implements Cmd {
         } else {
             throw ctx.warn(args.isEmpty() ? CmdText.ARG_MISSING : CmdText.ARG_MALFORMED);
         }
-        if (minutes < 0 || minutes > MAX_MUTE_MINUTES)
+        if (minutes < 0 || minutes > MAX_MUTE_MINUTES) {
             throw ctx.warn(CmdText.ARG_MALFORMED);
+        }
         if (targetId.equals(event.selfId())) return;
         ctx.client().mute(event.groupId(), targetId, minutes * 60);
         log.info("Mute applied: group={}, target={}, minutes={}",
                 event.groupId(), targetId, minutes);
     }
-
-    // ════ Cmd ═════════════════════
 
     @Override
     public Access getAccess() {

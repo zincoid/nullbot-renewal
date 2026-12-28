@@ -30,7 +30,7 @@ public class SettingCmd implements Cmd {
     private final GroupSettingService groupSettingService;
     private final LanguageService languageService;
 
-    // ════ Run ═════════════════════
+    // ════ Command ═════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
@@ -62,7 +62,44 @@ public class SettingCmd implements Cmd {
         throw ctx.warn(Text.SETTING_UNKNOWN_OPTION);
     }
 
-    // ════ Update ══════════════════
+    @Override
+    public Access getAccess() {
+        return Access.MANAGER;
+    }
+
+    @Override
+    public String getHelp(Language language) {
+        return language == Language.EN ? """
+                Setting
+                Views or updates the current chat's settings.
+                Usage: Setting [-v|--view]
+                       Setting -l|--limit <enabled|scope|capacity|refill|interval> [value]
+                       Setting -a|--ai <effort|prompt|guard|auto|frequency|episodic|semantic> [value]
+                       Setting -g|--lang <auto|zh|en>
+                       Setting -n|--notice <join|leave> <on|off>
+                       Setting -r|--anti-recall <on|off>
+                Values: scope=user|group|func, effort=minimal|low|medium|high|xhigh|max|ultra,\
+                 frequency=0..1, episodic/semantic=on|off
+                Note: "Setting --ai prompt reset" clears the current chat prompt; "auto" follows the\
+                 global default_language.
+                Aliases: 设置
+                Access: >=1(manager)""" : """
+                Setting
+                查看或修改当前会话的设置。
+                用法：Setting [-v|--view]
+                      Setting -l|--limit <enabled|scope|capacity|refill|interval> [value]
+                      Setting -a|--ai <effort|prompt|guard|auto|frequency|episodic|semantic> [value]
+                      Setting -g|--lang <auto|zh|en>
+                      Setting -n|--notice <join|leave> <on|off>
+                      Setting -r|--anti-recall <on|off>
+                取值：scope=user|group|func, effort=minimal|low|medium|high|xhigh|max|ultra, frequency=0~1,\
+                 episodic/semantic=on|off
+                说明："Setting --ai prompt reset" 清空当前会话提示词；"auto" 跟随全局 default_language。
+                别名：设置
+                权限：>=1(manager)""";
+    }
+
+    // ════ Settings ════════════════
 
     private void updateLimit(CmdContext ctx, String groupId, CmdArgs args) {
         String name = args.next().toLowerCase(Locale.ROOT);
@@ -150,10 +187,11 @@ public class SettingCmd implements Cmd {
 
     private void updateLanguage(CmdContext ctx, String groupId, CmdArgs args) {
         String raw = args.getOpt("lang", "g", "");
-        if (raw.isEmpty() || "true".equals(raw)) raw = args.next();
+        if (raw.isEmpty() || "true".equals(raw)) {
+            raw = args.next();
+        }
         Language language = Language.fromLabel(raw);
-        if (language == null)
-            throw ctx.warn(Text.SETTING_UNKNOWN_LANGUAGE, raw);
+        if (language == null) throw ctx.warn(Text.SETTING_UNKNOWN_LANGUAGE, raw);
         groupSettingService.update(GroupSettings.builder(groupId).language(language).build());
         ctx.send(Text.SETTING_UPDATED, ctx.text(Text.SETTING_LANGUAGE, language.getLabel()));
     }
@@ -184,8 +222,6 @@ public class SettingCmd implements Cmd {
         ctx.send(Text.SETTING_UPDATED, ctx.text(Text.SETTING_ANTI_RECALL, enabled));
     }
 
-    // ════ View ════════════════════
-
     private String view(CmdContext ctx, String groupId) {
         GroupSettings setting = groupSettingService.get(groupId);
         Language language = setting.language();
@@ -207,7 +243,7 @@ public class SettingCmd implements Cmd {
                 setting.aiSemanticMemoryEnabled(), prompt);
     }
 
-    // ════ Helpers ═════════════════
+    // ════ Validation ══════════════
 
     private static boolean bool(CmdContext ctx, String raw) {
         return switch (raw.toLowerCase(Locale.ROOT)) {
@@ -223,58 +259,21 @@ public class SettingCmd implements Cmd {
     }
 
     private static double frequency(CmdContext ctx, double value) {
-        if (!Double.isFinite(value) || value < 0 || value > 1)
+        if (!Double.isFinite(value) || value < 0 || value > 1) {
             throw ctx.warn(Text.SETTING_FREQUENCY_RANGE, value);
+        }
         return value;
     }
 
     private static LimitScope scope(CmdContext ctx, String raw) {
         LimitScope scope = LimitScope.fromLabel(raw);
-        if (scope == null)
-            throw ctx.warn(Text.SETTING_UNKNOWN_SCOPE, raw);
+        if (scope == null) throw ctx.warn(Text.SETTING_UNKNOWN_SCOPE, raw);
         return scope;
     }
 
     private static Effort effort(CmdContext ctx, String raw) {
         Effort effort = Effort.fromLabel(raw);
-        if (effort == null)
-            throw ctx.warn(Text.SETTING_UNKNOWN_EFFORT, raw);
+        if (effort == null) throw ctx.warn(Text.SETTING_UNKNOWN_EFFORT, raw);
         return effort;
-    }
-
-    // ════ Cmd ═════════════════════
-
-    @Override
-    public Access getAccess() {
-        return Access.MANAGER;
-    }
-
-    @Override
-    public String getHelp(Language language) {
-        return language == Language.EN ? """
-                Setting
-                Views or updates the current chat's settings.
-                Usage: Setting [-v|--view]
-                       Setting -l|--limit <enabled|scope|capacity|refill|interval> [value]
-                       Setting -a|--ai <effort|prompt|guard|auto|frequency|episodic|semantic> [value]
-                       Setting -g|--lang <auto|zh|en>
-                       Setting -n|--notice <join|leave> <on|off>
-                       Setting -r|--anti-recall <on|off>
-                Values: scope=user|group|func, effort=minimal|low|medium|high|xhigh|max|ultra, frequency=0..1, episodic/semantic=on|off
-                Note: "Setting --ai prompt reset" clears the current chat prompt; "auto" follows the global default_language.
-                Aliases: 设置
-                Access: >=1(manager)""" : """
-                Setting
-                查看或修改当前会话的设置。
-                用法：Setting [-v|--view]
-                      Setting -l|--limit <enabled|scope|capacity|refill|interval> [value]
-                      Setting -a|--ai <effort|prompt|guard|auto|frequency|episodic|semantic> [value]
-                      Setting -g|--lang <auto|zh|en>
-                      Setting -n|--notice <join|leave> <on|off>
-                      Setting -r|--anti-recall <on|off>
-                取值：scope=user|group|func, effort=minimal|low|medium|high|xhigh|max|ultra, frequency=0~1, episodic/semantic=on|off
-                说明："Setting --ai prompt reset" 清空当前会话提示词；"auto" 跟随全局 default_language。
-                别名：设置
-                权限：>=1(manager)""";
     }
 }

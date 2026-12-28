@@ -5,7 +5,7 @@ import com.zincoid.nullbot.api.cmd.CmdContext;
 import com.zincoid.nullbot.api.cmd.CmdException;
 import com.zincoid.nullbot.api.input.InputOperations;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.bot.account.BotRegistrar;
+import com.zincoid.nullbot.core.bot.account.EventIdentityRegistrar;
 import com.zincoid.nullbot.core.bot.command.handler.CmdChain;
 import com.zincoid.nullbot.core.bot.command.handler.CmdHandler;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
@@ -35,7 +35,7 @@ public class CmdDispatcher {
     private final List<CmdHandler> handlers;
     private final InputOperations inputs;
     private final LanguageService languageService;
-    private final BotRegistrar botRegistrar;
+    private final EventIdentityRegistrar identityRegistrar;
     private final GroupService groupService;
     private final UserService userService;
 
@@ -49,8 +49,10 @@ public class CmdDispatcher {
      * @param event  the inbound message event
      */
     public void dispatch(BotClient client, MsgEvent event) {
-        CmdRequest req = parser.parse(event);
-        if (req != null) dispatch(client, event, req, true);
+        CmdRequest request = parser.parse(event);
+        if (request != null) {
+            dispatch(client, event, request, true);
+        }
     }
 
     /**
@@ -59,25 +61,25 @@ public class CmdDispatcher {
      *
      * @param client      the outbound port
      * @param event       the inbound message event
-     * @param req         the explicit command request
+     * @param request     the explicit command request
      * @param checkAccess whether to run access checks
      */
-    public void dispatch(BotClient client, MsgEvent event, CmdRequest req, boolean checkAccess) {
-        Cmd cmd = registry.get(req.name());
+    public void dispatch(BotClient client, MsgEvent event, CmdRequest request, boolean checkAccess) {
+        Cmd cmd = registry.get(request.name());
         if (cmd == null) {
-            log.info("Unknown command: {}", req.name());
+            log.info("Unknown command: {}", request.name());
             return;
         }
-        botRegistrar.ensure(client, event);
+        identityRegistrar.ensure(client, event);
         if (!enabled(event)) {
-            log.info("Command disabled: {}", req.name());
+            log.info("Command disabled: {}", request.name());
             return;
         }
         CmdContext ctx = new CmdContext(
                 client, inputs, event, cmd,
-                req.params(), language(event), checkAccess
+                request.params(), language(event), checkAccess
         );
-        log.info("Command start: {}", req.name());
+        log.info("Command start: {}", request.name());
         try {
             new CmdChain(handlers, ctx).next();
         } catch (CmdException e) {
@@ -95,7 +97,7 @@ public class CmdDispatcher {
             log.error("Cmd fatal: {}", e.getMessage(), e);
             ctx.send(Text.CMD_ERROR, e.getMessage());
         }
-        log.info("Command done: {}", req.name());
+        log.info("Command done: {}", request.name());
     }
 
     // ════ Helpers ═════════════════

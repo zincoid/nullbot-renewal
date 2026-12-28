@@ -46,7 +46,6 @@ public class PluginLoader {
     private final ToolRegistry toolRegistry;
     private final PluginProperties properties;
     private final PluginContextFactory contexts;
-
     private final PluginDirectory directory;
     private final PluginStateStore state;
     private final Map<String, LoadedPlugin> loaded = new LinkedHashMap<>();
@@ -61,10 +60,11 @@ public class PluginLoader {
      * @param properties   the plugin properties
      * @param contexts     the plugin context factory
      */
-    public PluginLoader(CmdRegistry cmdRegistry,
-                        ToolRegistry toolRegistry,
-                        PluginProperties properties,
-                        PluginContextFactory contexts) {
+    public PluginLoader(
+            CmdRegistry cmdRegistry,
+            ToolRegistry toolRegistry,
+            PluginProperties properties,
+            PluginContextFactory contexts) {
         this.cmdRegistry = cmdRegistry;
         this.toolRegistry = toolRegistry;
         this.properties = properties;
@@ -73,7 +73,7 @@ public class PluginLoader {
         this.state = new PluginStateStore(directory.root());
     }
 
-    // ════ Load ════════════════════
+    // ════ Lifecycle ═══════════════
 
     /**
      * 在应用就绪后加载插件目录中的全部 JAR，跳过已禁用的 JAR。
@@ -86,15 +86,15 @@ public class PluginLoader {
             log.info("Plugin loading disabled");
             return;
         }
-        if (loaded.isEmpty()) directory.cleanStaleCopies();
+        if (loaded.isEmpty()) {
+            directory.cleanStaleCopies();
+        }
         try {
             rescan();
         } catch (BotException e) {
             log.error("Cannot list plugin directory: {}", directory.root(), e);
         }
     }
-
-    // ════ List ════════════════════
 
     /**
      * 列出已加载插件，按插件 ID 排序。
@@ -117,7 +117,9 @@ public class PluginLoader {
      */
     public synchronized List<PluginStatus> list() {
         List<PluginStatus> result = new ArrayList<>();
-        for (LoadedPlugin item : loaded.values()) result.add(item.status());
+        for (LoadedPlugin item : loaded.values()) {
+            result.add(item.status());
+        }
         for (String name : directory.scan().keySet()) {
             if (loaded.containsKey(name)) continue;
             String id = state.pluginId(name);
@@ -158,7 +160,7 @@ public class PluginLoader {
         return properties.isEnabled();
     }
 
-    // ════ Manage ══════════════════
+    // ════ Management ══════════════
 
     /**
      * 启用并加载指定 JAR，已加载时仅清除禁用状态。
@@ -188,10 +190,14 @@ public class PluginLoader {
         requireEnabled();
         String name = validateJarName(jarName);
         LoadedPlugin current = loaded.get(name);
-        if (current == null) directory.requireJar(name);
+        if (current == null) {
+            directory.requireJar(name);
+        }
         state.setDisabled(name, true);
         failures.remove(name);
-        if (current != null) unloadInternal(current);
+        if (current != null) {
+            unloadInternal(current);
+        }
         log.info("Plugin disabled: {}", name);
     }
 
@@ -205,8 +211,7 @@ public class PluginLoader {
         requireEnabled();
         String name = validateJarName(jarName);
         LoadedPlugin current = loaded.get(name);
-        if (current == null)
-            throw BotException.conflict("Plugin is not loaded: " + name);
+        if (current == null) throw BotException.conflict("Plugin is not loaded: " + name);
         Path jar = directory.requireJar(name);
         unloadInternal(current);
         loadPlugin(name, jar);
@@ -264,7 +269,9 @@ public class PluginLoader {
         String name = validateJarName(jarName);
         LoadedPlugin current = loaded.get(name);
         if (!directory.delete(name) && current == null) return false;
-        if (current != null) unloadInternal(current);
+        if (current != null) {
+            unloadInternal(current);
+        }
         failures.remove(name);
         state.removeId(name);
         try {
@@ -276,8 +283,6 @@ public class PluginLoader {
         return true;
     }
 
-    // ════ Unload ══════════════════
-
     /**
      * 关闭时逆序停止插件并关闭各自的类加载器。
      * <p>Stops plugins in reverse order and closes their classloaders on shutdown.</p>
@@ -285,7 +290,9 @@ public class PluginLoader {
     @PreDestroy
     public synchronized void unload() {
         List<LoadedPlugin> snapshot = new ArrayList<>(loaded.values());
-        for (int i = snapshot.size() - 1; i >= 0; i--) unloadInternal(snapshot.get(i));
+        for (int i = snapshot.size() - 1; i >= 0; i--) {
+            unloadInternal(snapshot.get(i));
+        }
     }
 
     private void unloadInternal(LoadedPlugin item) {
@@ -299,7 +306,7 @@ public class PluginLoader {
         log.info("Plugin unloaded: {}", item.id());
     }
 
-    // ════ Load helpers ════════════
+    // ════ Loading ═════════════════
 
     private void loadPlugin(String name, Path jar) {
         LoadedPlugin item;
@@ -333,14 +340,15 @@ public class PluginLoader {
     private LoadedPlugin startAndRegister(PluginJar jar) throws IOException {
         Plugin plugin = jar.loadProvider();
         String id = plugin.id();
-        if (!PluginStateStore.isValidId(id))
-            throw BotException.invalid("Invalid plugin id: " + id);
-        if (loaded.values().stream().anyMatch(item -> item.id().equals(id)))
+        if (!PluginStateStore.isValidId(id)) throw BotException.invalid("Invalid plugin id: " + id);
+        if (loaded.values().stream().anyMatch(item -> item.id().equals(id))) {
             throw BotException.conflict("Duplicate plugin id: " + id);
+        }
         String apiVersion = plugin.apiVersion();
-        if (!supportsApi(apiVersion))
+        if (!supportsApi(apiVersion)) {
             throw BotException.invalid("Unsupported apiVersion for " + jar.name()
                     + ": '" + apiVersion + "', host API " + API_MAJOR + "." + API_MINOR);
+        }
         String version = plugin.version();
 
         Path dataDir = directory.root().resolve(id);
@@ -363,30 +371,6 @@ public class PluginLoader {
             throw e;
         }
     }
-
-    private static void extractDefaultConfig(Class<?> type, String id, Path dataDir) {
-        if (type.getResource(PluginConfigProperties.RESOURCE) == null) return;
-        try {
-            PluginResources.extract(type, PluginConfigProperties.RESOURCE, dataDir);
-        } catch (BotException e) {
-            log.warn("Plugin default config unavailable: {}", id, e);
-        }
-    }
-
-    private static boolean supportsApi(String version) {
-        if (version == null) return false;
-        Matcher matcher = API_VERSION_PATTERN.matcher(version);
-        if (!matcher.matches()) return false;
-        try {
-            int major = Integer.parseInt(matcher.group(1));
-            int minor = Integer.parseInt(matcher.group(2));
-            return major == API_MAJOR && minor <= API_MINOR;
-        } catch (NumberFormatException e) {
-            return false;
-        }
-    }
-
-    // ════ Rescan ══════════════════
 
     /**
      * 重新扫描目录并同步插件状态，调用方需持有当前加载器的监视器。
@@ -436,16 +420,38 @@ public class PluginLoader {
                 loaded.size() - before, unloaded, failed);
     }
 
-    // ════ Helpers ═════════════════
-
     private void requireEnabled() {
-        if (!properties.isEnabled())
-            throw BotException.unavailable("Plugin loading is disabled");
+        if (!properties.isEnabled()) throw BotException.unavailable("Plugin loading is disabled");
+    }
+
+    // ════ Jar utilities ═══════════
+
+    private static void extractDefaultConfig(Class<?> type, String id, Path dataDir) {
+        if (type.getResource(PluginConfigProperties.RESOURCE) == null) return;
+        try {
+            PluginResources.extract(type, PluginConfigProperties.RESOURCE, dataDir);
+        } catch (BotException e) {
+            log.warn("Plugin default config unavailable: {}", id, e);
+        }
+    }
+
+    private static boolean supportsApi(String version) {
+        if (version == null) return false;
+        Matcher matcher = API_VERSION_PATTERN.matcher(version);
+        if (!matcher.matches()) return false;
+        try {
+            int major = Integer.parseInt(matcher.group(1));
+            int minor = Integer.parseInt(matcher.group(2));
+            return major == API_MAJOR && minor <= API_MINOR;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     private static String validateJarName(String jarName) {
-        if (!PluginJarName.isValid(jarName))
+        if (!PluginJarName.isValid(jarName)) {
             throw BotException.invalid("Invalid plugin jar: " + jarName);
+        }
         return jarName;
     }
 

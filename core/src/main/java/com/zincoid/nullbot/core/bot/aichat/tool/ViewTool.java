@@ -33,7 +33,8 @@ public class ViewTool implements Tool {
     public ToolDefinition definition() {
         return ToolDefinition.builder("view", """
                         Attaches a stored image to the conversation so you can see it.
-                        Use file for a collection file id from the search tool, or attachment for a chat attachment id from the read tool; provide exactly one.""")
+                        Use file for a collection file id from the search tool, or attachment for a chat\
+                         attachment id from the read tool; provide exactly one.""")
                 .addInteger("file", "collection file id from the search tool, optional")
                 .addInteger("attachment", "chat attachment id from the read tool, optional")
                 .build();
@@ -44,18 +45,17 @@ public class ViewTool implements Tool {
         Args args = JsonUtils.parse(json, Args.class);
         boolean hasFile = args.file != null;
         boolean hasAttachment = args.attachment != null;
-        if (hasFile == hasAttachment)
+        if (hasFile == hasAttachment) {
             return ToolResult.error("Provide exactly one of file or attachment");
+        }
         if (hasFile) {
             FileInfo file = fileService.find(args.file);
-            if (file == null)
-                return ToolResult.error("File not found: " + args.file);
+            if (file == null) return ToolResult.error("File not found: " + args.file);
             return attach(file.original(), file.size(),
                     () -> fileService.read(file));
         }
         Attachment attachment = attachmentService.find(args.attachment);
-        if (attachment == null)
-            return ToolResult.error("Attachment not found: " + args.attachment);
+        if (attachment == null) return ToolResult.error("Attachment not found: " + args.attachment);
         return attach(attachment.getOriginal(), attachment.getSize(),
                 () -> attachmentService.read(attachment));
     }
@@ -70,11 +70,11 @@ public class ViewTool implements Tool {
      * @return the tool result with the image data URI
      */
     private static ToolResult attach(String original, Long size, Supplier<byte[]> reader) {
-        if (size != null && size > MAX_IMAGE_BYTES)
+        if (size != null && size > MAX_IMAGE_BYTES) {
             return ToolResult.error("Image too large");
+        }
         String data = ImageData.imageDataUri(reader.get());
-        if (data.isBlank())
-            return ToolResult.error("Not an image: " + original);
+        if (data.isBlank()) return ToolResult.error("Not an image: " + original);
         return ToolResult.success("Image attached: " + original, List.of(data));
     }
 

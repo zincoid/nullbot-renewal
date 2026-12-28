@@ -38,15 +38,14 @@ public class InfoCmd implements Cmd {
     private final String name;
     private final JteSvgRenderer renderer;
 
-    public InfoCmd(ObjectProvider<BuildProperties> builds,
-                   @Value("${spring.application.name:NullBot}") String name,
-                   JteSvgRenderer renderer) {
+    public InfoCmd(
+            ObjectProvider<BuildProperties> builds,
+            @Value("${spring.application.name:NullBot}") String name,
+            JteSvgRenderer renderer) {
         this.builds = builds;
         this.name = name;
         this.renderer = renderer;
     }
-
-    // ════ Run ═════════════════════
 
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
@@ -56,6 +55,19 @@ public class InfoCmd implements Cmd {
     @Override
     public void run(CmdContext ctx, PrivateMsgEvent event, CmdArgs args) {
         handle(ctx);
+    }
+
+    @Override
+    public String getHelp(Language language) {
+        return language == Language.EN ? """
+                Info
+                Shows application, version, and runtime environment information.
+                Usage: Info
+                Access: >=0(normal)""" : """
+                Info
+                查看应用、版本与运行环境信息。
+                用法：Info
+                权限：>=0(normal)""";
     }
 
     private void handle(CmdContext ctx) {
@@ -78,36 +90,19 @@ public class InfoCmd implements Cmd {
         log.info("Info sent: version={}", version);
     }
 
-    // ════ Helpers ═════════════════
-
     private static String uptime() {
         long seconds = ManagementFactory.getRuntimeMXBean().getUptime() / 1000;
         long days = seconds / 86400;
         long hours = seconds % 86400 / 3600;
         long minutes = seconds % 3600 / 60;
-        long secs = seconds % 60;
+        long remainingSeconds = seconds % 60;
         return days > 0
-                ? "%dd %02dh %02dm %02ds".formatted(days, hours, minutes, secs)
-                : "%dh %02dm %02ds".formatted(hours, minutes, secs);
+                ? "%dd %02dh %02dm %02ds".formatted(days, hours, minutes, remainingSeconds)
+                : "%dh %02dm %02ds".formatted(hours, minutes, remainingSeconds);
     }
 
     private static String springBootVersion() {
         String version = SpringBootVersion.getVersion();
         return version.isBlank() ? "-" : version;
-    }
-
-    // ════ Cmd ═════════════════════
-
-    @Override
-    public String getHelp(Language language) {
-        return language == Language.EN ? """
-                Info
-                Shows application, version, and runtime environment information.
-                Usage: Info
-                Access: >=0(normal)""" : """
-                Info
-                查看应用、版本与运行环境信息。
-                用法：Info
-                权限：>=0(normal)""";
     }
 }

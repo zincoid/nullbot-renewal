@@ -34,8 +34,11 @@ record PluginDirectory(Path root) {
             for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
                 String name = file.getFileName().toString();
                 if (!name.endsWith(".jar")) continue;
-                if (PluginJarName.isValid(name)) jars.put(name, file);
-                else log.warn("Skipping invalid plugin filename: {}", name);
+                if (PluginJarName.isValid(name)) {
+                    jars.put(name, file);
+                } else {
+                    log.warn("Skipping invalid plugin filename: {}", name);
+                }
             }
         } catch (IOException e) {
             throw BotException.internal("Cannot list plugin directory: " + root, e);
@@ -65,7 +68,9 @@ record PluginDirectory(Path root) {
         } catch (IOException e) {
             throw BotException.internal("Cannot install plugin jar: " + name, e);
         } finally {
-            if (temp != null) deleteTemp(temp);
+            if (temp != null) {
+                deleteTemp(temp);
+            }
         }
     }
 

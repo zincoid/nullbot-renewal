@@ -7,16 +7,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * 机器人账号持有器，维护当前在线的唯一账号及其出站端口。
- * <p>Bot account holder: holds the single online account and its outbound port.</p>
+ * 维护当前唯一在线的机器人账号及其出站客户端。
+ * <p>Tracks the single online bot account and its outbound client.</p>
  */
 @Slf4j
 @Component
-public class BotHolder implements BotLifecycle {
+public class BotSessionHolder implements BotLifecycle {
 
     private Session session;
-
-    // ════ Lifecycle ═══════════════
 
     /**
      * 记录账号上线；已有在线账号时拒绝新的账号。
@@ -27,8 +25,7 @@ public class BotHolder implements BotLifecycle {
      */
     @Override
     public synchronized void online(String selfId, BotClient client) {
-        if (session != null)
-            throw BotException.conflict("Bot already online: " + session.selfId());
+        if (session != null) throw BotException.conflict("Bot already online: " + session.selfId());
         session = new Session(selfId, client);
         log.info("Bot online: {}", selfId);
     }
@@ -53,8 +50,6 @@ public class BotHolder implements BotLifecycle {
         log.info("Bot offline: {}", selfId);
     }
 
-    // ════ Query ═══════════════════
-
     /**
      * 一次读取账号与出站端口，避免切换账号时混用两次查询的结果。
      * <p>Reads the account and outbound port together across login transitions.</p>
@@ -64,8 +59,6 @@ public class BotHolder implements BotLifecycle {
     public synchronized Session current() {
         return session;
     }
-
-    // ════ Records ═════════════════
 
     public record Session(String selfId, BotClient client) {
     }

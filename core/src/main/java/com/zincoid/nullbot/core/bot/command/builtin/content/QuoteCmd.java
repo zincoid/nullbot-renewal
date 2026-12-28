@@ -27,25 +27,21 @@ public class QuoteCmd implements Cmd {
 
     private final QuoteService quoteService;
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         MsgContent content = event.content();
         String userId = content == null ? null : content.atIds()
                 .stream().findFirst().orElse(null);
-        if (userId == null && args.hasNext())
+        if (userId == null && args.hasNext()) {
             userId = args.next();
+        }
         QuoteInfo quote = userId == null
                 ? quoteService.random()
                 : quoteService.random(userId);
-        if (quote == null)
-            throw ctx.info(CmdText.NO_QUOTES);
+        if (quote == null) throw ctx.info(CmdText.NO_QUOTES);
         ctx.send(quoteService.format(quote));
         log.info("Quote sent: {}", quote.id());
     }
-
-    // ════ Cmd ═════════════════════
 
     @Override
     public Access getAccess() {

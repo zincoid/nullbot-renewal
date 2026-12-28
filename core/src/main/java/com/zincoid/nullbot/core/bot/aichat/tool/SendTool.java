@@ -14,8 +14,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 消息发送工具：在最终回复前向当前会话发送文本或媒体（图片、视频、音频），也可标记为本轮最终消息。
- * <p>Message tool: sends text or media (image, video, audio) to the current chat before the final reply, or marks the message as the final one.</p>
+ * 向当前会话发送文字或媒体，可将本次发送标记为最终回复。
+ * <p>Sends text or media to the current chat and can mark the message as the final reply.</p>
  */
 @Component
 @RequiredArgsConstructor
@@ -42,11 +42,16 @@ public class SendTool implements Tool {
         Args args = JsonUtils.parse(json, Args.class);
         String content = ChatText.clean(args.content);
         MsgContent.Builder builder = MsgContent.builder();
-        if (!content.isBlank()) builder.text(content);
+        if (!content.isBlank()) {
+            builder.text(content);
+        }
         boolean attached = args.file != null && attach(builder, args.file);
-        if (content.isBlank() && !attached)
+        if (content.isBlank() && !attached) {
             return ToolResult.error(args.file == null ? "Missing content or file" : "No valid media: " + args.file);
-        if (args.reply != null && !args.reply.isBlank()) builder.reply(args.reply);
+        }
+        if (args.reply != null && !args.reply.isBlank()) {
+            builder.reply(args.reply);
+        }
         return host.send(builder.build(), Boolean.TRUE.equals(args.last));
     }
 
@@ -54,12 +59,19 @@ public class SendTool implements Tool {
         FileInfo file = fileService.find(id);
         if (file == null) return false;
         String mime = MimeUtils.mime(file.stored());
-        if (mime == null) mime = MimeUtils.mime(file.original());
+        if (mime == null) {
+            mime = MimeUtils.mime(file.original());
+        }
         if (mime == null) return false;
-        if (mime.startsWith("image/")) builder.image(fileService.uri(file));
-        else if (mime.startsWith("video/")) builder.video(fileService.uri(file));
-        else if (mime.startsWith("audio/")) builder.voice(fileService.uri(file));
-        else return false;
+        if (mime.startsWith("image/")) {
+            builder.image(fileService.uri(file));
+        } else if (mime.startsWith("video/")) {
+            builder.video(fileService.uri(file));
+        } else if (mime.startsWith("audio/")) {
+            builder.voice(fileService.uri(file));
+        } else {
+            return false;
+        }
         return true;
     }
 

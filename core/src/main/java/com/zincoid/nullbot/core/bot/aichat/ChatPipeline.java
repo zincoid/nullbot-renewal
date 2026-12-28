@@ -38,7 +38,7 @@ public class ChatPipeline {
     private final ConfigService configService;
     private final ChatAiSettingsResolver settings;
     private final AiUsageService aiUsageService;
-    private final ChatGuard chatGuard;
+    private final PromptInjectionGuard injectionGuard;
     private final ChatImages chatImages;
     private final ChatActions chatActions;
 
@@ -54,7 +54,7 @@ public class ChatPipeline {
     public boolean chat(BotClient client, BotEvent event, AiSource source) {
         ChatTurn turn = ChatTurn.of(client, event, source);
         ChatAiSettingsResolver.Profile profile = settings.resolve(turn.chatId());
-        if (event instanceof MsgEvent message && profile.guard() && chatGuard.check(message.content().text())) {
+        if (event instanceof MsgEvent message && profile.guard() && injectionGuard.check(message.content().text())) {
             log.info("Injection blocked: chat={}", turn.chatId());
             return false;
         }
@@ -68,7 +68,9 @@ public class ChatPipeline {
             recordUsage(turn, result.usage());
             if (result.finalSent()) return true;
             String cleaned = ChatText.clean(result.content());
-            if (!cleaned.isBlank()) chatActions.deliver(turn, MsgContent.of(cleaned), result.reasoning());
+            if (!cleaned.isBlank()) {
+                chatActions.deliver(turn, MsgContent.of(cleaned), result.reasoning());
+            }
             return true;
         });
     }

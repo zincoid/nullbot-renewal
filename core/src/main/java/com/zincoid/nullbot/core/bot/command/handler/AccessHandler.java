@@ -25,8 +25,6 @@ public class AccessHandler implements CmdHandler {
     private final GroupService groupService;
     private final UserService userService;
 
-    // ════ Handle ══════════════════
-
     @Override
     public void handle(CmdContext ctx, CmdChain chain) {
         if (!ctx.checkAccess()) {
@@ -38,10 +36,10 @@ public class AccessHandler implements CmdHandler {
         boolean allowed = event instanceof GroupEvent e
                 ? checkGroup(ctx, required, e.groupId(), event.userId())
                 : checkUser(ctx, required, event.userId());
-        if (allowed) chain.next();
+        if (allowed) {
+            chain.next();
+        }
     }
-
-    // ════ Helpers ═════════════════
 
     private boolean checkGroup(CmdContext ctx, Access required, String groupId, String userId) {
         Access groupAccess = groupService.getAccess(groupId);

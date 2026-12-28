@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.console.controller;
 
 import com.zincoid.nullbot.console.dto.BotView;
-import com.zincoid.nullbot.core.bot.account.BotHolder;
+import com.zincoid.nullbot.core.bot.account.BotSessionHolder;
 import com.zincoid.nullbot.spi.model.UserInfo;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class BotController {
 
-    private final BotHolder botHolder;
+    private final BotSessionHolder sessionHolder;
 
     // ════ Query ═══════════════════
 
@@ -33,7 +33,7 @@ public class BotController {
      */
     @GetMapping
     public BotView bot() {
-        BotHolder.Session session = botHolder.current();
+        BotSessionHolder.Session session = sessionHolder.current();
         if (session == null) return new BotView(false, null, null, null);
         try {
             UserInfo info = session.client().getLoginInfo();

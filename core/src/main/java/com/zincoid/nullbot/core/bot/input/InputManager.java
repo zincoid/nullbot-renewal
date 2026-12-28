@@ -30,13 +30,14 @@ public class InputManager implements InputOperations {
 
     private final Map<WaitKey, InputEntry> entries = new ConcurrentHashMap<>();
 
-    // ════ Request ═════════════════
+    // ════ Input ═══════════════════
 
     @Override
-    public List<InputResult> request(InputMode mode, MsgEvent event, String pattern, long timeout, boolean coverable) {
+    public List<InputResult> request(
+            InputMode mode, MsgEvent event, String pattern, long timeout, boolean replaceable) {
         WaitKey key = WaitKey.of(mode, event);
         if (pattern == null) throw BotException.invalid("Missing key: pattern");
-        InputEntry entry = new InputEntry(Pattern.compile(pattern), coverable);
+        InputEntry entry = new InputEntry(Pattern.compile(pattern), replaceable);
         register(key, entry);
         log.info("Waiting for input: {}, timeout={}s", key, timeout);
         try {
@@ -53,8 +54,6 @@ public class InputManager implements InputOperations {
             throw BotException.internal("Input wait failed", e);
         }
     }
-
-    // ════ Response ════════════════
 
     /**
      * 把消息交付给当前会话中匹配的个人等待和群组等待。
@@ -75,8 +74,6 @@ public class InputManager implements InputOperations {
         return responded;
     }
 
-    // ════ Management ══════════════
-
     @Override
     public boolean isWaiting(InputMode mode, MsgEvent event) {
         return entries.containsKey(WaitKey.of(mode, event));
@@ -87,12 +84,12 @@ public class InputManager implements InputOperations {
         finish(WaitKey.of(mode, event), null);
     }
 
-    // ════ Helpers ═════════════════
+    // ════ Registration ════════════
 
     private void register(WaitKey key, InputEntry entry) {
         entries.compute(key, (_, previous) -> {
             if (previous == null) return entry;
-            if (!previous.coverable()) throw BotException.conflict("Input conflict: " + key);
+            if (!previous.replaceable()) throw BotException.conflict("Input conflict: " + key);
             previous.finish();
             return entry;
         });
@@ -124,13 +121,12 @@ public class InputManager implements InputOperations {
         return true;
     }
 
-    // ════ Records ═════════════════
+    private record InputEntry(
+            Pattern pattern, boolean replaceable, List<InputResult> values,
+            CompletableFuture<List<InputResult>> future) {
 
-    private record InputEntry(Pattern pattern, boolean coverable, List<InputResult> values,
-                              CompletableFuture<List<InputResult>> future) {
-
-        InputEntry(Pattern pattern, boolean coverable) {
-            this(pattern, coverable, new ArrayList<>(), new CompletableFuture<>());
+        InputEntry(Pattern pattern, boolean replaceable) {
+            this(pattern, replaceable, new ArrayList<>(), new CompletableFuture<>());
         }
 
         void finish() {
@@ -146,12 +142,16 @@ public class InputManager implements InputOperations {
             String groupId = null;
             if (event instanceof GroupMsgEvent group) {
                 groupId = group.groupId();
-                if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
+                if (groupId == null || groupId.isBlank()) {
+                    throw BotException.invalid("Missing key: groupId");
+                }
             }
             return switch (mode) {
                 case PS -> {
                     String userId = event.userId();
-                    if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
+                    if (userId == null || userId.isBlank()) {
+                        throw BotException.invalid("Missing key: userId");
+                    }
                     yield new WaitKey(mode, groupId, userId);
                 }
                 case GS, GM -> {

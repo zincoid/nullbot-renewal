@@ -62,10 +62,12 @@ public class WebTool implements Tool {
     @Override
     public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
-        if (args.url == null || args.url.isBlank())
+        if (args.url == null || args.url.isBlank()) {
             return ToolResult.error("URL must not be empty");
-        if (!args.url.startsWith("http://") && !args.url.startsWith("https://"))
+        }
+        if (!args.url.startsWith("http://") && !args.url.startsWith("https://")) {
             return ToolResult.error("Unsupported URL scheme, only http/https is allowed");
+        }
         try {
             String text = extractText(fetchPage(args.url));
             return ToolResult.success("Page content (%s):\n%s".formatted(args.url, text));
@@ -92,7 +94,8 @@ public class WebTool implements Tool {
             validate(uri);
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
-                    .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+                    .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+                            + " (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
                     .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
                     .header("Accept-Language", "zh-CN,zh;q=0.9")
                     .timeout(Duration.ofSeconds(15))
@@ -109,17 +112,19 @@ public class WebTool implements Tool {
                 int status = response.statusCode();
                 if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
                     String location = response.headers().firstValue("Location").orElse(null);
-                    if (location == null || location.isBlank())
+                    if (location == null || location.isBlank()) {
                         throw BotException.external("Redirect without Location");
+                    }
                     uri = uri.resolve(location);
                     continue;
                 }
-                if (status != 200)
-                    throw BotException.external("HTTP %d".formatted(status));
+                if (status != 200) throw BotException.external("HTTP %d".formatted(status));
                 String contentType = response.headers().firstValue("Content-Type").orElse("");
                 String type = contentType.toLowerCase(Locale.ROOT);
-                if (!type.contains("text/html") && !type.contains("text/plain"))
-                    throw BotException.external("Unsupported Content-Type: %s, only HTML/text pages are supported".formatted(contentType));
+                if (!type.contains("text/html") && !type.contains("text/plain")) {
+                    throw BotException.external(
+                            "Unsupported Content-Type: %s, only HTML/text pages are supported".formatted(contentType));
+                }
                 return new String(body.readNBytes(MAX_BODY_BYTES), charset(contentType));
             }
         }
@@ -135,20 +140,24 @@ public class WebTool implements Tool {
      */
     private static void validate(URI uri) throws IOException {
         String scheme = uri.getScheme();
-        if (scheme == null || (!scheme.equalsIgnoreCase("http") && !scheme.equalsIgnoreCase("https")))
+        if (scheme == null || (!scheme.equalsIgnoreCase("http") && !scheme.equalsIgnoreCase("https"))) {
             throw BotException.invalid("Unsupported URL scheme, only http/https is allowed");
+        }
         String host = uri.getHost();
-        if (host == null || host.isBlank())
+        if (host == null || host.isBlank()) {
             throw BotException.invalid("Missing URL host");
-        if (host.startsWith("[") && host.endsWith("]"))
+        }
+        if (host.startsWith("[") && host.endsWith("]")) {
             host = host.substring(1, host.length() - 1);
+        }
         for (InetAddress address : InetAddress.getAllByName(host)) {
             byte[] bytes = address.getAddress();
             if (address.isAnyLocalAddress() || address.isLoopbackAddress()
                     || address.isLinkLocalAddress() || address.isSiteLocalAddress()
                     || address.isMulticastAddress()
-                    || (bytes.length == 16 && (bytes[0] & 0xFE) == 0xFC))
+                    || (bytes.length == 16 && (bytes[0] & 0xFE) == 0xFC)) {
                 throw BotException.invalid("Blocked URL host: " + host);
+            }
         }
     }
 
@@ -177,8 +186,9 @@ public class WebTool implements Tool {
      */
     private static String extractText(String html) {
         String text = html;
-        for (Pattern p : STRIP_PATTERNS)
-            text = p.matcher(text).replaceAll("");
+        for (Pattern pattern : STRIP_PATTERNS) {
+            text = pattern.matcher(text).replaceAll("");
+        }
         text = text.replace("&nbsp;", " ")
                 .replace("&amp;", "&")
                 .replace("&lt;", "<")
@@ -186,8 +196,9 @@ public class WebTool implements Tool {
                 .replace("&quot;", "\"")
                 .replace("&#39;", "'");
         text = WHITESPACE_PATTERN.matcher(text).replaceAll("\n").trim();
-        if (text.length() > MAX_BODY_LENGTH)
+        if (text.length() > MAX_BODY_LENGTH) {
             text = "%s...(content truncated)".formatted(text.substring(0, MAX_BODY_LENGTH));
+        }
         return text;
     }
 

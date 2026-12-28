@@ -2,8 +2,8 @@ package com.zincoid.nullbot.console.service;
 
 import com.zincoid.nullbot.api.model.GroupView;
 import com.zincoid.nullbot.api.model.UserView;
-import com.zincoid.nullbot.core.bot.account.BotHolder;
-import com.zincoid.nullbot.core.bot.account.BotNames;
+import com.zincoid.nullbot.core.bot.account.BotNameResolver;
+import com.zincoid.nullbot.core.bot.account.BotSessionHolder;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.module.identity.GroupService;
 import com.zincoid.nullbot.core.module.identity.UserService;
@@ -24,10 +24,10 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ChatNameService {
 
-    private final BotNames botNames;
+    private final BotNameResolver nameResolver;
     private final GroupService groupService;
     private final UserService userService;
-    private final BotHolder botHolder;
+    private final BotSessionHolder sessionHolder;
 
     /**
      * 优先使用本地名称，缺失时查询平台，仍不可用时显示 ID。
@@ -45,7 +45,7 @@ public class ChatNameService {
         userNames(rawIds(chatIds, ChatType.PRIVATE))
                 .forEach((id, name) -> names.put(ChatIds.ofPrivate(id), name));
 
-        BotHolder.Session session = botHolder.current();
+        BotSessionHolder.Session session = sessionHolder.current();
         BotClient client = session == null ? null : session.client();
         for (String chatId : chatIds)
             names.put(chatId, displayName(chatId, names.get(chatId), client));
@@ -99,7 +99,7 @@ public class ChatNameService {
         if (stored != null && !stored.isBlank() && !stored.equals(rawId)) return stored;
         if (client == null) return rawId;
         return ChatIds.type(chatId) == ChatType.GROUP
-                ? botNames.groupName(client, rawId)
-                : botNames.userName(client, rawId);
+                ? nameResolver.groupName(client, rawId)
+                : nameResolver.userName(client, rawId);
     }
 }

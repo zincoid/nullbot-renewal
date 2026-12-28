@@ -88,7 +88,9 @@ final class PluginStateStore {
      */
     synchronized void setId(String jarName, String pluginId) {
         load();
-        if (!PluginJarName.isValid(jarName) || !isValidId(pluginId) || pluginId.equals(ids.get(jarName))) return;
+        if (!PluginJarName.isValid(jarName) || !isValidId(pluginId) || pluginId.equals(ids.get(jarName))) {
+            return;
+        }
         ids.put(jarName, pluginId);
         writeIds();
     }
@@ -101,7 +103,9 @@ final class PluginStateStore {
      */
     synchronized void removeId(String jarName) {
         load();
-        if (ids.remove(jarName) != null) writeIds();
+        if (ids.remove(jarName) != null) {
+            writeIds();
+        }
     }
 
     /**
@@ -115,8 +119,11 @@ final class PluginStateStore {
         load();
         if (disabled.contains(jarName) == value) return;
         Set<String> next = new HashSet<>(disabled);
-        if (value) next.add(jarName);
-        else next.remove(jarName);
+        if (value) {
+            next.add(jarName);
+        } else {
+            next.remove(jarName);
+        }
         writeDisabled(next);
         disabled.clear();
         disabled.addAll(next);
@@ -134,8 +141,9 @@ final class PluginStateStore {
             if (!Files.isRegularFile(file)) return;
             for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
                 String name = line.trim();
-                if (!name.isEmpty() && !name.startsWith("#") && PluginJarName.isValid(name))
+                if (!name.isEmpty() && !name.startsWith("#") && PluginJarName.isValid(name)) {
                     disabled.add(name);
+                }
             }
         } catch (IOException e) {
             log.warn("Cannot read plugin state: {}", file, e);
@@ -153,8 +161,9 @@ final class PluginStateStore {
                 if (split <= 0) continue;
                 String jar = value.substring(0, split).trim();
                 String id = value.substring(split + 1).trim();
-                if (PluginJarName.isValid(jar) && isValidId(id))
+                if (PluginJarName.isValid(jar) && isValidId(id)) {
                     ids.put(jar, id);
+                }
             }
         } catch (IOException e) {
             log.warn("Cannot read plugin ids: {}", file, e);

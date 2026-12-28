@@ -36,8 +36,6 @@ public class HistoryCmd implements Cmd {
     private final MessageService messageService;
     private final AttachmentService attachmentService;
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String chatId = ChatIds.ofGroup(event.groupId());
@@ -45,58 +43,12 @@ public class HistoryCmd implements Cmd {
             ctx.send(Text.HISTORY_CLEARED, messageService.clear(chatId));
             return;
         }
-        if (!args.getOpt().isEmpty())
+        if (!args.getOpt().isEmpty()) {
             throw ctx.warn(Text.HISTORY_UNKNOWN_OP, args.getOpt().keySet().iterator().next());
-        if (!args.isEmpty())
-            throw ctx.warn(Text.HISTORY_UNKNOWN_OP, args.peek());
+        }
+        if (!args.isEmpty()) throw ctx.warn(Text.HISTORY_UNKNOWN_OP, args.peek());
         list(ctx, chatId);
     }
-
-    // ════ Operations ══════════════
-
-    private void list(CmdContext ctx, String chatId) {
-        List<Message> messages = messageService.window(chatId);
-        if (messages.isEmpty()) {
-            ctx.send(Text.HISTORY_EMPTY);
-            return;
-        }
-        CmdPager.builder(ctx.text(Text.HISTORY_TITLE), messages,
-                        message -> summary(ctx, message))
-                .size(PAGE_SIZE)
-                .timeout(INPUT_TIMEOUT)
-                .continuous(true)
-                .action(message -> detail(ctx, message))
-                .build()
-                .start(ctx);
-    }
-
-    // ════ Helpers ═════════════════
-
-    private static String summary(CmdContext ctx, Message message) {
-        return speaker(ctx, message) + ": " + preview(message.getContent());
-    }
-
-    private void detail(CmdContext ctx, Message message) {
-        String text = speaker(ctx, message) + ": "
-                + (message.getContent() == null ? "" : message.getContent());
-        MsgContent.Builder content = MsgContent.builder().text(text);
-        attachmentService.urisByMessageId(message.getId()).forEach(content::image);
-        ctx.send(content.build());
-    }
-
-    private static String speaker(CmdContext ctx, Message message) {
-        if (message.getRole() == MessageRole.ASSISTANT)
-            return ctx.text(Text.HISTORY_ASSISTANT);
-        return message.getNickname() == null ? message.getUserId() : message.getNickname();
-    }
-
-    private static String preview(String content) {
-        if (content == null || content.isBlank()) return "";
-        String text = content.replaceAll("\\s+", " ").trim();
-        return text.length() <= CONTENT_LIMIT ? text : text.substring(0, CONTENT_LIMIT) + "...";
-    }
-
-    // ════ Cmd ═════════════════════
 
     @Override
     public Access getAccess() {
@@ -122,5 +74,44 @@ public class HistoryCmd implements Cmd {
                 翻页发送 Up / Down / End；发送序号查看单条消息及图片。
                 别名：聊天历史 / 历史
                 权限：>=1(manager)""";
+    }
+
+    private void list(CmdContext ctx, String chatId) {
+        List<Message> messages = messageService.window(chatId);
+        if (messages.isEmpty()) {
+            ctx.send(Text.HISTORY_EMPTY);
+            return;
+        }
+        CmdPager.builder(ctx.text(Text.HISTORY_TITLE), messages,
+                        message -> summary(ctx, message))
+                .size(PAGE_SIZE)
+                .timeout(INPUT_TIMEOUT)
+                .continuous(true)
+                .action(message -> detail(ctx, message))
+                .build()
+                .start(ctx);
+    }
+
+    private void detail(CmdContext ctx, Message message) {
+        String text = speaker(ctx, message) + ": "
+                + (message.getContent() == null ? "" : message.getContent());
+        MsgContent.Builder content = MsgContent.builder().text(text);
+        attachmentService.urisByMessageId(message.getId()).forEach(content::image);
+        ctx.send(content.build());
+    }
+
+    private static String summary(CmdContext ctx, Message message) {
+        return speaker(ctx, message) + ": " + preview(message.getContent());
+    }
+
+    private static String speaker(CmdContext ctx, Message message) {
+        if (message.getRole() == MessageRole.ASSISTANT) return ctx.text(Text.HISTORY_ASSISTANT);
+        return message.getNickname() == null ? message.getUserId() : message.getNickname();
+    }
+
+    private static String preview(String content) {
+        if (content == null || content.isBlank()) return "";
+        String text = content.replaceAll("\\s+", " ").trim();
+        return text.length() <= CONTENT_LIMIT ? text : text.substring(0, CONTENT_LIMIT) + "...";
     }
 }

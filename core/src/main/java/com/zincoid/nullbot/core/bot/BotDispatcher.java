@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot;
 
-import com.zincoid.nullbot.core.bot.account.BotHolder;
+import com.zincoid.nullbot.core.bot.account.BotSessionHolder;
 import com.zincoid.nullbot.core.bot.command.CmdDispatcher;
 import com.zincoid.nullbot.core.bot.middleware.Middleware;
 import com.zincoid.nullbot.core.bot.middleware.MiddlewareChain;
@@ -19,15 +19,15 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * 入站事件分发入口：过滤后运行中间件链，未消费的消息事件交给指令分发。
- * <p>Inbound event dispatch entry point: filters events, runs the middleware chain, and dispatches unconsumed messages.</p>
+ * 过滤入站事件，依次运行中间件，并将未消费的消息交给指令分发器。
+ * <p>Filters inbound events and forwards messages left unhandled by middleware to command dispatch.</p>
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class BotDispatcher implements BotServer {
 
-    private final BotHolder botHolder;
+    private final BotSessionHolder sessionHolder;
     private final GroupService groupService;
     private final UserService userService;
     private final List<Middleware> middlewares;
@@ -44,7 +44,7 @@ public class BotDispatcher implements BotServer {
     @Override
     public void handle(BotClient client, BotEvent event) {
         try {
-            BotHolder.Session session = botHolder.current();
+            BotSessionHolder.Session session = sessionHolder.current();
             if (session == null || !session.selfId().equals(event.selfId())) {
                 log.debug("Event ignored: self={}", event.selfId());
                 return;
@@ -60,7 +60,9 @@ public class BotDispatcher implements BotServer {
             }
             log.debug("Event dispatched: {}", event);
             if (new MiddlewareChain(middlewares).process(client, event)) return;
-            if (event instanceof MsgEvent e) cmdDispatcher.dispatch(client, e);
+            if (event instanceof MsgEvent e) {
+                cmdDispatcher.dispatch(client, e);
+            }
         } catch (Exception e) {
             log.error("Event failed: {}", e.getMessage(), e);
         }

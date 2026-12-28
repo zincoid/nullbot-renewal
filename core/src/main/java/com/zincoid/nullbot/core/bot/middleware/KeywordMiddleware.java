@@ -29,8 +29,6 @@ public class KeywordMiddleware implements Middleware {
     private final GroupKeywordService groupKeywordService;
     private final CmdDispatcher cmdDispatcher;
 
-    // ════ Handle ══════════════════
-
     /**
      * 按群关键词规则派发合成指令，事件继续传递。
      * <p>Dispatches commands synthesized from group keyword rules and passes the event on.</p>
@@ -41,11 +39,11 @@ public class KeywordMiddleware implements Middleware {
      */
     @Override
     public void handle(BotClient client, BotEvent event, MiddlewareChain chain) {
-        if (event instanceof GroupMsgEvent e) react(client, e);
+        if (event instanceof GroupMsgEvent e) {
+            react(client, e);
+        }
         chain.doHandle(client, event);
     }
-
-    // ════ Helpers ═════════════════
 
     /**
      * 匹配群关键词规则并派发对应指令；规则由管理员配置，因此跳过群和用户权限校验。
@@ -67,7 +65,8 @@ public class KeywordMiddleware implements Middleware {
                     "userId", event.userId(),
                     "groupId", event.groupId()
             )).getRaw();
-            log.info("Keyword matched: group={}, keyword={}, cmd={}", event.groupId(), rule.getKeyword(), rule.getCmd());
+            log.info("Keyword matched: group={}, keyword={}, cmd={}",
+                    event.groupId(), rule.getKeyword(), rule.getCmd());
             cmdDispatcher.dispatch(client, event, new CmdRequest(rule.getCmd(), resolved), false);
         }
     }

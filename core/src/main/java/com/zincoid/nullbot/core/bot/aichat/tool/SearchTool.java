@@ -56,8 +56,9 @@ public class SearchTool implements Tool {
             text.append("\n- id=").append(file.id())
                     .append(", name=").append(file.original());
             String description = file.description();
-            if (description != null && !description.isBlank())
+            if (description != null && !description.isBlank()) {
                 text.append(", description=").append(description);
+            }
         }
         return ToolResult.success(text.toString());
     }

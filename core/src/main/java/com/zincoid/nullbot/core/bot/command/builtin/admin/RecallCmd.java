@@ -20,18 +20,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class RecallCmd implements Cmd {
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String replyId = event.content().replyId();
-        if (replyId == null)
-            throw ctx.warn(Text.MISSING_REPLY);
+        if (replyId == null) throw ctx.warn(Text.MISSING_REPLY);
         ctx.client().recall(replyId);
         log.info("Message recalled: {}", replyId);
     }
-
-    // ════ Cmd ═════════════════════
 
     @Override
     public Access getAccess() {

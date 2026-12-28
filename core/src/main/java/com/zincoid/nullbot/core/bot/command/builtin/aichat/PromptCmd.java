@@ -32,8 +32,6 @@ public class PromptCmd implements Cmd {
     private final ConfigService configService;
     private final MessageService messageService;
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         throw ctx.warn(Text.PROMPT_GROUP_HINT);
@@ -57,34 +55,6 @@ public class PromptCmd implements Cmd {
         throw ctx.warn(Text.PROMPT_UNKNOWN_OP);
     }
 
-    // ════ Operations ══════════════
-
-    private void view(CmdContext ctx, String userId) {
-        String prompt = userSettingService.get(userId).privateAiPrompt();
-        if (prompt == null || prompt.isBlank())
-            prompt = configService.getString(ConfigKey.AI_DEFAULT_PROMPT);
-        ctx.send(Text.PROMPT_VIEW, prompt);
-    }
-
-    private void update(CmdContext ctx, String userId, String prompt) {
-        userSettingService.update(UserSettings.builder(userId).privateAiPrompt(prompt).build());
-        int cleared = messageService.clear(ChatIds.ofPrivate(userId));
-        ctx.send(prompt.isBlank() ? Text.PROMPT_RESET : Text.PROMPT_UPDATED);
-        log.info("Prompt updated: user={}, cleared={}", userId, cleared);
-    }
-
-    // ════ Helpers ═════════════════
-
-    private static String prompt(CmdContext ctx, CmdArgs args) {
-        String prompt = args.getOpt("set", "s");
-        if ("true".equals(prompt)) prompt = args.rest("");
-        prompt = prompt.trim();
-        if (prompt.isEmpty()) throw ctx.warn(Text.PROMPT_MISSING);
-        return prompt;
-    }
-
-    // ════ Cmd ═════════════════════
-
     @Override
     public String getHelp(Language language) {
         return language == Language.EN ? """
@@ -106,5 +76,30 @@ public class PromptCmd implements Cmd {
                 权限：>=0(normal)
                 说明：仅管理私聊提示词，群提示词请通过 Setting -a prompt 修改。
                       设置和重置会清空当前私聊历史。""";
+    }
+
+    private void view(CmdContext ctx, String userId) {
+        String prompt = userSettingService.get(userId).privateAiPrompt();
+        if (prompt == null || prompt.isBlank()) {
+            prompt = configService.getString(ConfigKey.AI_DEFAULT_PROMPT);
+        }
+        ctx.send(Text.PROMPT_VIEW, prompt);
+    }
+
+    private void update(CmdContext ctx, String userId, String prompt) {
+        userSettingService.update(UserSettings.builder(userId).privateAiPrompt(prompt).build());
+        int cleared = messageService.clear(ChatIds.ofPrivate(userId));
+        ctx.send(prompt.isBlank() ? Text.PROMPT_RESET : Text.PROMPT_UPDATED);
+        log.info("Prompt updated: user={}, cleared={}", userId, cleared);
+    }
+
+    private static String prompt(CmdContext ctx, CmdArgs args) {
+        String prompt = args.getOpt("set", "s");
+        if ("true".equals(prompt)) {
+            prompt = args.rest("");
+        }
+        prompt = prompt.trim();
+        if (prompt.isEmpty()) throw ctx.warn(Text.PROMPT_MISSING);
+        return prompt;
     }
 }

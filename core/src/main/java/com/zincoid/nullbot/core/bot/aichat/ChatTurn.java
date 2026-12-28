@@ -1,6 +1,6 @@
 package com.zincoid.nullbot.core.bot.aichat;
 
-import com.zincoid.nullbot.core.bot.account.BotHolder;
+import com.zincoid.nullbot.core.bot.account.BotSessionHolder;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
@@ -9,8 +9,8 @@ import com.zincoid.nullbot.spi.event.GroupEvent;
 import com.zincoid.nullbot.spi.port.BotClient;
 
 /**
- * 单轮对话的运行时数据：出站端口、会话标识、触发事件与触发来源。
- * <p>Per-turn conversation data: outbound port, chat identifiers, triggering event, and trigger source.</p>
+ * 关联本轮对话的账号、会话、事件与触发来源。
+ * <p>Identifies the bot session, chat, event and trigger for one conversation turn.</p>
  *
  * @param session  the account and outbound port
  * @param chatType the chat type
@@ -19,8 +19,9 @@ import com.zincoid.nullbot.spi.port.BotClient;
  * @param event    the triggering event
  * @param source   the trigger source
  */
-record ChatTurn(BotHolder.Session session, ChatType chatType, String targetId,
-                String chatId, BotEvent event, AiSource source) {
+record ChatTurn(
+        BotSessionHolder.Session session, ChatType chatType, String targetId,
+        String chatId, BotEvent event, AiSource source) {
 
     /**
      * 由触发事件与来源构建单轮数据。
@@ -32,7 +33,7 @@ record ChatTurn(BotHolder.Session session, ChatType chatType, String targetId,
      * @return the turn data
      */
     static ChatTurn of(BotClient client, BotEvent event, AiSource source) {
-        var session = new BotHolder.Session(event.selfId(), client);
+        var session = new BotSessionHolder.Session(event.selfId(), client);
         return event instanceof GroupEvent e
                 ? new ChatTurn(session, ChatType.GROUP, e.groupId(),
                         ChatIds.ofGroup(e.groupId()), event, source)

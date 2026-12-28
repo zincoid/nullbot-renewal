@@ -6,8 +6,8 @@ import com.zincoid.nullbot.spi.model.MsgContent;
 import lombok.RequiredArgsConstructor;
 
 /**
- * 聊天工具宿主：把单轮数据与宿主能力适配为插件工具接口。
- * <p>Chat tool host: adapts per-turn data and host capabilities to the plugin tool interface.</p>
+ * 向工具提供本轮会话操作，并记录是否已发出最终回复。
+ * <p>Exposes actions for the current turn and tracks delivery of the final reply.</p>
  */
 @RequiredArgsConstructor
 final class ChatToolHost implements ToolHost {
@@ -17,8 +17,6 @@ final class ChatToolHost implements ToolHost {
 
     private boolean finalSent;
     private String reasoning;
-
-    // ════ ToolHost ════════════════
 
     @Override
     public String chatId() {
@@ -37,9 +35,11 @@ final class ChatToolHost implements ToolHost {
 
     @Override
     public ToolResult send(MsgContent content, boolean last) {
-        ToolResult res = actions.send(turn, content, reasoning);
-        if (last && !res.error()) finalSent = true;
-        return res;
+        ToolResult result = actions.send(turn, content, reasoning);
+        if (last && !result.error()) {
+            finalSent = true;
+        }
+        return result;
     }
 
     @Override

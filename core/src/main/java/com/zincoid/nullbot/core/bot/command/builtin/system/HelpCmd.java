@@ -35,15 +35,12 @@ public class HelpCmd implements Cmd {
     private final JteSvgRenderer renderer;
     private final ConfigService configService;
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
-        String opt = args.getOpt("plugin", "p", null);
-        if (opt != null) {
-            String name = "true".equals(opt) ? args.next("") : opt;
-            if (name.isBlank())
-                throw ctx.warn(Text.HELP_PLUGIN_MISSING);
+        String pluginOption = args.getOpt("plugin", "p", null);
+        if (pluginOption != null) {
+            String name = "true".equals(pluginOption) ? args.next("") : pluginOption;
+            if (name.isBlank()) throw ctx.warn(Text.HELP_PLUGIN_MISSING);
             List<String> names = catalog.pluginCommands(name)
                     .orElseThrow(() -> ctx.warn(Text.HELP_PLUGIN_NOT_FOUND, name));
             sendImage(ctx, "PLUGIN", name, names, "", "", "");
@@ -90,27 +87,6 @@ public class HelpCmd implements Cmd {
         ctx.send(help.formatted(configService.getString(ConfigKey.CMD_PREFIX)));
     }
 
-    private void sendImage(CmdContext ctx, String heading, String title,
-                           List<String> names, String footerLabel, String footer, String hint) {
-        int rows = Math.max(1, (names.size() + 3) / 4);
-        int height = 170 + rows * 26 + (footer.isBlank() ? 20 : 70);
-        byte[] png = renderer.template("help.jte", Map.of(
-                "heading", heading,
-                "title", title,
-                "count", names.size() + (names.size() == 1 ? " COMMAND" : " COMMANDS"),
-                "tip", Text.HELP_DETAIL.of(ctx.language()),
-                "names", names,
-                "rows", rows,
-                "height", height,
-                "footerLabel", footerLabel,
-                "footer", footer,
-                "hint", hint
-        ));
-        ctx.send(MsgContent.builder().imageBase64(png).build());
-    }
-
-    // ════ Cmd ═════════════════════
-
     @Override
     public Access getAccess() {
         return Access.RESTRICTED;
@@ -129,5 +105,25 @@ public class HelpCmd implements Cmd {
                 用法：Help [-p=插件名 | --plugin=插件名]
                 别名：帮助
                 权限：>=-1(restricted)""";
+    }
+
+    private void sendImage(
+            CmdContext ctx, String heading, String title,
+            List<String> names, String footerLabel, String footer, String hint) {
+        int rows = Math.max(1, (names.size() + 3) / 4);
+        int height = 170 + rows * 26 + (footer.isBlank() ? 20 : 70);
+        byte[] png = renderer.template("help.jte", Map.of(
+                "heading", heading,
+                "title", title,
+                "count", names.size() + (names.size() == 1 ? " COMMAND" : " COMMANDS"),
+                "tip", Text.HELP_DETAIL.of(ctx.language()),
+                "names", names,
+                "rows", rows,
+                "height", height,
+                "footerLabel", footerLabel,
+                "footer", footer,
+                "hint", hint
+        ));
+        ctx.send(MsgContent.builder().imageBase64(png).build());
     }
 }

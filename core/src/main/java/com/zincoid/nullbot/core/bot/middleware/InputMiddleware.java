@@ -19,8 +19,6 @@ public class InputMiddleware implements Middleware {
 
     private final InputManager inputManager;
 
-    // ════ Handle ══════════════════
-
     /**
      * 把消息交付给等待中的输入，命中时消费事件。
      * <p>Delivers messages to pending inputs and consumes the event on a match.</p>

@@ -2,7 +2,7 @@ package com.zincoid.nullbot.core.bot.middleware;
 
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.bot.account.BotRegistrar;
+import com.zincoid.nullbot.core.bot.account.EventIdentityRegistrar;
 import com.zincoid.nullbot.core.bot.aichat.ChatPipeline;
 import com.zincoid.nullbot.core.bot.command.CmdParser;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
@@ -39,7 +39,7 @@ class ChatMiddlewareTests {
                 .thenThrow(BotException.external("provider detail"));
         var chat = new ChatMiddleware(
                 pipeline, mock(CmdParser.class), mock(GroupSettingService.class), languages,
-                mock(BotRegistrar.class), mock(GroupService.class), users, mock(GroupRateLimiter.class));
+                mock(EventIdentityRegistrar.class), mock(GroupService.class), users, mock(GroupRateLimiter.class));
 
         assertThat(new MiddlewareChain(List.of(chat)).process(client, event)).isTrue();
         verify(client, only()).sendPrivateMsg("sender", MsgContent.of("❌ Error: provider detail"));

@@ -28,7 +28,7 @@ class BotMessengerTests {
     private MessageService messages;
 
     private final List<String> targets = new ArrayList<>();
-    private final BotHolder.Session session = new BotHolder.Session("bot", new BotClient() {
+    private final BotSessionHolder.Session session = new BotSessionHolder.Session("bot", new BotClient() {
         @Override
         public String sendGroupMsg(String groupId, MsgContent content) {
             targets.add("group " + groupId);

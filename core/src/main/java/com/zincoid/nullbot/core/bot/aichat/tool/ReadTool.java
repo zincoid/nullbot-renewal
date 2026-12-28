@@ -37,8 +37,7 @@ public class ReadTool implements Tool {
     public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
         Message msg = messageService.find(args.id);
-        if (msg == null)
-            return ToolResult.error("Message not found: " + args.id);
+        if (msg == null) return ToolResult.error("Message not found: " + args.id);
         String content = msg.getContent() == null ? "(No content)" : msg.getContent();
         String ids = attachmentService.idsByMessageId(msg.getId()).stream()
                 .map(String::valueOf)

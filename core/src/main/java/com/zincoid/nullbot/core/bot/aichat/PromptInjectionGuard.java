@@ -12,13 +12,13 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * 提示词注入检测：用一次独立的模型调用判断用户输入是否包含注入攻击。
- * <p>Prompt-injection detector: uses one isolated model call to decide whether the user input contains an injection attack.</p>
+ * 通过独立的模型调用检查输入中的提示词注入。
+ * <p>Checks user input for prompt injection in an isolated model call.</p>
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class ChatGuard {
+public class PromptInjectionGuard {
 
     private static final int MAX_TOKENS = 128;
     private static final String PROMPT = """
@@ -31,8 +31,6 @@ public class ChatGuard {
 
     private final Model model;
 
-    // ════ Check ═══════════════════
-
     /**
      * 判断输入是否命中提示词注入；检测失败时放行。
      * <p>Checks whether the input hits prompt injection, allowing it through when detection fails.</p>
@@ -43,11 +41,11 @@ public class ChatGuard {
     public boolean check(String text) {
         if (text == null || text.isBlank()) return false;
         try {
-            ModelResponse res = model.invoke(ModelRequest.of(
+            ModelResponse response = model.invoke(ModelRequest.of(
                     List.of(AiMsg.system(PROMPT), AiMsg.user(text)),
                     Effort.LOW,
                     MAX_TOKENS));
-            String content = res.content();
+            String content = response.content();
             return content != null && "YES".equalsIgnoreCase(content.trim());
         } catch (RuntimeException e) {
             log.warn("Injection check failed: {}", e.getMessage());

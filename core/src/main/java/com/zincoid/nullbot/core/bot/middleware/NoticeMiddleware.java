@@ -1,7 +1,7 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
 import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.bot.account.BotNames;
+import com.zincoid.nullbot.core.bot.account.BotNameResolver;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.i18n.Text;
@@ -24,11 +24,9 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class NoticeMiddleware implements Middleware {
 
-    private final BotNames botNames;
+    private final BotNameResolver nameResolver;
     private final GroupSettingService groupSettingService;
     private final LanguageService languageService;
-
-    // ════ Handle ══════════════════
 
     /**
      * 处理入群与退群事件，发送通知后消费事件。
@@ -42,23 +40,23 @@ public class NoticeMiddleware implements Middleware {
     public void handle(BotClient client, BotEvent event, MiddlewareChain chain) {
         if (event instanceof JoinEvent e) {
             if (!e.selfId().equals(e.userId())
-                    && groupSettingService.get(e.groupId()).joinNoticeEnabled())
+                    && groupSettingService.get(e.groupId()).joinNoticeEnabled()) {
                 notice(client, e.groupId(), e.userId(), Text.MEMBER_JOINED);
+            }
             chain.consume();
             return;
         }
         if (event instanceof LeaveEvent e) {
             if (!e.selfId().equals(e.userId())
-                    && groupSettingService.get(e.groupId()).leaveNoticeEnabled())
+                    && groupSettingService.get(e.groupId()).leaveNoticeEnabled()) {
                 notice(client, e.groupId(), e.userId(),
                         e.kicked() ? Text.MEMBER_KICKED : Text.MEMBER_LEFT);
+            }
             chain.consume();
             return;
         }
         chain.doHandle(client, event);
     }
-
-    // ════ Helpers ═════════════════
 
     /**
      * 按群语言发送成员通知。
@@ -71,7 +69,7 @@ public class NoticeMiddleware implements Middleware {
      */
     private void notice(BotClient client, String groupId, String userId, Text text) {
         Language language = languageService.group(groupId);
-        String nickname = botNames.userName(client, userId);
+        String nickname = nameResolver.userName(client, userId);
         client.sendGroupMsg(groupId, text.of(language, nickname, userId));
         log.info("Member notice: group={}, user={}, type={}", groupId, userId, text.name());
     }

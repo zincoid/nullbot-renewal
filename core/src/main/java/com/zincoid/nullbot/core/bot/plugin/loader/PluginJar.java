@@ -30,6 +30,17 @@ record PluginJar(String name, BasicFileAttributes stamp, Path copy, URLClassLoad
     private static final Pattern HOST_PACKAGE = Pattern.compile(
             "(?:META-INF/versions/\\d+/)?com/zincoid/nullbot/(?!plugin/)");
 
+    @Override
+    public void close() {
+        try {
+            loader.close();
+        } catch (IOException e) {
+            log.warn("Plugin classloader close failed: {}", name, e);
+        } finally {
+            PluginDirectory.deleteTemp(copy);
+        }
+    }
+
     static PluginJar open(Path source) throws IOException {
         BasicFileAttributes stamp = Files.readAttributes(source, BasicFileAttributes.class);
         Path copy = PluginDirectory.createCopy(source);
@@ -58,17 +69,6 @@ record PluginJar(String name, BasicFileAttributes stamp, Path copy, URLClassLoad
         } catch (IOException e) {
             log.warn("Cannot stat plugin jar: {}", source, e);
             return true;
-        }
-    }
-
-    @Override
-    public void close() {
-        try {
-            loader.close();
-        } catch (IOException e) {
-            log.warn("Plugin classloader close failed: {}", name, e);
-        } finally {
-            PluginDirectory.deleteTemp(copy);
         }
     }
 

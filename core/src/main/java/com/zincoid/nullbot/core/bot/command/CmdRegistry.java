@@ -77,15 +77,18 @@ public class CmdRegistry {
         for (Cmd cmd : cmds) {
             if (cmd == null) throw BotException.invalid("Command must not be null");
             CmdMapping mapping = cmd.getClass().getAnnotation(CmdMapping.class);
-            if (mapping == null || mapping.value().length == 0)
+            if (mapping == null || mapping.value().length == 0) {
                 throw BotException.invalid("Missing @CmdMapping: " + cmd.getClass().getSimpleName());
+            }
             for (String name : mapping.value()) {
-                if (name == null || name.isBlank())
+                if (name == null || name.isBlank()) {
                     throw BotException.invalid("Invalid command name: " + cmd.getClass().getSimpleName());
+                }
                 String key = key(name);
                 Cmd registered = next.putIfAbsent(key, cmd);
-                if (registered != null && registered != cmd)
+                if (registered != null && registered != cmd) {
                     throw BotException.conflict("Command name conflict: " + name);
+                }
             }
         }
         cmdMap = Map.copyOf(next);
@@ -102,7 +105,9 @@ public class CmdRegistry {
         Set<Cmd> targets = Collections.newSetFromMap(new IdentityHashMap<>());
         targets.addAll(cmds);
         Map<String, Cmd> next = new LinkedHashMap<>(cmdMap);
-        if (next.values().removeIf(targets::contains)) cmdMap = Map.copyOf(next);
+        if (next.values().removeIf(targets::contains)) {
+            cmdMap = Map.copyOf(next);
+        }
     }
 
     private String key(String name) {

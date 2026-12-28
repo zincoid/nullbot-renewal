@@ -17,8 +17,6 @@ public class VideoCmd extends RandCmd {
         super(fileService, MediaType.VIDEO);
     }
 
-    // ════ Cmd ═════════════════════
-
     @Override
     public String getHelp(Language language) {
         return language == Language.EN ? """

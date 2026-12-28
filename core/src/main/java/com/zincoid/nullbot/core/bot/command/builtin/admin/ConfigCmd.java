@@ -29,8 +29,6 @@ public class ConfigCmd implements Cmd {
 
     private final ConfigService configService;
 
-    // ════ Run ═════════════════════
-
     @Override
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         if (args.isEmpty()) {
@@ -38,51 +36,21 @@ public class ConfigCmd implements Cmd {
             return;
         }
         String raw = args.next();
-        ConfigKey conf = ConfigKey.find(raw);
-        if (conf == null) throw ctx.warn(Text.CONFIG_UNKNOWN_KEY, raw);
+        ConfigKey key = ConfigKey.find(raw);
+        if (key == null) throw ctx.warn(Text.CONFIG_UNKNOWN_KEY, raw);
         if (!args.hasNext()) {
-            ctx.send(conf.getKey() + " = " + display(ctx, conf, configService.getString(conf)));
+            ctx.send(key.getKey() + " = " + display(ctx, key, configService.getString(key)));
             return;
         }
         String value = args.rest();
         if ("reset".equalsIgnoreCase(value)) {
-            save(conf, conf.getDefaultValue());
-            ctx.send(Text.CONFIG_RESET, conf.getKey());
+            save(key, key.getDefaultValue());
+            ctx.send(Text.CONFIG_RESET, key.getKey());
             return;
         }
-        save(conf, value);
-        ctx.send(Text.CONFIG_UPDATED, conf.getKey(), display(ctx, conf, configService.getString(conf)));
+        save(key, value);
+        ctx.send(Text.CONFIG_UPDATED, key.getKey(), display(ctx, key, configService.getString(key)));
     }
-
-    // ════ Helpers ═════════════════
-
-    private String list(CmdContext ctx) {
-        StringBuilder text = new StringBuilder(ctx.text(Text.CONFIG_HEADER));
-        var stored = configService.storedEntries();
-        for (ConfigKey conf : ConfigKey.values()) {
-            String value = conf.valueOrDefault(stored.get(conf.getKey()));
-            text.append("\n").append(conf.getKey()).append(" = ").append(display(ctx, conf, value));
-        }
-        return text.toString();
-    }
-
-    private void save(ConfigKey conf, String value) {
-        try {
-            configService.update(conf, value);
-        } catch (BotException e) {
-            if (e.kind() == BotException.Kind.INVALID || e.kind() == BotException.Kind.NOT_FOUND) {
-                throw CmdException.warn(e.getMessage());
-            }
-            throw e;
-        }
-    }
-
-    private static String display(CmdContext ctx, ConfigKey conf, String value) {
-        if (conf.isSecret() && value != null && !value.isBlank()) return "****";
-        return value == null || value.isEmpty() ? ctx.text(Text.CONFIG_EMPTY) : value;
-    }
-
-    // ════ Cmd ═════════════════════
 
     @Override
     public Access getAccess() {
@@ -113,5 +81,31 @@ public class ConfigCmd implements Cmd {
                 配置项：%s
                 别名：配置
                 权限：>=2(admin)""".formatted(keys);
+    }
+
+    private String list(CmdContext ctx) {
+        StringBuilder text = new StringBuilder(ctx.text(Text.CONFIG_HEADER));
+        var stored = configService.storedEntries();
+        for (ConfigKey key : ConfigKey.values()) {
+            String value = key.valueOrDefault(stored.get(key.getKey()));
+            text.append("\n").append(key.getKey()).append(" = ").append(display(ctx, key, value));
+        }
+        return text.toString();
+    }
+
+    private void save(ConfigKey key, String value) {
+        try {
+            configService.update(key, value);
+        } catch (BotException e) {
+            if (e.kind() == BotException.Kind.INVALID || e.kind() == BotException.Kind.NOT_FOUND) {
+                throw CmdException.warn(e.getMessage());
+            }
+            throw e;
+        }
+    }
+
+    private static String display(CmdContext ctx, ConfigKey key, String value) {
+        if (key.isSecret() && value != null && !value.isBlank()) return "****";
+        return value == null || value.isEmpty() ? ctx.text(Text.CONFIG_EMPTY) : value;
     }
 }
