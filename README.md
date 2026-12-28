@@ -1,199 +1,135 @@
 # NullBot Renewal
 
-基于 Java 25、Spring Boot 4 和 MyBatis-Plus 的跨平台机器人框架，支持协议适配器和插件扩展，内置 Web 控制台。
+NullBot 是用 Java 25 和 Spring Boot 4 构建的聊天机器人。可以接入 OneBot 11 或 QQ 官方机器人，也可以直接在终端里运行，试用指令、插件和 Web 控制台。
 
-当前测试版 **2.0.0-beta.2** · [插件开发指南](PLUGIN.md) · [变更日志](CHANGELOG.md)
+[快速开始](#快速开始) · [部署指南](docs/DEPLOY.md) · [插件开发](PLUGIN.md) · [变更记录](CHANGELOG.md)
 
-从 1.3.0 升级前请先阅读[升级说明](CHANGELOG.md#升级说明)。本版使用 Plugin API 2.0，旧插件需要适配并重新打包。
+## 核心功能
 
-## 特性
+- **指令与群管理**　支持别名、关键词、多轮输入、分级权限、限速和按会话禁用指令。可设置入退群通知、防撤回和成员禁言。
+- **消息与收藏**　查看聊天记录和附件，收藏、检索或随机发送图片、音频、视频和语录。
+- **AI 对话**　接入兼容 OpenAI Chat Completions 的模型，按会话设置提示词、推理强度、注入防护和记忆。可调用内置与插件工具。
+- **图片卡片**　用 JTE 模板生成 SVG，再由 JairoSVG 渲染成 PNG。内置帮助、用量和系统信息卡片。
+- **控制台**　管理角色、配置、插件和文件，收发消息、清理记忆、查看实时日志，按日期和触发来源分析指令或 AI 用量。
 
-- **适配器解耦**：业务只依赖 `spi` 的事件模型与 `BotClient` / `BotServer` 端口，内置 Shiro（OneBot 11）、QQ 官方机器人与 stdin 三种适配器。
-- **指令框架**：可配置前缀、别名、限权、限流、关键词触发、输入等待、帮助、指令禁用与调用统计。
-- **AI 对话**：兼容 OpenAI 接口；群聊 @、私聊、戳一戳与自动聊天均可触发，支持群 / 用户级 AI 开关、提示词、推理强度、注入防护、工具调用与三层记忆；调用次数与输入 / 输出词元按日统计。
-- **消息能力**：图片 / 视频 / 音频 / 语录收藏与随机发送、入退群通知、防撤回、聊天历史、自动聊天。
-- **图片渲染**：JTE 预编译模板配合 JairoSVG 输出 PNG，内置 `Usage`、`Info`、`Help` 图片卡片；插件可复用同一渲染管线并自带字体。
-- **Web 控制台**：概览（指令 / AI 调用趋势、词元消耗、触发来源与排行、全量累计）、角色与群设置、指令禁用管理、消息（按群聊 / 私聊查看聊天记录与附件，可主动发送文本、重置会话与预览附件）、记忆（按群聊 / 私聊查看并清理情景摘要与长期事实）、语录、文件、配置、插件、系统信息，以及 SSE 实时日志。
-- **外部插件**：JAR 热插拔，支持上传、启停、重载、删除与独立数据目录；插件可注册指令、AI 工具与图片渲染，并使用宿主提供的 HTTP、配置与渲染服务。
+## 项目架构
 
-## 模块
-
-| 模块 | 说明 |
+| 模块 | 职责 |
 | --- | --- |
-| `spi` | 事件模型与机器人端口 |
-| `core` | 指令、消息、AI、控制台、持久化、图片渲染 |
-| `adapters` | `adapter-shiro`、`adapter-qq`、`adapter-stdin` |
-| `launcher` | Spring Boot 入口与打包 |
-| `plugins` | 随仓库分发的外部插件 |
-
-`core` 与 `adapters` 依赖 `spi`；`launcher` 依赖 `core` 与所选适配器；`plugins` 以 `provided` 方式依赖 `core` 与宿主 API。
+| [spi](spi/) | 定义事件、消息以及 `BotClient`、`BotServer` 等协议接口 |
+| [api](api/) | 基于 `spi` 提供插件入口、指令、模型、工具、渲染和业务操作契约 |
+| [core](core/) | 处理事件，执行业务逻辑，提供持久化、存储和渲染等基础能力 |
+| [console](console/) | 基于 `core` 提供管理接口、鉴权和前端页面 |
+| [adapters](adapters/) | 基于 `spi` 实现 Shiro、QQ 和 stdin 三种适配器 |
+| [launcher](launcher/) | 将 `core`、`console` 和选定的一个适配器组装成可执行 JAR |
+| [plugins](plugins/) | 依赖宿主提供的 `api`，每个插件单独打包，在运行时加载 |
 
 ## 快速开始
 
-需要 JDK 25。在仓库根目录构建，以下示例从 `workspace/` 启动，以便直接加载打包时复制到 `workspace/plugins/` 的插件。已有部署请保留原工作目录，数据库等相对路径会随工作目录变化。
+准备 **JDK 25**，在仓库根目录使用 Maven Wrapper 构建 stdin 启动器。首次构建需要下载依赖。这个示例使用本地 SQLite，无需 QQ 账号或模型密钥。
 
-```bash
-./mvnw package
+**PowerShell**
+
+```powershell
+.\mvnw.cmd -P adapter-stdin package
+Set-Location workspace
+java -jar ../launcher/target/stdin-launcher.jar --server.address=127.0.0.1
+```
+
+**Linux / macOS**
+
+```sh
+sh mvnw -P adapter-stdin package
 cd workspace
-java -jar ../launcher/target/shiro-launcher.jar
+java -jar ../launcher/target/stdin-launcher.jar --server.address=127.0.0.1
 ```
 
-默认使用 SQLite（首次启动自动建表），HTTP 端口随机；启动日志会打印控制台地址与访问令牌：
+应用启动完成后，在同一个终端输入 `msg g #Echo ping`。日志出现 `Send group message to 100: ping` 就表示群消息已跑通。间隔一秒再输入 `msg g #Hello` 检查示例插件。
 
-```text
-Console UI: http://localhost:<port>/console/ui?token=<token>
-```
+启动日志里的 `Console UI` 链接可直接登录控制台。**链接含访问令牌，请勿分享或截图公开。** 按 `Ctrl+C` 停止应用。
 
-在仓库根目录选择构建 profile，启动器生成在 `launcher/target/`。
+## 配置说明
 
-| 适配器 | 构建 | 产物 |
+默认使用 `prod` 配置。需要固定端口或改动存储位置时，参考 [application.yaml.template](application.yaml.template) 在运行目录创建 `application-prod.yaml`。
+
+| 部署项 | 默认值 | 作用 |
 | --- | --- | --- |
-| Shiro（默认） | `./mvnw package` | `shiro-launcher.jar` |
-| stdin | `./mvnw -P adapter-stdin package` | `stdin-launcher.jar` |
-| QQ 官方 | `./mvnw -P adapter-qq package` | `qq-launcher.jar` |
+| `nullbot.port` | `0` | 由系统分配 HTTP 端口 |
+| `nullbot.console.token` | 空 | 启动时生成访问令牌 |
+| `nullbot.db.sqlite.path` | `./data/sqlite.db` | 自动初始化 SQLite 数据库 |
+| `nullbot.file.root` | `./files` | 保存收藏文件和聊天附件 |
+| `nullbot.plugin.dir` | `./plugins` | 加载插件 JAR，存放各插件的数据 |
 
-QQ 官方机器人需要先在 [QQ 开放平台](https://bot.q.qq.com/) 创建机器人并取得 AppID/AppSecret。构建完成后在 `workspace/` 中启动。
-
-```bash
-java -jar ../launcher/target/qq-launcher.jar \
-  --nullbot.qq.app-id=<AppID> \
-  --nullbot.qq.app-secret=<AppSecret>
-```
-
-生产环境建议使用 systemd 或 screen 托管进程，并配置数据库、日志与控制台令牌；升级前备份数据库与 `nullbot.file.root`。
-
-## 配置
-
-默认激活 `prod` profile。参考 `application.yaml.template` 在运行目录创建 `application-prod.yaml`，也可使用环境变量（如 `NULLBOT_PORT`、`NULLBOT_CONSOLE_TOKEN`）或 `--nullbot.port=8080` 形式覆盖。
-
-| 键 | 默认值 | 说明 |
-| --- | --- | --- |
-| `nullbot.port` | `0` | HTTP 端口，`0` 表示随机 |
-| `nullbot.console.token` | 空 | 控制台令牌，空则随机生成并打印 |
-| `nullbot.docs.enabled` | `false` | OpenAPI 文档开关，开启后访问 `/swagger-ui.html` |
-| `nullbot.log.path` / `level.app` / `level.plugin` | `./logs/output.log` / `INFO` / `WARN` | 日志文件、应用与插件日志级别 |
-| `nullbot.db.type` | `sqlite` | `sqlite` 或 `mysql` |
-| `nullbot.db.sqlite.path` | `./data/sqlite.db` | SQLite 文件 |
-| `nullbot.db.mysql.*` | - | MySQL 主机、端口、库名、账号、密码 |
-| `nullbot.file.root` | `./files` | 收藏文件与聊天附件的存储根目录 |
-| `nullbot.plugin.enabled` / `dir` | `true` / `./plugins` | 外部插件开关与目录 |
-| `nullbot.shiro.token` | 空 | Shiro 适配器访问令牌 |
-| `nullbot.shiro.server.enable` / `url` | `true` / `/ws` | 反向 WS |
-| `nullbot.shiro.client.enable` / `url` | `false` / 空 | 正向 WS，启用时需关闭反向 |
-| `nullbot.shiro.client.reconnect-interval` | `5` | 正向 WS 重连间隔（秒） |
-| `nullbot.qq.app-id` / `app-secret` | 空 | QQ 官方机器人 AppID 与 AppSecret |
-| `nullbot.qq.api-url` | `https://api.bot.qq.com` | QQ 官方 OpenAPI 地址 |
-| `nullbot.qq.token-url` | `https://api.bot.qq.com/app/getAppAccessToken` | Access token 获取地址 |
-| `nullbot.qq.intents` | `50331648` | 事件订阅位掩码（群聊、C2C 与群成员事件） |
-| `nullbot.qq.shard` / `shard-count` | `0` / `1` | WebSocket 分片编号与总数 |
-| `nullbot.qq.text-limit` | `1800` | 单条文本 / Markdown 的最大 Unicode code point 数 |
-
-MySQL 需执行 `schema-mysql.sql`；SQLite 首次启动自动建表。
+相对路径以 **Java 进程的工作目录** 为准。上面的示例从 `workspace/` 启动，正好使用 Maven 复制到 `workspace/plugins/` 的插件。指令前缀、默认语言和 AI 参数保存在数据库，可在控制台的「配置」页调整。
 
 ## 适配器
 
-- `adapter-shiro`（默认）：OneBot 11 实现（如 NapCat）通过反向 WS 连接 `/ws`。
-- `adapter-qq`：QQ 官方机器人（`bot.q.qq.com`）WebSocket 接入，支持 QQ 群与 C2C 私聊。
-- `adapter-stdin`：从标准输入读取事件，用于不连接 QQ 的本地调试。
+Maven 每次只选一个适配器。三个启动器都生成在 `launcher/target/` 下。
 
-QQ 官方机器人统一以主动消息发送（不携带 `msg_id`），不会触发被动回复的自动 @；群聊 @ 用户使用 Markdown 提及，C2C 不支持提及。默认订阅群成员进出事件（`1 << 24`）；如果机器人没有该事件权限，网关会拒绝连接，适配器会自动移除群成员事件位重连，默认即退回 `33554432`，只保留群聊与 C2C。群消息权限、历史消息、成员信息与通知事件受开放平台限制，媒体格式与大小也有约束。群与用户 ID 使用平台 openid，不是 QQ 号；文本包含 URL 时需在开放平台配置白名单。
-
-## 指令
-
-默认前缀为 `#`，可在控制台修改，也可由管理员在群聊中发送 `#Config cmd_prefix <值>` 修改。
-
-- **群聊**中，`#Help`（别名 `#帮助`）以图片列出内置指令与已加载插件。`#Help -p=<插件>` 列出指定插件的指令。仅群聊支持将 `-H` 或 `--help` 放在首个参数位置查看指令详情，例如 `#Say -H`。
-- **私聊**中，开启“私聊指令”后可使用 `#Help`、`#Echo`、`#Info`、`#Usage` 和 `#Prompt`。`#Help` 用文字说明 AI 对话和这五条指令的用法。
-
-### 内置指令
-
-| 类别 | 适用会话 | 指令 | 说明 |
+| 适配器 | 构建参数 | 产物 | 用途 |
 | --- | --- | --- | --- |
-| 系统 | 群聊、私聊 | `#Echo`、`#Help`、`#Usage`、`#Info` | 回显文本、查看帮助、个人指令用量、系统信息 |
-| 内容 | 仅群聊 | `#Save`、`#Get`、`#Delete`、`#Image`、`#Audio`、`#Video`、`#Quote` | 保存、获取、删除、随机发送收藏媒体与语录 |
-| 管理 | 仅群聊 | `#Config`、`#Setting`、`#History`、`#Recall`、`#Mute` | 宿主配置、群设置、群聊历史、撤回消息、成员禁言 |
-| AI | 仅私聊 | `#Prompt` | 查看、设置或重置私聊专属提示词 |
+| Shiro | 默认 | `shiro-launcher.jar` | 通过 WebSocket 接入 OneBot 11 |
+| QQ | `-P adapter-qq` | `qq-launcher.jar` | 连接 QQ 官方网关，处理群聊与 C2C 私聊 |
+| stdin | `-P adapter-stdin` | `stdin-launcher.jar` | 在终端模拟消息、戳一戳、撤回和入退群事件 |
 
-`#Save` 自动识别被引用消息中的视频、图片、音频或语录，识别顺序为视频 > 图片 > 音频 > 语录；`#Get <类型> <ID>` / `#Delete <类型> <ID>` 按类型获取或删除收藏，类型可选 `img` / `aud` / `vid` / `quot`；`#Image` / `#Audio` / `#Video` / `#Quote` 随机发送对应收藏。
+## 指令与权限
 
-`#Setting` 用于查看或修改当前群的提示语言、通知、限速、防撤回、AI 与记忆设置。`#History` 查看或清空当前群的聊天历史，`#Recall` 撤回群内被引用的消息。`#Mute <用户ID> <分钟数>` 禁言群成员，填 `0` 可解除禁言。
+默认前缀是 `#`，指令名忽略大小写。在群里发送 `#Help` 或 `#帮助` 查看指令卡片，`#Help -p=hello` 查看指定插件。将 `-H` 或 `--help` 放在首个参数位置可查看群聊指令详情，例如 `#Echo -H`。私聊使用 `#Help` 查看文字帮助。
 
-私聊中，`#Prompt -v` 查看当前提示词，`#Prompt -s <文本>` 设置个人提示词，`#Prompt -r` 恢复默认提示词。设置或重置提示词会清空当前私聊历史。
+| 会话 | 最低等级 | 指令 | 用途 |
+| --- | --- | --- | --- |
+| 群聊、私聊 | `RESTRICTED` | `#Help` | 查看帮助 |
+| 群聊、私聊 | `NORMAL` | `#Echo`、`#Info`、`#Usage` | 回显文本、查看系统信息和个人指令用量 |
+| 群聊 | `RESTRICTED` | `#Quote` | 随机发送语录 |
+| 群聊 | `NORMAL` | `#Save`、`#Get`、`#Image`、`#Video`、`#Audio` | 保存、查询或随机发送收藏 |
+| 群聊 | `MANAGER` | `#Delete`、`#History`、`#Recall`、`#Mute`、`#Setting` | 删除收藏、管理历史、撤回、禁言和设置群功能 |
+| 群聊 | `ADMIN` | `#Config` | 查看和修改全局配置 |
+| 私聊 | `NORMAL` | `#Prompt` | 查看和修改个人 AI 提示词 |
 
-### 功能权限
+手动执行群指令时，群和用户都要达到最低等级。新群默认 `ADMIN`，新用户默认 `NORMAL`。群指令默认开启，私聊指令默认关闭。在「角色」页调整权限和开关。关闭群指令也会停用 `#Setting` 和关键词指令，需从控制台重新开启。被设为 `BANNED` 的群或用户的事件会被忽略。
 
-控制台“角色”页可分别开关群和用户的“指令 / AI 对话”权限：
-
-- 群默认开启指令与 AI，用户私聊默认关闭。关闭群指令会停用普通指令和关键词指令。关闭群 AI 会停用 @、戳一戳和自动聊天触发的 AI 对话。
-- 群指令关闭后包括 `#Setting` 在内的群内指令都会停止，只能在控制台重新开启；
-- `BANNED` 用户的所有事件会在事件入口直接丢弃；`RESTRICTED` 用户在 AI 开关开启时可以对话。
-
-### 插件指令
-
-下表中的插件指令仅支持群聊，插件启用并成功加载后才会注册。点击插件名可查看用法与配置。
-
-| 插件 | 指令 | 说明 |
-| --- | --- | --- |
-| [`hello`](plugins/plugin-hello/README.md) | `#Hello`（别名 `#你好`） | 入门示例 |
-| [`gallery`](plugins/plugin-gallery/README.md) | `#Anime`（别名 `#二次元`）、`#Zincoid`（别名 `#zn`、`#锌`） | 图库随机图片 |
-| [`game`](plugins/plugin-game/README.md) | `#Wife`（别名 `#今日老婆`）、`#Guess`（别名 `#猜`）、`#Quiz`（别名 `#问答`） | 猜图、问答与今日老婆 |
-| [`say`](plugins/plugin-say/README.md) | `#Say`（别名 `#说`；支持 `@用户`、用户 ID、`--id=<语录ID>`） | 语录图片卡片 |
-| [`gd`](plugins/plugin-gd/README.md) | `#GD`（别名 `#几何冲刺`）、`#GDDL` | Geometry Dash 关卡与 B20 |
-| [`pubg`](plugins/plugin-pubg/README.md) | `#PUBG`（别名 `#吃鸡地图`） | PUBG 地图 |
-| [`query`](plugins/plugin-query/README.md) | `#AA`（别名 `#模型查询`）、`#PRTS`（别名 `#PRTS查询`）、`#Trace`（别名 `#图溯源`、`#溯源`） | 模型排行、PRTS 与图片溯源 |
-| [`sb6657`](plugins/plugin-sb6657/README.md) | `#SB6657`（别名 `#6657`、`#玩机器`、`#玩机器烂梗`） | 随机烂梗 |
-| [`symmetry`](plugins/plugin-symmetry/README.md) | `#Symmetry`（别名 `#图像对称`、`#对称`） | 图像对称 |
-
-### 指令禁用
-
-直接使用 `#指令 -B` 可在当前会话禁用该指令，`#指令 -U` 解除：
-
-- 群聊：`#Guess -B` 禁用整群，`#Guess -B @用户` 或 `--user=<用户ID>` 只禁用该用户；私聊必须指定 `--user`（管理员，且已开启私聊指令权限）；
-- 限时：加 `--temp=30m`（支持 `m`、`h`、`d`），不填为永久；
-- 解除：`#Guess -U` 解除整群，`#Guess -U @用户` 或 `--user=<用户ID>` 解除个人；被禁用时会提示剩余时间，群规则与私聊规则互不影响。
-
-控制台“角色”页的群设置与用户设置也可以查看、添加和解除这些规则。
-
-`-B` / `-U` 是宿主保留参数，插件指令不要使用。
+- **收藏**　引用一条消息发送 `#Save`，按视频、图片、音频、语录的顺序识别。用 `#Get img 12` 取回图片，用 `#Delete quot 8` 删除语录。类型可选 `img`、`vid`、`aud`、`quot`。
+- **管理**　用 `#History` 翻阅本群历史，引用消息发送 `#Recall` 撤回。`#Mute <用户ID> 10` 禁言十分钟，时长填 `0` 解除。实际操作受协议和机器人权限限制。
+- **禁用**　群内至少需 `MANAGER`。`#Guess -B --temp=30m` 禁用整群半小时，`#Guess -U` 解除。指定 `--user=<用户ID>` 或提及一人可限定对象，解除时使用相同对象。时长支持 `m`、`h`、`d`，省略则永久生效。私聊规则独立，需 `ADMIN` 且必须指定 `--user`。
+- **关键词**　群消息包含指定文字时执行预设指令。关键词触发会跳过常规指令等级检查，配置时只绑定允许群成员执行的操作。
 
 ## AI 对话
 
-群聊 @机器人、私聊消息、戳一戳（适配器支持时）和自动聊天可以触发 AI 对话。群聊 @ 和私聊消息以指令前缀开头时不会触发 AI 对话。AI 不经过指令链，群 AI 使用群功能限速，私聊 AI 暂不限速。指向机器人的戳一戳会写入会话历史（即使 AI 关闭或触发被限速），群聊中可用 `#History` 查看。
+1. 在「配置」页填写 `ai_provider_api_url`、`ai_provider_api_key` 和 `ai_provider_model`。地址可填服务商的 API 基址或完整的 `/chat/completions` 地址。避免在聊天中输入密钥。
+2. 在「角色」页确认 AI 对话开关。群聊默认开启，私聊默认关闭。群聊中 @机器人、发送私聊消息或戳一戳机器人即可触发。带指令前缀的消息走指令流程。群内还可开启按概率触发的自动聊天。
+3. 用 `#Setting -a prompt <文本>` 设置群提示词。私聊中使用 `#Prompt -v` 查看、`#Prompt -s <文本>` 设置、`#Prompt -r` 重置。设置和重置个人提示词都会清空该私聊的聊天历史。
 
-AI 可通过 `read` 获取聊天附件的 id，并用 `view` 的 `attachment` 参数查看。`send` 与 `view` 的 `file` 用于收藏文件，`search` 不包含聊天附件。内置工具还包括 `help`、`memory`、`web`、`mute` 与 `recall`。`send` 可在一次触发内多次发送，并用 `last` 标记最终消息。
+**记忆与历史**　消息窗口默认长度为 64 条。情景记忆把已读历史压缩成滚动摘要，长期记忆通过 `memory` 工具维护事实。两者按会话分别开启，默认都关闭。关闭会暂停使用相应记忆，清空聊天历史仍会保留已有记忆。可在「记忆」页单独清理。
 
-AI 只能调用已注册的工具。`help` 向模型返回内置指令和当前已加载的插件列表，传入 `plugin` 可查询指定插件的指令，传入 `command` 可查询指令的帮助详情（内置指令与插件指令均可，按当前会话语言返回）。手动发送 `#Help` 时，群聊返回图片卡片，私聊返回文本帮助。
+**工具与权限**　`read` 可获取聊天附件 ID，`view` 可查看附件或收藏文件，`search` 搜索收藏。还有 `send`、`help`、`web`、`mute`、`recall` 等工具。工具调用独立于指令权限、禁用规则和指令统计。例如，禁用 `#Zincoid` 后，AI 仍可能调用图库的 `zincoid` 工具发图。群 AI 受群限速控制，模型调用和词元消耗可在「概览」页查看。
 
-**指令权限和禁用规则只作用于指令。** 启用 AI 工具并加载图库插件后，普通用户也可能通过 AI 触发 `zincoid` 向当前会话发图，即使 `#Zincoid` 已禁用。手动使用 `#Zincoid` 仍需管理员权限。工具调用沿用 AI 入口的限速和用量统计，不消耗指令限额，也不计入指令排行。
+## 插件扩展
 
-AI 的记忆分三层：
+随仓库提供的九个插件共注册 15 条群聊指令。点击插件名可查看参数、配置和资源要求。
 
-- **消息窗口**：`message` 表保留配置窗口内的消息，每条消息有未读 / 已读 / 已压缩三种状态，模型只读取未压缩的消息并标记为已读。
-- **情景记忆**：开启时，消息超过窗口后从最旧开始修剪，遇到已读消息停止，并把最老的一半已读消息异步压缩为一条滚动摘要；摘要以 `[Episodic memory]` 注入后续对话，压缩调用以 `compact` 来源计入 `ai_usage`。
-- **长期记忆**：通过 `memory` 工具增删查长期事实，事实以 `[Semantic memory]` 注入后续对话。
+| 插件 | 指令 | 功能 |
+| --- | --- | --- |
+| [hello](plugins/plugin-hello/README.md) | `#Hello` | 文字、图片和 AI 工具示例 |
+| [gallery](plugins/plugin-gallery/README.md) | `#Anime`、`#Zincoid` | 随机发送图库图片 |
+| [game](plugins/plugin-game/README.md) | `#Wife`、`#Guess`、`#Quiz` | 每日抽取、猜图和问答 |
+| [gd](plugins/plugin-gd/README.md) | `#GD`、`#GDDL` | Geometry Dash 关卡查询与 B20 |
+| [pubg](plugins/plugin-pubg/README.md) | `#PUBG` | PUBG 地图 |
+| [query](plugins/plugin-query/README.md) | `#AA`、`#PRTS`、`#Trace` | 模型排行、PRTS 查询和图片溯源 |
+| [say](plugins/plugin-say/README.md) | `#Say` | 生成语录卡片 |
+| [sb6657](plugins/plugin-sb6657/README.md) | `#SB6657` | 随机发送玩机器烂梗 |
+| [symmetry](plugins/plugin-symmetry/README.md) | `#Symmetry` | 制作对称图片 |
 
-情景摘要与长期事实都以笔记形式注入，不是逐字历史。控制台“记忆”页可按群聊 / 私聊查看并删除情景摘要与长期事实，摘要与事实展示创建至更新时间区间；清空聊天历史不会删除已有记忆。群设置与用户设置可分别开启情景记忆与长期记忆（默认关闭）：关闭后不注入对应记忆，情景记忆同时停止压缩并允许窗口修剪删除已读消息，长期记忆不再提供 `memory` 工具；重新开启后恢复注入与压缩，已有记忆保留。
+在「插件」页可上传、启停、重载和删除插件，编辑插件配置或管理数据文件。插件与宿主运行在同一 JVM，只加载可信来源的 JAR。
 
-AI 是否可用由“角色”页的群 / 用户“AI 对话”开关决定：群默认开启，私聊默认关闭。群设置中可开启自动聊天并调整触发概率。
+## 文档导航
 
-AI 调用与输入 / 输出词元按日记录在 `ai_usage`，控制台“概览”的 AI 子页展示调用与词元趋势、触发来源和群 / 用户排行；“累计”子页汇总全量调用与词元。私聊可用 `#Prompt`（需开启私聊指令权限）查看、设置或重置专属提示词。
-
-## 插件
-
-插件实现 `com.zincoid.nullbot.core.bot.plugin.Plugin`，每个 JAR 在 `META-INF/services/com.zincoid.nullbot.core.bot.plugin.Plugin` 中注册一个入口。通过 `cmds()` 提供用户指令，通过 `tools()` 提供模型可调用的工具。
-
-`Plugin.apiVersion()` 默认返回 `"2.0"`，表示插件要求的最低 API 版本。`Plugin.version()` 返回插件自身版本。旧版插件需按[迁移说明](PLUGIN.md#迁移旧插件)适配并重新打包。
-
-- 开发指南：[PLUGIN.md](PLUGIN.md)
-- 入门示例：[`plugins/plugin-hello`](plugins/plugin-hello)
-- 完整示例：[`plugins/plugin-gd`](plugins/plugin-gd)、[`plugins/plugin-query`](plugins/plugin-query)
-- 各插件的详细用法与配置：见上方插件表或插件目录下的 README
-
-插件默认启用；将 JAR 放入 `nullbot.plugin.dir`（默认 `./plugins`），或在控制台“插件”页上传，成功加载后才会注册指令。执行 `./mvnw package` 后，声明了复制步骤的插件 JAR 会进入 `workspace/plugins/`。控制台“插件数据”弹窗分为“配置”和“文件”两页：配置页编辑 `config.properties` 并可保存后重载插件，文件页管理插件数据文件。插件配置、缓存与随包资源解压文件应放在插件自己的数据目录中。
+- [部署指南](docs/DEPLOY.md)涵盖启动参数、协议接入、数据库、控制台和日常维护。
+- [插件开发指南](PLUGIN.md)从 [plugin-hello](plugins/plugin-hello/) 讲解 `com.zincoid.nullbot.api.Plugin` 和打包方式。
+- [变更记录](CHANGELOG.md)按版本整理项目变化。
 
 ## 许可
 
-除另有说明外，本项目采用 [MIT](LICENSE) 许可 © Zincoid。
+除另有说明外，项目采用 [MIT 许可](LICENSE)，版权归 Zincoid 所有。
 
-- `adapters/adapter-shiro` 依赖 [AGPL-3.0](adapters/adapter-shiro/LICENSE) 许可的 `com.mikuac:shiro`，因此该模块及包含它的 `shiro-launcher.jar` 分发产物整体受 AGPL-3.0 约束。
-- 随仓库分发的字体资源遵循各自目录中的许可文件（见 [PLUGIN.md](PLUGIN.md)）。
+- `adapter-shiro` 依赖 `com.mikuac:shiro`。该模块和包含它的 `shiro-launcher.jar` 分发产物整体受 [AGPL-3.0](adapters/adapter-shiro/LICENSE) 约束。
+- [JetBrains Maple Mono NF](core/src/main/resources/fonts/JetBrainsMapleMono-OFL.txt)、[Noto Emoji](core/src/main/resources/fonts/NotoEmoji-OFL.txt) 与 [Noto Serif CJK SC](plugins/plugin-say/src/main/resources/fonts/NotoSerifCJKsc-OFL.txt) 各自遵循随附的 OFL。示例插件使用的 Bernard MT Condensed 为商业字体，分发前需确认授权。
