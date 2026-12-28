@@ -1,7 +1,5 @@
 import {$, t, api, escapeHtml, toast} from '../app-shared.js';
 
-// ═══ Usage ════════════════════════
-
 const usageState = {days: 14};
 let usageTab = 'totals';
 let usageData = null;
@@ -338,7 +336,8 @@ function barChartSvg(days, options) {
     let grid = '';
     for (let i = 0; i <= 3; i++) {
         const lineY = top + plotHeight * i / 3;
-        grid += `<line x1="${left}" y1="${lineY.toFixed(1)}" x2="${width - right}" y2="${lineY.toFixed(1)}" class="grid"/>`
+        const y = lineY.toFixed(1);
+        grid += `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="grid"/>`
             + `<text x="${left - 8}" y="${lineY + 4}" class="axis" text-anchor="end">`
             + `${escapeHtml(axis(ticks[i]))}</text>`;
     }
@@ -386,8 +385,7 @@ function barChartSvg(days, options) {
 }
 
 function smoothPath(points) {
-    if (points.length < 2)
-        return `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+    if (points.length < 2) return `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
     const widths = [];
     const slopes = [];
     for (let i = 0; i < points.length - 1; i++) {
@@ -448,10 +446,12 @@ function placeChartTooltip(event) {
     const rect = tip.getBoundingClientRect();
     let left = event.clientX + gap;
     let top = event.clientY + gap;
-    if (left + rect.width > window.innerWidth - edge)
+    if (left + rect.width > window.innerWidth - edge) {
         left = event.clientX - rect.width - gap;
-    if (top + rect.height > window.innerHeight - edge)
+    }
+    if (top + rect.height > window.innerHeight - edge) {
         top = event.clientY - rect.height - gap;
+    }
     tip.style.left = Math.max(edge, left) + 'px';
     tip.style.top = Math.max(edge, top) + 'px';
 }
@@ -470,7 +470,9 @@ function hideChartTooltip() {
 function bindChartTooltip() {
     document.addEventListener('pointerover', event => {
         const hit = chartHit(event.target);
-        if (hit) showChartTooltip(hit, event);
+        if (hit) {
+            showChartTooltip(hit, event);
+        }
     });
     document.addEventListener('pointermove', event => {
         const hit = chartHit(event.target);
@@ -528,20 +530,25 @@ export function observeChart() {
         usageResizeFrame = requestAnimationFrame(() => {
             hideChartTooltip();
             const chart = $('usage-chart');
-            if (usageData && chart && chart.clientWidth > 0)
+            if (usageData && chart && chart.clientWidth > 0) {
                 chart.innerHTML = usageSvg(usageData.daily);
+            }
             if (!aiUsageData) return;
             const calls = $('ai-usage-chart');
-            if (calls && calls.clientWidth > 0)
+            if (calls && calls.clientWidth > 0) {
                 calls.innerHTML = aiCallsSvg(aiUsageData.daily);
+            }
             const tokens = $('ai-token-chart');
-            if (tokens && tokens.clientWidth > 0)
+            if (tokens && tokens.clientWidth > 0) {
                 tokens.innerHTML = aiTokenSvg(aiUsageData.daily);
+            }
         });
     });
     ['usage-chart', 'ai-usage-chart', 'ai-token-chart'].forEach(id => {
         const element = $(id);
-        if (element) observer.observe(element);
+        if (element) {
+            observer.observe(element);
+        }
     });
 }
 

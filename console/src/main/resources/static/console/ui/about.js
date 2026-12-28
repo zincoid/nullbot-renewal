@@ -30,17 +30,22 @@
 
     function renderAboutClock() {
         const element = document.getElementById('about-time');
-        if (element) element.textContent = formatDateTime(new Date());
+        if (element) {
+            element.textContent = formatDateTime(new Date());
+        }
         const uptime = document.getElementById('about-uptime');
-        if (uptime && aboutStartedAt)
+        if (uptime && aboutStartedAt) {
             uptime.textContent = formatUptime(Date.now() - aboutStartedAt);
+        }
     }
 
     function renderAbout(data) {
         const name = data.name || 'NullBot';
         const set = (id, value) => {
             const element = document.getElementById(id);
-            if (element) element.textContent = value;
+            if (element) {
+                element.textContent = value;
+            }
         };
         const uptime = Number(data.uptime) || 0;
         const java = data.javaVersion
@@ -64,14 +69,16 @@
             if (!response.ok) return;
             renderAbout(await response.json());
         } catch {
-            // Keep the placeholders when the endpoint is unreachable.
+            // 接口不可用时保留占位内容。
         }
     }
 
     function openAbout() {
         const dialog = document.getElementById('about-dialog');
         if (!dialog) return;
-        if (!dialog.open) dialog.showModal();
+        if (!dialog.open) {
+            dialog.showModal();
+        }
         renderAboutClock();
         clearInterval(aboutTimer);
         aboutTimer = setInterval(renderAboutClock, ABOUT_CLOCK_INTERVAL);
@@ -84,8 +91,9 @@
     }
 
     function mountAbout() {
-        if (!document.getElementById('about-toggle') || document.getElementById('about-dialog'))
+        if (!document.getElementById('about-toggle') || document.getElementById('about-dialog')) {
             return;
+        }
         const dialog = document.createElement('dialog');
         dialog.id = 'about-dialog';
         dialog.className = 'about-dialog';
@@ -163,11 +171,14 @@
         mountAbout();
         bindAbout();
         const dialog = document.getElementById('about-dialog');
-        if (dialog) window.ConsoleUI.apply(dialog);
+        if (dialog) {
+            window.ConsoleUI.apply(dialog);
+        }
     }
 
-    if (document.readyState === 'loading')
+    if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init, {once: true});
-    else
+    } else {
         init();
+    }
 })();

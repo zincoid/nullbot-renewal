@@ -857,7 +857,9 @@
             'group.keywordArgValue': 'Value',
             'group.keywordArgAdd': 'Add argument',
             'group.keywordArgRemove': 'Remove argument',
-            'group.keywordPlaceholders': 'Placeholders: {userId} = sender ID, {groupId} = group ID; choosing User ID / Group ID fills them automatically',
+            'group.keywordPlaceholders':
+                    'Placeholders: {userId} = sender ID, {groupId} = group ID; choosing User'
+                            + ' ID / Group ID fills them automatically',
             'group.keywordAdd': 'Add',
             'group.keywordSave': 'Save changes',
             'group.keywordCancel': 'Cancel',
@@ -934,7 +936,9 @@
             'plugins.retry': 'Retry',
             'plugins.delete': 'Uninstall',
             'plugins.disableConfirm': 'Disable and stop plugin {jar}? Commands in progress may be interrupted.',
-            'plugins.deleteConfirm': 'Uninstall plugin {jar}? The jar will be removed from disk; the plugin data directory is kept. Commands in progress may be interrupted.',
+            'plugins.deleteConfirm':
+                    'Uninstall plugin {jar}? The jar will be removed from disk; the plugin'
+                            + ' data directory is kept. Commands in progress may be interrupted.',
             'plugins.enabled': 'Plugin enabled: {jar}',
             'plugins.disabled': 'Plugin disabled: {jar}',
             'plugins.reloaded': 'Plugin reloaded: {jar}',
@@ -946,7 +950,9 @@
             'plugins.deleted': 'Plugin uninstalled: {jar}',
             'plugins.actionFailed': 'Plugin action failed: {msg}',
             'plugins.loadFailed': 'Failed to load plugins: {msg}',
-            'plugins.globalDisabled': 'Plugin loading is disabled (nullbot.plugin.enabled=false); plugins will not be loaded, but their data can still be managed.',
+            'plugins.globalDisabled':
+                    'Plugin loading is disabled (nullbot.plugin.enabled=false); plugins will'
+                            + ' not be loaded, but their data can still be managed.',
             'plugins.data': 'Data',
             'plugins.dataTitle': 'Plugin data',
             'plugins.dataSubtitle': '{id} · {jar}',
@@ -964,8 +970,10 @@
             'plugins.dataDownloadFailed': 'Download failed: {msg}',
             'plugins.dataDelete': 'Delete selected',
             'plugins.dataDeleteCount': 'Delete selected ({n})',
-            'plugins.dataDeleteConfirm': 'Delete {n} selected item(s)? Folders and all their contents will be permanently deleted.',
-            'plugins.dataDeleteOneConfirm': 'Delete {name}? Folders and all their contents will be permanently deleted.',
+            'plugins.dataDeleteConfirm':
+                    'Delete {n} selected item(s)? Folders and all their contents will be permanently deleted.',
+            'plugins.dataDeleteOneConfirm':
+                    'Delete {name}? Folders and all their contents will be permanently deleted.',
             'plugins.dataDeleteDone': 'Delete finished: {ok} succeeded, {fail} failed',
             'plugins.dataDeleted': 'Deleted: {name}',
             'plugins.dataDeleteFailed': 'Delete failed: {msg}',
@@ -985,7 +993,8 @@
             'plugins.dataItemErrors': 'Some operations failed: {errors}',
             'plugins.configTab': 'Config',
             'plugins.filesTab': 'Files',
-            'plugins.configHint': 'Edit config.properties in the plugin data directory; reload the plugin to apply changes.',
+            'plugins.configHint':
+                    'Edit config.properties in the plugin data directory; reload the plugin to apply changes.',
             'plugins.configMissing': 'config.properties does not exist; saving will create it.',
             'plugins.configLoading': 'Loading configuration...',
             'plugins.configLoadFailed': 'Failed to load configuration: {msg}',
@@ -1041,7 +1050,7 @@
         try {
             localStorage.setItem(key, value);
         } catch (e) {
-            // Storage may be unavailable; the choice just won't persist.
+            // 本地存储不可用时，当前页面仍采用用户的选择。
         }
     }
 
@@ -1159,9 +1168,13 @@
 
     function bindControls() {
         const themeButton = document.getElementById('theme-toggle');
-        if (themeButton) themeButton.addEventListener('click', toggleTheme);
+        if (themeButton) {
+            themeButton.addEventListener('click', toggleTheme);
+        }
         const localeButton = document.getElementById('locale-toggle');
-        if (localeButton) localeButton.addEventListener('click', toggleLocale);
+        if (localeButton) {
+            localeButton.addEventListener('click', toggleLocale);
+        }
         updateLocaleButton();
         updateThemeButton();
     }

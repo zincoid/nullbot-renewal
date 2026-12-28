@@ -29,7 +29,9 @@
     function buildCells() {
         cells = [];
         const columns = [];
-        for (let x = width - MARGIN_WIDTH + 4; x < width - 4; x += CELL_W) columns.push(x);
+        for (let x = width - MARGIN_WIDTH + 4; x < width - 4; x += CELL_W) {
+            columns.push(x);
+        }
 
         for (const x of columns) {
             for (let y = CELL_H; y < height - 4; y += CELL_H) {
@@ -59,7 +61,7 @@
             ctx.fillText(cell.v, cell.x, cell.y);
         }
 
-        // Fade out toward the content area, keep the outer edge solid.
+        // 靠近正文时逐渐淡出，避免遮挡内容。
         const fadeW = Math.min(MARGIN_WIDTH, width * 0.15);
         ctx.save();
         ctx.globalCompositeOperation = 'destination-out';
@@ -74,7 +76,7 @@
     }
 
     function tick(now) {
-        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        const elapsedSeconds = Math.min((now - lastTime) / 1000, 0.1);
         lastTime = now;
 
         for (const cell of cells) {
@@ -83,9 +85,9 @@
             const distance = Math.sqrt(dx * dx + dy * dy);
             const factor = distance < HOT_RADIUS ? 1 - distance / HOT_RADIUS : 0;
 
-            // Slow drift far from the pointer, rapid flicker near it.
+            // 越接近指针，字符切换越快。
             const speed = 0.3 + (1 - factor) * 4;
-            cell.next -= dt;
+            cell.next -= elapsedSeconds;
             if (cell.next <= 0) {
                 cell.v = randomChar();
                 cell.next = speed * (0.1 + Math.random() * 0.3);
@@ -101,14 +103,16 @@
         const rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
 
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
         width = rect.width;
         height = rect.height;
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
         buildCells();
-        if (reducedMotion) draw();
+        if (reducedMotion) {
+            draw();
+        }
     }
 
     function onResize() {
@@ -123,7 +127,9 @@
     }
 
     document.addEventListener('console:themechange', () => {
-        if (reducedMotion) draw();
+        if (reducedMotion) {
+            draw();
+        }
     });
 
     resize();

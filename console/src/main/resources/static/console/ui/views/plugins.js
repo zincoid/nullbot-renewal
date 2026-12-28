@@ -1,8 +1,6 @@
 import {$, t, api, escapeHtml, emptyRow, toast, confirmAction} from '../app-shared.js';
 import {openPluginData} from './plugin-data.js';
 
-// ═══ Plugins ══════════════════════
-
 let pluginItems = [];
 let pluginEnabled = true;
 let pluginBusy = false;
@@ -83,21 +81,26 @@ function pluginBadge(state) {
 function pluginActions(plugin) {
     const jar = escapeHtml(plugin.jar);
     const data = plugin.id
-        ? `<button class="small btn-data" data-plugin-action="data" data-jar="${jar}">${escapeHtml(t('plugins.data'))}</button>`
+        ? `<button class="small btn-data" data-plugin-action="data"
+                data-jar="${jar}">${escapeHtml(t('plugins.data'))}</button>`
         : '';
     if (!pluginEnabled) return data || '<span class="muted">-</span>';
-    const remove = `<button class="small danger btn-delete" data-plugin-action="delete" data-jar="${jar}">${escapeHtml(t('plugins.delete'))}</button>`;
+    const remove = `<button class="small danger btn-delete" data-plugin-action="delete"
+            data-jar="${jar}">${escapeHtml(t('plugins.delete'))}</button>`;
     const tail = data
         ? ` <span class="actions-divider" aria-hidden="true"></span> ${data}`
         : '';
     if (plugin.state === 'LOADED') {
-        return `<button class="small btn-reset" data-plugin-action="reload" data-jar="${jar}">${escapeHtml(t('plugins.reload'))}</button>
-                <button class="small btn-toggle btn-disable" data-plugin-action="disable" data-jar="${jar}">${escapeHtml(t('plugins.disable'))}</button>
+        return `<button class="small btn-reset" data-plugin-action="reload"
+                data-jar="${jar}">${escapeHtml(t('plugins.reload'))}</button>
+                <button class="small btn-toggle btn-disable" data-plugin-action="disable"
+                        data-jar="${jar}">${escapeHtml(t('plugins.disable'))}</button>
                 ${remove}${tail}`;
     }
     if (plugin.state === 'DISABLED' || plugin.state === 'FAILED' || plugin.state === 'AVAILABLE') {
         const label = plugin.state === 'FAILED' ? t('plugins.retry') : t('plugins.enable');
-        return `<button class="small btn-toggle btn-enable" data-plugin-action="enable" data-jar="${jar}">${escapeHtml(label)}</button>
+        return `<button class="small btn-toggle btn-enable" data-plugin-action="enable"
+                data-jar="${jar}">${escapeHtml(label)}</button>
                 ${remove}${tail}`;
     }
     return data || '<span class="muted">-</span>';
@@ -106,7 +109,9 @@ function pluginActions(plugin) {
 async function pluginAction(action, jar) {
     if (action === 'data') {
         const plugin = pluginItems.find(item => item.jar === jar);
-        if (plugin) openPluginData(plugin);
+        if (plugin) {
+            openPluginData(plugin);
+        }
         return;
     }
     if (pluginBusy) return;
@@ -168,10 +173,11 @@ async function uploadPlugin() {
         const form = new FormData();
         form.append('file', file);
         const data = await api('/plugins', {method: 'POST', body: form});
-        if (data && data.state === 'FAILED')
+        if (data && data.state === 'FAILED') {
             toast(t('plugins.uploadLoadFailed', {msg: data.error || t('plugins.state.FAILED')}), 'error');
-        else
+        } else {
             toast(t('plugins.uploaded', {jar: (data && data.jar) || file.name}), 'ok');
+        }
     } catch (e) {
         toast(t('plugins.uploadFailed', {msg: e.message}), 'error');
     } finally {
@@ -185,13 +191,17 @@ async function uploadPlugin() {
 export function bind() {
     $('plugins-refresh').onclick = loadPlugins;
     $('plugins-upload').onclick = () => {
-        if (!pluginBusy) $('plugins-upload-file').click();
+        if (!pluginBusy) {
+            $('plugins-upload-file').click();
+        }
     };
     $('plugins-upload-file').addEventListener('change', uploadPlugin);
     $('plugins-reload-all').onclick = reloadAllPlugins;
     $('plugins-body').addEventListener('click', event => {
         const button = event.target.closest('button[data-plugin-action]');
-        if (button) pluginAction(button.dataset.pluginAction, button.dataset.jar);
+        if (button) {
+            pluginAction(button.dataset.pluginAction, button.dataset.jar);
+        }
     });
 }
 

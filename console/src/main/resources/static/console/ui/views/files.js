@@ -5,8 +5,6 @@ import {
 } from '../app-shared.js';
 import {openPreview, previewable} from '../preview.js';
 
-// ═══ Files ════════════════════════
-
 const fileState = {page: 1, size: PAGE_SIZE, type: '', keyword: '', items: []};
 const fileSelection = new Set();
 let editingFile = null;
@@ -33,8 +31,12 @@ async function loadFiles() {
         page: String(fileState.page),
         size: String(fileState.size)
     });
-    if (fileState.type) params.set('type', fileState.type);
-    if (fileState.keyword) params.set('keyword', fileState.keyword);
+    if (fileState.type) {
+        params.set('type', fileState.type);
+    }
+    if (fileState.keyword) {
+        params.set('keyword', fileState.keyword);
+    }
     try {
         const data = await api('/files?' + params.toString());
         fileState.items = data.items;
@@ -58,6 +60,8 @@ function renderFiles(data) {
         body.innerHTML = data.items.map(file => {
             const name = escapeHtml(file.original || '-');
             const title = escapeHtml(file.original || '');
+            const userId = escapeHtml(file.userId || '-');
+            const description = escapeHtml(file.description || '');
             const fileName = previewable(file.contentType)
                 ? `<button type="button" class="file-name file-name--link"
                            data-action="preview" data-id="${file.id}" title="${title}"
@@ -70,15 +74,18 @@ function renderFiles(data) {
                                              ${fileSelection.has(file.id) ? 'checked' : ''}></td>
                 <td>${file.id}</td>
                 <td>${fileName}</td>
-                <td><span class="file-description" title="${escapeHtml(file.description || '')}">${escapeHtml(file.description || '-')}</span></td>
+                <td><span class="file-description" title="${description}">${description || '-'}</span></td>
                 <td class="nowrap">${escapeHtml(bizLabel(file.type) || file.type || '-')}</td>
                 <td class="nowrap">${formatBytes(file.size)}</td>
-                <td class="nowrap" title="${escapeHtml(file.userId || '-')}"><code>${escapeHtml(file.userId || '-')}</code></td>
+                <td class="nowrap" title="${userId}"><code>${userId}</code></td>
                 <td class="nowrap">${formatTime(file.createdAt)}</td>
                 <td class="actions">
-                    <button class="small btn-edit" data-action="edit" data-id="${file.id}">${escapeHtml(t('common.edit'))}</button>
-                    <button class="small btn-download" data-action="download" data-id="${file.id}">${escapeHtml(t('common.download'))}</button>
-                    <button class="small danger btn-delete" data-action="delete" data-id="${file.id}">${escapeHtml(t('common.delete'))}</button>
+                    <button class="small btn-edit" data-action="edit"
+                            data-id="${file.id}">${escapeHtml(t('common.edit'))}</button>
+                    <button class="small btn-download" data-action="download"
+                            data-id="${file.id}">${escapeHtml(t('common.download'))}</button>
+                    <button class="small danger btn-delete" data-action="delete"
+                            data-id="${file.id}">${escapeHtml(t('common.delete'))}</button>
                 </td>
             </tr>`;
         }).join('');
@@ -141,7 +148,9 @@ async function deleteFile(file) {
     try {
         await api('/files/' + file.id, {method: 'DELETE'});
         toast(t('files.deleted'), 'ok');
-        if (fileState.page > 1 && fileState.items.length === 1) fileState.page--;
+        if (fileState.page > 1 && fileState.items.length === 1) {
+            fileState.page--;
+        }
         loadFiles();
     } catch (e) {
         toast(t('files.deleteFailed', {msg: e.message}), 'error');
@@ -159,7 +168,9 @@ async function deleteSelectedFiles() {
             api('/files/' + id, {method: 'DELETE'})));
         const deleted = results.filter(result => result.status === 'fulfilled').length;
         const failed = results.length - deleted;
-        if (fileState.page > 1 && deleted >= fileState.items.length) fileState.page--;
+        if (fileState.page > 1 && deleted >= fileState.items.length) {
+            fileState.page--;
+        }
         toast(t('files.batchDeleteDone', {ok: deleted, fail: failed}),
             failed ? 'error' : 'ok');
     } finally {
@@ -218,7 +229,9 @@ async function uploadFiles() {
             try {
                 const form = new FormData();
                 form.append('type', type);
-                if (description) form.append('description', description);
+                if (description) {
+                    form.append('description', description);
+                }
                 form.append('file', file);
                 await api('/files', {method: 'POST', body: form});
                 success++;
@@ -274,7 +287,9 @@ export function bind() {
         loadFiles();
     };
     $('file-keyword').addEventListener('keydown', event => {
-        if (event.key === 'Enter') $('file-search').click();
+        if (event.key === 'Enter') {
+            $('file-search').click();
+        }
     });
     $('upload-choose').onclick = () => $('upload-files').click();
     $('upload-files').addEventListener('change', updateUploadLabel);
@@ -286,30 +301,40 @@ export function bind() {
         if (!button) return;
         const file = fileState.items.find(item => item.id === Number(button.dataset.id));
         if (!file) return;
-        if (button.dataset.action === 'edit') openFileDialog(file);
-        else if (button.dataset.action === 'preview') {
+        if (button.dataset.action === 'edit') {
+            openFileDialog(file);
+        } else if (button.dataset.action === 'preview') {
             openPreview({
                 title: file.original || ('file-' + file.id),
                 contentType: file.contentType,
                 load: () => apiBlob('/files/' + file.id + '/content'),
                 download: () => downloadFile(file)
             });
-        } else if (button.dataset.action === 'download') downloadFile(file);
-        else if (button.dataset.action === 'delete') deleteFile(file);
+        } else if (button.dataset.action === 'download') {
+            downloadFile(file);
+        } else if (button.dataset.action === 'delete') {
+            deleteFile(file);
+        }
     });
     $('files-body').addEventListener('change', event => {
         const input = event.target.closest('input.file-select');
         if (!input) return;
         const id = Number(input.dataset.id);
-        if (input.checked) fileSelection.add(id);
-        else fileSelection.delete(id);
+        if (input.checked) {
+            fileSelection.add(id);
+        } else {
+            fileSelection.delete(id);
+        }
         updateFileSelection();
     });
     $('files-select-all').addEventListener('change', event => {
         const checked = event.target.checked;
         fileState.items.forEach(file => {
-            if (checked) fileSelection.add(file.id);
-            else fileSelection.delete(file.id);
+            if (checked) {
+                fileSelection.add(file.id);
+            } else {
+                fileSelection.delete(file.id);
+            }
         });
         document.querySelectorAll('#files-body input.file-select').forEach(input => {
             input.checked = checked;

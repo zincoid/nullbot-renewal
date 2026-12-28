@@ -33,7 +33,9 @@ async function loadKeywords(group) {
         renderKeywords();
         setStatus($('kw-status'), '');
     } catch (e) {
-        if (currentGroup === group) setStatus($('kw-status'), e.message, 'error');
+        if (currentGroup === group) {
+            setStatus($('kw-status'), e.message, 'error');
+        }
     }
 }
 
@@ -62,7 +64,8 @@ function keywordRow({id, keyword, cmd, args, enabled}) {
             <td><span class="badge${enabled ? '' : ' off'}">${status}</span></td>
             <td class="actions">
                 <button class="small btn-edit" data-kw-action="edit" data-id="${id}">${edit}</button>
-                <button class="small btn-toggle ${toggleClass}" data-kw-action="toggle" data-id="${id}">${toggle}</button>
+                <button class="small btn-toggle ${toggleClass}"
+                        data-kw-action="toggle" data-id="${id}">${toggle}</button>
                 <button class="small danger btn-delete" data-kw-action="delete" data-id="${id}">${remove}</button>
             </td>
         </tr>`;
@@ -115,15 +118,21 @@ function applyArgType(row, type) {
     select.value = type;
     const preset = ARG_PRESETS[type];
     input.disabled = Boolean(preset);
-    if (preset) input.value = preset;
-    else if (Object.values(ARG_PRESETS).includes(input.value.trim())) input.value = '';
+    if (preset) {
+        input.value = preset;
+    } else if (Object.values(ARG_PRESETS).includes(input.value.trim())) {
+        input.value = '';
+    }
     input.placeholder = preset || t('group.keywordArgValue');
 }
 
 function addArgRow(after) {
     const row = createArgRow('', 'text');
-    if (after) after.after(row);
-    else $('kw-args-list').appendChild(row);
+    if (after) {
+        after.after(row);
+    } else {
+        $('kw-args-list').appendChild(row);
+    }
     row.querySelector('.kw-arg-value').focus();
 }
 
@@ -139,7 +148,9 @@ function removeArgRow(row) {
     const index = Array.prototype.indexOf.call(list.children, row);
     row.remove();
     const next = list.children[Math.min(index, list.children.length - 1)];
-    if (next) next.querySelector('.kw-arg-value').focus();
+    if (next) {
+        next.querySelector('.kw-arg-value').focus();
+    }
 }
 
 function collectArgs() {
@@ -195,7 +206,9 @@ async function saveKeyword() {
         resetForm();
         loadKeywords(group);
     } catch (e) {
-        if (currentGroup === group) setStatus($('kw-status'), e.message, 'error');
+        if (currentGroup === group) {
+            setStatus($('kw-status'), e.message, 'error');
+        }
     }
 }
 
@@ -205,9 +218,13 @@ async function toggleKeyword(rule) {
     const action = rule.enabled ? 'disable' : 'enable';
     try {
         await api(group.path + '/' + rule.id + '/' + action, {method: 'POST'});
-        if (currentGroup === group) loadKeywords(group);
+        if (currentGroup === group) {
+            loadKeywords(group);
+        }
     } catch (e) {
-        if (currentGroup === group) setStatus($('kw-status'), e.message, 'error');
+        if (currentGroup === group) {
+            setStatus($('kw-status'), e.message, 'error');
+        }
     }
 }
 
@@ -219,11 +236,15 @@ async function deleteKeyword(rule) {
     try {
         await api(group.path + '/' + rule.id, {method: 'DELETE'});
         if (currentGroup !== group) return;
-        if (editing && editing.id === rule.id) resetForm();
+        if (editing && editing.id === rule.id) {
+            resetForm();
+        }
         toast(t('group.keywordDeleted'), 'ok');
         loadKeywords(group);
     } catch (e) {
-        if (currentGroup === group) setStatus($('kw-status'), e.message, 'error');
+        if (currentGroup === group) {
+            setStatus($('kw-status'), e.message, 'error');
+        }
     }
 }
 
@@ -237,20 +258,28 @@ export function bind() {
             return;
         }
         const remove = event.target.closest('.kw-arg-remove');
-        if (remove) removeArgRow(remove.closest('.kw-arg-row'));
+        if (remove) {
+            removeArgRow(remove.closest('.kw-arg-row'));
+        }
     });
     $('kw-args-list').addEventListener('change', event => {
         const select = event.target.closest('.kw-arg-type');
-        if (select) applyArgType(select.closest('.kw-arg-row'), select.value);
+        if (select) {
+            applyArgType(select.closest('.kw-arg-row'), select.value);
+        }
     });
     $('kw-body').addEventListener('click', event => {
         const button = event.target.closest('button[data-kw-action]');
         if (!button) return;
         const rule = currentGroup?.rules.find(item => item.id === Number(button.dataset.id));
         if (!rule) return;
-        if (button.dataset.kwAction === 'edit') editKeyword(rule);
-        else if (button.dataset.kwAction === 'toggle') toggleKeyword(rule);
-        else if (button.dataset.kwAction === 'delete') deleteKeyword(rule);
+        if (button.dataset.kwAction === 'edit') {
+            editKeyword(rule);
+        } else if (button.dataset.kwAction === 'toggle') {
+            toggleKeyword(rule);
+        } else if (button.dataset.kwAction === 'delete') {
+            deleteKeyword(rule);
+        }
     });
 }
 

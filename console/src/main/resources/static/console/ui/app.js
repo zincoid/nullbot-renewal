@@ -31,7 +31,8 @@ import {bind as bindPluginData, onLocaleChange as onPluginDataLocaleChange} from
 import {bind as bindLogs, onLocaleChange as onLogsLocaleChange} from './logs.js';
 
 function main() {
-    // ═══ Sidebar collapse ═════════
+    // ════ Sidebar collapse ════════
+
     const SIDEBAR_KEY = 'nullbot.console.sidebar';
     const sidebarToggle = $('sidebar-toggle');
 
@@ -58,7 +59,7 @@ function main() {
         setSidebarCollapsed(false);
     }
 
-    // ═══ Navigation ═══════════════
+    // ════ Navigation ══════════════
 
     const loaders = {
         usage: () => {
@@ -89,12 +90,14 @@ function main() {
         document.querySelectorAll('#nav a').forEach(link =>
             link.classList.toggle('active', link.dataset.view === view));
         document.title = t('app.title') + ' · ' + t('view.' + view);
-        if (view === 'accounts' && lastView !== 'accounts') showAccountsTab('groups');
+        if (view === 'accounts' && lastView !== 'accounts') {
+            showAccountsTab('groups');
+        }
         lastView = view;
         loaders[view]();
     }
 
-    // ═══ Binding ══════════════════
+    // ════ Binding ═════════════════
 
     function bindDialogs() {
         document.querySelectorAll('dialog').forEach(dialog => {
@@ -117,7 +120,7 @@ function main() {
             try {
                 localStorage.setItem(SIDEBAR_KEY, collapsed ? 'collapsed' : 'expanded');
             } catch (e) {
-                // Storage unavailable: keep the state for this session only.
+                // 无法写入本地存储时，仅在当前页面保留状态。
             }
         };
         document.addEventListener('console:localechange', syncSidebarToggle);
@@ -141,14 +144,20 @@ function main() {
         sidebarBackdrop.addEventListener('click', closeNav);
         document.addEventListener('click', event => {
             if (!document.body.classList.contains('sidebar-open')) return;
-            if (!sidebar.contains(event.target) && !navToggle.contains(event.target)) closeNav();
+            if (!sidebar.contains(event.target) && !navToggle.contains(event.target)) {
+                closeNav();
+            }
         });
         document.addEventListener('keydown', event => {
-            if (event.key === 'Escape') closeNav();
+            if (event.key === 'Escape') {
+                closeNav();
+            }
         });
         window.addEventListener('hashchange', closeNav);
         window.matchMedia('(min-width: 1001px)').addEventListener('change', event => {
-            if (event.matches) closeNav();
+            if (event.matches) {
+                closeNav();
+            }
         });
         nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeNav));
 
@@ -202,14 +211,18 @@ function main() {
         bindDialogs();
         bindEvents();
         updateUploadLabel();
-        if (!location.hash) history.replaceState(null, '', '#/usage');
+        if (!location.hash) {
+            history.replaceState(null, '', '#/usage');
+        }
         renderView();
         observeChart();
     }
 
     window.addEventListener('hashchange', renderView);
     window.addEventListener('pageshow', () => {
-        if (!getToken()) location.replace('login.html');
+        if (!getToken()) {
+            location.replace('login.html');
+        }
     });
 
     document.addEventListener('console:localechange', () => {
@@ -225,4 +238,6 @@ function main() {
     init();
 }
 
-if (requireToken()) main();
+if (requireToken()) {
+    main();
+}

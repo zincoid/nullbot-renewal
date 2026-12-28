@@ -46,7 +46,9 @@ export function bind() {
 }
 
 export function onLocaleChange() {
-    if (bound) setState(state);
+    if (bound) {
+        setState(state);
+    }
 }
 
 function show() {
@@ -54,7 +56,9 @@ function show() {
     panel.hidden = false;
     toggleButton.classList.add('is-active');
     toggleButton.setAttribute('aria-expanded', 'true');
-    if (autoScroll) body.scrollTop = body.scrollHeight;
+    if (autoScroll) {
+        body.scrollTop = body.scrollHeight;
+    }
     startStream();
 }
 
@@ -109,15 +113,16 @@ function startStream() {
                 location.replace('login.html');
                 return;
             }
-            if (!response.ok || !response.body)
+            if (!response.ok || !response.body) {
                 throw new Error('HTTP ' + response.status);
+            }
             if (controller !== current) return;
 
             setState('connected');
             touch();
             await read(response.body, touch);
         } catch {
-            // A closed or stalled stream is retried below.
+            // 连接关闭或读取超时后，由下方的重连逻辑接管。
         } finally {
             clearIdle();
             if (controller !== current) return;
@@ -146,7 +151,9 @@ async function read(stream, onActivity) {
         }
     }
     buffer += decoder.decode();
-    if (buffer.trim()) handleFrame(buffer);
+    if (buffer.trim()) {
+        handleFrame(buffer);
+    }
 }
 
 function handleFrame(frame) {
@@ -158,7 +165,7 @@ function handleFrame(frame) {
     try {
         append(JSON.parse(data));
     } catch {
-        // The initial "connected" event is not a log entry.
+        // 首个 connected 事件只表示连接成功，不写入日志列表。
     }
 }
 
@@ -195,9 +202,13 @@ function append(entry) {
     }
 
     list.append(line);
-    while (list.childElementCount > MAX_ENTRIES) list.firstElementChild.remove();
+    while (list.childElementCount > MAX_ENTRIES) {
+        list.firstElementChild.remove();
+    }
     updateEmpty();
-    if (autoScroll) body.scrollTop = body.scrollHeight;
+    if (autoScroll) {
+        body.scrollTop = body.scrollHeight;
+    }
 }
 
 function scheduleReconnect() {

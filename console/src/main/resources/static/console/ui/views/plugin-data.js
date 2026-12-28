@@ -3,8 +3,6 @@ import {
     setStatus, emptyRow, confirmAction, toast
 } from '../app-shared.js';
 
-// ═══ Plugin data ══════════════════
-
 const pluginDataState = {
     jar: '',
     id: '',
@@ -98,18 +96,24 @@ async function loadPluginData() {
     setStatus($('plugin-data-status'), '');
     try {
         const params = new URLSearchParams();
-        if (path) params.set('path', path);
+        if (path) {
+            params.set('path', path);
+        }
         const query = params.toString();
         const data = await api('/plugins/' + encodeURIComponent(jar) + '/data'
             + (query ? '?' + query : ''));
         if (pluginDataState.generation !== generation
-                || pluginDataState.jar !== jar || pluginDataState.path !== path) return;
+                || pluginDataState.jar !== jar || pluginDataState.path !== path) {
+            return;
+        }
         pluginDataState.entries = data && Array.isArray(data.entries) ? data.entries : [];
         pluginDataState.selection.clear();
         renderPluginData();
     } catch (e) {
         if (pluginDataState.generation !== generation
-                || pluginDataState.jar !== jar || pluginDataState.path !== path) return;
+                || pluginDataState.jar !== jar || pluginDataState.path !== path) {
+            return;
+        }
         pluginDataState.entries = [];
         pluginDataState.selection.clear();
         pluginDataState.error = e.message;
@@ -137,15 +141,20 @@ async function switchPluginDataTab(tab, force = false) {
         button.classList.toggle('active', button.dataset.pluginDataTab === tab));
     $('plugin-data-tab-config').hidden = tab !== 'config';
     $('plugin-data-tab-files').hidden = tab !== 'files';
-    if (tab === 'config') loadPluginConfig();
-    else loadPluginData();
+    if (tab === 'config') {
+        loadPluginConfig();
+    } else {
+        loadPluginData();
+    }
 }
 
 async function loadPluginConfig(force = false) {
     if (!pluginDataState.jar || pluginDataState.configBusy) return;
     if (pluginDataState.configLoaded && !force) return;
     if (force && pluginDataState.configDirty
-            && !await confirmAction(t('plugins.configDiscardConfirm'))) return;
+            && !await confirmAction(t('plugins.configDiscardConfirm'))) {
+        return;
+    }
     const jar = pluginDataState.jar;
     const generation = pluginDataState.generation;
     pluginDataState.configBusy = true;
@@ -213,16 +222,19 @@ async function savePluginConfig(reload) {
         setStatus($('plugin-config-status'), t('plugins.configReloading'));
         try {
             await api('/plugins/' + encodeURIComponent(jar) + '/reload', {method: 'POST'});
-            if (pluginDataState.generation === generation && pluginDataState.jar === jar)
+            if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
                 setStatus($('plugin-config-status'), t('plugins.configSavedReloaded'), 'ok');
+            }
         } catch (e) {
-            if (pluginDataState.generation === generation && pluginDataState.jar === jar)
+            if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
                 setStatus($('plugin-config-status'),
                     t('plugins.configSavedReloadFailed', {msg: e.message}), 'error');
+            }
         }
     } catch (e) {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar)
+        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
             setStatus($('plugin-config-status'), e.message, 'error');
+        }
     } finally {
         if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
             pluginDataState.configBusy = false;
@@ -385,8 +397,9 @@ async function createPluginDataFolder(event) {
         toast(t('plugins.dataFolderCreated', {name}), 'ok');
         await loadPluginData();
     } catch (e) {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar)
+        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
             setStatus($('plugin-data-status'), e.message, 'error');
+        }
     } finally {
         if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
             pluginDataState.busy = false;
@@ -428,7 +441,9 @@ async function uploadPluginData() {
         const form = new FormData();
         files.forEach(file => form.append('files', file));
         const params = new URLSearchParams();
-        if (path) params.set('path', path);
+        if (path) {
+            params.set('path', path);
+        }
         const query = params.toString();
         const result = await api('/plugins/' + encodeURIComponent(jar) + '/data/files'
             + (query ? '?' + query : ''), {method: 'POST', body: form});
@@ -438,11 +453,14 @@ async function uploadPluginData() {
         toast(t('plugins.dataUploadDone', {ok, fail}), fail ? 'error' : 'ok');
         if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
             await loadPluginData();
-            if (fail) setStatus($('plugin-data-status'), pluginDataErrorSummary(items), 'error');
+            if (fail) {
+                setStatus($('plugin-data-status'), pluginDataErrorSummary(items), 'error');
+            }
         }
     } catch (e) {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar)
+        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
             setStatus($('plugin-data-status'), e.message, 'error');
+        }
         toast(t('plugins.dataUploadDone', {ok: 0, fail: files.length}), 'error');
     } finally {
         input.value = '';
@@ -473,11 +491,14 @@ async function deletePluginDataSelection() {
         if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
             pluginDataState.selection.clear();
             await loadPluginData();
-            if (fail) setStatus($('plugin-data-status'), pluginDataErrorSummary(items), 'error');
+            if (fail) {
+                setStatus($('plugin-data-status'), pluginDataErrorSummary(items), 'error');
+            }
         }
     } catch (e) {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar)
+        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
             setStatus($('plugin-data-status'), e.message, 'error');
+        }
         toast(t('plugins.dataDeleteDone', {ok: 0, fail: names.length}), 'error');
     } finally {
         if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
@@ -513,8 +534,9 @@ async function deletePluginDataEntry(entry) {
         toast(t('plugins.dataDeleted', {name: entry.name}), 'ok');
         await loadPluginData();
     } catch (e) {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar)
+        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
             toast(t('plugins.dataDeleteFailed', {msg: e.message}), 'error');
+        }
     } finally {
         if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
             pluginDataState.busy = false;
@@ -569,7 +591,9 @@ export function bind() {
     };
     $('plugin-data-folder-form').addEventListener('submit', createPluginDataFolder);
     $('plugin-data-upload').onclick = () => {
-        if (!pluginDataState.busy) $('plugin-data-files').click();
+        if (!pluginDataState.busy) {
+            $('plugin-data-files').click();
+        }
     };
     $('plugin-data-files').addEventListener('change', uploadPluginData);
     $('plugin-data-delete').onclick = deletePluginDataSelection;
@@ -581,8 +605,11 @@ export function bind() {
     $('plugin-data-select-all').addEventListener('change', event => {
         const checked = event.target.checked;
         filteredPluginEntries().forEach(({entry}) => {
-            if (checked) pluginDataState.selection.add(entry.name);
-            else pluginDataState.selection.delete(entry.name);
+            if (checked) {
+                pluginDataState.selection.add(entry.name);
+            } else {
+                pluginDataState.selection.delete(entry.name);
+            }
         });
         document.querySelectorAll('#plugin-data-body input.plugin-data-select').forEach(input => {
             input.checked = checked;
@@ -610,15 +637,20 @@ export function bind() {
         if (!input) return;
         const entry = pluginDataState.entries[Number(input.dataset.index)];
         if (!entry) return;
-        if (input.checked) pluginDataState.selection.add(entry.name);
-        else pluginDataState.selection.delete(entry.name);
+        if (input.checked) {
+            pluginDataState.selection.add(entry.name);
+        } else {
+            pluginDataState.selection.delete(entry.name);
+        }
         updatePluginDataToolbar();
     });
     $('plugin-data-dialog').addEventListener('close', () => resetPluginData());
 }
 
 export function onLocaleChange() {
-    if (pluginDataState.jar && $('plugin-data-dialog').open) renderPluginData();
+    if (pluginDataState.jar && $('plugin-data-dialog').open) {
+        renderPluginData();
+    }
 }
 
 export {openPluginData};

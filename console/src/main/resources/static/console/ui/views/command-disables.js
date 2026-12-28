@@ -15,7 +15,9 @@ function renderExpiry(rule) {
 function updateGroupTarget() {
     const specific = $('gcd-target').value === 'user';
     $('gcd-user').hidden = !specific;
-    if (specific) $('gcd-user').focus();
+    if (specific) {
+        $('gcd-user').focus();
+    }
 }
 
 // 群聊和私聊各自维护弹窗状态，只有群聊需要指定禁用对象。
@@ -50,8 +52,11 @@ function createCommandPanel(scope) {
     function syncDurationInput() {
         const amount = field('duration-value');
         amount.disabled = !field('duration-unit').value;
-        if (amount.disabled) amount.value = '';
-        else amount.focus();
+        if (amount.disabled) {
+            amount.value = '';
+        } else {
+            amount.focus();
+        }
     }
 
     function readDuration() {
@@ -125,7 +130,9 @@ function createCommandPanel(scope) {
             if (current !== account) return;
             setStatus(field('status'), t('cmdDisable.addFailed', {msg: e.message}), 'error');
         } finally {
-            if (current === account) button.disabled = false;
+            if (current === account) {
+                button.disabled = false;
+            }
         }
     }
 
@@ -142,7 +149,9 @@ function createCommandPanel(scope) {
         button.disabled = true;
         try {
             let url = account.path + '/' + encodeURIComponent(rule.cmd);
-            if (isGroup) url += '?' + new URLSearchParams({userId: rule.userId});
+            if (isGroup) {
+                url += '?' + new URLSearchParams({userId: rule.userId});
+            }
             await api(url, {method: 'DELETE'});
             if (current !== account) return;
             toast(t('cmdDisable.removed'), 'ok');
@@ -150,13 +159,18 @@ function createCommandPanel(scope) {
         } catch (e) {
             if (current !== account) return;
             setStatus(field('status'), t('cmdDisable.removeFailed', {msg: e.message}), 'error');
-            if (e.status === 404) await loadRules(account);
-            else button.disabled = false;
+            if (e.status === 404) {
+                await loadRules(account);
+            } else {
+                button.disabled = false;
+            }
         }
     }
 
     function bind() {
-        if (isGroup) $('gcd-target').addEventListener('change', updateGroupTarget);
+        if (isGroup) {
+            $('gcd-target').addEventListener('change', updateGroupTarget);
+        }
         field('duration-unit').addEventListener('change', syncDurationInput);
         field('add').onclick = addRule;
         field('cmd').addEventListener('keydown', event => {
@@ -167,13 +181,17 @@ function createCommandPanel(scope) {
         });
         field('body').addEventListener('click', event => {
             const button = event.target.closest('[data-cmd-remove]');
-            if (button) removeRule(button);
+            if (button) {
+                removeRule(button);
+            }
         });
     }
 
     function onLocaleChange() {
         setStatus(field('status'), '');
-        if (current && $(scope + '-dialog').open) renderRules();
+        if (current && $(scope + '-dialog').open) {
+            renderRules();
+        }
     }
 
     return {bind, open, close, onLocaleChange};

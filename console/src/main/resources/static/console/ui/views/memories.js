@@ -3,8 +3,6 @@ import {
 } from '../app-shared.js';
 import {createChatList} from '../chat-list.js';
 
-// ═══ Memories ═════════════════════
-
 const state = {
     detail: null,
     search: '',
@@ -15,7 +13,7 @@ const state = {
 const chats = createChatList('memories', {renderSide, meta, onSelect: loadDetail});
 export const loadMemories = chats.load;
 
-let detailSeq = 0;
+let detailRequestId = 0;
 
 function filteredFacts() {
     const facts = state.detail && Array.isArray(state.detail.semantic)
@@ -32,7 +30,7 @@ function memoryTime(memory) {
         ? `${created} – ${updated}` : created;
 }
 
-// ═══ Render ═══════════════════════
+// ════ Render ══════════════════
 
 function renderSide(chat) {
     const badges = [];
@@ -57,7 +55,9 @@ function renderSide(chat) {
 
 function meta(chat) {
     const parts = [];
-    if (Number(chat.episodic) > 0) parts.push(t('memories.episodic'));
+    if (Number(chat.episodic) > 0) {
+        parts.push(t('memories.episodic'));
+    }
     parts.push(t('memories.semanticCount', {n: chat.semantic}));
     return parts.join(' · ');
 }
@@ -108,7 +108,9 @@ function renderDetail() {
     const episodic = detail.episodic;
     const semantic = Array.isArray(detail.semantic) ? detail.semantic : [];
     const total = chat ? Number(chat.semantic) || 0 : semantic.length;
-    const truncated = total > semantic.length;
+    const truncationHint = total > semantic.length
+        ? `<p class="memories-hint">${escapeHtml(t('memories.truncated', {n: semantic.length}))}</p>`
+        : '';
 
     const episodicHtml = episodic
         ? `<section class="memories-block memories-block--episodic">
@@ -148,7 +150,7 @@ function renderDetail() {
                     </button>
                 </div>
             </header>
-            ${truncated ? `<p class="memories-hint">${escapeHtml(t('memories.truncated', {n: semantic.length}))}</p>` : ''}
+            ${truncationHint}
             <div class="memories-facts" id="memories-facts"></div>
         </section>`;
 
@@ -156,11 +158,12 @@ function renderDetail() {
     renderFacts();
 }
 
-// ═══ Load ═════════════════════════
-
 async function loadDetail(chatId, changed = false) {
-    const seq = ++detailSeq;
-    if (changed) state.search = '';
+    // 切换会话后，先前请求的内容和错误都不再属于当前面板。
+    const requestId = ++detailRequestId;
+    if (changed) {
+        state.search = '';
+    }
     state.detailLoading = !!chatId;
     state.detailError = '';
     state.detail = null;
@@ -169,20 +172,18 @@ async function loadDetail(chatId, changed = false) {
     try {
         const params = new URLSearchParams({chatId});
         const detail = await api('/memories?' + params.toString());
-        if (seq !== detailSeq) return;
+        if (requestId !== detailRequestId) return;
         state.detail = detail;
         state.detailLoading = false;
         renderDetail();
     } catch (e) {
-        if (seq !== detailSeq) return;
+        if (requestId !== detailRequestId) return;
         state.detailLoading = false;
         state.detailError = t('memories.loadDetailFailed', {msg: e.message});
         renderDetail();
         toast(state.detailError, 'error');
     }
 }
-
-// ═══ Delete ═══════════════════════
 
 async function deleteMemory(action, id) {
     if (state.busy || !chats.id) return;
@@ -215,8 +216,6 @@ async function deleteMemory(action, id) {
     }
 }
 
-// ═══ Binding ══════════════════════
-
 export function bind() {
     chats.bind();
     $('memories-list').addEventListener('click', event => {
@@ -224,8 +223,11 @@ export function bind() {
         if (!button) return;
         const action = button.dataset.action;
         if (action === 'retry') {
-            if (chats.id) loadDetail(chats.id);
-            else loadMemories();
+            if (chats.id) {
+                loadDetail(chats.id);
+            } else {
+                loadMemories();
+            }
         } else {
             deleteMemory(action, Number(button.dataset.id));
         }

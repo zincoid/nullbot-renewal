@@ -2,8 +2,6 @@ import {
     $, t, api, escapeHtml, setStatus, setRowStatus, confirmAction
 } from '../app-shared.js';
 
-// ═══ Config ═══════════════════════
-
 async function loadConfig() {
     const status = $('config-status');
     const total = $('config-total');
@@ -26,16 +24,18 @@ function renderConfigs(list) {
     for (const item of list) {
         const card = document.createElement('section');
         card.className = 'config';
-        const description = item.description || '';
+        const description = escapeHtml(item.description || '');
         const defaultValue = item.defaultValue || t('config.empty');
         const defaultText = t('config.default') + defaultValue;
+        const defaultLabel = escapeHtml(t('config.default'));
+        const defaultMarkup = `<span class="default"> · ${defaultLabel}<code>${escapeHtml(defaultValue)}</code></span>`;
         card.innerHTML = `
             <div class="config-head">
                 <div class="config-title">
                     <code>${escapeHtml(item.key)}</code>
                     <span class="badge"${item.customized ? '' : ' hidden'}>${escapeHtml(t('config.modified'))}</span>
                 </div>
-                <p class="desc" title="${escapeHtml(description)} · ${escapeHtml(defaultText)}">${escapeHtml(description)}<span class="default"> · ${escapeHtml(t('config.default'))}<code>${escapeHtml(defaultValue)}</code></span></p>
+                <p class="desc" title="${description} · ${escapeHtml(defaultText)}">${description}${defaultMarkup}</p>
             </div>
             <textarea class="value" rows="2" spellcheck="false"></textarea>
             <div class="actions">

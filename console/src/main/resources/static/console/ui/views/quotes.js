@@ -4,8 +4,6 @@ import {
 } from '../app-shared.js';
 import {copyIcon} from '../icons.js';
 
-// ═══ Quotes ═══════════════════════
-
 const quoteState = {page: 1, size: PAGE_SIZE, keyword: '', items: []};
 
 async function loadQuotes() {
@@ -13,7 +11,9 @@ async function loadQuotes() {
         page: String(quoteState.page),
         size: String(quoteState.size)
     });
-    if (quoteState.keyword) params.set('keyword', quoteState.keyword);
+    if (quoteState.keyword) {
+        params.set('keyword', quoteState.keyword);
+    }
     try {
         const data = await api('/quotes?' + params.toString());
         quoteState.items = data.items;
@@ -36,10 +36,12 @@ function renderQuotes(data) {
             <tr>
                 <td>${quote.id}</td>
                 <td title="${escapeHtml(quote.nickname || '-')}">${escapeHtml(quote.nickname || '-')}</td>
-                <td class="nowrap" title="${escapeHtml(quote.userId || '-')}"><code>${escapeHtml(quote.userId || '-')}</code></td>
+                <td class="nowrap"
+                        title="${escapeHtml(quote.userId || '-')}"><code>${escapeHtml(quote.userId || '-')}</code></td>
                 <td class="quote-cell">
                     <div class="quote-cell-inner">
-                        <span class="quote-text" title="${escapeHtml(quote.text || '')}">${escapeHtml(quote.text || '')}</span>
+                        <span class="quote-text"
+                                title="${escapeHtml(quote.text || '')}">${escapeHtml(quote.text || '')}</span>
                         <button class="quote-copy" data-copy-quote data-id="${quote.id}"
                                 title="${escapeHtml(t('common.copy'))}" aria-label="${escapeHtml(t('common.copy'))}">
                             ${copyIcon}
@@ -47,7 +49,10 @@ function renderQuotes(data) {
                     </div>
                 </td>
                 <td class="nowrap">${formatTime(quote.time)}</td>
-                <td class="actions"><button class="small danger btn-delete" data-delete-quote data-id="${quote.id}">${escapeHtml(t('common.delete'))}</button></td>
+                <td class="actions">
+                    <button class="small danger btn-delete" data-delete-quote
+                            data-id="${quote.id}">${escapeHtml(t('common.delete'))}</button>
+                </td>
             </tr>`).join('');
     }
     renderPager($('quotes-pager'), data, page => {
@@ -81,7 +86,9 @@ async function deleteQuote(quote) {
     try {
         await api('/quotes/' + quote.id, {method: 'DELETE'});
         toast(t('quotes.deleted'), 'ok');
-        if (quoteState.page > 1 && quoteState.items.length === 1) quoteState.page--;
+        if (quoteState.page > 1 && quoteState.items.length === 1) {
+            quoteState.page--;
+        }
         loadQuotes();
     } catch (e) {
         toast(t('quotes.deleteFailed', {msg: e.message}), 'error');
@@ -102,7 +109,9 @@ export function bind() {
         loadQuotes();
     };
     $('quote-keyword').addEventListener('keydown', event => {
-        if (event.key === 'Enter') $('quote-search').click();
+        if (event.key === 'Enter') {
+            $('quote-search').click();
+        }
     });
     $('quotes-body').addEventListener('click', async event => {
         const copy = event.target.closest('[data-copy-quote]');
@@ -120,7 +129,9 @@ export function bind() {
         const button = event.target.closest('[data-delete-quote]');
         if (!button) return;
         const quote = quoteState.items.find(item => item.id === Number(button.dataset.id));
-        if (quote) deleteQuote(quote);
+        if (quote) {
+            deleteQuote(quote);
+        }
     });
 }
 

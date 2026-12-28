@@ -5,8 +5,6 @@ import {
 import * as groupKeywords from './group-keywords.js';
 import {groupCommands, userCommands} from './command-disables.js';
 
-// ═══ Accounts ═════════════════════
-
 const userState = {page: 1, size: PAGE_SIZE, keyword: '', items: []};
 const groupState = {page: 1, size: PAGE_SIZE, keyword: '', items: []};
 let accountsTab = 'groups';
@@ -14,8 +12,11 @@ let currentGroup = null;
 let currentUser = null;
 
 function loadAccounts() {
-    if (accountsTab === 'users') loadUsers();
-    else loadGroups();
+    if (accountsTab === 'users') {
+        loadUsers();
+    } else {
+        loadGroups();
+    }
 }
 
 function showAccountsTab(tab) {
@@ -36,7 +37,9 @@ async function loadUsers() {
         page: String(userState.page),
         size: String(userState.size)
     });
-    if (userState.keyword) params.set('keyword', userState.keyword);
+    if (userState.keyword) {
+        params.set('keyword', userState.keyword);
+    }
     try {
         const data = await api('/users?' + params.toString());
         userState.items = data.items;
@@ -93,7 +96,9 @@ async function loadGroups() {
         page: String(groupState.page),
         size: String(groupState.size)
     });
-    if (groupState.keyword) params.set('keyword', groupState.keyword);
+    if (groupState.keyword) {
+        params.set('keyword', groupState.keyword);
+    }
     try {
         const data = await api('/groups?' + params.toString());
         groupState.items = data.items;
@@ -131,7 +136,8 @@ function renderGroups(data) {
                     <button class="small primary btn-save" data-save-group>${escapeHtml(t('common.save'))}</button>
                     <button class="small danger btn-delete" data-delete-group>${escapeHtml(t('common.delete'))}</button>
                     <span class="actions-divider" aria-hidden="true"></span>
-                    <button class="small btn-settings" data-group-settings>${escapeHtml(t('accounts.settings'))}</button>
+                    <button class="small btn-settings"
+                            data-group-settings>${escapeHtml(t('accounts.settings'))}</button>
                 </td>
             </tr>`).join('');
     }
@@ -194,7 +200,9 @@ async function deleteUser(button) {
     try {
         await api('/users/' + encodeURIComponent(id), {method: 'DELETE'});
         toast(t('accounts.userDeleted'), 'ok');
-        if (userState.page > 1 && userState.items.length === 1) userState.page--;
+        if (userState.page > 1 && userState.items.length === 1) {
+            userState.page--;
+        }
         loadUsers();
     } catch (e) {
         toast(t('accounts.deleteFailed', {msg: e.message}), 'error');
@@ -211,7 +219,9 @@ async function deleteGroup(button) {
     try {
         await api('/groups/' + encodeURIComponent(id), {method: 'DELETE'});
         toast(t('accounts.groupDeleted'), 'ok');
-        if (groupState.page > 1 && groupState.items.length === 1) groupState.page--;
+        if (groupState.page > 1 && groupState.items.length === 1) {
+            groupState.page--;
+        }
         loadGroups();
     } catch (e) {
         toast(t('accounts.deleteFailed', {msg: e.message}), 'error');
@@ -388,7 +398,9 @@ export function bind() {
         loadUsers();
     };
     $('user-keyword').addEventListener('keydown', event => {
-        if (event.key === 'Enter') $('user-search').click();
+        if (event.key === 'Enter') {
+            $('user-search').click();
+        }
     });
     $('group-search').onclick = () => {
         groupState.keyword = $('group-keyword').value.trim();
@@ -402,7 +414,9 @@ export function bind() {
         loadGroups();
     };
     $('group-keyword').addEventListener('keydown', event => {
-        if (event.key === 'Enter') $('group-search').click();
+        if (event.key === 'Enter') {
+            $('group-search').click();
+        }
     });
 
     $('users-body').addEventListener('click', event => {
@@ -415,11 +429,15 @@ export function bind() {
         if (settings) {
             const row = settings.closest('tr');
             const user = userState.items.find(item => item.id === row.dataset.id);
-            if (user) openUserDialog(user);
+            if (user) {
+                openUserDialog(user);
+            }
             return;
         }
-        const del = event.target.closest('[data-delete-user]');
-        if (del) deleteUser(del);
+        const deleteButton = event.target.closest('[data-delete-user]');
+        if (deleteButton) {
+            deleteUser(deleteButton);
+        }
     });
     $('groups-body').addEventListener('click', event => {
         const save = event.target.closest('[data-save-group]');
@@ -431,11 +449,15 @@ export function bind() {
         if (settings) {
             const row = settings.closest('tr');
             const group = groupState.items.find(item => item.id === row.dataset.id);
-            if (group) openGroupDialog(group);
+            if (group) {
+                openGroupDialog(group);
+            }
             return;
         }
-        const del = event.target.closest('[data-delete-group]');
-        if (del) deleteGroup(del);
+        const deleteButton = event.target.closest('[data-delete-group]');
+        if (deleteButton) {
+            deleteGroup(deleteButton);
+        }
     });
 
     document.querySelectorAll('[data-group-tab]').forEach(button =>

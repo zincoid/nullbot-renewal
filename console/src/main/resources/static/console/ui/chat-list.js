@@ -4,6 +4,7 @@ export function createChatList(view, {renderSide, meta, onSelect}) {
     const field = name => $(view + '-' + name);
     const byKind = {group: [], private: []};
     let kind = 'group';
+    // 用户手动选择会话类型后，刷新列表时保留选择，即使该分类暂时为空。
     let chosen = false;
 
     const list = {
@@ -11,7 +12,7 @@ export function createChatList(view, {renderSide, meta, onSelect}) {
         id: null,
         loading: false,
         error: '',
-        seq: 0,
+        requestId: 0,
         get current() {
             return byKind[kind].find(chat => chat.chatId === list.id) || null;
         },
@@ -81,14 +82,19 @@ export function createChatList(view, {renderSide, meta, onSelect}) {
         byKind.private = items.filter(chat => chat.type === 'private');
         if (!chosen && !error) {
             chosen = true;
-            if (!byKind.group.length && byKind.private.length) kind = 'private';
+            if (!byKind.group.length && byKind.private.length) {
+                kind = 'private';
+            }
         }
-        if (!list.current) list.id = byKind[kind][0]?.chatId ?? null;
+        if (!list.current) {
+            list.id = byKind[kind][0]?.chatId ?? null;
+        }
         render();
     }
 
     async function load() {
-        const seq = ++list.seq;
+        // 请求可能乱序返回，只有最近发起的请求可以更新列表状态。
+        const requestId = ++list.requestId;
         list.loading = true;
         list.error = '';
         render();
@@ -101,11 +107,13 @@ export function createChatList(view, {renderSide, meta, onSelect}) {
             items = [];
             error = t(view + '.loadChatsFailed', {msg: e.message});
         }
-        if (seq !== list.seq) return;
+        if (requestId !== list.requestId) return;
         list.loading = false;
         const previous = list.id;
         replace(items, error);
-        if (error) toast(error, 'error');
+        if (error) {
+            toast(error, 'error');
+        }
         await onSelect(list.id, previous !== list.id);
     }
 

@@ -1,13 +1,11 @@
 import {$, t, toast, bindBackdropClick} from './app-shared.js';
 import {downloadIcon} from './icons.js';
 
-// ═══ Preview ══════════════════════
-
 const UNPREVIEWABLE_AUDIO = new Set(['audio/silk', 'audio/x-silk', 'audio/amr']);
 const MIN_SCALE = 1;
 const MAX_SCALE = 5;
 
-let previewSeq = 0;
+let previewRequestId = 0;
 let previewUrl = null;
 let previewDownload = null;
 let previewImage = null;
@@ -129,11 +127,11 @@ export function previewable(contentType) {
 }
 
 export function invalidatePendingPreview() {
-    previewSeq++;
+    previewRequestId++;
 }
 
 export async function openPreview(item) {
-    const seq = ++previewSeq;
+    const requestId = ++previewRequestId;
     const kind = previewKind(item.contentType);
     const type = (item.contentType || '').toLowerCase();
     const download = () => item.download?.();
@@ -144,7 +142,7 @@ export async function openPreview(item) {
     }
     try {
         const blob = await item.load();
-        if (seq !== previewSeq) return;
+        if (requestId !== previewRequestId) return;
         releasePreview();
         previewDownload = download;
         previewUrl = URL.createObjectURL(blob);
@@ -161,14 +159,18 @@ export async function openPreview(item) {
         } else {
             media.controls = true;
             media.autoplay = true;
-            if (kind === 'video') media.volume = 0.25;
+            if (kind === 'video') {
+                media.volume = 0.25;
+            }
         }
         media.src = previewUrl;
         $('preview-body').appendChild(media);
-        if (kind === 'image') applyTransform();
+        if (kind === 'image') {
+            applyTransform();
+        }
         $('preview-dialog').showModal();
     } catch (e) {
-        if (seq !== previewSeq) return;
+        if (requestId !== previewRequestId) return;
         toast(t('files.previewFailed', {msg: e.message}), 'error');
     }
 }
@@ -176,7 +178,9 @@ export async function openPreview(item) {
 export function bindPreview() {
     $('preview-download').insertAdjacentHTML('afterbegin', downloadIcon);
     $('preview-download').addEventListener('click', () => {
-        if (previewDownload) previewDownload();
+        if (previewDownload) {
+            previewDownload();
+        }
     });
     window.addEventListener('hashchange', invalidatePendingPreview);
     window.addEventListener('wheel', onWheel, {passive: false});

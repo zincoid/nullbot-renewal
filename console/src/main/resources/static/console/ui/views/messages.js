@@ -6,8 +6,6 @@ import {createChatList} from '../chat-list.js';
 import {invalidatePendingPreview, openPreview} from '../preview.js';
 import {downloadIcon, paperclipIcon, previewIcon, sendIcon} from '../icons.js';
 
-// ═══ Messages ═════════════════════
-
 const state = {
     messages: [],
     messagesLoading: false,
@@ -18,7 +16,7 @@ const state = {
 const chats = createChatList('messages', {renderSide, meta, onSelect: loadChatMessages});
 export const loadMessages = chats.load;
 
-let messagesSeq = 0;
+let messagesRequestId = 0;
 
 const AUTO_REFRESH_MS = 5000;
 const AUTO_REFRESH_KEY = 'nullbot.console.messages.autoRefresh';
@@ -29,7 +27,7 @@ const attachmentState = {
     messageId: null,
     items: [],
     urls: [],
-    seq: 0
+    requestId: 0
 };
 
 function stamp(value) {
@@ -41,7 +39,7 @@ function roleLabel(role) {
     return t('messages.role.' + (role === 'assistant' ? 'assistant' : 'user'));
 }
 
-// ═══ Render ═══════════════════════
+// ════ Render ══════════════════
 
 function renderSide(chat) {
     const count = t('messages.messagesCount', {n: chat.messages});
@@ -79,6 +77,7 @@ function renderComposer() {
 function renderMessage(message) {
     const assistant = message.role === 'assistant';
     const nickname = message.nickname || message.userId || '-';
+    const userId = escapeHtml(message.userId || '');
     const count = Number(message.attachmentCount) || 0;
     const reasoning = message.reasoning && message.reasoning.trim()
         ? `<details class="messages-message__reasoning">
@@ -100,7 +99,7 @@ function renderMessage(message) {
             <div class="messages-message__meta">
                 <span class="messages-message__role">${escapeHtml(roleLabel(message.role))}</span>
                 <span class="messages-message__speaker" title="${escapeHtml(nickname)}">${escapeHtml(nickname)}</span>
-                ${message.userId ? `<code class="messages-message__user" title="${escapeHtml(message.userId)}">${escapeHtml(message.userId)}</code>` : ''}
+                ${message.userId ? `<code class="messages-message__user" title="${userId}">${userId}</code>` : ''}
                 <time class="messages-message__time">${escapeHtml(stamp(message.createdAt))}</time>
             </div>
             <div class="messages-message__row">
@@ -136,10 +135,8 @@ function renderMessages() {
     timeline.scrollTop = timeline.scrollHeight;
 }
 
-// ═══ Load ═════════════════════════
-
 async function loadChatMessages(chatId) {
-    const seq = ++messagesSeq;
+    const requestId = ++messagesRequestId;
     state.messagesLoading = !!chatId;
     state.messagesError = '';
     state.messages = [];
@@ -149,20 +146,18 @@ async function loadChatMessages(chatId) {
     try {
         const params = new URLSearchParams({chatId});
         const messages = await api('/messages?' + params.toString());
-        if (seq !== messagesSeq) return;
+        if (requestId !== messagesRequestId) return;
         state.messages = Array.isArray(messages) ? messages : [];
         state.messagesLoading = false;
         renderMessages();
     } catch (e) {
-        if (seq !== messagesSeq) return;
+        if (requestId !== messagesRequestId) return;
         state.messagesLoading = false;
         state.messagesError = t('messages.loadMessagesFailed', {msg: e.message});
         renderMessages();
         toast(state.messagesError, 'error');
     }
 }
-
-// ═══ Reset ════════════════════════
 
 async function resetChat() {
     if (!chats.id || state.sending || state.resetting) return;
@@ -175,7 +170,9 @@ async function resetChat() {
     try {
         await api('/messages?' + new URLSearchParams({chatId}), {method: 'DELETE'});
         toast(t('messages.resetDone'), 'ok');
-        if (chatId === chats.id) chats.id = null;
+        if (chatId === chats.id) {
+            chats.id = null;
+        }
         await loadMessages();
     } catch (e) {
         toast(t('messages.resetFailed', {msg: e.message}), 'error');
@@ -184,8 +181,6 @@ async function resetChat() {
         renderComposer();
     }
 }
-
-// ═══ Send ═════════════════════════
 
 async function sendMessage(event) {
     event.preventDefault();
@@ -208,17 +203,21 @@ async function sendMessage(event) {
         toast(t(stored ? 'messages.sent' : 'messages.sentNotStored'), stored ? 'ok' : 'error');
         input.value = '';
         resizeInput();
-        if (chatId === chats.id) await loadMessages();
+        if (chatId === chats.id) {
+            await loadMessages();
+        }
     } catch (e) {
         toast(t('messages.sendFailed', {msg: e.message}), 'error');
     } finally {
         state.sending = false;
         renderComposer();
-        if (chatId === chats.id) input.focus();
+        if (chatId === chats.id) {
+            input.focus();
+        }
     }
 }
 
-// ═══ Attachments ══════════════════
+// ════ Attachments ═════════════
 
 function attachmentCard(id) {
     return document.querySelector(`#message-attachments-list [data-attachment-id="${id}"]`);
@@ -231,7 +230,7 @@ function releaseAttachmentUrls() {
 
 function resetAttachments() {
     invalidatePendingPreview();
-    attachmentState.seq++;
+    attachmentState.requestId++;
     attachmentState.messageId = null;
     attachmentState.items = [];
     releaseAttachmentUrls();
@@ -252,7 +251,7 @@ function markAttachmentPreview(item) {
     preview.appendChild(label);
 }
 
-async function loadAttachmentPreview(item, seq) {
+async function loadAttachmentPreview(item, requestId) {
     const messageId = attachmentState.messageId;
     if (!messageId) return;
     const card = attachmentCard(item.id);
@@ -260,7 +259,7 @@ async function loadAttachmentPreview(item, seq) {
     try {
         const blob = await apiBlob('/messages/' + encodeURIComponent(messageId)
             + '/attachments/' + item.id + '/content');
-        if (seq !== attachmentState.seq) return;
+        if (requestId !== attachmentState.requestId) return;
         const url = URL.createObjectURL(blob);
         const preview = card.querySelector('[data-role="preview"]');
         if (!preview) {
@@ -283,7 +282,7 @@ async function loadAttachmentPreview(item, seq) {
         }, {once: true});
         preview.appendChild(image);
     } catch {
-        if (seq !== attachmentState.seq) return;
+        if (requestId !== attachmentState.requestId) return;
         const preview = card.querySelector('[data-role="preview"]');
         if (!preview) return;
         preview.textContent = '';
@@ -294,35 +293,40 @@ async function loadAttachmentPreview(item, seq) {
     }
 }
 
-function renderAttachments(seq) {
+function renderAttachments(requestId) {
     const list = $('message-attachments-list');
+    const downloadLabel = escapeHtml(t('common.download'));
     list.innerHTML = attachmentState.items.map(item => `
         <figure class="message-attachment" data-attachment-id="${item.id}">
             <div class="message-attachment__preview" data-role="preview">
                 <span class="muted">${escapeHtml(t('common.loading'))}</span>
             </div>
             <figcaption class="message-attachment__info">
-                <span class="message-attachment__name" title="${escapeHtml(item.original || '')}">${escapeHtml(item.original || '-')}</span>
-                <span class="muted">${escapeHtml(formatBytes(item.size))} · ${escapeHtml(item.contentType || '-')}</span>
+                <span class="message-attachment__name"
+                        title="${escapeHtml(item.original || '')}">${escapeHtml(item.original || '-')}</span>
+                <span class="muted">${escapeHtml(formatBytes(item.size))} · ${
+                    escapeHtml(item.contentType || '-')
+                }</span>
                 <span class="muted">${escapeHtml(formatTime(item.createdAt))}</span>
                 <div class="message-attachment__actions">
                     <button type="button" class="small" data-action="preview-attachment"
                             data-id="${item.id}">${previewIcon}<span>${escapeHtml(t('files.preview'))}</span></button>
                     <button type="button" class="small" data-action="download-attachment"
-                            data-id="${item.id}">${downloadIcon}<span>${escapeHtml(t('common.download'))}</span></button>
+                            data-id="${item.id}">${downloadIcon}<span>${downloadLabel}</span></button>
                 </div>
             </figcaption>
         </figure>`).join('');
     attachmentState.items.forEach(item => {
-        if ((item.contentType || '').toLowerCase().startsWith('image/'))
-            loadAttachmentPreview(item, seq);
-        else
+        if ((item.contentType || '').toLowerCase().startsWith('image/')) {
+            loadAttachmentPreview(item, requestId);
+        } else {
             markAttachmentPreview(item);
+        }
     });
 }
 
 async function openAttachments(message) {
-    const seq = ++attachmentState.seq;
+    const requestId = ++attachmentState.requestId;
     attachmentState.messageId = message.id;
     attachmentState.items = [];
     releaseAttachmentUrls();
@@ -332,19 +336,21 @@ async function openAttachments(message) {
         t('messages.attachmentsSubtitle', {id: message.id, n: count});
     setStatus($('message-attachments-status'), t('messages.attachmentsLoading'));
     const dialog = $('message-attachments-dialog');
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+        dialog.showModal();
+    }
     try {
         const items = await api('/messages/' + encodeURIComponent(message.id) + '/attachments');
-        if (seq !== attachmentState.seq) return;
+        if (requestId !== attachmentState.requestId) return;
         attachmentState.items = Array.isArray(items) ? items : [];
         if (!attachmentState.items.length) {
             setStatus($('message-attachments-status'), t('messages.attachmentsEmpty'));
             return;
         }
         setStatus($('message-attachments-status'), '');
-        renderAttachments(seq);
+        renderAttachments(requestId);
     } catch (e) {
-        if (seq !== attachmentState.seq) return;
+        if (requestId !== attachmentState.requestId) return;
         setStatus($('message-attachments-status'),
             t('messages.attachmentsLoadFailed', {msg: e.message}), 'error');
     }
@@ -373,7 +379,7 @@ function openAttachmentPreview(item) {
     });
 }
 
-// ═══ Auto refresh ═════════════════
+// ════ Auto refresh ════════════
 
 function sameChatList(next, current) {
     if (next.length !== current.length) return false;
@@ -395,16 +401,21 @@ function sameMessageList(next, current) {
 
 async function refreshSilently() {
     if (autoRefreshBusy || chats.loading || state.messagesLoading
-            || state.sending || state.resetting) return;
+            || state.sending || state.resetting) {
+        return;
+    }
     if (document.hidden || $('view-messages').hidden) return;
     autoRefreshBusy = true;
-    const chatsSeqAtStart = chats.seq;
-    const messagesSeqAtStart = messagesSeq;
+    // 自动刷新期间发生手动切换或重新加载时，丢弃这轮结果。
+    const listRequestAtStart = chats.requestId;
+    const messagesRequestAtStart = messagesRequestId;
     const chatId = chats.id;
     try {
         const response = await api('/messages/chats');
-        if (chatsSeqAtStart !== chats.seq || messagesSeqAtStart !== messagesSeq
-                || chats.id !== chatId || document.hidden || $('view-messages').hidden) return;
+        if (listRequestAtStart !== chats.requestId || messagesRequestAtStart !== messagesRequestId
+                || chats.id !== chatId || document.hidden || $('view-messages').hidden) {
+            return;
+        }
         const nextChats = Array.isArray(response) ? response : [];
         if (chats.error || !sameChatList(nextChats, chats.items)) {
             const chatList = $('messages-chat-list');
@@ -418,8 +429,10 @@ async function refreshSilently() {
         }
         if (!chatId) return;
         const messages = await api('/messages?' + new URLSearchParams({chatId}).toString());
-        if (chatsSeqAtStart !== chats.seq || messagesSeqAtStart !== messagesSeq
-                || chats.id !== chatId || document.hidden || $('view-messages').hidden) return;
+        if (listRequestAtStart !== chats.requestId || messagesRequestAtStart !== messagesRequestId
+                || chats.id !== chatId || document.hidden || $('view-messages').hidden) {
+            return;
+        }
         const nextMessages = Array.isArray(messages) ? messages : [];
         if (!state.messagesError && sameMessageList(nextMessages, state.messages)) return;
         const timeline = $('messages-timeline');
@@ -428,9 +441,11 @@ async function refreshSilently() {
         state.messages = nextMessages;
         state.messagesError = '';
         renderMessages();
-        if (!atBottom) timeline.scrollTop = scrollTop;
+        if (!atBottom) {
+            timeline.scrollTop = scrollTop;
+        }
     } catch {
-        // Keep the current content; the next tick will retry.
+        // 保留当前内容，等待下一次定时刷新。
     } finally {
         autoRefreshBusy = false;
     }
@@ -450,11 +465,9 @@ function setAutoRefresh(enabled) {
     try {
         localStorage.setItem(AUTO_REFRESH_KEY, enabled ? '1' : '0');
     } catch {
-        // Storage unavailable: keep the state for this session only.
+        // 无法写入本地存储时，仅在当前页面保留状态。
     }
 }
-
-// ═══ Binding ══════════════════════
 
 export function bind() {
     const compose = $('messages-compose');
@@ -471,7 +484,9 @@ export function bind() {
     } catch {
         autoRefreshSaved = false;
     }
-    if (autoRefreshSaved) setAutoRefresh(true);
+    if (autoRefreshSaved) {
+        setAutoRefresh(true);
+    }
     compose.addEventListener('submit', sendMessage);
     $('messages-input').addEventListener('input', () => {
         resizeInput();
@@ -480,7 +495,9 @@ export function bind() {
     $('messages-input').addEventListener('keydown', event => {
         if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
             event.preventDefault();
-            if (!$('messages-send').disabled) compose.requestSubmit();
+            if (!$('messages-send').disabled) {
+                compose.requestSubmit();
+            }
         }
     });
     $('messages-timeline').addEventListener('click', event => {
@@ -488,9 +505,13 @@ export function bind() {
         if (!button) return;
         if (button.dataset.action === 'attachments') {
             const message = state.messages.find(item => item.id === button.dataset.messageId);
-            if (message) openAttachments(message);
+            if (message) {
+                openAttachments(message);
+            }
         } else if (button.dataset.action === 'retry') {
-            if (chats.id) loadChatMessages(chats.id);
+            if (chats.id) {
+                loadChatMessages(chats.id);
+            }
         }
     });
     $('message-attachments-list').addEventListener('click', event => {
@@ -498,8 +519,11 @@ export function bind() {
         if (!button) return;
         const item = attachmentState.items.find(entry => entry.id === Number(button.dataset.id));
         if (!item) return;
-        if (button.dataset.action === 'preview-attachment') openAttachmentPreview(item);
-        else if (button.dataset.action === 'download-attachment') downloadAttachment(attachmentState.messageId, item);
+        if (button.dataset.action === 'preview-attachment') {
+            openAttachmentPreview(item);
+        } else if (button.dataset.action === 'download-attachment') {
+            downloadAttachment(attachmentState.messageId, item);
+        }
     });
     $('message-attachments-dialog').addEventListener('close', resetAttachments);
 }

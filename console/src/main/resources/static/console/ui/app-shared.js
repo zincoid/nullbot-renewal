@@ -30,7 +30,8 @@ export function options(items, selected) {
     return items.map(item => {
         const value = typeof item === 'string' ? item : item.value;
         const label = typeof item === 'string' ? item : item.label;
-        return `<option value="${escapeHtml(value)}"${String(value) === selectedValue ? ' selected' : ''}>${escapeHtml(label)}</option>`;
+        const selection = String(value) === selectedValue ? ' selected' : '';
+        return `<option value="${escapeHtml(value)}"${selection}>${escapeHtml(label)}</option>`;
     }).join('');
 }
 

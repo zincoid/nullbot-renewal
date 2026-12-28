@@ -4,7 +4,7 @@
     const TOKEN_KEY = 'nullbot.console.token';
     const LOGIN_PAGE = 'login.html';
 
-    // ═══ Helpers ══════════════════
+    // ════ Helpers ═════════════════
 
     const $ = id => document.getElementById(id);
 
@@ -66,24 +66,26 @@
             sizeSelect.append(option);
         });
         sizeSelect.onchange = () => {
-            if (typeof resize === 'function') resize(Number(sizeSelect.value));
+            if (typeof resize === 'function') {
+                resize(Number(sizeSelect.value));
+            }
         };
         sizeLabel.append(sizeSelect);
 
-        const prev = document.createElement('button');
-        prev.type = 'button';
-        prev.textContent = t('common.prev');
-        prev.disabled = data.page <= 1;
-        prev.onclick = () => change(data.page - 1);
-        const next = document.createElement('button');
-        next.type = 'button';
-        next.textContent = t('common.next');
-        next.disabled = data.page >= pages;
-        next.onclick = () => change(data.page + 1);
-        element.append(info, sizeLabel, prev, next);
+        const previousButton = document.createElement('button');
+        previousButton.type = 'button';
+        previousButton.textContent = t('common.prev');
+        previousButton.disabled = data.page <= 1;
+        previousButton.onclick = () => change(data.page - 1);
+        const nextButton = document.createElement('button');
+        nextButton.type = 'button';
+        nextButton.textContent = t('common.next');
+        nextButton.disabled = data.page >= pages;
+        nextButton.onclick = () => change(data.page + 1);
+        element.append(info, sizeLabel, previousButton, nextButton);
     }
 
-    // ═══ Token ════════════════════
+    // ════ Token ═══════════════════
 
     function getToken() {
         return (localStorage.getItem(TOKEN_KEY) || '').trim();
@@ -115,15 +117,16 @@
         return token;
     }
 
-    // ═══ API ══════════════════════
+    // ════ API ═════════════════════
 
     async function api(path, request = {}) {
         const token = getToken();
         const headers = {...(token ? {token} : {}), ...(request.headers || {})};
-        if (request.body != null && !(request.body instanceof FormData))
+        if (request.body != null && !(request.body instanceof FormData)) {
             headers['Content-Type'] = 'application/json';
-        const res = await fetch('/console' + path, {...request, headers});
-        const text = await res.text();
+        }
+        const response = await fetch('/console' + path, {...request, headers});
+        const text = await response.text();
         let body = null;
         if (text) {
             try {
@@ -132,15 +135,15 @@
                 body = text;
             }
         }
-        if (res.status === 401) {
+        if (response.status === 401) {
             clearToken();
             location.replace(LOGIN_PAGE);
             throw new Error('Unauthorized');
         }
-        if (!res.ok) {
+        if (!response.ok) {
             const error = new Error(
-                (body && body.detail) || (typeof body === 'string' && body) || res.statusText);
-            error.status = res.status;
+                (body && body.detail) || (typeof body === 'string' && body) || response.statusText);
+            error.status = response.status;
             throw error;
         }
         return body;
@@ -148,34 +151,36 @@
 
     async function apiBlob(path) {
         const token = getToken();
-        const res = await fetch('/console' + path, {headers: {token}});
-        if (res.status === 401) {
+        const response = await fetch('/console' + path, {headers: {token}});
+        if (response.status === 401) {
             clearToken();
             location.replace(LOGIN_PAGE);
             throw new Error('Unauthorized');
         }
-        if (!res.ok) {
-            let message = res.statusText;
+        if (!response.ok) {
+            let message = response.statusText;
             try {
-                const body = await res.json();
+                const body = await response.json();
                 message = body.detail || message;
             } catch {
-                // keep the status text
+                // 响应体解析失败时沿用 HTTP 状态文本。
             }
             throw new Error(message);
         }
-        return res.blob();
+        return response.blob();
     }
 
-    // ═══ Toast ════════════════════
+    // ════ Toast ═══════════════════
 
     function raiseToast(box) {
         if (typeof box.showPopover !== 'function') return;
         try {
-            if (box.matches(':popover-open')) box.hidePopover();
+            if (box.matches(':popover-open')) {
+                box.hidePopover();
+            }
             box.showPopover();
         } catch {
-            // Keep the toast in the normal layer when the popover API is unavailable.
+            // 浏览器不支持弹出层时，提示仍可在普通文档层显示。
         }
     }
 
@@ -201,7 +206,7 @@
         }, 3200);
     }
 
-    // ═══ Confirm ══════════════════
+    // ════ Confirm ═════════════════
 
     let confirmResolve = null;
     let confirmTimer = 0;
@@ -216,8 +221,12 @@
         if (dialog) {
             dialog.classList.remove('confirm-dialog--run');
             const bar = $('confirm-bar');
-            if (bar) bar.classList.remove('confirm-dialog__bar--run');
-            if (dialog.open) dialog.close();
+            if (bar) {
+                bar.classList.remove('confirm-dialog__bar--run');
+            }
+            if (dialog.open) {
+                dialog.close();
+            }
         }
         resolve(result);
     }
@@ -227,9 +236,13 @@
         const bar = $('confirm-bar');
         const messageElement = $('confirm-message');
         if (!dialog || !bar || !messageElement) return Promise.resolve(false);
-        if (confirmResolve) finishConfirm(false);
+        if (confirmResolve) {
+            finishConfirm(false);
+        }
         messageElement.textContent = message;
-        if (!dialog.open) dialog.showModal();
+        if (!dialog.open) {
+            dialog.showModal();
+        }
         dialog.classList.remove('confirm-dialog--run');
         bar.classList.remove('confirm-dialog__bar--run');
         void dialog.offsetWidth;
@@ -253,7 +266,9 @@
             released = event.target === element;
         });
         element.addEventListener('click', event => {
-            if (pressed && released && event.target === element) close();
+            if (pressed && released && event.target === element) {
+                close();
+            }
             pressed = false;
             released = false;
         });
@@ -264,8 +279,12 @@
         if (!dialog) return;
         const ok = $('confirm-ok');
         const cancel = $('confirm-cancel');
-        if (ok) ok.onclick = () => finishConfirm(true);
-        if (cancel) cancel.onclick = () => finishConfirm(false);
+        if (ok) {
+            ok.onclick = () => finishConfirm(true);
+        }
+        if (cancel) {
+            cancel.onclick = () => finishConfirm(false);
+        }
         bindBackdropClick(dialog, () => finishConfirm(false));
         dialog.addEventListener('cancel', event => {
             event.preventDefault();
@@ -273,10 +292,11 @@
         });
     }
 
-    if (document.readyState === 'loading')
+    if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', bindConfirm, {once: true});
-    else
+    } else {
         bindConfirm();
+    }
 
     window.ConsoleUtils = {
         $,
