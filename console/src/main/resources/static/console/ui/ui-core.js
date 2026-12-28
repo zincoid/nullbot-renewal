@@ -126,6 +126,22 @@
             headers['Content-Type'] = 'application/json';
         }
         const response = await fetch('/console' + path, {...request, headers});
+        return readResponse(response);
+    }
+
+    async function apiBlob(path) {
+        const token = getToken();
+        const response = await fetch('/console' + path, {headers: {token}});
+        if (response.ok) return response.blob();
+        return readResponse(response);
+    }
+
+    async function readResponse(response) {
+        if (response.status === 401) {
+            clearToken();
+            location.replace(LOGIN_PAGE);
+            throw new Error('Unauthorized');
+        }
         const text = await response.text();
         let body = null;
         if (text) {
@@ -135,39 +151,14 @@
                 body = text;
             }
         }
-        if (response.status === 401) {
-            clearToken();
-            location.replace(LOGIN_PAGE);
-            throw new Error('Unauthorized');
-        }
         if (!response.ok) {
-            const error = new Error(
-                (body && body.detail) || (typeof body === 'string' && body) || response.statusText);
+            const detail = typeof body === 'string' ? body : body?.detail;
+            const message = typeof detail === 'string' ? detail.trim() : '';
+            const error = new Error(message || response.statusText || 'HTTP ' + response.status);
             error.status = response.status;
             throw error;
         }
         return body;
-    }
-
-    async function apiBlob(path) {
-        const token = getToken();
-        const response = await fetch('/console' + path, {headers: {token}});
-        if (response.status === 401) {
-            clearToken();
-            location.replace(LOGIN_PAGE);
-            throw new Error('Unauthorized');
-        }
-        if (!response.ok) {
-            let message = response.statusText;
-            try {
-                const body = await response.json();
-                message = body.detail || message;
-            } catch {
-                // 响应体解析失败时沿用 HTTP 状态文本。
-            }
-            throw new Error(message);
-        }
-        return response.blob();
     }
 
     // ════ Toast ═══════════════════
