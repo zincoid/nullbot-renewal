@@ -186,7 +186,7 @@ public class HelloPlugin implements Plugin {
 **模型调用插件**　实现 [Tool](../api/src/main/java/com/zincoid/nullbot/api/ai/tool/Tool.java)，在 `definition()` 中声明名称、用途和参数，在 `run(ToolHost, String)` 中解析并校验 JSON。工具名匹配 `[A-Za-z0-9_-]{1,64}`。通过 `Plugin.tools()` 返回实例，工具与指令可以同名。
 
 - [HelloTool](../plugins/plugin-hello/src/main/java/com/zincoid/nullbot/plugin/hello/tool/HelloTool.java) 使用 `ToolDefinition.builder` 定义可选参数 `text`，通过 `ToolResult.success(...)` 把文本交给模型。失败时可用 `ToolResult.error(...)` 返回可理解的错误。
-- [ZincoidTool](../plugins/plugin-gallery/src/main/java/com/zincoid/nullbot/plugin/gallery/tool/ZincoidTool.java) 调用 `host.send(content, true)` 向当前会话发图并结束本轮发送。需要后续发送时将 `last` 设为 `false`。`ToolHost` 还提供 `chatId()`、`finalSent()`、`mute(...)` 和 `recall(...)`。
+- [ZincoidTool](../plugins/plugin-gallery/src/main/java/com/zincoid/nullbot/plugin/gallery/tool/ZincoidTool.java) 调用 `host.send(content, true)` 向当前会话发图。发送成功后，宿主跳过同批剩余工具并结束本轮。发送失败或 `last` 为 `false` 时，宿主继续处理后续调用。`ToolHost` 还提供 `chatId()`、`finalSent()`、`mute(...)` 和 `recall(...)`。
 
 **工具不会经过指令权限和禁用检查。** 注册前逐项判断可读数据和可执行操作。不要直接把管理指令暴露给模型。需要限制工具时，可在宿主配置中调整 `ai_chat_max_tool_calls`，或停用提供该工具的插件。
 

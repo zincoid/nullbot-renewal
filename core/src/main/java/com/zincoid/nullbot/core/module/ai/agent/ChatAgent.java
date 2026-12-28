@@ -79,8 +79,8 @@ public class ChatAgent {
             if (finalRound || response.toolCalls().isEmpty()) return ChatResult.reply(response, usage);
 
             log.info("Tool round {}: {} call(s)", round + 1, response.toolCalls().size());
-            runTools(response, host, options, messages);
-            if (host.finalSent()) {
+            boolean finalSent = runTools(response, host, options, messages);
+            if (finalSent) {
                 log.info("Tool loop ended: final message sent");
                 return ChatResult.sent(usage);
             }
@@ -95,13 +95,15 @@ public class ChatAgent {
                 .toList();
     }
 
-    private void runTools(ModelResponse response, ToolHost host, ChatOptions options, List<AiMsg> messages) {
+    private boolean runTools(
+            ModelResponse response, ToolHost host, ChatOptions options, List<AiMsg> messages) {
         messages.add(AiMsg.assistant(response.toolCalls()).withReasoning(response.reasoning()));
         host.reasoning(response.reasoning());
         // 工具结果须紧跟调用消息，图片等全部结果写入后再追加。
         List<AiMsg> images = new ArrayList<>();
         for (ToolCall call : response.toolCalls()) {
             ToolResult result = execute(call, host, options);
+            if (host.finalSent()) return true;
             String text = result.error() ? "Error: " + result.text() : result.text();
             messages.add(AiMsg.tool(call.id(), text));
             if (!result.images().isEmpty()) {
@@ -109,6 +111,7 @@ public class ChatAgent {
             }
         }
         messages.addAll(images);
+        return false;
     }
 
     private ToolResult execute(ToolCall call, ToolHost host, ChatOptions options) {

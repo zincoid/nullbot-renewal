@@ -34,8 +34,8 @@ public interface ToolHost {
     }
 
     /**
-     * 将工具构建的消息发送到当前会话，可将其标记为本轮最终消息。
-     * <p>Sends a message built by the tool to the current chat, optionally completing the turn.</p>
+     * 向当前会话发送消息。最终消息发送成功后，宿主跳过同批剩余工具并结束本轮。
+     * <p>A successful final send skips the remaining tool calls in this batch and ends the turn.</p>
      *
      * @param content the message content
      * @param last    whether a successful send completes the turn

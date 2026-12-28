@@ -27,6 +27,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -83,6 +84,26 @@ class ChatAgentTests {
         ChatResult result = chat(request -> ModelResponse.tool(List.of(call), null, usage), 3);
 
         verify(tool).run(host, call.args());
+        assertThat(result).isEqualTo(ChatResult.sent(usage));
+    }
+
+    @Test
+    void finalSendStopsTheCurrentBatchButAnErrorDoesNot() {
+        var failed = new ToolCall("first", "lookup", "{\"page\":1}");
+        var sent = new ToolCall("second", "lookup", "{\"page\":2}");
+        var skipped = new ToolCall("third", "lookup", "{\"page\":3}");
+        when(tool.run(host, failed.args())).thenReturn(ToolResult.error("Send failed"));
+        when(tool.run(host, sent.args())).thenAnswer(_ -> {
+            when(host.finalSent()).thenReturn(true);
+            return ToolResult.success("Sent");
+        });
+        ModelUsage usage = new ModelUsage(8, 4);
+
+        ChatResult result = chat(_ -> ModelResponse.tool(List.of(failed, sent, skipped), null, usage), 2);
+
+        verify(tool).run(host, failed.args());
+        verify(tool).run(host, sent.args());
+        verify(tool, never()).run(host, skipped.args());
         assertThat(result).isEqualTo(ChatResult.sent(usage));
     }
 
