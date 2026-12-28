@@ -68,7 +68,7 @@ git status --short
 Linux 或 macOS 使用 `sh mvnw`，可用 `sh mvnw "-Dnullbot.plugins.output=$PWD/target/verification/plugins" package` 隔离插件输出。检查 `launcher/target/surefire-reports/` 的实际执行结果，核对新增文件、打包产物和插件入口。
 
 - **回归测试**　使用 JUnit Jupiter，测试放在 `launcher/src/test/java`。修复缺陷先增加能复现问题的测试。Spring 集成测试同时使用 `@SpringBootTest` 和 `@ActiveProfiles("test")`，将日志、数据库、文件和插件隔离到 `launcher/target/test-runtime/`。
-- **启动器**　默认产物为 `launcher/target/shiro-launcher.jar`。改动模块依赖、适配器或装配时，再分别运行 `sh mvnw -pl launcher -am -P adapter-stdin -DskipTests package` 和 `sh mvnw -pl launcher -am -P adapter-qq -DskipTests package`，检查 `stdin-launcher.jar`、`qq-launcher.jar`。
+- **启动器**　默认产物为 `launcher/target/shiro-launcher.jar`。改动模块依赖、适配器或装配时，再分别运行 `sh mvnw -pl launcher -am -P adapter-stdin package` 和 `sh mvnw -pl launcher -am -P adapter-qq -DskipTests package`，检查 `stdin-launcher.jar`、`qq-launcher.jar`。`StdinClientTests` 只在选择 stdin 适配器时执行。
 - **实机检查**　在 `target/verification/` 下执行 `java -jar ../../launcher/target/stdin-launcher.jar --server.address=127.0.0.1`。输入 `msg g #Echo ping`，确认日志包含 `Send group message to 100: ping`。插件改动还需验证加载、调用、重载和数据保留。
 - **控制台**　使用 Node.js 24 对改动脚本执行 `node --check`，运行 `node --test launcher/src/test/js/chat-list.test.js`。涉及交互时验证登录、异常状态和会话切换，涉及图片时实际渲染检查。
 - **数据库与配置**　调整持久化时同步核对 [SQLite](core/src/main/resources/schema/schema-sqlite.sql) 与 [MySQL](schema-mysql.sql) 脚本、枚举和 JSON 映射。调整配置时核对[部署模板](application.yaml.template)、默认值与相关文档。

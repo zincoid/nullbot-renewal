@@ -43,7 +43,7 @@ public class StdinListener {
                 Cmd List:
                 1. msg g|p <text>
                 2. poke g|p
-                3. recall g|p|ga <id>
+                3. recall g|p|ga <sequence>
                 4. join
                 5. leave [kick]""");
     }
@@ -133,8 +133,9 @@ public class StdinListener {
         };
     }
 
-    private BotEvent recall(String scope, String id) {
-        if (id.isBlank()) return null;
+    private BotEvent recall(String scope, String sequence) {
+        if (sequence.isBlank()) return null;
+        String id = client.messageId(sequence);
         return switch (scope) {
             case "g", "ga" -> new GroupRecallEvent(
                     StdinClient.SELF_ID,

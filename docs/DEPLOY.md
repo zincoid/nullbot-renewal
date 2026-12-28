@@ -201,8 +201,10 @@ nullbot:
 | `msg g #Echo ping` | 群聊消息 |
 | `msg p #Help` | 私聊消息，先为用户 `2` 开启私聊指令 |
 | `poke g`、`poke p` | 在群内或私聊戳机器人 |
-| `recall g <ID>`、`recall ga <ID>`、`recall p <ID>` | 群内本人撤回、管理员撤回、私聊撤回 |
+| `recall g <序号>`、`recall ga <序号>`、`recall p <序号>` | 群内本人撤回、管理员撤回、私聊撤回 |
 | `join`、`leave`、`leave kick` | 入群、主动退群、被移出群 |
+
+撤回时使用本次启动内的消息序号，从 `1` 开始，收发共用计数。例如，启动后先输入 `msg g #Echo ping`，再输入 `recall g 1` 模拟撤回第一条群消息。要观察重发效果，先在群设置中开启防撤回。
 
 ## 控制台
 

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -28,7 +29,9 @@ public class StdinClient implements BotClient {
     public static final String GROUP_ID = "100";
 
     private final Map<String, MsgDetail> messages = new ConcurrentHashMap<>();
-    private final AtomicLong nextId = new AtomicLong(1);
+    // 终端序号每次启动都从 1 开始，持久化的消息 ID 还要区分会话。
+    private final String sessionPrefix = UUID.randomUUID() + ":";
+    private final AtomicLong nextSequence = new AtomicLong(1);
 
     // ════ Messages ════════════════
 
@@ -116,9 +119,13 @@ public class StdinClient implements BotClient {
     }
 
     String record(String userId, MsgContent content) {
-        String id = String.valueOf(nextId.getAndIncrement());
+        String id = messageId(Long.toString(nextSequence.getAndIncrement()));
         messages.put(id, new MsgDetail(id, userId, nickname(userId), content));
         return id;
+    }
+
+    String messageId(String sequence) {
+        return sessionPrefix + sequence;
     }
 
     private static String nickname(String userId) {

@@ -28,7 +28,8 @@ jobs:
       - name: Verify all modules and package the Shiro launcher
         run: sh mvnw -B -ntp verify
 
-      - name: Package stdin and QQ launchers
-        run: |
-          sh mvnw -B -ntp -pl launcher -am -P adapter-stdin -DskipTests package
-          sh mvnw -B -ntp -pl launcher -am -P adapter-qq -DskipTests package
+      - name: Test and package the stdin launcher
+        run: sh mvnw -B -ntp -pl launcher -am -P adapter-stdin package
+
+      - name: Package the QQ launcher
+        run: sh mvnw -B -ntp -pl launcher -am -P adapter-qq -DskipTests package
