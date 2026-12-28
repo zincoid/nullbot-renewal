@@ -33,8 +33,6 @@ public final class SymmetryService {
 
     private final HttpService http;
 
-    // ════ Render ══════════════════
-
     /**
      * 从内联数据、URL 或本地路径读取图片，保留指定的一半并镜像到另一侧。
      * <p>Reads an inline image, URL, or local path and mirrors the selected half.</p>
@@ -54,8 +52,6 @@ public final class SymmetryService {
             throw new SymmetryException("PNG encoding failed", e);
         }
     }
-
-    // ════ Helpers ═════════════════
 
     private byte[] fetch(String source) {
         try {
@@ -149,8 +145,6 @@ public final class SymmetryService {
     private static AffineTransform flipY(int height) {
         return new AffineTransform(1, 0, 0, -1, 0, height);
     }
-
-    // ════ Models ══════════════════
 
     /**
      * 原图中保留不变的一侧。

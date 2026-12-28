@@ -52,7 +52,9 @@ public class CmdParser {
 
     private int match(String text) {
         String prefix = configService.getString(ConfigKey.CMD_PREFIX);
-        if (prefix == null || prefix.isEmpty() || !text.startsWith(prefix)) return -1;
+        if (prefix == null || prefix.isEmpty() || !text.startsWith(prefix)) {
+            return -1;
+        }
         return prefix.length();
     }
 

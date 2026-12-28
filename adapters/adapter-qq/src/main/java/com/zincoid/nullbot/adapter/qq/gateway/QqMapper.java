@@ -192,7 +192,9 @@ public final class QqMapper {
     }
 
     private static void collectElements(JsonNode elements, StringBuilder text, int depth) {
-        if (elements == null || !elements.isArray() || depth >= MAX_ELEMENT_DEPTH) return;
+        if (elements == null || !elements.isArray() || depth >= MAX_ELEMENT_DEPTH) {
+            return;
+        }
         for (JsonNode element : elements) {
             if (element == null || !element.isObject()) continue;
             String content = element.path("content").asText("");

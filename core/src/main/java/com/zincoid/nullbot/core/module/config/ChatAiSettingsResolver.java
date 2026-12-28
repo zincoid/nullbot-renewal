@@ -29,7 +29,9 @@ public class ChatAiSettingsResolver {
     public Profile resolve(String chatId) {
         ChatType type = ChatIds.type(chatId);
         String id = ChatIds.rawId(chatId);
-        if (type == null || id == null || id.isBlank()) return Profile.DEFAULT;
+        if (type == null || id == null || id.isBlank()) {
+            return Profile.DEFAULT;
+        }
         return switch (type) {
             case GROUP -> {
                 GroupSettings group = groups.get(id);

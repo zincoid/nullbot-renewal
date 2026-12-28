@@ -16,10 +16,8 @@ import java.nio.file.Path;
 import java.util.Base64;
 
 /**
- * QQ 富媒体解析与上传。
- * <p>QQ rich-media resolution and upload.</p>
- * <p>负责 URL、file、base64 媒体解析、文件名补全、大小限制与上传失败回退。</p>
- * <p>Handles URL, file, and base64 media resolution, filename completion, size limits, and upload fallbacks.</p>
+ * 解析 URL、本地文件和 Base64 媒体，补全文件名并处理上传限制与失败回退。
+ * <p>Resolves media URLs, files and Base64 data and handles filenames, upload limits and fallbacks.</p>
  */
 @Slf4j
 @Component

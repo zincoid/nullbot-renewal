@@ -35,7 +35,9 @@ public record AaModel(
      * @return the ratio, or null when either value is missing or cost is not positive
      */
     public Double valueRatio() {
-        if (intelligence == null || costPerTask == null || costPerTask <= 0) return null;
+        if (intelligence == null || costPerTask == null || costPerTask <= 0) {
+            return null;
+        }
         return intelligence / costPerTask;
     }
 }

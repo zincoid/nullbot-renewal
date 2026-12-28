@@ -34,13 +34,14 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
      * @param inputTokens  the input token count, nullable
      * @param outputTokens the output token count, nullable
      */
-    void increase(@Param("time") LocalDate time,
-                  @Param("chatType") ChatType chatType,
-                  @Param("targetId") String targetId,
-                  @Param("userId") String userId,
-                  @Param("source") AiSource source,
-                  @Param("inputTokens") Integer inputTokens,
-                  @Param("outputTokens") Integer outputTokens);
+    void increase(
+            @Param("time") LocalDate time,
+            @Param("chatType") ChatType chatType,
+            @Param("targetId") String targetId,
+            @Param("userId") String userId,
+            @Param("source") AiSource source,
+            @Param("inputTokens") Integer inputTokens,
+            @Param("outputTokens") Integer outputTokens);
 
     /**
      * 汇总指定日期范围内的 AI 调用、token 与活跃会话。

@@ -25,8 +25,10 @@ final class PluginJarCheck {
 
     static void main(String[] args) throws IOException {
         Path path = Path.of(args[0]);
-        try (JarFile jar = new JarFile(path.toFile());
-             var loader = new URLClassLoader(new URL[]{path.toUri().toURL()}, Plugin.class.getClassLoader())) {
+        try (
+                JarFile jar = new JarFile(path.toFile());
+                var loader = new URLClassLoader(new URL[]{path.toUri().toURL()}, Plugin.class.getClassLoader())
+        ) {
             var attributes = jar.getManifest().getMainAttributes();
             if (!args[1].equals(attributes.getValue(Attributes.Name.IMPLEMENTATION_VERSION))) {
                 throw new IllegalStateException("Unexpected plugin version in " + path);

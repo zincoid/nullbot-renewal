@@ -58,7 +58,6 @@ public class QqGateway {
     private volatile boolean intentsFallback;
     private volatile boolean shutdown;
     private volatile boolean fatal;
-    // ════ Account ═════════════════
 
     private volatile boolean online;
     private volatile String selfId;
@@ -333,8 +332,12 @@ public class QqGateway {
         }
     }
 
+    // ════ Account ═════════════════
+
     private void online() {
-        if (online || selfId == null || shutdown) return;
+        if (online || selfId == null || shutdown) {
+            return;
+        }
         try {
             lifecycle.online(selfId, clients.create(selfId, null));
             online = true;

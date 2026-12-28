@@ -105,7 +105,9 @@ public class ConfigCmd implements Cmd {
     }
 
     private static String display(CmdContext ctx, ConfigKey key, String value) {
-        if (key.isSecret() && value != null && !value.isBlank()) return "****";
+        if (key.isSecret() && value != null && !value.isBlank()) {
+            return "****";
+        }
         return value == null || value.isEmpty() ? ctx.text(Text.CONFIG_EMPTY) : value;
     }
 }

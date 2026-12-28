@@ -33,7 +33,6 @@ public class QqHttpClient {
 
     private final QqProperties properties;
     private final HttpClient http;
-    // ════ Token ═══════════════════
 
     private volatile Token token;
 
@@ -50,6 +49,8 @@ public class QqHttpClient {
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
     }
+
+    // ════ Token ═══════════════════
 
     /**
      * 返回有效的 access token，必要时刷新。

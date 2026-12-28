@@ -32,7 +32,9 @@ public final class AvatarService {
         if (userId == null || userId.isBlank()) return "";
         try {
             UserInfo info = client.getUserInfo(userId);
-            if (info == null || info.avatar() == null || info.avatar().isBlank()) return "";
+            if (info == null || info.avatar() == null || info.avatar().isBlank()) {
+                return "";
+            }
             HttpService.Response response = http.get(info.avatar(), OPTIONS);
             if (!response.ok()) return "";
             return ImageData.imageDataUri(response.body());

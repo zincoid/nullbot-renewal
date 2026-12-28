@@ -133,7 +133,9 @@ public class AaService {
     }
 
     private static AaModel normalize(Item item) {
-        if (item == null || item.name() == null || item.name().isBlank()) return null;
+        if (item == null || item.name() == null || item.name().isBlank()) {
+            return null;
+        }
         Evaluations evaluations = item.evaluations();
         Performance performance = item.performance();
         Pricing pricing = item.pricing();

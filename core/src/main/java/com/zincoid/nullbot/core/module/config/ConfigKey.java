@@ -79,10 +79,9 @@ public enum ConfigKey {
                 return requireEnum(value, "zh", "en");
             }
             case AI_CHAT_MAX_TOOL_CALLS -> requireAtLeast(parseInt(value), 0);
-            case MESSAGE_HISTORY_MAX_LENGTH,
-                 AI_CHAT_MAX_TOKENS,
-                 AI_COMPACT_OUTPUT_MAX_TOKENS,
-                 AI_COMPACT_INPUT_MAX_LENGTH -> requireAtLeast(parseInt(value), 1);
+            case MESSAGE_HISTORY_MAX_LENGTH, AI_CHAT_MAX_TOKENS,
+                    AI_COMPACT_OUTPUT_MAX_TOKENS, AI_COMPACT_INPUT_MAX_LENGTH ->
+                    requireAtLeast(parseInt(value), 1);
         }
         return value;
     }

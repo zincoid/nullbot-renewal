@@ -89,16 +89,6 @@ public final class CmdArgs {
     }
 
     /**
-     * 返回去掉前导短横线的选项。
-     * <p>Lists parsed options without leading dashes.</p>
-     *
-     * @return the read-only option map in insertion order
-     */
-    public Map<String, String> getOpt() {
-        return options;
-    }
-
-    /**
      * 返回全部位置参数，包含已读取的部分。
      * <p>Includes positional arguments already consumed by the cursor.</p>
      *
@@ -128,7 +118,7 @@ public final class CmdArgs {
      * 按长名称或别名检查选项是否存在。
      * <p>Checks for an option by name or alias.</p>
      *
-     * @param name  long name of at least two characters without a leading dash
+     * @param name  long name (at least two characters, no leading dash)
      * @param alias single-letter alias, or null
      * @return true if either form is present
      * @throws BotException if the option name or alias is invalid
@@ -138,10 +128,20 @@ public final class CmdArgs {
     }
 
     /**
+     * 返回去掉前导短横线的选项。
+     * <p>Lists parsed options without leading dashes.</p>
+     *
+     * @return the read-only option map in insertion order
+     */
+    public Map<String, String> getOpt() {
+        return options;
+    }
+
+    /**
      * 优先按长名称读取字符串选项。
      * <p>Reads a string by name before trying the alias.</p>
      *
-     * @param name  long name of at least two characters without a leading dash
+     * @param name  long name (at least two characters, no leading dash)
      * @param alias single-letter alias, or null
      * @return the parsed value
      * @throws BotException if the option name or alias is invalid
@@ -157,7 +157,7 @@ public final class CmdArgs {
      * 优先按长名称读取字符串选项，缺失时返回默认值。
      * <p>Reads a string by name before trying the alias with a fallback for missing input.</p>
      *
-     * @param name         long name of at least two characters without a leading dash
+     * @param name         long name (at least two characters, no leading dash)
      * @param alias        single-letter alias, or null
      * @param defaultValue fallback for a missing value
      * @return the parsed value or the supplied default
@@ -178,7 +178,7 @@ public final class CmdArgs {
      * 优先按长名称读取整数选项。
      * <p>Reads an integer by name before trying the alias.</p>
      *
-     * @param name  long name of at least two characters without a leading dash
+     * @param name  long name (at least two characters, no leading dash)
      * @param alias single-letter alias, or null
      * @return the parsed value
      * @throws BotException if the option name or alias is invalid
@@ -192,7 +192,7 @@ public final class CmdArgs {
      * 优先按长名称读取整数选项，缺失时返回默认值。
      * <p>Reads an integer by name before trying the alias with a fallback for missing input.</p>
      *
-     * @param name         long name of at least two characters without a leading dash
+     * @param name         long name (at least two characters, no leading dash)
      * @param alias        single-letter alias, or null
      * @param defaultValue fallback for a missing value
      * @return the parsed value or the supplied default
@@ -208,7 +208,7 @@ public final class CmdArgs {
      * 优先按长名称读取长整数选项。
      * <p>Reads a long by name before trying the alias.</p>
      *
-     * @param name  long name of at least two characters without a leading dash
+     * @param name  long name (at least two characters, no leading dash)
      * @param alias single-letter alias, or null
      * @return the parsed value
      * @throws BotException if the option name or alias is invalid
@@ -222,7 +222,7 @@ public final class CmdArgs {
      * 优先按长名称读取长整数选项，缺失时返回默认值。
      * <p>Reads a long by name before trying the alias with a fallback for missing input.</p>
      *
-     * @param name         long name of at least two characters without a leading dash
+     * @param name         long name (at least two characters, no leading dash)
      * @param alias        single-letter alias, or null
      * @param defaultValue fallback for a missing value
      * @return the parsed value or the supplied default
@@ -238,7 +238,7 @@ public final class CmdArgs {
      * 优先按长名称读取浮点数选项。
      * <p>Reads a double by name before trying the alias.</p>
      *
-     * @param name  long name of at least two characters without a leading dash
+     * @param name  long name (at least two characters, no leading dash)
      * @param alias single-letter alias, or null
      * @return the parsed value
      * @throws BotException if the option name or alias is invalid
@@ -252,7 +252,7 @@ public final class CmdArgs {
      * 优先按长名称读取浮点数选项，缺失时返回默认值。
      * <p>Reads a double by name before trying the alias with a fallback for missing input.</p>
      *
-     * @param name         long name of at least two characters without a leading dash
+     * @param name         long name (at least two characters, no leading dash)
      * @param alias        single-letter alias, or null
      * @param defaultValue fallback for a missing value
      * @return the parsed value or the supplied default
@@ -333,34 +333,6 @@ public final class CmdArgs {
     }
 
     /**
-     * 用空格连接并消耗剩余参数。
-     * <p>Joins and consumes the remaining arguments.</p>
-     *
-     * @return the space-separated remainder
-     * @throws CmdException if the value is missing
-     */
-    public String rest() {
-        if (cursor >= positionals.size()) throw missingArg();
-        String result = String.join(" ", positionals.subList(cursor, positionals.size()));
-        cursor = positionals.size();
-        return result;
-    }
-
-    /**
-     * 用空格连接并消耗剩余参数，缺失时返回默认值。
-     * <p>Joins and consumes the remaining arguments with a fallback for missing input.</p>
-     *
-     * @param defaultValue fallback for a missing value
-     * @return the space-separated remainder or the default
-     */
-    public String rest(String defaultValue) {
-        if (cursor >= positionals.size()) return defaultValue;
-        String result = String.join(" ", positionals.subList(cursor, positionals.size()));
-        cursor = positionals.size();
-        return result;
-    }
-
-    /**
      * 消耗下一个位置参数并按整数读取。
      * <p>Consumes the next argument as an integer.</p>
      *
@@ -429,38 +401,41 @@ public final class CmdArgs {
         return hasNext() ? parseDouble(positionals.get(cursor++)) : defaultValue;
     }
 
-    // ════ Indexed access ══════════
+    // ════ Remaining arguments ═════
 
     /**
-     * 按索引读取字符串，保留游标。
-     * <p>Reads a string by index without moving the cursor.</p>
+     * 用空格连接并消耗剩余参数。
+     * <p>Joins and consumes the remaining arguments.</p>
      *
-     * @param index zero-based positional index
-     * @return the parsed value
+     * @return the space-separated remainder
      * @throws CmdException if the value is missing
      */
-    public String get(int index) {
-        if (index >= positionals.size()) throw missingArg();
-        return positionals.get(index);
+    public String rest() {
+        if (cursor >= positionals.size()) throw missingArg();
+        String result = String.join(" ", positionals.subList(cursor, positionals.size()));
+        cursor = positionals.size();
+        return result;
     }
 
     /**
-     * 按索引读取字符串，缺失时返回默认值，保留游标。
-     * <p>Reads a string by index with a fallback for missing input without moving the cursor.</p>
+     * 用空格连接并消耗剩余参数，缺失时返回默认值。
+     * <p>Joins and consumes the remaining arguments with a fallback for missing input.</p>
      *
-     * @param index        zero-based positional index
      * @param defaultValue fallback for a missing value
-     * @return the parsed value or the supplied default
+     * @return the space-separated remainder or the default
      */
-    public String get(int index, String defaultValue) {
-        return index < positionals.size() ? positionals.get(index) : defaultValue;
+    public String rest(String defaultValue) {
+        if (cursor >= positionals.size()) return defaultValue;
+        String result = String.join(" ", positionals.subList(cursor, positionals.size()));
+        cursor = positionals.size();
+        return result;
     }
 
     /**
      * 从指定位置开始用空格连接参数，保留游标。
      * <p>Joins arguments from the given index without moving the cursor.</p>
      *
-     * @param index zero-based positional index
+     * @param index nonnegative, zero-based positional index
      * @return the space-separated suffix
      * @throws CmdException if the value is missing
      */
@@ -473,7 +448,7 @@ public final class CmdArgs {
      * 从指定位置开始用空格连接参数，缺失时返回默认值，保留游标。
      * <p>Joins arguments from the given index without moving the cursor.</p>
      *
-     * @param index        zero-based positional index
+     * @param index        nonnegative, zero-based positional index
      * @param defaultValue fallback for a missing value
      * @return the space-separated suffix or the default
      */
@@ -482,11 +457,38 @@ public final class CmdArgs {
         return String.join(" ", positionals.subList(index, positionals.size()));
     }
 
+    // ════ Indexed access ══════════
+
+    /**
+     * 按索引读取字符串，保留游标。
+     * <p>Reads a string by index without moving the cursor.</p>
+     *
+     * @param index nonnegative, zero-based positional index
+     * @return the parsed value
+     * @throws CmdException if the value is missing
+     */
+    public String get(int index) {
+        if (index >= positionals.size()) throw missingArg();
+        return positionals.get(index);
+    }
+
+    /**
+     * 按索引读取字符串，缺失时返回默认值，保留游标。
+     * <p>Reads a string by index with a fallback for missing input without moving the cursor.</p>
+     *
+     * @param index        nonnegative, zero-based positional index
+     * @param defaultValue fallback for a missing value
+     * @return the parsed value or the supplied default
+     */
+    public String get(int index, String defaultValue) {
+        return index < positionals.size() ? positionals.get(index) : defaultValue;
+    }
+
     /**
      * 按索引读取整数，保留游标。
      * <p>Reads an integer by index without moving the cursor.</p>
      *
-     * @param index zero-based positional index
+     * @param index nonnegative, zero-based positional index
      * @return the parsed value
      * @throws CmdException if the value is missing or malformed
      */
@@ -498,7 +500,7 @@ public final class CmdArgs {
      * 按索引读取整数，缺失时返回默认值，保留游标。
      * <p>Reads an integer by index with a fallback for missing input without moving the cursor.</p>
      *
-     * @param index        zero-based positional index
+     * @param index        nonnegative, zero-based positional index
      * @param defaultValue fallback for a missing value
      * @return the parsed value or the supplied default
      * @throws CmdException if a supplied number is malformed
@@ -511,7 +513,7 @@ public final class CmdArgs {
      * 按索引读取长整数，保留游标。
      * <p>Reads a long by index without moving the cursor.</p>
      *
-     * @param index zero-based positional index
+     * @param index nonnegative, zero-based positional index
      * @return the parsed value
      * @throws CmdException if the value is missing or malformed
      */
@@ -523,7 +525,7 @@ public final class CmdArgs {
      * 按索引读取长整数，缺失时返回默认值，保留游标。
      * <p>Reads a long by index with a fallback for missing input without moving the cursor.</p>
      *
-     * @param index        zero-based positional index
+     * @param index        nonnegative, zero-based positional index
      * @param defaultValue fallback for a missing value
      * @return the parsed value or the supplied default
      * @throws CmdException if a supplied number is malformed
@@ -536,7 +538,7 @@ public final class CmdArgs {
      * 按索引读取浮点数，保留游标。
      * <p>Reads a double by index without moving the cursor.</p>
      *
-     * @param index zero-based positional index
+     * @param index nonnegative, zero-based positional index
      * @return the parsed value
      * @throws CmdException if the value is missing or malformed
      */
@@ -548,7 +550,7 @@ public final class CmdArgs {
      * 按索引读取浮点数，缺失时返回默认值，保留游标。
      * <p>Reads a double by index with a fallback for missing input without moving the cursor.</p>
      *
-     * @param index        zero-based positional index
+     * @param index        nonnegative, zero-based positional index
      * @param defaultValue fallback for a missing value
      * @return the parsed value or the supplied default
      * @throws CmdException if a supplied number is malformed

@@ -111,7 +111,7 @@ public interface BotClient {
         throw SpiException.unsupported("sendPrivateFile");
     }
 
-    // ════ Poke ════════════════════
+    // ════ Poke and mute ═══════════
 
     /**
      * 群聊戳一戳用户。
@@ -133,8 +133,6 @@ public interface BotClient {
     default void pokePrivate(String userId) {
         throw SpiException.unsupported("pokePrivate");
     }
-
-    // ════ Mute ════════════════════
 
     /**
      * 禁言群用户，0 解除禁言。

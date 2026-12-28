@@ -302,7 +302,9 @@ public class MessageService {
                     .map(Message::getId)
                     .toList();
             int removed = remove(ids);
-            if (blocked || removed == 0 || excess.size() < DELETE_BATCH_SIZE) return blocked;
+            if (blocked || removed == 0 || excess.size() < DELETE_BATCH_SIZE) {
+                return blocked;
+            }
         }
     }
 

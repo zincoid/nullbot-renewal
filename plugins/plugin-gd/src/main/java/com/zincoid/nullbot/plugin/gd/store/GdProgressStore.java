@@ -396,8 +396,6 @@ public final class GdProgressStore implements AutoCloseable {
         }
     }
 
-    // ════ Lifecycle ═══════════════
-
     /**
      * 关闭数据库连接。
      * <p>Closes the database connection.</p>
@@ -453,8 +451,10 @@ public final class GdProgressStore implements AutoCloseable {
     }
 
     private int userVersion() {
-        try (Statement statement = connection.createStatement();
-             ResultSet rows = statement.executeQuery("PRAGMA user_version")) {
+        try (
+                Statement statement = connection.createStatement();
+                ResultSet rows = statement.executeQuery("PRAGMA user_version")
+        ) {
             return rows.next() ? rows.getInt(1) : 0;
         } catch (SQLException e) {
             throw error("Failed to read GD database version", e);

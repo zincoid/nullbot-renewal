@@ -65,8 +65,10 @@ class PluginJarCheckTests {
         manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
         manifest.getMainAttributes().put(Attributes.Name.IMPLEMENTATION_VERSION, "1.0");
         String entry = provider.getName().replace('.', '/') + ".class";
-        try (var jar = new JarOutputStream(Files.newOutputStream(path), manifest);
-             var bytes = provider.getResourceAsStream("/" + entry)) {
+        try (
+                var jar = new JarOutputStream(Files.newOutputStream(path), manifest);
+                var bytes = provider.getResourceAsStream("/" + entry)
+        ) {
             jar.putNextEntry(new JarEntry(entry));
             bytes.transferTo(jar);
             jar.putNextEntry(new JarEntry("META-INF/services/" + Plugin.class.getName()));

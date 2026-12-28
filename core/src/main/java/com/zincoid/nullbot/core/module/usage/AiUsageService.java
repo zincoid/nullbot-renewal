@@ -37,8 +37,9 @@ public class AiUsageService {
      * @param inputTokens  input token count, nullable
      * @param outputTokens output token count, nullable
      */
-    public void increase(ChatType chatType, String targetId, String userId, AiSource source,
-                         Integer inputTokens, Integer outputTokens) {
+    public void increase(
+            ChatType chatType, String targetId, String userId, AiSource source,
+            Integer inputTokens, Integer outputTokens) {
         if (chatType == null) throw BotException.invalid("Missing key: chatType");
         if (targetId == null || targetId.isBlank()) throw BotException.invalid("Missing key: targetId");
         if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
@@ -57,8 +58,9 @@ public class AiUsageService {
      * @param inputTokens  input token count, nullable
      * @param outputTokens output token count, nullable
      */
-    public void increase(ChatType chatType, String targetId, AiSource source,
-                         Integer inputTokens, Integer outputTokens) {
+    public void increase(
+            ChatType chatType, String targetId, AiSource source,
+            Integer inputTokens, Integer outputTokens) {
         increase(chatType, targetId, SYSTEM_USER, source, inputTokens, outputTokens);
     }
 

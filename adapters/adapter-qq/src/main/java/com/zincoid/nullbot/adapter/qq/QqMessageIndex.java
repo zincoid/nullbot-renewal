@@ -83,7 +83,9 @@ public class QqMessageIndex {
      * @return the message detail, or null when absent or from another conversation
      */
     public MsgDetail detailByIndex(String index, QqTarget target) {
-        if (index == null || index.isBlank() || target == null) return null;
+        if (index == null || index.isBlank() || target == null) {
+            return null;
+        }
         MessageEntry entry = entryByScene(index);
         if (entry == null || !target.equals(entry.target())) return null;
         return entry.detail();
@@ -165,7 +167,9 @@ public class QqMessageIndex {
      * @param name   the username
      */
     public void rememberUser(String userId, String name) {
-        if (userId == null || userId.isBlank() || name == null || name.isBlank()) return;
+        if (userId == null || userId.isBlank() || name == null || name.isBlank()) {
+            return;
+        }
         usernames.put(userId, name);
     }
 

@@ -28,8 +28,6 @@ public class QqQuoteResolver {
 
     private final QqMessageIndex index;
 
-    // ════ Resolve ═════════════════
-
     /**
      * 解析一条被引用消息，并将内联解析的结果写入索引。
      * <p>Resolves a quoted message and records inline results in the index.</p>
@@ -64,10 +62,10 @@ public class QqQuoteResolver {
         return quote;
     }
 
-    // ════ Parse ═══════════════════
-
     private static QqQuote parse(JsonNode elements, String referenceIndex, String currentId, String selfId) {
-        if (elements == null || !elements.isArray() || elements.isEmpty()) return null;
+        if (elements == null || !elements.isArray() || elements.isEmpty()) {
+            return null;
+        }
         JsonNode element = quoteElement(elements, referenceIndex);
         if (element == null) return null;
         String elementIdx = element.path("msg_idx").asText(null);
@@ -94,8 +92,6 @@ public class QqQuoteResolver {
         return QqQuote.of(actualId, new MsgDetail(null, userId, nickname, content));
     }
 
-    // ════ Elements ════════════════
-
     // 引用的消息可能嵌在 message_type=103 容器里，不能直接取第一个元素。
     private static JsonNode quoteElement(JsonNode elements, String referenceIndex) {
         JsonNode matched = byIndex(elements, referenceIndex, 0);
@@ -121,7 +117,9 @@ public class QqQuoteResolver {
     }
 
     private static JsonNode quoteContainer(JsonNode elements, int depth) {
-        if (elements == null || !elements.isArray() || depth >= MAX_DEPTH) return null;
+        if (elements == null || !elements.isArray() || depth >= MAX_DEPTH) {
+            return null;
+        }
         for (JsonNode element : elements) {
             if (element.path("message_type").asInt(0) == QUOTE_MESSAGE_TYPE) return element;
             JsonNode nested = quoteContainer(element.get("msg_elements"), depth + 1);
@@ -131,7 +129,9 @@ public class QqQuoteResolver {
     }
 
     private static JsonNode firstContent(JsonNode elements, int depth) {
-        if (elements == null || !elements.isArray() || depth >= MAX_DEPTH) return null;
+        if (elements == null || !elements.isArray() || depth >= MAX_DEPTH) {
+            return null;
+        }
         for (JsonNode element : elements) {
             if (hasContent(element)) return element;
             JsonNode nested = firstContent(element.get("msg_elements"), depth + 1);

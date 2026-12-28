@@ -59,7 +59,9 @@ public final class MimeUtils {
         if (has(bytes, 0, "FLV")) return "video/x-flv";
         // 文档和压缩包
         if (has(bytes, 0, "%PDF")) return "application/pdf";
-        if (has(bytes, 0, "PK") && bytes[2] == 0x03 && bytes[3] == 0x04) return "application/zip";
+        if (has(bytes, 0, "PK") && bytes[2] == 0x03 && bytes[3] == 0x04) {
+            return "application/zip";
+        }
         if ((bytes[0] & 0xFF) == 0x1F && (bytes[1] & 0xFF) == 0x8B) return "application/gzip";
         return null;
     }

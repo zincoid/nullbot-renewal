@@ -144,7 +144,9 @@ public class QqApi {
                     path += "?cursor=" + encode(cursor);
                 }
                 QqModels.MemberListData data = http.get(path, QqModels.MemberListData.class);
-                if (data == null || data.members() == null || data.members().isEmpty()) break;
+                if (data == null || data.members() == null || data.members().isEmpty()) {
+                    break;
+                }
                 for (QqModels.Member member : data.members()) {
                     if (member != null) {
                         members.add(member);

@@ -48,8 +48,6 @@ public class ChatMiddleware implements Middleware {
     private final UserService userService;
     private final GroupRateLimiter groupRateLimiter;
 
-    // ════ Handle ══════════════════
-
     /**
      * 识别 AI 触发条件，命中时调用聊天流水线并消费事件。
      * <p>Detects AI triggers, invokes the chat pipeline on a hit, and consumes the event.</p>
@@ -80,8 +78,6 @@ public class ChatMiddleware implements Middleware {
             chain.consume();
         }
     }
-
-    // ════ Helpers ═════════════════
 
     /**
      * 判断事件对应的 AI 来源。

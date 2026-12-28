@@ -92,7 +92,9 @@ public class ChatNameService {
     private String displayName(String chatId, String stored, BotClient client) {
         String rawId = ChatIds.rawId(chatId);
         if (rawId == null || rawId.isBlank()) return chatId;
-        if (stored != null && !stored.isBlank() && !stored.equals(rawId)) return stored;
+        if (stored != null && !stored.isBlank() && !stored.equals(rawId)) {
+            return stored;
+        }
         if (client == null) return rawId;
         return ChatIds.type(chatId) == ChatType.GROUP
                 ? nameResolver.groupName(client, rawId)

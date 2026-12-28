@@ -20,10 +20,8 @@ public interface Plugin {
     String id();
 
     /**
-     * 插件版本，默认读取插件 JAR manifest 的 {@code Implementation-Version}。
-     * <p>Plugin version; by default reads {@code Implementation-Version} from the plugin JAR manifest.</p>
-     * <p>从 IDE 或 classpath 运行时可能取不到版本，此时返回 {@code dev}；插件也可以覆写此方法。</p>
-     * <p>Returns {@code dev} when the version is unavailable on the classpath; plugins may override it.</p>
+     * 默认读取插件 JAR 清单的 {@code Implementation-Version}，缺失或空白时返回 {@code dev}。
+     * <p>Reads the JAR manifest version by default and uses {@code dev} when the value is missing or blank.</p>
      *
      * @return the plugin version
      */
@@ -44,24 +42,20 @@ public interface Plugin {
     }
 
     /**
-     * 插件提供的指令，在 {@link #start(PluginContext)} 之后调用。
-     * <p>Commands provided by the plugin, requested after {@link #start(PluginContext)}.</p>
-     * <p>不需要指令时返回空列表，插件可以只提供 AI 工具。</p>
-     * <p>Return an empty list when the plugin has no commands; a plugin may provide only tools.</p>
+     * 宿主在 {@link #start(PluginContext)} 后收集指令，仅提供工具时返回空列表。
+     * <p>Supplies commands after {@link #start(PluginContext)}, or an empty list for a tool-only plugin.</p>
      *
-     * @return the commands, may be empty
+     * @return the commands to register
      */
     default List<Cmd> cmds() {
         return List.of();
     }
 
     /**
-     * 插件提供的 AI 工具，在 {@link #start(PluginContext)} 之后调用。
-     * <p>AI tools provided by the plugin, requested after {@link #start(PluginContext)}.</p>
-     * <p>工具名必须全局唯一。</p>
-     * <p>Tool names must be globally unique.</p>
+     * 宿主在 {@link #start(PluginContext)} 后收集工具，工具名必须全局唯一。
+     * <p>Supplies tools with globally unique names after {@link #start(PluginContext)}.</p>
      *
-     * @return the tools, may be empty
+     * @return the tools to register, or an empty list
      */
     default List<Tool> tools() {
         return List.of();

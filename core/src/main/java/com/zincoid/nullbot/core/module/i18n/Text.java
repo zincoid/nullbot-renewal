@@ -63,13 +63,11 @@ public enum Text implements LocalizedText {
     CONFIG_UPDATED("✅ 配置已更新：%s = %s", "✅ Config updated: %s = %s"),
     CONFIG_UNKNOWN_KEY("未知配置项：%s", "Unknown config key: %s"),
 
-    // ════ Member ══════════════════
+    // ════ Group events ════════════
 
     MEMBER_JOINED("欢迎新成员 %s(%s) 加入！", "Welcome new member %s(%s)!"),
     MEMBER_LEFT("%s(%s) 离开了我们...", "%s(%s) left the group..."),
     MEMBER_KICKED("%s(%s) 被驱逐了...", "%s(%s) was kicked..."),
-
-    // ════ Anti-Recall ═════════════
 
     ANTI_RECALL_DETECTED("""
             检测到撤回消息！

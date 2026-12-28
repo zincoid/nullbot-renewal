@@ -303,7 +303,9 @@ public final class GdImagePresenter implements GdPresenter {
 
     private static List<String> wrap(String value, double maxWidth, float size, int maxLines) {
         List<String> lines = new ArrayList<>();
-        if (value == null || value.isBlank() || maxLines <= 0) return lines;
+        if (value == null || value.isBlank() || maxLines <= 0) {
+            return lines;
+        }
         String text = value.strip();
         int start = 0;
         while (start < text.length() && lines.size() < maxLines) {

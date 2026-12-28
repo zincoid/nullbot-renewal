@@ -13,8 +13,9 @@ import com.zincoid.nullbot.api.model.Effort;
  * @param episodicMemoryEnabled whether the episodic summary is injected
  * @param semanticMemoryEnabled whether semantic facts are injected and the memory tool is available
  */
-public record ChatOptions(Effort effort, int maxTokens, int maxToolCalls,
-                          boolean episodicMemoryEnabled, boolean semanticMemoryEnabled) {
+public record ChatOptions(
+        Effort effort, int maxTokens, int maxToolCalls,
+        boolean episodicMemoryEnabled, boolean semanticMemoryEnabled) {
 
     public ChatOptions {
         if (effort == null) throw BotException.invalid("Missing key: effort");

@@ -47,7 +47,9 @@ public class QqInbound {
     public void handleGroup(JsonNode node, String selfId, boolean atEvent) {
         if (QqText.isBlank(selfId)) return;
         QqModels.GroupMessage data = QqJson.read(node, QqModels.GroupMessage.class);
-        if (data == null || QqText.isBlank(data.id()) || QqText.isBlank(data.groupOpenid())) return;
+        if (data == null || QqText.isBlank(data.id()) || QqText.isBlank(data.groupOpenid())) {
+            return;
+        }
         if (skip(data.author(), selfId)) return;
         String shortId = QqIds.shortId(data.id());
         QqTarget target = new QqTarget(true, data.groupOpenid());
@@ -71,7 +73,9 @@ public class QqInbound {
     public void handleC2c(JsonNode node, String selfId) {
         if (QqText.isBlank(selfId)) return;
         QqModels.C2cMessage data = QqJson.read(node, QqModels.C2cMessage.class);
-        if (data == null || QqText.isBlank(data.id()) || data.author() == null) return;
+        if (data == null || QqText.isBlank(data.id()) || data.author() == null) {
+            return;
+        }
         if (skip(data.author(), selfId)) return;
         String userId = QqText.firstNonBlank(data.author().userOpenid(), data.author().id());
         if (QqText.isBlank(userId)) return;

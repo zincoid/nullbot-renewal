@@ -62,7 +62,9 @@ public class BotNameResolver {
         }
         try {
             String value = query.get();
-            if (value == null || value.isBlank() || value.equals(id)) return id;
+            if (value == null || value.isBlank() || value.equals(id)) {
+                return id;
+            }
             cache.put(id, new Cached(value, now + ttlMillis));
             return value;
         } catch (RuntimeException e) {

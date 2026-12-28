@@ -30,11 +30,12 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
      * @param userId   the operator platform user id
      * @param cmd      the command name
      */
-    void increase(@Param("time") LocalDate time,
-                  @Param("chatType") ChatType chatType,
-                  @Param("targetId") String targetId,
-                  @Param("userId") String userId,
-                  @Param("cmd") String cmd);
+    void increase(
+            @Param("time") LocalDate time,
+            @Param("chatType") ChatType chatType,
+            @Param("targetId") String targetId,
+            @Param("userId") String userId,
+            @Param("cmd") String cmd);
 
     /**
      * 统计指定用户的历史总用量。

@@ -55,7 +55,9 @@ public class TraceService {
 
         List<TraceResult> results = new ArrayList<>();
         for (TraceItem item : body.results()) {
-            if (item == null || item.header() == null || item.data() == null) continue;
+            if (item == null || item.header() == null || item.data() == null) {
+                continue;
+            }
             TraceItemHeader header = item.header();
             TraceData data = item.data();
             results.add(new TraceResult(

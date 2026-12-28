@@ -1,6 +1,14 @@
 package com.zincoid.nullbot.adapter.stdin;
 
-import com.zincoid.nullbot.spi.event.*;
+import com.zincoid.nullbot.spi.event.BotEvent;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.event.GroupPokeEvent;
+import com.zincoid.nullbot.spi.event.GroupRecallEvent;
+import com.zincoid.nullbot.spi.event.JoinEvent;
+import com.zincoid.nullbot.spi.event.LeaveEvent;
+import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
+import com.zincoid.nullbot.spi.event.PrivatePokeEvent;
+import com.zincoid.nullbot.spi.event.PrivateRecallEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.port.BotServer;
 import jakarta.annotation.PostConstruct;
