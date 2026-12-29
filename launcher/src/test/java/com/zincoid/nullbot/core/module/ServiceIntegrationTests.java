@@ -252,7 +252,7 @@ class ServiceIntegrationTests {
             @Autowired ConfigService config,
             @Autowired JdbcTemplate database) {
         String id = "language-fallback";
-        database.update("UPDATE config SET value = ? WHERE key = ?", "invalid", ConfigKey.DEFAULT_LANGUAGE.getKey());
+        database.update("UPDATE config SET value = ? WHERE `key` = ?", "invalid", ConfigKey.DEFAULT_LANGUAGE.getKey());
         assertThat(languages.defaultLanguage()).isEqualTo(Language.ZH);
         assertThat(languages.group(id)).isEqualTo(Language.ZH);
 
@@ -318,7 +318,8 @@ class ServiceIntegrationTests {
 
     @Test
     void expiredRuleCanBeRenewedAndMadePermanent(@Autowired CmdDisableService rules) {
-        var expired = rules.addPrivate("u", "Echo", Duration.ZERO);
+        // MySQL 的秒级 DATETIME 可能向上取整，固定使用已过期的规则。
+        var expired = rules.addPrivate("u", "Echo", Duration.ofSeconds(-1));
         assertThat(rules.listPrivate("u")).isEmpty();
         assertThat(rules.findPrivate("u", "Echo")).isNull();
 
