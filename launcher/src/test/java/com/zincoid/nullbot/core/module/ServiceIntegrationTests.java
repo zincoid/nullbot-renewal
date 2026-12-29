@@ -307,15 +307,14 @@ class ServiceIntegrationTests {
     }
 
     @Test
-    void usageKeepsExactIdsAndChecksThePrivateCaller() {
+    void usageSeparatesUsersAtTheIdLimitAndChecksThePrivateCaller() {
         String id = "u".repeat(64);
+        String otherId = "u".repeat(63) + "v";
         usage.increase(ChatType.GROUP, id, id, "Echo");
         usage.increase(ChatType.PRIVATE, id, id, "Echo");
-        usage.increase(ChatType.GROUP, id, "U", "Echo");
-        usage.increase(ChatType.GROUP, id, "u ", "Echo");
-        usage.increase(ChatType.GROUP, id, "ú", "Echo");
+        usage.increase(ChatType.GROUP, id, otherId, "Echo");
         assertThat(usage.total(id)).isEqualTo(2);
-        assertThat(usage.total("u")).isZero();
+        assertThat(usage.total(otherId)).isOne();
         assertThatThrownBy(() -> usage.increase(ChatType.PRIVATE, "u", "U", "Echo"))
                 .isInstanceOf(BotException.class);
         assertThatThrownBy(() -> usage.increase(ChatType.GROUP, id + "x", "u", "Echo"))

@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS `group_keyword` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `group_id`      VARCHAR(64)     NOT NULL                 COMMENT 'Platform group id',
     `keyword`       VARCHAR(255)    NOT NULL                 COMMENT 'Keyword to match',
-    `cmd`           VARCHAR(128)    COLLATE utf8mb4_0900_bin NOT NULL COMMENT 'Command name to dispatch',
+    `cmd`           VARCHAR(128)    NOT NULL                 COMMENT 'Command name to dispatch',
     `args`          JSON            DEFAULT NULL             COMMENT 'Command arguments (JSON array)',
     `enabled`       BOOLEAN         NOT NULL DEFAULT TRUE    COMMENT 'Rule enabled',
     PRIMARY KEY (`id`),
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS `cmd_disable` (
     `chat_type`     TINYINT         NOT NULL                 COMMENT 'Chat type: 0=group, 1=private',
     `chat_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Group id or private user id',
     `user_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Target user id; * for a whole group',
-    `cmd`           VARCHAR(128)    COLLATE utf8mb4_0900_bin NOT NULL COMMENT 'Command canonical name',
+    `cmd`           VARCHAR(128)    NOT NULL                 COMMENT 'Command canonical name',
     `expires_at`    DATETIME        DEFAULT NULL             COMMENT 'Expiry time; NULL means permanent',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_cmd_disable` (`chat_type`, `chat_id`, `cmd`, `user_id`)
@@ -183,7 +183,7 @@ CREATE TABLE IF NOT EXISTS `cmd_usage` (
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_cmd_usage_key` (`time`, `chat_type`, `target_id`, `user_id`, `cmd`),
     KEY `idx_cmd_usage_user_id` (`user_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin COMMENT='Daily command usage table';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Daily command usage table';
 
 -- AI 用量
 CREATE TABLE IF NOT EXISTS `ai_usage` (
@@ -199,4 +199,4 @@ CREATE TABLE IF NOT EXISTS `ai_usage` (
     `output_tokens`  BIGINT          NOT NULL DEFAULT 0       COMMENT 'Output token count',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_ai_usage_key` (`time`, `chat_type`, `target_id`, `user_id`, `source`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin COMMENT='Daily AI usage table';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Daily AI usage table';

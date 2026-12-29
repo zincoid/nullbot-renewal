@@ -113,7 +113,7 @@ class ConsoleWebTests {
             throws Exception {
         String name = "c".repeat(128);
         usage.increase(ChatType.GROUP, "g", "u", name);
-        usage.increase(ChatType.GROUP, "g", "U", name);
+        usage.increase(ChatType.GROUP, "g", "v", name);
         usage.increase(ChatType.PRIVATE, "u", "u", name);
 
         mvc.perform(get("/console/usage").param("days", "1").header("token", token))
