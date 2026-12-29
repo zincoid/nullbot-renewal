@@ -55,22 +55,19 @@ public class UserService implements UserOperations {
 
     @Override
     public void register(String id, String name) {
-        if (id == null || id.isBlank()) throw BotException.invalid("Missing key: id");
-        if (name == null || name.isBlank()) throw BotException.invalid("Missing key: name");
+        IdentityValidation.requireRegistration(id, name);
         User user = userMapper.selectById(id);
+        if (user != null && name.equals(user.getName())) return;
+        userMapper.register(new User(id, name));
         if (user == null) {
-            userMapper.insert(new User(id, name));
             log.info("User registered: {}", id);
-        } else if (!name.equals(user.getName())) {
-            userMapper.update(Wrappers.lambdaUpdate(User.class)
-                    .eq(User::getId, id)
-                    .set(User::getName, name));
         }
     }
 
     @Override
     public void update(String id, String name) {
         if (name == null) throw BotException.invalid("Missing name: " + id);
+        IdentityValidation.checkLengths(id, name);
         int updated = userMapper.update(Wrappers.lambdaUpdate(User.class)
                 .eq(User::getId, id)
                 .set(User::getName, name));
@@ -80,7 +77,7 @@ public class UserService implements UserOperations {
     @Override
     public void delete(String id) {
         if (userMapper.deleteById(id) == 0) throw BotException.notFound("User not found: " + id);
-        log.info("User deleted: {}", id);
+        log.info("User registration removed: {}", id);
     }
 
     // ════ Permissions ═════════════

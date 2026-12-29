@@ -8,10 +8,10 @@ CREATE TABLE IF NOT EXISTS `config` (
     `updated_at`    DATETIME        NOT NULL
 );
 
--- 用户
-CREATE TABLE IF NOT EXISTS `user` (
+-- 用户登记
+CREATE TABLE IF NOT EXISTS `user_identity` (
     `id`                      VARCHAR(64)  NOT NULL PRIMARY KEY,
-    `name`                    VARCHAR(255) NOT NULL,
+    `name`                    VARCHAR(256) NOT NULL,
     `access`                  TINYINT      NOT NULL DEFAULT 0,
     `private_cmd_enabled`     BOOLEAN      NOT NULL DEFAULT 0,
     `private_ai_chat_enabled` BOOLEAN      NOT NULL DEFAULT 0
@@ -29,13 +29,13 @@ CREATE TABLE IF NOT EXISTS `user_setting` (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_user_setting_user_id` ON `user_setting` (`user_id`);
 
--- 群组
-CREATE TABLE IF NOT EXISTS `group` (
+-- 群组登记
+CREATE TABLE IF NOT EXISTS `group_identity` (
     `id`              VARCHAR(64)     NOT NULL PRIMARY KEY,
-    `name`            VARCHAR(255)    NOT NULL,
+    `name`            VARCHAR(256)    NOT NULL,
     `access`          TINYINT         NOT NULL DEFAULT 0,
-    `cmd_enabled`     BOOLEAN         NOT NULL DEFAULT 1,
-    `ai_chat_enabled` BOOLEAN         NOT NULL DEFAULT 1
+    `cmd_enabled`     BOOLEAN         NOT NULL DEFAULT 0,
+    `ai_chat_enabled` BOOLEAN         NOT NULL DEFAULT 0
 );
 
 -- 群组设置

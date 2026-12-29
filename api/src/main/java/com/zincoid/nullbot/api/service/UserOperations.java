@@ -48,12 +48,12 @@ public interface UserOperations {
     // ════ Records ═════════════════
 
     /**
-     * 注册新用户，或刷新已有用户的名称。
-     * <p>Registers a new user or refreshes the name of an existing one.</p>
+     * 新用户登记为 NORMAL，私聊指令和 AI 默认关闭。重复登记仅刷新名称。
+     * <p>Registers a user at NORMAL with private commands and AI disabled. A repeat updates only the name.</p>
      *
-     * @param id   platform user ID
-     * @param name current nickname
-     * @throws BotException if the ID or name is blank
+     * @param id   platform user ID, up to 64 UTF-16 code units
+     * @param name current nickname, up to 256 UTF-16 code units
+     * @throws BotException if either input is blank or exceeds its limit
      */
     void register(String id, String name);
 
@@ -61,15 +61,15 @@ public interface UserOperations {
      * 修改用户名称。
      * <p>Renames the user.</p>
      *
-     * @param id   platform user ID
-     * @param name new nickname
-     * @throws BotException if the name is missing or the record does not exist
+     * @param id   platform user ID, up to 64 UTF-16 code units
+     * @param name new nickname, up to 256 UTF-16 code units
+     * @throws BotException if the name is null, a limit is exceeded or the record does not exist
      */
     void update(String id, String name);
 
     /**
-     * 删除用户记录。
-     * <p>Deletes the user record.</p>
+     * 移除用户登记及其权限和封禁，保留设置、规则、历史和用量。
+     * <p>Removes the user registration, permissions and bans. Settings, rules, history and usage are retained.</p>
      *
      * @param id platform user ID
      * @throws BotException if the record does not exist

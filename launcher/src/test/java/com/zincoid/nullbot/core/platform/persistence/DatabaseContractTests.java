@@ -1,6 +1,11 @@
 package com.zincoid.nullbot.core.platform.persistence;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.GroupView;
+import com.zincoid.nullbot.api.model.UserView;
+import com.zincoid.nullbot.api.service.GroupOperations;
+import com.zincoid.nullbot.api.service.UserOperations;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
@@ -78,8 +83,8 @@ class DatabaseContractTests {
         var columns = database.query(sql,
                 (row, _) -> new Column(row.getString(1), row.getString(2), row.getInt(3)));
         assertThat(columns).hasSize(101).extracting(Column::table).containsOnly(
-                "config", "user", "user_setting", "group", "group_setting", "group_keyword", "cmd_disable",
-                "file", "message", "memory", "attachment", "quote", "cmd_usage", "ai_usage");
+                "config", "user_identity", "user_setting", "group_identity", "group_setting", "group_keyword",
+                "cmd_disable", "file", "message", "memory", "attachment", "quote", "cmd_usage", "ai_usage");
         assertThat(columns).filteredOn(column -> column.table().equals("config"))
                 .extracting(Column::name).containsExactlyInAnyOrder("key", "value", "updated_at");
 
@@ -87,18 +92,29 @@ class DatabaseContractTests {
                 .filter(column -> column.length() > 0)
                 .collect(Collectors.groupingBy(Column::length,
                         Collectors.mapping(column -> column.table() + "." + column.name(), Collectors.toList())));
-        assertThat(widths).containsOnlyKeys(64, 128, 255, 1000);
+        assertThat(widths).containsOnlyKeys(64, 128, 255, 256, 1000);
         assertThat(widths.get(64)).containsExactlyInAnyOrder(
-                "user.id", "user_setting.user_id", "group.id", "group_setting.group_id", "group_keyword.group_id",
-                "cmd_disable.chat_id", "cmd_disable.user_id", "file.user_id", "message.id", "message.chat_id",
-                "message.user_id", "memory.chat_id", "attachment.message_id", "attachment.user_id",
+                "user_identity.id", "user_setting.user_id", "group_identity.id", "group_setting.group_id",
+                "group_keyword.group_id", "cmd_disable.chat_id", "cmd_disable.user_id", "file.user_id",
+                "message.id", "message.chat_id", "message.user_id", "memory.chat_id",
+                "attachment.message_id", "attachment.user_id",
                 "quote.user_id", "cmd_usage.target_id", "cmd_usage.user_id", "ai_usage.target_id", "ai_usage.user_id");
         assertThat(widths.get(128)).containsExactlyInAnyOrder(
                 "config.key", "group_keyword.cmd", "cmd_disable.cmd", "cmd_usage.cmd");
         assertThat(widths.get(255)).containsExactlyInAnyOrder(
-                "user.name", "group.name", "group_keyword.keyword", "file.original", "file.stored",
-                "file.description", "message.nickname", "attachment.original", "attachment.stored", "quote.nickname");
+                "group_keyword.keyword", "file.original", "file.stored", "file.description", "message.nickname",
+                "attachment.original", "attachment.stored", "quote.nickname");
+        assertThat(widths.get(256)).containsExactlyInAnyOrder("user_identity.name", "group_identity.name");
         assertThat(widths.get(1000)).containsExactly("quote.text");
+    }
+
+    @Test
+    @Transactional
+    void identityDefaultsMatchRegistration(@Autowired UserOperations users, @Autowired GroupOperations groups) {
+        database.update("INSERT INTO user_identity (id, name) VALUES ('001', 'User')");
+        database.update("INSERT INTO group_identity (id, name) VALUES ('001', 'Room')");
+        assertThat(users.find("001")).isEqualTo(new UserView("001", "User", Access.NORMAL, false, false));
+        assertThat(groups.find("001")).isEqualTo(new GroupView("001", "Room", Access.NORMAL, false, false));
     }
 
     @Test

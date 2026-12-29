@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 控制台群接口：分页查询、权限修改与删除。
- * <p>Console group API: paged queries, access updates, and deletion.</p>
+ * 查询群、修改权限及移除登记。
+ * <p>Lists groups, updates permissions and removes registrations.</p>
  */
 @RestController
 @RequestMapping("/console/groups")
@@ -61,8 +61,8 @@ public class GroupController {
     }
 
     /**
-     * 删除群记录。
-     * <p>Deletes a group record.</p>
+     * 移除群登记及其权限和封禁，保留设置、规则、历史和用量。
+     * <p>Removes the group registration, permissions and bans. Settings, rules, history and usage are retained.</p>
      *
      * @param id platform group id
      * @return an empty response

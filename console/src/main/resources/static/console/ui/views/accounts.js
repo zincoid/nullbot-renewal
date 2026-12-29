@@ -75,7 +75,8 @@ function renderUsers(data) {
                 </td>
                 <td class="actions">
                     <button class="small primary btn-save" data-save-user>${escapeHtml(t('common.save'))}</button>
-                    <button class="small danger btn-delete" data-delete-user>${escapeHtml(t('common.delete'))}</button>
+                    <button class="small danger btn-delete"
+                            data-delete-user>${escapeHtml(t('accounts.removeRegistration'))}</button>
                     <span class="actions-divider" aria-hidden="true"></span>
                     <button class="small btn-settings" data-user-settings>${escapeHtml(t('accounts.settings'))}</button>
                 </td>
@@ -134,7 +135,8 @@ function renderGroups(data) {
                 </td>
                 <td class="actions">
                     <button class="small primary btn-save" data-save-group>${escapeHtml(t('common.save'))}</button>
-                    <button class="small danger btn-delete" data-delete-group>${escapeHtml(t('common.delete'))}</button>
+                    <button class="small danger btn-delete"
+                            data-delete-group>${escapeHtml(t('accounts.removeRegistration'))}</button>
                     <span class="actions-divider" aria-hidden="true"></span>
                     <button class="small btn-settings"
                             data-group-settings>${escapeHtml(t('accounts.settings'))}</button>
@@ -191,40 +193,21 @@ async function saveGroup(button) {
     }
 }
 
-async function deleteUser(button) {
+async function removeRegistration(button, type) {
+    const state = type === 'user' ? userState : groupState;
     const id = button.closest('tr').dataset.id;
-    const user = userState.items.find(item => item.id === id);
-    const name = user?.name || id;
-    if (!await confirmAction(t('accounts.userDeleteConfirm', {name}))) return;
+    const name = state.items.find(item => item.id === id)?.name || id;
+    if (!await confirmAction(t('accounts.' + type + 'RemoveConfirm', {name}))) return;
     button.disabled = true;
     try {
-        await api('/users/' + encodeURIComponent(id), {method: 'DELETE'});
-        toast(t('accounts.userDeleted'), 'ok');
-        if (userState.page > 1 && userState.items.length === 1) {
-            userState.page--;
+        await api('/' + type + 's/' + encodeURIComponent(id), {method: 'DELETE'});
+        toast(t('accounts.' + type + 'Removed'), 'ok');
+        if (state.page > 1 && state.items.length === 1) {
+            state.page--;
         }
-        loadUsers();
+        if (accountsTab === type + 's') loadAccounts();
     } catch (e) {
-        toast(t('accounts.deleteFailed', {msg: e.message}), 'error');
-        button.disabled = false;
-    }
-}
-
-async function deleteGroup(button) {
-    const id = button.closest('tr').dataset.id;
-    const group = groupState.items.find(item => item.id === id);
-    const name = group?.name || id;
-    if (!await confirmAction(t('accounts.groupDeleteConfirm', {name}))) return;
-    button.disabled = true;
-    try {
-        await api('/groups/' + encodeURIComponent(id), {method: 'DELETE'});
-        toast(t('accounts.groupDeleted'), 'ok');
-        if (groupState.page > 1 && groupState.items.length === 1) {
-            groupState.page--;
-        }
-        loadGroups();
-    } catch (e) {
-        toast(t('accounts.deleteFailed', {msg: e.message}), 'error');
+        toast(t('accounts.removeFailed', {msg: e.message}), 'error');
         button.disabled = false;
     }
 }
@@ -460,7 +443,7 @@ export function bind() {
         }
         const deleteButton = event.target.closest('[data-delete-user]');
         if (deleteButton) {
-            deleteUser(deleteButton);
+            removeRegistration(deleteButton, 'user');
         }
     });
     $('groups-body').addEventListener('click', event => {
@@ -480,7 +463,7 @@ export function bind() {
         }
         const deleteButton = event.target.closest('[data-delete-group]');
         if (deleteButton) {
-            deleteGroup(deleteButton);
+            removeRegistration(deleteButton, 'group');
         }
     });
 

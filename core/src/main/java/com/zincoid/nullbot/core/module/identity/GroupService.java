@@ -55,22 +55,19 @@ public class GroupService implements GroupOperations {
 
     @Override
     public void register(String id, String name) {
-        if (id == null || id.isBlank()) throw BotException.invalid("Missing key: id");
-        if (name == null || name.isBlank()) throw BotException.invalid("Missing key: name");
+        IdentityValidation.requireRegistration(id, name);
         Group group = groupMapper.selectById(id);
+        if (group != null && name.equals(group.getName())) return;
+        groupMapper.register(new Group(id, name));
         if (group == null) {
-            groupMapper.insert(new Group(id, name));
             log.info("Group registered: {}", id);
-        } else if (!name.equals(group.getName())) {
-            groupMapper.update(Wrappers.lambdaUpdate(Group.class)
-                    .eq(Group::getId, id)
-                    .set(Group::getName, name));
         }
     }
 
     @Override
     public void update(String id, String name) {
         if (name == null || name.isBlank()) throw BotException.invalid("Missing name: " + id);
+        IdentityValidation.checkLengths(id, name);
         int updated = groupMapper.update(Wrappers.lambdaUpdate(Group.class)
                 .eq(Group::getId, id)
                 .set(Group::getName, name));
@@ -80,7 +77,7 @@ public class GroupService implements GroupOperations {
     @Override
     public void delete(String id) {
         if (groupMapper.deleteById(id) == 0) throw BotException.notFound("Group not found: " + id);
-        log.info("Group deleted: {}", id);
+        log.info("Group registration removed: {}", id);
     }
 
     // ════ Permissions ═════════════
@@ -101,16 +98,16 @@ public class GroupService implements GroupOperations {
 
     @Override
     public boolean isCmdEnabled(String id) {
-        if (id == null || id.isBlank()) return true;
+        if (id == null || id.isBlank()) return false;
         Group group = groupMapper.selectById(id);
-        return group == null || !Boolean.FALSE.equals(group.getCmdEnabled());
+        return group != null && Boolean.TRUE.equals(group.getCmdEnabled());
     }
 
     @Override
     public boolean isAiChatEnabled(String id) {
-        if (id == null || id.isBlank()) return true;
+        if (id == null || id.isBlank()) return false;
         Group group = groupMapper.selectById(id);
-        return group == null || !Boolean.FALSE.equals(group.getAiChatEnabled());
+        return group != null && Boolean.TRUE.equals(group.getAiChatEnabled());
     }
 
     @Override
@@ -129,7 +126,7 @@ public class GroupService implements GroupOperations {
 
     private static GroupView view(Group group) {
         return new GroupView(group.getId(), group.getName(), group.getAccess(),
-                !Boolean.FALSE.equals(group.getCmdEnabled()),
-                !Boolean.FALSE.equals(group.getAiChatEnabled()));
+                Boolean.TRUE.equals(group.getCmdEnabled()),
+                Boolean.TRUE.equals(group.getAiChatEnabled()));
     }
 }

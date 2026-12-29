@@ -2,8 +2,9 @@ package com.zincoid.nullbot.core.bot.plugin.loader;
 
 import com.sun.net.httpserver.HttpServer;
 import com.zincoid.nullbot.api.PluginContext;
-import com.zincoid.nullbot.api.exception.BotException.Kind;
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.api.exception.BotException.Kind;
+import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.model.QuoteInfo;
@@ -43,6 +44,26 @@ class PluginContextTests {
         Path jar = temp.resolve("test.jar");
         new JarOutputStream(Files.newOutputStream(jar)).close();
         context = factory.create(temp, getClass().getClassLoader(), jar);
+    }
+
+    @Test
+    void pluginsSeeOnlyExplicitlyEnabledGroupFeatures() {
+        var groups = context.groups();
+        var users = context.users();
+        String id = "001";
+        assertThat(groups.isCmdEnabled(id)).isFalse();
+        assertThat(groups.isAiChatEnabled(id)).isFalse();
+        groups.register(id, "Room");
+        users.register(id, "Alice");
+        assertThat(groups.getAccess(id)).isEqualTo(Access.NORMAL);
+        assertThat(users.getAccess(id)).isEqualTo(Access.NORMAL);
+        groups.updatePermissions(id, Access.MANAGER, true, null);
+        assertThat(groups.isCmdEnabled(id)).isTrue();
+        assertThat(groups.isAiChatEnabled(id)).isFalse();
+        assertThat(users.isPrivateCmdEnabled(id)).isFalse();
+        groups.delete(id);
+        assertThat(groups.isCmdEnabled(id)).isFalse();
+        assertThat(users.find(id).name()).isEqualTo("Alice");
     }
 
     @Test

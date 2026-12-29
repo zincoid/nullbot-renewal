@@ -48,12 +48,12 @@ public interface GroupOperations {
     // ════ Records ═════════════════
 
     /**
-     * 注册新群，或刷新已有群的名称。
-     * <p>Registers a new group or refreshes the name of an existing one.</p>
+     * 新群登记为 NORMAL，群聊指令和 AI 默认关闭。重复登记仅刷新名称。
+     * <p>Registers a group at NORMAL with group commands and AI disabled. A repeat updates only the name.</p>
      *
-     * @param id   platform group ID
-     * @param name current group name
-     * @throws BotException if the ID or name is blank
+     * @param id   platform group ID, up to 64 UTF-16 code units
+     * @param name current group name, up to 256 UTF-16 code units
+     * @throws BotException if either input is blank or exceeds its limit
      */
     void register(String id, String name);
 
@@ -61,15 +61,15 @@ public interface GroupOperations {
      * 修改群名称。
      * <p>Renames the group.</p>
      *
-     * @param id   platform group ID
-     * @param name new group name
-     * @throws BotException if the name is blank or the record does not exist
+     * @param id   platform group ID, up to 64 UTF-16 code units
+     * @param name new group name, up to 256 UTF-16 code units
+     * @throws BotException if the name is blank, a limit is exceeded or the record does not exist
      */
     void update(String id, String name);
 
     /**
-     * 删除群记录。
-     * <p>Deletes the group record.</p>
+     * 移除群登记及其权限和封禁，保留设置、规则、历史和用量。
+     * <p>Removes the group registration, permissions and bans. Settings, rules, history and usage are retained.</p>
      *
      * @param id platform group ID
      * @throws BotException if the record does not exist
@@ -98,8 +98,8 @@ public interface GroupOperations {
     boolean isBanned(String id);
 
     /**
-     * 返回群是否允许使用指令，记录缺失时视为允许。
-     * <p>Returns whether commands are enabled for the group, treating an absent record as enabled.</p>
+     * 判断群是否已开启指令，未登记时返回 false。
+     * <p>Returns whether group commands are enabled, or false if the group is unregistered.</p>
      *
      * @param id platform group ID
      * @return true when commands are enabled
@@ -107,8 +107,8 @@ public interface GroupOperations {
     boolean isCmdEnabled(String id);
 
     /**
-     * 返回群是否允许 AI 对话，记录缺失时视为允许。
-     * <p>Returns whether AI chat is enabled for the group, treating an absent record as enabled.</p>
+     * 判断群是否已开启 AI 对话，未登记时返回 false。
+     * <p>Returns whether group AI chat is enabled, or false if the group is unregistered.</p>
      *
      * @param id platform group ID
      * @return true when AI chat is enabled

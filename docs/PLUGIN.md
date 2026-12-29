@@ -14,7 +14,7 @@ Set-Location workspace
 java -jar ../launcher/target/stdin-launcher.jar --server.address=127.0.0.1
 ```
 
-启动完成后逐行输入，等上一次回复结束再间隔一秒发送下一条。
+首次运行时先输入 `msg g #Help` 登记群和用户，在控制台「角色」页为群 `100` 开启指令并保存。然后逐行输入以下内容，等上一次回复结束再间隔一秒发送下一条。
 
 ```text
 msg g #Hello

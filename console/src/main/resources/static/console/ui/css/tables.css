@@ -206,7 +206,17 @@ td.actions > .actions-divider {
 #tab-users table,
 #tab-groups table {
     table-layout: fixed;
-    min-width: 1000px;
+    min-width: 940px;
+}
+
+/* 横向滚动时，操作列随表格移动，避免遮住权限和开关。 */
+#view-accounts .table-wrap :is(th, td.actions):last-child {
+    right: auto;
+    box-shadow: none;
+}
+
+#view-accounts .name-text {
+    max-width: min(100%, 220px);
 }
 
 #tab-users thead th:nth-child(1),
@@ -228,13 +238,13 @@ td.actions > .actions-divider {
 #tab-users thead th:nth-child(5),
 #tab-groups thead th:nth-child(4),
 #tab-groups thead th:nth-child(5) {
-    width: 84px;
-    text-align: center;
+    width: 88px;
+    white-space: normal;
 }
 
 #tab-users thead th:nth-child(6),
 #tab-groups thead th:nth-child(6) {
-    width: 340px;
+    width: 352px;
 }
 
 #tab-users tbody td:nth-child(1) code,

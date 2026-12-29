@@ -12,16 +12,16 @@ CREATE TABLE IF NOT EXISTS `config` (
     PRIMARY KEY (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Config table';
 
--- 用户
-CREATE TABLE IF NOT EXISTS `user` (
+-- 用户登记
+CREATE TABLE IF NOT EXISTS `user_identity` (
     `id`                      VARCHAR(64)  NOT NULL                 COMMENT 'Platform user id',
-    `name`                    VARCHAR(255) NOT NULL                 COMMENT 'User nickname',
+    `name`                    VARCHAR(256) NOT NULL                 COMMENT 'User nickname',
     `access`                  TINYINT      NOT NULL DEFAULT 0
         COMMENT 'Access level: -2=BANNED, -1=RESTRICTED, 0=NORMAL, 1=MANAGER, 2=ADMIN',
     `private_cmd_enabled`     BOOLEAN      NOT NULL DEFAULT FALSE   COMMENT 'Whether private commands are enabled',
     `private_ai_chat_enabled` BOOLEAN      NOT NULL DEFAULT FALSE   COMMENT 'Whether private AI chat is enabled',
     PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='User table';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='User identity table';
 
 -- 用户设置
 CREATE TABLE IF NOT EXISTS `user_setting` (
@@ -38,16 +38,16 @@ CREATE TABLE IF NOT EXISTS `user_setting` (
     UNIQUE KEY `uk_user_id` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='User setting table';
 
--- 群组
-CREATE TABLE IF NOT EXISTS `group` (
+-- 群组登记
+CREATE TABLE IF NOT EXISTS `group_identity` (
     `id`              VARCHAR(64)  NOT NULL                 COMMENT 'Platform group id',
-    `name`            VARCHAR(255) NOT NULL                 COMMENT 'Group name',
+    `name`            VARCHAR(256) NOT NULL                 COMMENT 'Group name',
     `access`          TINYINT      NOT NULL DEFAULT 0
         COMMENT 'Access level: -2=BANNED, -1=RESTRICTED, 0=NORMAL, 1=MANAGER, 2=ADMIN',
-    `cmd_enabled`     BOOLEAN      NOT NULL DEFAULT TRUE    COMMENT 'Whether commands are enabled',
-    `ai_chat_enabled` BOOLEAN      NOT NULL DEFAULT TRUE    COMMENT 'Whether AI chat is enabled',
+    `cmd_enabled`     BOOLEAN      NOT NULL DEFAULT FALSE   COMMENT 'Whether commands are enabled',
+    `ai_chat_enabled` BOOLEAN      NOT NULL DEFAULT FALSE   COMMENT 'Whether AI chat is enabled',
     PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Group table';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Group identity table';
 
 -- 群组设置
 CREATE TABLE IF NOT EXISTS `group_setting` (

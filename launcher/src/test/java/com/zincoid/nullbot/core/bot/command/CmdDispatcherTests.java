@@ -19,6 +19,7 @@ import com.zincoid.nullbot.core.bot.command.handler.UsageHandler;
 import com.zincoid.nullbot.core.bot.middleware.KeywordMiddleware;
 import com.zincoid.nullbot.core.bot.middleware.MiddlewareChain;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
+import com.zincoid.nullbot.core.module.identity.GroupService;
 import com.zincoid.nullbot.core.module.identity.UserService;
 import com.zincoid.nullbot.core.module.rule.CmdDisableService;
 import com.zincoid.nullbot.core.module.rule.GroupKeywordService;
@@ -58,6 +59,8 @@ class CmdDispatcherTests {
     private CmdDispatcher dispatcher;
     @Autowired
     private CmdRegistry registry;
+    @Autowired
+    private GroupService groups;
 
     @Test
     void registrationChecksAllNamesBeforePublishingTheBatch() {
@@ -85,6 +88,7 @@ class CmdDispatcherTests {
     void helpAndBlockedCommandsDoNotCountAsExecutions(
             @Autowired CmdDisableService rules, @Autowired CmdUsageService usage) {
         String room = "usage-room";
+        enableCommands(room, Access.NORMAL);
         long before = usage.total("sender");
         rules.addGroup(room, CmdDisableService.WHOLE_GROUP, "Echo", null);
 
@@ -105,6 +109,7 @@ class CmdDispatcherTests {
         assertThat(registry.get("回响")).isSameAs(registry.get("eChO"));
         assertThat(registry.get("回响").name()).isEqualTo("Echo");
         assertThat(registry.get("Echo").getAccess()).isEqualTo(Access.NORMAL);
+        enableCommands("echo-room", Access.NORMAL);
         dispatchGroup("echo-room", "#回响 hello world");
         verify(client).sendGroupMsg("echo-room", MsgContent.of("hello world"));
 
@@ -119,7 +124,7 @@ class CmdDispatcherTests {
     @Test
     void privateHelpDoesNotRunTheCommandOrIncrementUsage(
             @Autowired UserService users, @Autowired CmdUsageService usage) {
-        dispatchGroup("registration", "#Echo --help");
+        users.register("sender", "Sender");
         users.updatePermissions("sender", Access.NORMAL, true, false);
         long before = usage.total("sender");
         dispatcher.dispatch(client, new PrivateMsgEvent(
@@ -137,13 +142,20 @@ class CmdDispatcherTests {
         registry.register(List.of(command));
         try {
             String group = "keyword-room";
+            enableCommands(group, Access.ADMIN);
             dispatchGroup(group, "#RestrictedTest first");
             verify(client).sendGroupMsg(group, MsgContent.of("🚫 权限不足：需要 2，当前 0"));
             assertThat(usage.total("sender")).isZero();
             keywords.add(group, "hello", NAME_128, List.of("{userId}", "--room={groupId}", "last"));
             var event = new GroupMsgEvent("bot", group, "sender", "id", "Sender", MsgContent.of("hello"), false);
+            groups.delete(group);
             middleware.handle(client, event, new MiddlewareChain(List.of()));
+            assertThat(groups.getAccess(group)).isEqualTo(Access.NORMAL);
+            assertThat(groups.isCmdEnabled(group)).isFalse();
+            assertThat(usage.total("sender")).isZero();
 
+            groups.updatePermissions(group, Access.NORMAL, true, null);
+            middleware.handle(client, event, new MiddlewareChain(List.of()));
             verify(client).sendGroupMsg(group, MsgContent.of("sender/keyword-room/last"));
             LocalDate today = LocalDate.now();
             assertThat(usage.stats(today, today, 10).cmds())
@@ -156,6 +168,8 @@ class CmdDispatcherTests {
     @Test
     void rateLimitedCallsDoNotCountButUsageCountsItself(
             @Autowired GroupSettingService settings, @Autowired CmdUsageService usage) {
+        enableCommands("limited", Access.NORMAL);
+        enableCommands("usage-card", Access.NORMAL);
         settings.update(GroupSettings.builder("limited").limitCapacity(1).build());
         dispatchGroup("limited", "#Echo first");
         dispatchGroup("limited", "#Echo second");
@@ -168,7 +182,8 @@ class CmdDispatcherTests {
     @Test
     void aPermanentDisableUsesTheSameStateInTheConfirmationAndNotice(@Autowired UserService users) {
         String group = "disabled-room";
-        dispatchGroup(group, "#Echo --help");
+        enableCommands(group, Access.NORMAL);
+        users.register("sender", "Sender");
         users.updatePermissions("sender", Access.MANAGER, null, null);
         dispatchGroup(group, "#Echo --ban");
         verify(client).sendGroupMsg(group, MsgContent.of("✅ 已禁用 Echo（整群，永久）"));
@@ -182,8 +197,18 @@ class CmdDispatcherTests {
     @Test
     void permissionChecksRunBeforeHelp() {
         assertThat(registry.get("禁言").getAccess()).isEqualTo(Access.MANAGER);
+        enableCommands("restricted-room", Access.MANAGER);
         dispatchGroup("restricted-room", "#Mute --help");
         verify(client).sendGroupMsg("restricted-room", MsgContent.of("🚫 权限不足：需要 1，当前 0"));
+    }
+
+    @Test
+    void anAdminCannotExceedTheGroupAccessLevel(@Autowired UserService users) {
+        enableCommands("normal-room", Access.NORMAL);
+        users.register("sender", "Sender");
+        users.updatePermissions("sender", Access.ADMIN, null, null);
+        dispatchGroup("normal-room", "#Mute --help");
+        verify(client).sendGroupMsg("normal-room", MsgContent.of("🚫 群权限不足：需要 1，当前 0"));
     }
 
     @Test
@@ -194,6 +219,7 @@ class CmdDispatcherTests {
 
         registry.register(List.of(command));
         try {
+            enableCommands("empty-room", Access.NORMAL);
             dispatchGroup("empty-room", "#EmptyTest");
             verify(client).sendGroupMsg("empty-room", MsgContent.of("⚠️ 警告：指令不支持群消息事件"));
             users.updatePermissions("sender", Access.NORMAL, true, false);
@@ -207,6 +233,8 @@ class CmdDispatcherTests {
 
     @Test
     void failureRepliesKeepTheCauseAndUseTheGroupLanguage(@Autowired GroupSettingService settings) {
+        enableCommands("error-en", Access.NORMAL);
+        enableCommands("error-zh", Access.NORMAL);
         settings.update(GroupSettings.builder("error-en").language(Language.EN).build());
         when(client.sendGroupMsg("error-en", MsgContent.of("ping")))
                 .thenThrow(SpiException.failure("adapter detail"));
@@ -222,6 +250,7 @@ class CmdDispatcherTests {
 
     @Test
     void unexpectedCommandFailuresUseALocalizedReply(@Autowired CmdUsageService usage) {
+        enableCommands("unexpected", Access.NORMAL);
         when(client.sendGroupMsg("unexpected", MsgContent.of("ping")))
                 .thenThrow(new IllegalStateException("implementation detail"));
 
@@ -233,6 +262,8 @@ class CmdDispatcherTests {
 
     @Test
     void helpAndWarningsUseTheGroupLanguage(@Autowired GroupSettingService settings) {
+        enableCommands("english-room", Access.NORMAL);
+        enableCommands("chinese-room", Access.NORMAL);
         settings.update(GroupSettings.builder("english-room").language(Language.EN).build());
         dispatchGroup("english-room", "#Echo --help");
         dispatchGroup("english-room", "#Echo");
@@ -246,6 +277,11 @@ class CmdDispatcherTests {
         verify(client).sendGroupMsg("english-room", MsgContent.of("⚠️ Warn: Missing argument"));
         verify(client).sendGroupMsg("chinese-room", MsgContent.of(echo.getHelp(Language.ZH)));
         verify(client).sendGroupMsg("chinese-room", MsgContent.of("⚠️ 警告：缺少参数"));
+    }
+
+    private void enableCommands(String groupId, Access access) {
+        groups.register(groupId, "Room");
+        groups.updatePermissions(groupId, access, true, null);
     }
 
     private void dispatchGroup(String groupId, String message) {

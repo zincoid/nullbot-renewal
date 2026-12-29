@@ -23,8 +23,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 控制台用户接口：分页查询、权限与用户设置修改、删除。
- * <p>Console user API: paged queries, access and user-setting updates, and deletion.</p>
+ * 查询用户、修改权限与私聊设置及移除登记。
+ * <p>Lists users, updates permissions and private settings and removes registrations.</p>
  */
 @RestController
 @RequestMapping("/console/users")
@@ -69,8 +69,8 @@ public class UserController {
     }
 
     /**
-     * 删除用户记录。
-     * <p>Deletes a user record.</p>
+     * 移除用户登记及其权限和封禁，保留设置、规则、历史和用量。
+     * <p>Removes the user registration, permissions and bans. Settings, rules, history and usage are retained.</p>
      *
      * @param id platform user id
      * @return an empty response

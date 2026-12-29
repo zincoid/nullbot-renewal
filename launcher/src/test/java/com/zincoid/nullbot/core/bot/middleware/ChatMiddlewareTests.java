@@ -1,20 +1,31 @@
 package com.zincoid.nullbot.core.bot.middleware;
 
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.api.model.Language;
-import com.zincoid.nullbot.core.bot.account.EventIdentityRegistrar;
+import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.GroupSettings;
+import com.zincoid.nullbot.api.model.GroupView;
+import com.zincoid.nullbot.console.controller.GroupController;
+import com.zincoid.nullbot.console.dto.GroupUpdate;
 import com.zincoid.nullbot.core.bot.aichat.ChatPipeline;
-import com.zincoid.nullbot.core.bot.command.CmdParser;
+import com.zincoid.nullbot.core.bot.command.CmdDispatcher;
+import com.zincoid.nullbot.core.module.config.ConfigKey;
+import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
-import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.identity.GroupService;
 import com.zincoid.nullbot.core.module.identity.UserService;
-import com.zincoid.nullbot.core.module.rule.GroupRateLimiter;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.event.JoinEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
+import com.zincoid.nullbot.spi.model.GroupInfo;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.port.BotClient;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -22,9 +33,67 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.only;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
 class ChatMiddlewareTests {
+
+    @Autowired
+    private ChatMiddleware chat;
+    @Autowired
+    private UserService users;
+    @Autowired
+    private GroupService groups;
+    @Autowired
+    private ConfigService config;
+    @MockitoBean
+    private ChatPipeline pipeline;
+
+    @Test
+    void mentionRegistersBeforeCheckingChatAndAutomaticRepliesRespectReregistration(
+            @Autowired GroupController console, @Autowired GroupSettingService settings) {
+        BotClient client = mock(BotClient.class);
+        String id = "chat-room";
+        when(client.getGroupInfo(id)).thenReturn(new GroupInfo(id, "Chat room"));
+        var first = new GroupMsgEvent("bot", id, "sender", "first", "Alice", MsgContent.of("Hi"), true);
+        assertThat(new MiddlewareChain(List.of(chat)).process(client, first)).isTrue();
+        verifyNoInteractions(pipeline);
+        assertThat(console.list(id, 1, 10).items())
+                .containsExactly(new GroupView(id, "Chat room", Access.NORMAL, false, false));
+
+        console.update(id, new GroupUpdate(Access.NORMAL, null, true));
+        var next = new GroupMsgEvent("bot", id, "sender", "next", "Alice", MsgContent.of("Hi"), true);
+        when(pipeline.chat(client, next, AiSource.GROUP_CHAT)).thenReturn(true);
+        assertThat(new MiddlewareChain(List.of(chat)).process(client, next)).isTrue();
+        verify(pipeline).chat(client, next, AiSource.GROUP_CHAT);
+        assertThat(groups.isCmdEnabled(id)).isFalse();
+
+        settings.update(GroupSettings.builder(id).aiAutoChatEnabled(true).aiChatFrequency(1.0).build());
+        console.delete(id);
+        var ordinary = new GroupMsgEvent("bot", id, "sender", "auto", "Alice", MsgContent.of("Hi"), false);
+        assertThat(new MiddlewareChain(List.of(chat)).process(client, ordinary)).isTrue();
+        assertThat(groups.find(id)).isEqualTo(new GroupView(id, "Chat room", Access.NORMAL, false, false));
+        verify(pipeline, only()).chat(client, next, AiSource.GROUP_CHAT);
+    }
+
+    @Test
+    void joinsOrdinaryMessagesAndUnknownCommandsDoNotRegisterIdentities(
+            @Autowired List<Middleware> middlewares, @Autowired CmdDispatcher commands) {
+        BotClient client = mock(BotClient.class);
+        var join = new JoinEvent("bot", "quiet", "visitor", "admin");
+        assertThat(new MiddlewareChain(middlewares).process(client, join)).isTrue();
+        for (String text : List.of("hello", "#UnknownTestCommand")) {
+            var event = new GroupMsgEvent("bot", "quiet", "visitor", text, "Visitor", MsgContent.of(text), false);
+            assertThat(new MiddlewareChain(middlewares).process(client, event)).isFalse();
+            commands.dispatch(client, event);
+        }
+        assertThat(groups.find("quiet")).isNull();
+        assertThat(users.find("visitor")).isNull();
+        verifyNoInteractions(pipeline);
+    }
 
     @Test
     void failedChatReportsTheProviderMessageAndConsumesTheEvent() {
@@ -40,16 +109,11 @@ class ChatMiddlewareTests {
 
     private void assertFailureReply(RuntimeException failure, String expected) {
         BotClient client = mock(BotClient.class);
-        ChatPipeline pipeline = mock(ChatPipeline.class);
-        LanguageService languages = mock(LanguageService.class);
-        UserService users = mock(UserService.class);
         var event = new PrivateMsgEvent("bot", "sender", "id", "Sender", MsgContent.of("Hello"), false);
-        when(languages.defaultLanguage()).thenReturn(Language.EN);
-        when(users.isPrivateAiChatEnabled("sender")).thenReturn(true);
+        config.update(ConfigKey.DEFAULT_LANGUAGE, "en");
+        users.register("sender", "Sender");
+        users.updatePermissions("sender", Access.NORMAL, null, true);
         when(pipeline.chat(client, event, AiSource.PRIVATE_CHAT)).thenThrow(failure);
-        var chat = new ChatMiddleware(
-                pipeline, mock(CmdParser.class), mock(GroupSettingService.class), languages,
-                mock(EventIdentityRegistrar.class), mock(GroupService.class), users, mock(GroupRateLimiter.class));
 
         assertThat(new MiddlewareChain(List.of(chat)).process(client, event)).isTrue();
         verify(client, only()).sendPrivateMsg("sender", MsgContent.of(expected));

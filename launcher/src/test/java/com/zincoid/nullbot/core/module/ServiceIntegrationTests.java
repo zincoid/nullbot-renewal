@@ -17,6 +17,7 @@ import com.zincoid.nullbot.api.service.UserSettingOperations;
 import com.zincoid.nullbot.core.module.config.ConfigInitializer;
 import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
+import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.rule.CmdDisableService;
 import com.zincoid.nullbot.core.module.rule.GroupKeywordService;
 import com.zincoid.nullbot.core.module.rule.GroupRateLimiter;
@@ -24,7 +25,9 @@ import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
+import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.CmdDisable;
+import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
@@ -66,22 +69,20 @@ class ServiceIntegrationTests {
     void registeringAgainPreservesPermissionsAndRefreshesNames() {
         groups.register("g", "First");
         users.register("u", "First");
-        assertThat(groups.isCmdEnabled("g")).isTrue();
-        assertThat(users.isPrivateCmdEnabled("u")).isFalse();
-        groups.updatePermissions("g", groups.getAccess("g"), false, false);
-        users.updatePermissions("u", users.getAccess("u"), true, true);
+        assertThat(groups.find("g")).isEqualTo(new GroupView("g", "First", Access.NORMAL, false, false));
+        assertThat(users.find("u")).isEqualTo(new UserView("u", "First", Access.NORMAL, false, false));
+        groups.updatePermissions("g", Access.ADMIN, true, false);
+        users.updatePermissions("u", Access.MANAGER, false, true);
 
         groups.register("g", "Second");
         users.register("u", "Second");
 
-        assertThat(groups.isCmdEnabled("g")).isFalse();
-        assertThat(users.isPrivateCmdEnabled("u")).isTrue();
-        assertThat(groups.find("g").name()).isEqualTo("Second");
-        assertThat(users.find("u").name()).isEqualTo("Second");
+        assertThat(groups.find("g")).isEqualTo(new GroupView("g", "Second", Access.ADMIN, true, false));
+        assertThat(users.find("u")).isEqualTo(new UserView("u", "Second", Access.MANAGER, false, true));
     }
 
     @Test
-    void missingRecordsUseDifferentGroupAndPrivateChatDefaults() {
+    void missingIdentitiesAreUnbannedWithBothFeaturesDisabled() {
         String id = "missing-identity";
         assertThat(users.find(id)).isNull();
         assertThat(groups.find(id)).isNull();
@@ -91,8 +92,8 @@ class ServiceIntegrationTests {
         assertThat(groups.isBanned(id)).isFalse();
         assertThat(users.isPrivateCmdEnabled(id)).isFalse();
         assertThat(users.isPrivateAiChatEnabled(id)).isFalse();
-        assertThat(groups.isCmdEnabled(id)).isTrue();
-        assertThat(groups.isAiChatEnabled(id)).isTrue();
+        assertThat(groups.isCmdEnabled(id)).isFalse();
+        assertThat(groups.isAiChatEnabled(id)).isFalse();
     }
 
     @Test
@@ -101,21 +102,22 @@ class ServiceIntegrationTests {
         users.register(id, "Alice");
         groups.register(id, "Room");
         assertThat(users.getAccess(id)).isEqualTo(Access.NORMAL);
-        assertThat(groups.getAccess(id)).isEqualTo(Access.ADMIN);
+        assertThat(groups.getAccess(id)).isEqualTo(Access.NORMAL);
 
         users.update(id, "Bob");
         groups.update(id, "Office");
         users.updatePermissions(id, Access.MANAGER, true, false);
-        groups.updatePermissions(id, Access.NORMAL, false, true);
+        groups.updatePermissions(id, Access.NORMAL, true, true);
         UserView user = users.updatePermissions(id, Access.BANNED, null, true);
-        GroupView group = groups.updatePermissions(id, Access.BANNED, null, false);
+        GroupView group = groups.updatePermissions(id, Access.BANNED, false, null);
 
         assertThat(user).isEqualTo(new UserView(id, "Bob", Access.BANNED, true, true));
-        assertThat(group).isEqualTo(new GroupView(id, "Office", Access.BANNED, false, false));
+        assertThat(group).isEqualTo(new GroupView(id, "Office", Access.BANNED, false, true));
         assertThat(users.isBanned(id)).isTrue();
         assertThat(groups.isBanned(id)).isTrue();
         assertThat(users.isPrivateAiChatEnabled(id)).isTrue();
-        assertThat(groups.isAiChatEnabled(id)).isFalse();
+        assertThat(groups.isCmdEnabled(id)).isFalse();
+        assertThat(groups.isAiChatEnabled(id)).isTrue();
         assertThat(users.findAll(List.of("absent", id))).containsExactly(user);
         assertThat(groups.findAll(List.of("absent", id))).containsExactly(group);
         assertThat(users.findAll(List.of())).isEmpty();
@@ -128,13 +130,120 @@ class ServiceIntegrationTests {
         assertThatThrownBy(() -> page.items().clear()).isInstanceOf(UnsupportedOperationException.class);
 
         users.delete(id);
+        assertThat(groups.find(id)).isEqualTo(group);
         groups.delete(id);
         expectNotFound(() -> users.delete(id));
         expectNotFound(() -> groups.delete(id));
     }
 
     @Test
-    void sqlitePaginationCountsOnlyMatchingRows() {
+    void identitiesKeepPlatformIdsThroughLookupPagingAndRemoval() {
+        var ids = List.of("42", "1", "001", "Az");
+        for (String id : ids) {
+            users.register(id, "Account " + id);
+            groups.register(id, "Room " + id);
+        }
+        assertThat(users.findAll(ids)).extracting(UserView::id).containsExactlyInAnyOrderElementsOf(ids);
+        assertThat(groups.findAll(ids)).extracting(GroupView::id).containsExactlyInAnyOrderElementsOf(ids);
+        assertThat(users.page("Account", 1, 4).items()).extracting(UserView::id)
+                .containsExactly("001", "1", "42", "Az");
+        assertThat(groups.page("Room", 1, 4).items()).extracting(GroupView::id)
+                .containsExactly("001", "1", "42", "Az");
+
+        groups.updatePermissions("001", Access.ADMIN, true, true);
+        users.updatePermissions("1", Access.MANAGER, true, false);
+        groups.delete("1");
+        users.delete("001");
+        assertThat(groups.getAccess("001")).isEqualTo(Access.ADMIN);
+        assertThat(users.getAccess("1")).isEqualTo(Access.MANAGER);
+        assertThat(groups.find("1")).isNull();
+        assertThat(users.find("001")).isNull();
+
+        users.delete("Az");
+        groups.delete("Az");
+        users.register("az", "User");
+        groups.register("az", "Group");
+        assertThat(users.find("az").id()).isEqualTo("az");
+        assertThat(groups.find("az").id()).isEqualTo("az");
+    }
+
+    @Test
+    void identityLengthLimitsApplyBeforeRegistrationAndRenaming() {
+        String id = "a".repeat(64);
+        String name = "𠮷".repeat(128);
+        String longId = id + "x";
+        String longName = name + "x";
+        expectInvalid(() -> users.register(longId, "User"));
+        expectInvalid(() -> groups.register(longId, "Room"));
+        expectInvalid(() -> users.register(id, longName));
+        expectInvalid(() -> groups.register(id, longName));
+        assertThat(users.find(id)).isNull();
+        assertThat(groups.find(id)).isNull();
+
+        users.register(id, name);
+        groups.register(id, name);
+        UserView user = users.updatePermissions(id, Access.MANAGER, false, true);
+        GroupView group = groups.updatePermissions(id, Access.ADMIN, true, false);
+        expectInvalid(() -> users.register(id, longName));
+        expectInvalid(() -> groups.register(id, longName));
+        expectInvalid(() -> users.update(id, longName));
+        expectInvalid(() -> groups.update(id, longName));
+        expectInvalid(() -> users.update(longId, name));
+        expectInvalid(() -> groups.update(longId, name));
+        expectInvalid(() -> users.updatePermissions(id, null, true, false));
+        expectInvalid(() -> groups.updatePermissions(id, null, false, true));
+        assertThat(users.find(id)).isEqualTo(user);
+        assertThat(groups.find(id)).isEqualTo(group);
+    }
+
+    @Test
+    void registrationRejectsBlankNamesButAnExplicitUserRenameMayClearTheNickname() {
+        expectInvalid(() -> users.register("user", " "));
+        expectInvalid(() -> groups.register("group", ""));
+        users.register("user", "Alice");
+        groups.register("group", "Room");
+        users.update("user", "");
+        assertThat(users.find("user").name()).isEmpty();
+        expectInvalid(() -> users.update("user", null));
+        expectInvalid(() -> groups.update("group", " "));
+        assertThat(groups.find("group").name()).isEqualTo("Room");
+    }
+
+    @Test
+    void removingRegistrationClearsBansButKeepsSettingsRulesHistoryAndUsage(
+            @Autowired UserSettingOperations userSettings, @Autowired MessageService messages,
+            @Autowired CmdDisableService rules) {
+        String id = "42";
+        users.register(id, "Alice");
+        groups.register(id, "Room");
+        users.updatePermissions(id, Access.BANNED, true, true);
+        groups.updatePermissions(id, Access.BANNED, true, true);
+        userSettings.update(UserSettings.builder(id).privateAiPrompt("private").build());
+        settings.update(GroupSettings.builder(id).language(Language.EN).build());
+        keywords.add(id, "hello", "Echo", null);
+        rules.addPrivate(id, "Echo", null);
+        messages.record(Message.builder().id("saved").chatId("g:" + id).userId(id)
+                .nickname("Alice").role(MessageRole.USER).content("hello").build());
+        usage.increase(ChatType.GROUP, id, id, "Echo");
+
+        groups.delete(id);
+        assertThat(users.isBanned(id)).isTrue();
+        users.delete(id);
+        groups.register(id, "New room");
+        users.register(id, "Bob");
+
+        assertThat(groups.find(id)).isEqualTo(new GroupView(id, "New room", Access.NORMAL, false, false));
+        assertThat(users.find(id)).isEqualTo(new UserView(id, "Bob", Access.NORMAL, false, false));
+        assertThat(userSettings.get(id).privateAiPrompt()).isEqualTo("private");
+        assertThat(settings.get(id).language()).isEqualTo(Language.EN);
+        assertThat(keywords.listEnabled(id)).hasSize(1);
+        assertThat(rules.findPrivate(id, "Echo")).isNotNull();
+        assertThat(messages.find("saved").getContent()).isEqualTo("hello");
+        assertThat(usage.total(id)).isOne();
+    }
+
+    @Test
+    void paginationCountsOnlyMatchingRows() {
         users.register("u1", "match");
         users.register("u2", "match");
         users.register("u3", "match");
@@ -479,6 +588,11 @@ class ServiceIntegrationTests {
         keywords.delete("a", id);
         assertThat(keywords.listAll("a")).isEmpty();
         assertThat(keywords.listAll("b")).hasSize(1);
+    }
+
+    private static void expectInvalid(Runnable change) {
+        assertThatThrownBy(change::run).isInstanceOfSatisfying(BotException.class,
+                error -> assertThat(error.kind()).isEqualTo(BotException.Kind.INVALID));
     }
 
     private static void expectNotFound(Runnable change) {

@@ -48,7 +48,8 @@ class EnumMappingTests {
         User user = new User("enum-user", "User");
         user.setAccess(access);
         users.insert(user);
-        assertThat(database.queryForObject("SELECT access FROM `user` WHERE id = ?", Integer.class, user.getId()))
+        assertThat(database.queryForObject(
+                "SELECT access FROM user_identity WHERE id = ?", Integer.class, user.getId()))
                 .isEqualTo(code);
         assertThat(users.selectById(user.getId()).getAccess()).isEqualTo(access);
 
@@ -57,7 +58,8 @@ class EnumMappingTests {
         groups.update(Wrappers.<Group>lambdaUpdate()
                 .eq(Group::getId, group.getId())
                 .set(Group::getAccess, access));
-        assertThat(database.queryForObject("SELECT access FROM `group` WHERE id = ?", Integer.class, group.getId()))
+        assertThat(database.queryForObject(
+                "SELECT access FROM group_identity WHERE id = ?", Integer.class, group.getId()))
                 .isEqualTo(code);
         assertThat(groups.selectById(group.getId()).getAccess()).isEqualTo(access);
     }
@@ -126,9 +128,11 @@ class EnumMappingTests {
     }
 
     @Test
-    void unknownAccessCodesDecodeToNull(@Autowired UserMapper users) {
-        database.update("INSERT INTO `user` (id, name, access) VALUES ('unknown', 'User', 99)");
+    void unknownAccessCodesDecodeToNull(@Autowired UserMapper users, @Autowired GroupMapper groups) {
+        database.update("INSERT INTO user_identity (id, name, access) VALUES ('unknown', 'User', 99)");
+        database.update("INSERT INTO group_identity (id, name, access) VALUES ('unknown', 'Group', 99)");
         assertThat(users.selectById("unknown").getAccess()).isNull();
+        assertThat(groups.selectById("unknown").getAccess()).isNull();
         assertThat(json.readValue("99", Access.class)).isNull();
         assertThat(JsonUtils.parse("99", Access.class)).isNull();
     }

@@ -5,6 +5,7 @@ import {setImmediate} from 'node:timers/promises';
 const elements = new Map();
 const requests = [];
 const notices = [];
+const confirmations = [];
 
 function element(id) {
     if (!elements.has(id)) {
@@ -30,20 +31,29 @@ function element(id) {
 }
 
 function api(path, options) {
+    if (options?.method === 'DELETE') {
+        requests.push({path, method: options.method});
+        return;
+    }
     if (path.endsWith('/setting')) {
         const request = Promise.withResolvers();
         requests.push({path, body: options?.body && JSON.parse(options.body), ...request});
         return request.promise;
     }
-    if (path.includes('?')) return {items: [{id: 'A'}, {id: 'B'}], total: 2};
+    if (path.includes('?')) return {items: [{id: 'A', name: 'Alice'}, {id: 'B'}], total: 2};
     return [];
 }
 
 globalThis.document = {querySelectorAll: () => [], createElement: () => ({})};
 globalThis.window = {
-    ConsoleUI: {t: key => key},
+    ConsoleUI: {t: (key, params) => params?.name ? key + ' ' + params.name : key},
     ConsoleUtils: {
         $: element, api, escapeHtml: String, emptyRow: () => '', renderPager() {},
+        confirmAction(message) {
+            const confirmation = Promise.withResolvers();
+            confirmations.push({message, ...confirmation});
+            return confirmation.promise;
+        },
         setStatus: (status, text) => status.textContent = text,
         toast: text => notices.push(text)
     }
@@ -74,16 +84,36 @@ for (const type of ['user', 'group']) {
         return requests.at(-1);
     }
 
-    describe(type + ' settings', () => {
+    describe(type + ' accounts', () => {
         beforeEach(async () => {
             elements.clear();
             requests.length = 0;
             notices.length = 0;
+            confirmations.length = 0;
             form().elements = [prompt(), element('save')];
             accounts.bind();
             accounts.showAccountsTab(type + 's');
             accounts.loadAccounts();
             await setImmediate();
+        });
+
+        test('removing a registration requires confirmation for the selected account', async () => {
+            const body = element(type + 's-body');
+            assert.match(body.innerHTML, /accounts\.removeRegistration/);
+            const button = {closest: () => ({dataset: {id: 'A'}})};
+            const closest = selector => selector === '[data-delete-' + type + ']' ? button : null;
+
+            body.onclick({target: {closest}});
+            assert.equal(confirmations[0].message, 'accounts.' + type + 'RemoveConfirm Alice');
+            confirmations[0].resolve(false);
+            await setImmediate();
+            assert.equal(requests.length, 0);
+
+            body.onclick({target: {closest}});
+            confirmations[1].resolve(true);
+            await setImmediate();
+            assert.deepEqual(requests, [{path: '/' + type + 's/A', method: 'DELETE'}]);
+            assert.deepEqual(notices, ['accounts.' + type + 'Removed']);
         });
 
         test('a late response cannot be submitted for a different account', async () => {

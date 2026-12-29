@@ -1,15 +1,24 @@
 package com.zincoid.nullbot.console;
 
+import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.service.ConfigOperations;
+import com.zincoid.nullbot.api.service.GroupOperations;
+import com.zincoid.nullbot.api.service.UserOperations;
 import com.zincoid.nullbot.console.config.ConsoleProperties;
 import com.zincoid.nullbot.console.dto.GroupCmdDisableCreate;
 import com.zincoid.nullbot.console.dto.GroupKeywordCreate;
 import com.zincoid.nullbot.console.dto.GroupKeywordUpdate;
 import com.zincoid.nullbot.console.dto.PrivateCmdDisableCreate;
+import com.zincoid.nullbot.core.bot.command.CmdDispatcher;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
+import com.zincoid.nullbot.spi.event.GroupMsgEvent;
+import com.zincoid.nullbot.spi.model.GroupInfo;
+import com.zincoid.nullbot.spi.model.MsgContent;
+import com.zincoid.nullbot.spi.model.MsgSegment;
+import com.zincoid.nullbot.spi.port.BotClient;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +33,14 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -81,6 +98,56 @@ class ConsoleWebTests {
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value("File not found: -1"));
+    }
+
+    @Test
+    @Transactional
+    void firstHelpRegistersTheGroupUntilCommandsAreEnabled(
+            @Autowired CmdDispatcher dispatcher, @Autowired CmdUsageService usage) throws Exception {
+        BotClient client = mock(BotClient.class);
+        String id = "help-room";
+        when(client.getGroupInfo(id)).thenReturn(new GroupInfo(id, "Help room"));
+        dispatcher.dispatch(client, new GroupMsgEvent("bot", id, "visitor", "first", "Alice",
+                MsgContent.of("#Help"), false));
+        verify(client, never()).sendGroupMsg(eq(id), any(MsgContent.class));
+        assertThat(usage.total("visitor")).isZero();
+        mvc.perform(get("/console/groups").param("keyword", id).header("token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].id").value(id))
+                .andExpect(jsonPath("$.items[0].access").value(0))
+                .andExpect(jsonPath("$.items[0].cmdEnabled").value(false))
+                .andExpect(jsonPath("$.items[0].aiChatEnabled").value(false));
+
+        mvc.perform(put("/console/groups/{id}", id).header("token", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"access\":0,\"cmdEnabled\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cmdEnabled").value(true))
+                .andExpect(jsonPath("$.aiChatEnabled").value(false));
+        dispatcher.dispatch(client, new GroupMsgEvent("bot", id, "visitor", "next", "Alice",
+                MsgContent.of("#Help"), false));
+        verify(client).sendGroupMsg(eq(id), argThat((MsgContent content) ->
+                content.segments().getFirst() instanceof MsgSegment.Image));
+        assertThat(usage.total("visitor")).isOne();
+    }
+
+    @Test
+    @Transactional
+    void invalidAccessIsRejectedAndRemovalTargetsOnlyTheSelectedIdentity(
+            @Autowired UserOperations users, @Autowired GroupOperations groups) throws Exception {
+        users.register("001", "User");
+        groups.register("001", "Group");
+        for (String endpoint : List.of("/console/users/001", "/console/groups/001")) {
+            mvc.perform(put(endpoint).header("token", token)
+                            .contentType(MediaType.APPLICATION_JSON).content("{\"access\":99}"))
+                    .andExpect(status().isBadRequest());
+        }
+        assertThat(groups.getAccess("001")).isEqualTo(Access.NORMAL);
+        assertThat(users.getAccess("001")).isEqualTo(Access.NORMAL);
+        mvc.perform(delete("/console/users/001").header("token", token)).andExpect(status().isNoContent());
+        assertThat(users.find("001")).isNull();
+        assertThat(groups.find("001")).isNotNull();
+        mvc.perform(delete("/console/groups/001").header("token", token)).andExpect(status().isNoContent());
+        assertThat(groups.find("001")).isNull();
     }
 
     @Test

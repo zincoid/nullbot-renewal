@@ -1,5 +1,7 @@
 package com.zincoid.nullbot.core.platform.persistence.po;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.zincoid.nullbot.api.model.Access;
 import lombok.Data;
@@ -11,20 +13,19 @@ import lombok.NoArgsConstructor;
  */
 @Data
 @NoArgsConstructor
-@TableName("`group`")
+@TableName("group_identity")
 public class Group {
 
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
     private String name;
     private Access access;
-    private Boolean cmdEnabled = true;
-    private Boolean aiChatEnabled = true;
+    private Boolean cmdEnabled = false;
+    private Boolean aiChatEnabled = false;
 
     public Group(String id, String name) {
         this.id = id;
         this.name = name;
-        this.access = Access.ADMIN;
-        this.cmdEnabled = true;
-        this.aiChatEnabled = true;
+        this.access = Access.NORMAL;
     }
 }
