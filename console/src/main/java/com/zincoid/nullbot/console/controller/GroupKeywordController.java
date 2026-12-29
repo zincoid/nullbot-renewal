@@ -3,7 +3,6 @@ package com.zincoid.nullbot.console.controller;
 import com.zincoid.nullbot.console.dto.GroupKeywordCreate;
 import com.zincoid.nullbot.console.dto.GroupKeywordUpdate;
 import com.zincoid.nullbot.console.dto.GroupKeywordView;
-import com.zincoid.nullbot.console.web.ConsoleValidation;
 import com.zincoid.nullbot.core.module.rule.GroupKeywordService;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupKeyword;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -23,8 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 控制台群关键词规则接口：查询、新增、修改、启停与删除。
- * <p>Console group keyword API: queries, creation, updates, enabling, and deletion.</p>
+ * 管理指定群的关键词规则。
+ * <p>Manages keyword rules for a single group.</p>
  */
 @RestController
 @RequestMapping("/console/groups/{groupId}/keywords")
@@ -43,7 +42,7 @@ public class GroupKeywordController {
      */
     @GetMapping
     public List<GroupKeywordView> list(@PathVariable String groupId) {
-        return groupKeywordService.listAll(groupId).stream().map(GroupKeywordView::of).toList();
+        return groupKeywordService.listAll(groupId.trim()).stream().map(GroupKeywordView::of).toList();
     }
 
     /**
@@ -58,11 +57,8 @@ public class GroupKeywordController {
     public ResponseEntity<GroupKeywordView> add(
             @PathVariable String groupId,
             @Valid @RequestBody GroupKeywordCreate body) {
-        String id = ConsoleValidation.required(groupId, 64, "groupId");
-        String keyword = body.keyword().trim();
-        String cmd = body.cmd().trim();
-        List<String> args = args(body.args());
-        GroupKeyword rule = groupKeywordService.add(id, keyword, cmd, args);
+        GroupKeyword rule = groupKeywordService.add(
+                groupId.trim(), body.keyword().trim(), body.cmd().trim(), body.args());
         return ResponseEntity.status(HttpStatus.CREATED).body(GroupKeywordView.of(rule));
     }
 
@@ -80,10 +76,9 @@ public class GroupKeywordController {
             @PathVariable String groupId,
             @PathVariable Long id,
             @Valid @RequestBody GroupKeywordUpdate body) {
-        String keyword = body.keyword().trim();
-        String cmd = body.cmd().trim();
-        List<String> args = args(body.args());
-        return GroupKeywordView.of(groupKeywordService.update(groupId, id, keyword, cmd, args));
+        GroupKeyword rule = groupKeywordService.update(
+                groupId.trim(), id, body.keyword().trim(), body.cmd().trim(), body.args());
+        return GroupKeywordView.of(rule);
     }
 
     /**
@@ -96,7 +91,7 @@ public class GroupKeywordController {
      */
     @PostMapping("/{id}/enable")
     public ResponseEntity<Void> enable(@PathVariable String groupId, @PathVariable Long id) {
-        groupKeywordService.setEnabled(groupId, id, true);
+        groupKeywordService.setEnabled(groupId.trim(), id, true);
         return ResponseEntity.noContent().build();
     }
 
@@ -110,7 +105,7 @@ public class GroupKeywordController {
      */
     @PostMapping("/{id}/disable")
     public ResponseEntity<Void> disable(@PathVariable String groupId, @PathVariable Long id) {
-        groupKeywordService.setEnabled(groupId, id, false);
+        groupKeywordService.setEnabled(groupId.trim(), id, false);
         return ResponseEntity.noContent().build();
     }
 
@@ -124,16 +119,7 @@ public class GroupKeywordController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String groupId, @PathVariable Long id) {
-        groupKeywordService.delete(groupId, id);
+        groupKeywordService.delete(groupId.trim(), id);
         return ResponseEntity.noContent().build();
-    }
-
-    private static List<String> args(List<String> raw) {
-        if (raw == null) return null;
-        List<String> args = raw.stream()
-                .filter(arg -> arg != null && !arg.isBlank())
-                .map(String::trim)
-                .toList();
-        return args.isEmpty() ? null : args;
     }
 }

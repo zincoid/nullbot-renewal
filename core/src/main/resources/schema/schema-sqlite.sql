@@ -59,11 +59,11 @@ CREATE TABLE IF NOT EXISTS `group_setting` (
 
 -- 群关键词
 CREATE TABLE IF NOT EXISTS `group_keyword` (
-    `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
+    `id`            INTEGER         NOT NULL PRIMARY KEY AUTOINCREMENT,
     `group_id`      VARCHAR(64)     NOT NULL,
-    `keyword`       VARCHAR(255)    NOT NULL,
+    `keyword`       VARCHAR(128)    NOT NULL,
     `cmd`           VARCHAR(128)    NOT NULL,
-    `args`          TEXT            DEFAULT NULL,
+    `args`          TEXT            NOT NULL,
     `enabled`       BOOLEAN         NOT NULL DEFAULT 1
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_group_keyword` ON `group_keyword` (`group_id`, `keyword`);

@@ -28,7 +28,7 @@ public record GroupKeywordView(Long id, String keyword, String cmd, List<String>
                 rule.getId(),
                 rule.getKeyword(),
                 rule.getCmd(),
-                rule.getArgs() == null ? List.of() : rule.getArgs(),
+                rule.getArgs(),
                 rule.getEnabled());
     }
 }

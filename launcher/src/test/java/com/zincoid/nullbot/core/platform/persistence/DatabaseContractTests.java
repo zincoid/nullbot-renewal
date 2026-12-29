@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.core.platform.persistence;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.GroupSettings;
@@ -14,6 +15,7 @@ import com.zincoid.nullbot.api.service.GroupSettingOperations;
 import com.zincoid.nullbot.api.service.UserOperations;
 import com.zincoid.nullbot.api.service.UserSettingOperations;
 import com.zincoid.nullbot.api.util.JsonUtils;
+import com.zincoid.nullbot.core.module.rule.GroupKeywordService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
@@ -45,7 +47,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import javax.sql.DataSource;
 
@@ -126,9 +130,9 @@ class DatabaseContractTests {
                 "attachment.message_id", "attachment.user_id",
                 "quote.user_id", "cmd_usage.target_id", "cmd_usage.user_id", "ai_usage.target_id", "ai_usage.user_id");
         assertThat(widths.get(128)).containsExactlyInAnyOrder(
-                "config.key", "group_keyword.cmd", "cmd_disable.cmd", "cmd_usage.cmd");
+                "config.key", "group_keyword.keyword", "group_keyword.cmd", "cmd_disable.cmd", "cmd_usage.cmd");
         assertThat(widths.get(255)).containsExactlyInAnyOrder(
-                "group_keyword.keyword", "file.original", "file.stored", "file.description", "message.nickname",
+                "file.original", "file.stored", "file.description", "message.nickname",
                 "attachment.original", "attachment.stored", "quote.nickname");
         assertThat(widths.get(256)).containsExactlyInAnyOrder("user_identity.name", "group_identity.name");
         assertThat(widths.get(1000)).containsExactly("quote.text");
@@ -183,9 +187,9 @@ class DatabaseContractTests {
             @Autowired GroupKeywordMapper keywords, @Autowired TransactionTemplate transactions) {
         var rule = GroupKeyword.builder()
                 .groupId("g".repeat(64))
-                .keyword("词".repeat(255))
+                .keyword("词".repeat(128))
                 .cmd("c".repeat(128))
-                .args(List.of("你好", "a\"b", "{userId}"))
+                .args(List.of("你好", "a\"b", "{userId}", "--room={groupId}"))
                 .enabled(false)
                 .build();
         transactions.executeWithoutResult(status -> {
@@ -201,6 +205,71 @@ class DatabaseContractTests {
             assertThat(args).containsExactlyElementsOf(rule.getArgs());
         });
         assertThat(keywords.selectById(rule.getId())).isNull();
+    }
+
+    @Test
+    @Transactional
+    void keywordArgumentsAreAlwaysStoredAsArrays(@Autowired GroupKeywordService keywords) {
+        String sql = "SELECT args FROM group_keyword WHERE id = ?";
+        var rule = keywords.add("room", "hi", "Echo", null);
+        Long id = rule.getId();
+        assertThat(rule.getArgs()).isEmpty();
+        assertThat(database.queryForObject(sql, String.class, id)).isEqualTo("[]");
+
+        var args = List.of("你好", "a\"b", "{userId}", "{groupId}");
+        keywords.update("room", id, "hi", "回响", args);
+        keywords.setEnabled("room", id, false);
+        assertThat(keywords.listAll("room").getFirst().getArgs()).containsExactlyElementsOf(args);
+        keywords.update("room", id, "hi", "Echo", List.of());
+        assertThat(database.queryForObject(sql, String.class, id)).isEqualTo("[]");
+        keywords.update("room", id, "hi", "Echo", args);
+        keywords.update("room", id, "hi", "Echo", null);
+        assertThat(database.queryForObject(sql, String.class, id)).isEqualTo("[]");
+        assertThatThrownBy(() -> database.update("UPDATE group_keyword SET args = NULL WHERE id = ?", id))
+                .isInstanceOf(DataAccessException.class);
+    }
+
+    @Test
+    @Transactional
+    void keywordUniquenessFollowsTheDatabaseCollation(
+            @Autowired DbProperties db, @Autowired GroupKeywordService keywords) {
+        var first = keywords.add("room", "Hi", "Echo", null);
+        if (db.getType() == DbProperties.DbType.SQLITE) {
+            var second = keywords.add("room", "hi", "Echo", null);
+            assertThat(keywords.listAll("room")).containsExactly(first, second);
+        } else {
+            assertThatThrownBy(() -> keywords.add("room", "hi", "Echo", null))
+                    .isInstanceOfSatisfying(BotException.class,
+                            error -> assertThat(error.kind()).isEqualTo(BotException.Kind.CONFLICT));
+            assertThat(keywords.listAll("room")).containsExactly(first);
+        }
+    }
+
+    @Test
+    void concurrentKeywordCreatesLeaveOneRuleAndOneConflict(@Autowired GroupKeywordService keywords)
+            throws Exception {
+        String group = "keyword-concurrency";
+        var start = new CyclicBarrier(2);
+        Callable<Boolean> create = () -> {
+            start.await(5, TimeUnit.SECONDS);
+            try {
+                keywords.add(group, "hi", "Echo", null);
+                return true;
+            } catch (BotException error) {
+                assertThat(error.kind()).isEqualTo(BotException.Kind.CONFLICT);
+                assertThat(error.getCause()).isInstanceOf(DataAccessException.class);
+                return false;
+            }
+        };
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var first = pool.submit(create);
+            var second = pool.submit(create);
+            assertThat(List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(true, false);
+            assertThat(keywords.listAll(group)).hasSize(1);
+        } finally {
+            database.update("DELETE FROM group_keyword WHERE group_id = ?", group);
+        }
     }
 
     @Test

@@ -8,8 +8,12 @@ import com.zincoid.nullbot.core.platform.persistence.mapper.GroupKeywordMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupKeyword;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -20,6 +24,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class GroupKeywordService {
+
+    public static final int MAX_KEYWORD_LENGTH = 128;
 
     private final GroupKeywordMapper groupKeywordMapper;
 
@@ -46,36 +52,32 @@ public class GroupKeywordService {
     }
 
     public GroupKeyword add(String groupId, String keyword, String cmd, List<String> args) {
-        validateRule(groupId, null, keyword, cmd);
-        GroupKeyword rule = GroupKeyword.builder()
-                .groupId(groupId)
-                .keyword(keyword)
-                .cmd(cmd)
-                .args(args == null || args.isEmpty() ? null : args)
-                .enabled(true)
-                .build();
-        groupKeywordMapper.insert(rule);
+        requireGroupId(groupId);
+        GroupKeyword rule = ruleValues(keyword, cmd, args);
+        rule.setGroupId(groupId);
+        rule.setEnabled(true);
+        try {
+            groupKeywordMapper.insert(rule);
+        } catch (DataAccessException e) {
+            throw writeFailure(keyword, e);
+        }
         log.info("Keyword added: group={}, keyword={}", groupId, keyword);
         return rule;
     }
 
+    @Transactional
     public GroupKeyword update(String groupId, Long id, String keyword, String cmd, List<String> args) {
-        GroupKeyword rule = groupKeywordMapper.selectOne(ruleKey(groupId, id));
-        if (rule == null) throw BotException.notFound("Keyword not found: " + id);
-        validateRule(groupId, id, keyword, cmd);
-        List<String> normalizedArgs = args == null || args.isEmpty() ? List.of() : args;
-        GroupKeyword update = GroupKeyword.builder()
-                .keyword(keyword)
-                .cmd(cmd)
-                .args(normalizedArgs)
-                .build();
-        int updated = groupKeywordMapper.update(update, ruleKey(groupId, id));
-        if (updated == 0) throw BotException.notFound("Keyword not found: " + id);
-        rule.setKeyword(keyword);
-        rule.setCmd(cmd);
-        rule.setArgs(normalizedArgs);
+        var key = ruleKey(groupId, id);
+        GroupKeyword changes = ruleValues(keyword, cmd, args);
+        try {
+            if (groupKeywordMapper.update(changes, key) == 0) {
+                throw BotException.notFound("Keyword not found: " + id);
+            }
+        } catch (DataAccessException e) {
+            throw writeFailure(keyword, e);
+        }
         log.info("Keyword updated: {}", id);
-        return rule;
+        return groupKeywordMapper.selectOne(key);
     }
 
     public void delete(String groupId, Long id) {
@@ -93,26 +95,47 @@ public class GroupKeywordService {
     }
 
     private List<GroupKeyword> list(String groupId, boolean enabledOnly) {
-        if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
+        requireGroupId(groupId);
         return groupKeywordMapper.selectList(Wrappers.lambdaQuery(GroupKeyword.class)
                 .eq(GroupKeyword::getGroupId, groupId)
                 .eq(enabledOnly, GroupKeyword::getEnabled, true)
                 .orderByAsc(GroupKeyword::getId));
     }
 
-    private void validateRule(String groupId, Long id, String keyword, String cmd) {
+    private static void requireGroupId(String groupId) {
         if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
+        if (groupId.length() > 64) throw BotException.invalid("groupId must not exceed 64 characters");
+    }
+
+    private static GroupKeyword ruleValues(String keyword, String cmd, List<String> args) {
         if (keyword == null || keyword.isBlank()) throw BotException.invalid("Missing key: keyword");
-        Cmd.requireName(cmd);
-        boolean exists = groupKeywordMapper.exists(Wrappers.lambdaQuery(GroupKeyword.class)
-                .eq(GroupKeyword::getGroupId, groupId)
-                .eq(GroupKeyword::getKeyword, keyword)
-                .ne(id != null, GroupKeyword::getId, id));
-        if (exists) throw BotException.conflict("Keyword exists: " + keyword);
+        if (keyword.length() > MAX_KEYWORD_LENGTH) {
+            throw BotException.invalid("Keyword must not exceed " + MAX_KEYWORD_LENGTH + " characters");
+        }
+        List<String> values = args == null ? List.of() : args.stream().map(arg -> {
+            if (arg == null || arg.isBlank()) throw BotException.invalid("Argument must not be blank");
+            return arg.trim();
+        }).toList();
+        return GroupKeyword.builder()
+                .keyword(keyword)
+                .cmd(Cmd.requireName(cmd))
+                .args(values)
+                .build();
+    }
+
+    private static RuntimeException writeFailure(String keyword, DataAccessException cause) {
+        // SQLite JDBC 将唯一键冲突与其他约束错误归为同一错误码，扩展码保留在消息前缀中。
+        boolean sqliteUnique = cause.getMostSpecificCause() instanceof SQLException sql
+                && sql.getMessage() != null
+                && sql.getMessage().startsWith("[SQLITE_CONSTRAINT_UNIQUE]");
+        if (cause instanceof DuplicateKeyException || sqliteUnique) {
+            return BotException.conflict("Keyword exists: " + keyword, cause);
+        }
+        return cause;
     }
 
     private static LambdaQueryWrapper<GroupKeyword> ruleKey(String groupId, Long id) {
-        if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
+        requireGroupId(groupId);
         if (id == null) throw BotException.invalid("Missing key: id");
         return Wrappers.lambdaQuery(GroupKeyword.class)
                 .eq(GroupKeyword::getGroupId, groupId)

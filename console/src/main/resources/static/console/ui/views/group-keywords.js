@@ -60,7 +60,7 @@ function keywordRow({id, keyword, cmd, args, enabled}) {
             <td>${id}</td>
             <td>${escapeHtml(keyword)}</td>
             <td><code>${escapeHtml(cmd)}</code></td>
-            <td>${escapeHtml((args || []).join(' ')) || '<span class="muted">-</span>'}</td>
+            <td>${escapeHtml(args.join(' ')) || '<span class="muted">-</span>'}</td>
             <td><span class="badge${enabled ? '' : ' off'}">${status}</span></td>
             <td class="actions">
                 <button class="small btn-edit" data-kw-action="edit" data-id="${id}">${edit}</button>
@@ -90,7 +90,7 @@ function createArgRow(value, type) {
         <select class="kw-arg-type" aria-label="${escapeHtml(t('group.keywordArgType'))}">
             ${argTypeOptions(type)}
         </select>
-        <input class="kw-arg-value" value="${escapeHtml(value ?? '')}"
+        <input class="kw-arg-value" maxlength="255" value="${escapeHtml(value)}"
                ${preset ? 'disabled' : ''}
                placeholder="${escapeHtml(preset || t('group.keywordArgValue'))}"
                aria-label="${escapeHtml(t('group.keywordArgValue'))}">
@@ -108,7 +108,7 @@ function createArgRow(value, type) {
 function renderArgs(args) {
     const list = $('kw-args-list');
     list.innerHTML = '';
-    const values = Array.isArray(args) && args.length ? args : [''];
+    const values = args.length ? args : [''];
     values.forEach(value => list.appendChild(createArgRow(value, argType(value))));
 }
 
@@ -165,9 +165,10 @@ function collectArgs() {
 
 function editKeyword(rule) {
     editing = rule;
-    $('kw-keyword').value = rule.keyword || '';
-    $('kw-cmd').value = rule.cmd || '';
-    renderArgs(rule.args || []);
+    setStatus($('kw-status'), '');
+    $('kw-keyword').value = rule.keyword;
+    $('kw-cmd').value = rule.cmd;
+    renderArgs(rule.args);
     $('kw-save').textContent = t('group.keywordSave');
     $('kw-cancel').hidden = false;
     $('kw-keyword').focus();
@@ -186,6 +187,7 @@ function resetForm() {
 async function saveKeyword() {
     const group = currentGroup;
     if (!group) return;
+    const rule = editing;
     const keyword = $('kw-keyword').value.trim();
     const cmd = $('kw-cmd').value.trim();
     if (!keyword || !cmd) {
@@ -198,16 +200,18 @@ async function saveKeyword() {
         args: collectArgs()
     };
     try {
-        const url = editing ? group.path + '/' + editing.id : group.path;
-        const message = editing ? 'group.keywordUpdated' : 'group.keywordAdded';
-        await api(url, {method: editing ? 'PUT' : 'POST', body: JSON.stringify(body)});
+        const url = rule ? group.path + '/' + rule.id : group.path;
+        await api(url, {method: rule ? 'PUT' : 'POST', body: JSON.stringify(body)});
         if (currentGroup !== group) return;
-        toast(t(message), 'ok');
-        resetForm();
+        toast(t(rule ? 'group.keywordUpdated' : 'group.keywordAdded'), 'ok');
+        if (editing === rule) {
+            resetForm();
+        }
         loadKeywords(group);
     } catch (e) {
-        if (currentGroup === group) {
-            setStatus($('kw-status'), e.message, 'error');
+        if (currentGroup === group && editing === rule) {
+            const message = e.status === 409 ? t('group.keywordExists', {keyword}) : e.message;
+            setStatus($('kw-status'), message, 'error');
         }
     }
 }

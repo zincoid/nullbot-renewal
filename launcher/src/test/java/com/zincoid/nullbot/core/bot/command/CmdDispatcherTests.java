@@ -41,6 +41,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -163,6 +164,29 @@ class CmdDispatcherTests {
         } finally {
             registry.unregister(List.of(command));
         }
+    }
+
+    @Test
+    void keywordSubstringsAreCaseSensitiveAndDispatchedInRuleOrder(
+            @Autowired GroupKeywordService keywords, @Autowired KeywordMiddleware middleware,
+            @Autowired GroupSettingService settings, @Autowired CmdUsageService usage) {
+        String room = "ordered-keywords";
+        enableCommands(room, Access.NORMAL);
+        settings.update(GroupSettings.builder(room).limitEnabled(false).build());
+        when(client.getGroupInfo(room)).thenReturn(new GroupInfo(room, "Room"));
+        keywords.add(room, "end", "回响", List.of("first"));
+        var disabled = keywords.add(room, "Hi", "Echo", List.of("disabled"));
+        keywords.setEnabled(room, disabled.getId(), false);
+        keywords.add(room, "start", "eChO", List.of("second"));
+        keywords.add(room, "END!", "Echo", List.of("wrong case"));
+        var event = new GroupMsgEvent("bot", room, "sender", "msg", "Sender",
+                MsgContent.of("start Hi end!"), false);
+
+        assertThat(new MiddlewareChain(List.of(middleware)).process(client, event)).isFalse();
+        var replies = inOrder(client);
+        replies.verify(client).sendGroupMsg(room, MsgContent.of("first"));
+        replies.verify(client).sendGroupMsg(room, MsgContent.of("second"));
+        assertThat(usage.total("sender")).isEqualTo(2);
     }
 
     @Test

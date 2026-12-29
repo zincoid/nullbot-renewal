@@ -77,9 +77,9 @@ CREATE TABLE IF NOT EXISTS `group_setting` (
 CREATE TABLE IF NOT EXISTS `group_keyword` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `group_id`      VARCHAR(64)     NOT NULL                 COMMENT 'Platform group id',
-    `keyword`       VARCHAR(255)    NOT NULL                 COMMENT 'Keyword to match',
+    `keyword`       VARCHAR(128)    NOT NULL                 COMMENT 'Keyword to match',
     `cmd`           VARCHAR(128)    NOT NULL                 COMMENT 'Command name to dispatch',
-    `args`          JSON            DEFAULT NULL             COMMENT 'Command arguments (JSON array)',
+    `args`          JSON            NOT NULL                 COMMENT 'Command arguments (JSON array)',
     `enabled`       BOOLEAN         NOT NULL DEFAULT TRUE    COMMENT 'Rule enabled',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_group_keyword` (`group_id`, `keyword`)

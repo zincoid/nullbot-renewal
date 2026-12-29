@@ -17,8 +17,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 关键词中间件：按群规则把包含关键词的消息合成指令派发，事件不消费。
- * <p>Keyword middleware: dispatches commands synthesized from keyword rules, without consuming the event.</p>
+ * 按规则编号依次派发匹配的群关键词指令，保留原消息供后续处理。
+ * <p>Dispatches matching group commands in rule ID order without consuming the message.</p>
  */
 @Slf4j
 @Order(2)
@@ -45,28 +45,18 @@ public class KeywordMiddleware implements Middleware {
         chain.doHandle(client, event);
     }
 
-    /**
-     * 匹配群关键词规则并派发对应指令；规则由管理员配置，因此跳过群和用户权限校验。
-     * <p>Matches group keyword rules and dispatches the corresponding commands; rules are configured by
-     * administrators, so both group and user access checks are skipped.</p>
-     *
-     * @param client the outbound port
-     * @param event  the triggering group message event
-     */
     private void react(BotClient client, GroupMsgEvent event) {
         String text = event.content().text();
         if (text.isBlank()) return;
         for (GroupKeyword rule : groupKeywordService.listEnabled(event.groupId())) {
-            if (rule.getKeyword() == null || rule.getKeyword().isBlank()) continue;
-            if (rule.getCmd() == null || rule.getCmd().isBlank()) continue;
-            if (!text.contains(rule.getKeyword())) continue;
-            List<String> args = rule.getArgs() == null ? List.of() : rule.getArgs();
-            List<String> resolved = CmdArgs.of(args).resolve(Map.of(
+            if (rule.getKeyword().isBlank() || !text.contains(rule.getKeyword())) continue;
+            List<String> resolved = CmdArgs.of(rule.getArgs()).resolve(Map.of(
                     "userId", event.userId(),
                     "groupId", event.groupId()
             )).getRaw();
             log.info("Keyword matched: group={}, keyword={}, cmd={}",
                     event.groupId(), rule.getKeyword(), rule.getCmd());
+            // 管理员预设的规则跳过常规等级检查，群指令总开关仍由分发器检查。
             cmdDispatcher.dispatch(client, event, new CmdRequest(rule.getCmd(), resolved), false);
         }
     }

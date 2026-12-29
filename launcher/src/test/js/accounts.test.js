@@ -15,6 +15,7 @@ function element(id) {
                 this['on' + event] = handler;
             },
             appendChild() {},
+            focus() {},
             showModal() {
                 this.open = true;
             },
@@ -31,6 +32,12 @@ function element(id) {
 }
 
 function api(path, options) {
+    if (path.endsWith('/keywords')) {
+        if (!options) return [{id: 1, keyword: 'hi', cmd: 'Echo', args: [], enabled: true}];
+        const request = Promise.withResolvers();
+        requests.push({path, body: JSON.parse(options.body), ...request});
+        return request.promise;
+    }
     if (options?.method === 'DELETE') {
         requests.push({path, method: options.method});
         return;
@@ -96,6 +103,46 @@ for (const type of ['user', 'group']) {
             accounts.loadAccounts();
             await setImmediate();
         });
+
+        if (type === 'group') {
+            test('keyword conflicts are localized and cleared when editing a rule', async () => {
+                open('A').resolve(settings('A'));
+                await setImmediate();
+                element('kw-keyword').value = 'hi';
+                element('kw-cmd').value = 'Echo';
+                const saving = element('kw-save').onclick();
+                const request = requests.at(-1);
+                assert.equal(request.path, '/groups/A/keywords');
+                assert.deepEqual(request.body, {keyword: 'hi', cmd: 'Echo', args: []});
+                request.reject(Object.assign(new Error('Keyword exists: hi'), {status: 409}));
+                await saving;
+                assert.equal(element('kw-status').textContent, 'group.keywordExists');
+
+                const button = {dataset: {id: '1', kwAction: 'edit'}};
+                element('kw-body').onclick({target: {closest: () => button}});
+                assert.equal(element('kw-status').textContent, '');
+                assert.equal(element('kw-save').textContent, 'group.keywordSave');
+                dialog().close();
+            });
+
+            test('a late keyword conflict cannot overwrite another group form', async () => {
+                open('A').resolve(settings('A'));
+                await setImmediate();
+                element('kw-keyword').value = 'hi';
+                element('kw-cmd').value = 'Echo';
+                const saving = element('kw-save').onclick();
+                const pending = requests.at(-1);
+                dialog().close();
+                open('B').resolve(settings('B'));
+                await setImmediate();
+                element('kw-keyword').value = 'other';
+                pending.reject(Object.assign(new Error('Keyword exists: hi'), {status: 409}));
+                await saving;
+                assert.equal(element('kw-keyword').value, 'other');
+                assert.equal(element('kw-status').textContent, '');
+                dialog().close();
+            });
+        }
 
         test('removing a registration requires confirmation for the selected account', async () => {
             const body = element(type + 's-body');

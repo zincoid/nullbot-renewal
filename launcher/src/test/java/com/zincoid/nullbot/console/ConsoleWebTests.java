@@ -33,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -288,6 +289,73 @@ class ConsoleWebTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.key == 'cmd_prefix')].description").value(contains(description)));
         assertThat(config.get("cmd_prefix")).isNull();
+    }
+
+    @Test
+    void keywordRequestsKeepSeparateLimitsForNamesAndArguments(@Autowired Validator validator) {
+        String keyword = "𠮷".repeat(64);
+        for (var request : List.of(GroupKeywordCreate.class, GroupKeywordUpdate.class)) {
+            assertThat(validator.validateValue(request, "keyword", keyword)).isEmpty();
+            assertThat(validator.validateValue(request, "keyword", keyword + "x"))
+                    .singleElement().satisfies(error ->
+                            assertThat(error.getMessage()).isEqualTo("Keyword must not exceed 128 characters"));
+            assertThat(validator.validateValue(request, "args", Collections.nCopies(50, "a".repeat(255)))).isEmpty();
+            assertThat(validator.validateValue(request, "args", Collections.nCopies(51, "a"))).isNotEmpty();
+            assertThat(validator.validateValue(request, "args", List.of("a".repeat(256)))).isNotEmpty();
+        }
+    }
+
+    @Test
+    @Transactional
+    void keywordApiPreservesOrderAndClearsOmittedArguments(@Autowired JsonMapper json) throws Exception {
+        String path = "/console/groups/keyword-api/keywords";
+        String body = """
+                {"keyword":"hi","cmd":"Echo"}
+                """;
+        var created = mvc.perform(post(path).header("token", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.args").isArray())
+                .andExpect(jsonPath("$.args").isEmpty())
+                .andExpect(jsonPath("$.enabled").value(true))
+                .andReturn().getResponse();
+        String url = path + "/" + json.readTree(created.getContentAsByteArray()).get("id").asLong();
+        mvc.perform(post(path).header("token", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Keyword exists: hi"));
+
+        var args = List.of("你好", "a\"b", "{userId}", "--room={groupId}");
+        var update = new GroupKeywordUpdate("hi", "回响", args);
+        mvc.perform(put(url).header("token", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(update)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cmd").value("回响"));
+        mvc.perform(get(path).header("token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].args", contains(args.toArray(String[]::new))));
+        mvc.perform(put(url).header("token", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.args").isArray())
+                .andExpect(jsonPath("$.args").isEmpty());
+    }
+
+    @Test
+    @Transactional
+    void keywordApiRejectsMalformedJsonAndInvalidArguments() throws Exception {
+        String path = "/console/groups/invalid-args/keywords";
+        for (String args : List.of("[", "{}", "\"text\"", "42", "[null]", "[\" \"]")) {
+            String body = """
+                    {"keyword":"hi","cmd":"Echo","args":%s}
+                    """.formatted(args);
+            mvc.perform(post(path).header("token", token)
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest());
+            mvc.perform(put(path + "/1").header("token", token)
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest());
+        }
     }
 
     @Test

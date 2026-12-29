@@ -605,6 +605,38 @@ class ServiceIntegrationTests {
     }
 
     @Test
+    void keywordLimitsApplyToCreatesAndEdits() {
+        String group = "g".repeat(64);
+        String name = "𠮷".repeat(64);
+        String excess = name + "x";
+        var rule = keywords.add(group, name, name, null);
+        Long id = rule.getId();
+        expectInvalid(() -> keywords.add(group + "x", "other", "Echo", null));
+        expectInvalid(() -> keywords.add(group, excess, "Echo", null));
+        expectInvalid(() -> keywords.update(group, id, excess, "Echo", null));
+        expectInvalid(() -> keywords.update(group + "x", id, "other", "Echo", null));
+        expectInvalid(() -> keywords.listAll(group + "x"));
+        assertThat(keywords.listAll(group)).containsExactly(rule);
+        String replacement = "词".repeat(128);
+        var edited = keywords.update(group, id, replacement, replacement, List.of());
+        assertThat(keywords.listAll(group)).containsExactly(edited);
+    }
+
+    @Test
+    void disabledKeywordsStillReserveTheirName() {
+        var first = keywords.add("room", "hi", "Echo", List.of("first"));
+        var second = keywords.add("room", "hello", "Echo", List.of("second"));
+        keywords.setEnabled("room", first.getId(), false);
+        assertThatThrownBy(() -> keywords.add("room", "hi", "Help", null))
+                .isInstanceOfSatisfying(BotException.class,
+                        error -> assertThat(error.kind()).isEqualTo(BotException.Kind.CONFLICT));
+        assertThatThrownBy(() -> keywords.update("room", second.getId(), "hi", "Help", null))
+                .isInstanceOfSatisfying(BotException.class,
+                        error -> assertThat(error.kind()).isEqualTo(BotException.Kind.CONFLICT));
+        assertThat(keywords.listEnabled("room")).containsExactly(second);
+    }
+
+    @Test
     void keywordChangesStayInTheOwningGroup() {
         var rule = keywords.add("a", "hi", "Echo", List.of("first"));
         Long id = rule.getId();

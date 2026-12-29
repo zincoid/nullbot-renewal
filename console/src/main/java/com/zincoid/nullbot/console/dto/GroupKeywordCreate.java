@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.console.dto;
 
 import com.zincoid.nullbot.api.cmd.Cmd;
+import com.zincoid.nullbot.core.module.rule.GroupKeywordService;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -16,7 +17,7 @@ import java.util.List;
  */
 public record GroupKeywordCreate(
         @NotBlank(message = "Keyword is required")
-        @Size(max = 255, message = "Keyword must not exceed 255 characters")
+        @Size(max = GroupKeywordService.MAX_KEYWORD_LENGTH, message = "Keyword must not exceed {max} characters")
         String keyword,
 
         @NotBlank(message = "Command is required")
