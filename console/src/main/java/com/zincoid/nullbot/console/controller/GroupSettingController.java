@@ -28,8 +28,8 @@ public class GroupSettingController {
     private final GroupSettingService groupSettingService;
 
     /**
-     * 读取群设置，缺失时创建默认设置。
-     * <p>Returns the group settings, creating the default row when absent.</p>
+     * 读取群设置，缺失时返回默认值。
+     * <p>Returns the stored group settings or the defaults without creating a row.</p>
      *
      * @param groupId platform group id
      * @return the group settings
@@ -41,8 +41,8 @@ public class GroupSettingController {
     }
 
     /**
-     * 全量更新群设置。
-     * <p>Fully updates the group settings.</p>
+     * 全量更新群设置，省略提示词或传入 null 时清空提示词。
+     * <p>Replaces the group settings, clearing the prompt when omitted or null.</p>
      *
      * @param groupId platform group id
      * @param body    the new settings

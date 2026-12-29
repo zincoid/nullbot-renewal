@@ -13,7 +13,7 @@ import java.util.function.Function;
  */
 public final class CommittedCache<K, V> {
 
-    private final Map<K, V> entries = new ConcurrentHashMap<>();
+    private final Map<K, Entry<V>> entries = new ConcurrentHashMap<>();
 
     /**
      * 在事务内直接加载数据，事务外按键复用已提交的快照。
@@ -25,7 +25,17 @@ public final class CommittedCache<K, V> {
      */
     public V get(K key, Function<K, V> loader) {
         if (TransactionSynchronizationManager.isActualTransactionActive()) return loader.apply(key);
-        return entries.computeIfAbsent(key, loader);
+        // 加载可能等待数据库连接，提交线程必须能直接移除旧条目并释放连接。
+        Entry<V> entry = entries.computeIfAbsent(key, _ -> new Entry<>());
+        synchronized (entry) {
+            if (entry.value != null) return entry.value;
+            try {
+                entry.value = loader.apply(key);
+                return entry.value;
+            } finally {
+                if (entry.value == null) entries.remove(key, entry);
+            }
+        }
     }
 
     /**
@@ -45,5 +55,9 @@ public final class CommittedCache<K, V> {
                 entries.remove(key);
             }
         });
+    }
+
+    private static final class Entry<V> {
+        private V value;
     }
 }

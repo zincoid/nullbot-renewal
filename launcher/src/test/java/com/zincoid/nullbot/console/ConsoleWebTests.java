@@ -26,6 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -152,6 +153,53 @@ class ConsoleWebTests {
         assertThat(groups.find("001")).isNotNull();
         mvc.perform(delete("/console/groups/001").header("token", token)).andExpect(status().isNoContent());
         assertThat(groups.find("001")).isNull();
+    }
+
+    @Test
+    @Transactional
+    void viewingAndSavingDefaultsDoesNotCreateSettings(
+            @Autowired UserOperations users, @Autowired JsonMapper json, @Autowired JdbcTemplate database)
+            throws Exception {
+        users.register("viewer", "Alice");
+        for (String owner : List.of("group", "user")) {
+            String endpoint = "/console/" + owner + "s/viewer/setting";
+            ObjectNode body = readSettings(endpoint, owner, json);
+            mvc.perform(put(endpoint).header("token", token)
+                            .contentType(MediaType.APPLICATION_JSON).content(body.toString()))
+                    .andExpect(status().isOk());
+        }
+        assertThat(database.queryForObject(
+                "SELECT COUNT(*) FROM group_setting WHERE group_id = 'viewer'", Integer.class)).isZero();
+        assertThat(database.queryForObject(
+                "SELECT COUNT(*) FROM user_setting WHERE user_id = 'viewer'", Integer.class)).isZero();
+    }
+
+    @Test
+    @Transactional
+    void fullSettingsRequestsClearOmittedOrNullPrompts(
+            @Autowired UserOperations users, @Autowired JsonMapper json) throws Exception {
+        users.register("viewer", "Alice");
+        for (String owner : List.of("group", "user")) {
+            String endpoint = "/console/" + owner + "s/viewer/setting";
+            String prompt = owner.equals("group") ? "aiPrompt" : "privateAiPrompt";
+            ObjectNode body = readSettings(endpoint, owner, json);
+            for (boolean omit : List.of(true, false)) {
+                body.put(prompt, "custom");
+                mvc.perform(put(endpoint).header("token", token)
+                                .contentType(MediaType.APPLICATION_JSON).content(body.toString()))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$." + prompt).value("custom"));
+                if (omit) {
+                    body.remove(prompt);
+                } else {
+                    body.putNull(prompt);
+                }
+                mvc.perform(put(endpoint).header("token", token)
+                                .contentType(MediaType.APPLICATION_JSON).content(body.toString()))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$." + prompt).value(""));
+            }
+        }
     }
 
     @Test
@@ -297,5 +345,14 @@ class ConsoleWebTests {
                 .andExpect(jsonPath("$.components.securitySchemes['console-token'].in").value("header"))
                 .andExpect(jsonPath("$.components.securitySchemes['console-token'].name").value("token"))
                 .andExpect(jsonPath("$.paths['/console/plugins'].get.security[0]['console-token']").isArray());
+    }
+
+    private ObjectNode readSettings(String endpoint, String owner, JsonMapper json) throws Exception {
+        var response = mvc.perform(get(endpoint).header("token", token))
+                .andExpect(status().isOk())
+                .andReturn().getResponse();
+        var body = json.readValue(response.getContentAsByteArray(), ObjectNode.class);
+        body.remove(owner + "Id");
+        return body;
     }
 }

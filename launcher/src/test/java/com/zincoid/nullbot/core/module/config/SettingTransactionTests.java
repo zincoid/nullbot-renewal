@@ -2,10 +2,12 @@ package com.zincoid.nullbot.core.module.config;
 
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.GroupSettings;
+import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.model.UserSettings;
 import com.zincoid.nullbot.api.service.GroupSettingOperations;
 import com.zincoid.nullbot.api.service.UserSettingOperations;
 import com.zincoid.nullbot.core.module.rule.GroupRateLimiter;
+import com.zincoid.nullbot.core.platform.persistence.DbProperties;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +19,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -120,26 +125,72 @@ class SettingTransactionTests {
             status.setRollbackOnly();
         });
 
-        assertThat(groups.get(id)).isEqualTo(group);
-        assertThat(users.get(id)).isEqualTo(user);
+        assertThat(groups.get(id)).isSameAs(group);
+        assertThat(users.get(id)).isSameAs(user);
+        assertThat(groupCount()).isZero();
+        assertThat(userCount()).isZero();
     }
 
     @Test
-    void rollbackOfFirstReadDoesNotSuppressGroupCreation() {
+    void readingBeforeAndAfterRollbackKeepsBothTablesEmpty() {
         transactions.executeWithoutResult(status -> {
             groups.get(id);
+            users.get(id);
             status.setRollbackOnly();
         });
 
-        assertThat(groupCount()).isZero();
         assertThat(groups.get(id).limitCapacity()).isEqualTo(5);
+        assertThat(users.get(id).privateAiInjectionGuardEnabled()).isTrue();
+        assertThat(groupCount()).isZero();
+        assertThat(userCount()).isZero();
+    }
+
+    @Test
+    void concurrentFirstUpdatesMergeOnlyTheSuppliedFields(@Autowired DbProperties db) throws Exception {
+        GroupSettings group = groups.get(id);
+        UserSettings user = users.get(id);
+        Runnable first = () -> transactions.executeWithoutResult(_ -> {
+            groups.update(GroupSettings.builder(id).language(Language.EN).build());
+            users.update(UserSettings.builder(id).privateAiPrompt("saved").build());
+        });
+        Runnable second = () -> transactions.executeWithoutResult(_ -> {
+            groups.update(GroupSettings.builder(id).limitCapacity(19).build());
+            users.update(UserSettings.builder(id).privateAiInjectionGuardEnabled(false).build());
+        });
+
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            if (db.getType() == DbProperties.DbType.MYSQL) {
+                // 让第二个写入者先取得无记录的快照，再由独立事务提交第一份修改。
+                transactions.executeWithoutResult(_ -> {
+                    assertThat(groups.get(id)).isEqualTo(group);
+                    assertThat(users.get(id)).isEqualTo(user);
+                    CompletableFuture.runAsync(first, pool).orTimeout(10, TimeUnit.SECONDS).join();
+                    second.run();
+                });
+            } else {
+                // SQLite 只有一个连接，两个写入者都在事务外等待开始。
+                var start = new CompletableFuture<Void>();
+                var a = start.thenRunAsync(first, pool);
+                var b = start.thenRunAsync(second, pool);
+                start.complete(null);
+                CompletableFuture.allOf(a, b).get(10, TimeUnit.SECONDS);
+            }
+        }
+
         assertThat(groupCount()).isOne();
+        assertThat(userCount()).isOne();
+        assertThat(groups.get(id).language()).isEqualTo(Language.EN);
+        assertThat(groups.get(id).limitCapacity()).isEqualTo(19);
+        assertThat(users.get(id).privateAiPrompt()).isEqualTo("saved");
+        assertThat(users.get(id).privateAiInjectionGuardEnabled()).isFalse();
     }
 
     @Test
     void commitRefreshesBothCachedSnapshots() {
-        groups.get(id);
-        users.get(id);
+        groups.update(GroupSettings.builder(id).limitCapacity(8).language(Language.EN).build());
+        users.update(UserSettings.builder(id).privateAiPrompt("previous").build());
+        assertThat(groups.get(id).limitCapacity()).isEqualTo(8);
+        assertThat(users.get(id).privateAiPrompt()).isEqualTo("previous");
 
         transactions.executeWithoutResult(status -> {
             groups.update(GroupSettings.builder(id).limitCapacity(19).build());
@@ -147,6 +198,7 @@ class SettingTransactionTests {
         });
 
         assertThat(groups.get(id).limitCapacity()).isEqualTo(19);
+        assertThat(groups.get(id).language()).isEqualTo(Language.EN);
         assertThat(users.get(id).privateAiPrompt()).isEqualTo("saved");
     }
 
@@ -157,5 +209,9 @@ class SettingTransactionTests {
 
     private int groupCount() {
         return database.queryForObject("SELECT COUNT(*) FROM group_setting WHERE group_id = ?", Integer.class, id);
+    }
+
+    private int userCount() {
+        return database.queryForObject("SELECT COUNT(*) FROM user_setting WHERE user_id = ?", Integer.class, id);
     }
 }

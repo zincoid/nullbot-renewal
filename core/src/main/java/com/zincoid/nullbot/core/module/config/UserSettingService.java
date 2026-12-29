@@ -10,6 +10,9 @@ import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import static java.util.Objects.requireNonNullElse;
 
 /**
  * 读取用户设置并按需更新指定字段。
@@ -30,10 +33,20 @@ public class UserSettingService implements UserSettingOperations {
     }
 
     @Override
+    @Transactional
     public void update(UserSettings changes) {
         if (changes == null) throw BotException.invalid("Missing key: setting");
         String userId = changes.userId();
         requireUserId(userId);
+
+        UserSettings empty = UserSettings.builder(userId).build();
+        if (changes.equals(empty)) return;
+        if (userSettingMapper.selectById(userId) == null) {
+            if (withDefaults(changes).equals(withDefaults(empty))) return;
+            // 并发建行只补主键，后续更新只写本次明确传入的字段。
+            userSettingMapper.insertIfAbsent(userId);
+        }
+
         UserSetting row = UserSetting.builder()
                 .userId(userId)
                 .privateAiPrompt(changes.privateAiPrompt())
@@ -42,27 +55,24 @@ public class UserSettingService implements UserSettingOperations {
                 .privateAiEpisodicMemoryEnabled(changes.privateAiEpisodicMemoryEnabled())
                 .privateAiSemanticMemoryEnabled(changes.privateAiSemanticMemoryEnabled())
                 .build();
-        if (userSettingMapper.selectById(userId) == null) {
-            userSettingMapper.insert(row);
-            log.info("User setting created: {}", userId);
-        } else {
-            if (changes.equals(UserSettings.builder(userId).build())) return;
-            if (userSettingMapper.updateById(row) == 0 && userSettingMapper.selectById(userId) == null) {
-                throw BotException.internal("User setting not found: " + userId);
-            }
-            log.info("User setting updated: {}", userId);
-        }
+        userSettingMapper.updateById(row);
         cache.invalidate(userId);
+        log.info("User setting updated: {}", userId);
     }
 
     private UserSettings load(String userId) {
         UserSetting setting = userSettingMapper.selectById(userId);
-        if (setting != null) return snapshot(setting);
-        return UserSettings.builder(userId)
-                .privateAiEffort(Effort.HIGH)
-                .privateAiInjectionGuardEnabled(true)
-                .privateAiEpisodicMemoryEnabled(false)
-                .privateAiSemanticMemoryEnabled(false)
+        return setting == null ? withDefaults(UserSettings.builder(userId).build()) : snapshot(setting);
+    }
+
+    private static UserSettings withDefaults(UserSettings values) {
+        String prompt = values.privateAiPrompt();
+        return UserSettings.builder(values.userId())
+                .privateAiPrompt(prompt == null || prompt.isBlank() ? null : prompt)
+                .privateAiEffort(requireNonNullElse(values.privateAiEffort(), Effort.HIGH))
+                .privateAiInjectionGuardEnabled(requireNonNullElse(values.privateAiInjectionGuardEnabled(), true))
+                .privateAiEpisodicMemoryEnabled(requireNonNullElse(values.privateAiEpisodicMemoryEnabled(), false))
+                .privateAiSemanticMemoryEnabled(requireNonNullElse(values.privateAiSemanticMemoryEnabled(), false))
                 .build();
     }
 

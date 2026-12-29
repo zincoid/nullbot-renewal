@@ -12,6 +12,9 @@ import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import static java.util.Objects.requireNonNullElse;
 
 /**
  * 读取群设置并按需更新指定字段。
@@ -32,6 +35,7 @@ public class GroupSettingService implements GroupSettingOperations {
     }
 
     @Override
+    @Transactional
     public void update(GroupSettings changes) {
         if (changes == null) throw BotException.invalid("Missing key: setting");
         String groupId = changes.groupId();
@@ -46,6 +50,14 @@ public class GroupSettingService implements GroupSettingOperations {
         Double frequency = changes.aiChatFrequency();
         if (frequency != null && (!Double.isFinite(frequency) || frequency < 0 || frequency > 1)) {
             throw BotException.invalid("aiChatFrequency must be between 0 and 1");
+        }
+
+        GroupSettings empty = GroupSettings.builder(groupId).build();
+        if (changes.equals(empty)) return;
+        if (groupSettingMapper.selectById(groupId) == null) {
+            if (withDefaults(changes).equals(withDefaults(empty))) return;
+            // 并发建行只补主键，后续更新只写本次明确传入的字段。
+            groupSettingMapper.insertIfAbsent(groupId);
         }
 
         GroupSetting row = GroupSetting.builder()
@@ -67,43 +79,36 @@ public class GroupSettingService implements GroupSettingOperations {
                 .aiAutoChatEnabled(changes.aiAutoChatEnabled())
                 .aiAutoChatFrequency(frequency)
                 .build();
-        if (groupSettingMapper.selectById(groupId) == null) {
-            groupSettingMapper.insert(row);
-            log.info("Group setting created: {}", groupId);
-        } else {
-            if (changes.equals(GroupSettings.builder(groupId).build())) return;
-            if (groupSettingMapper.updateById(row) == 0 && groupSettingMapper.selectById(groupId) == null) {
-                throw BotException.internal("Group setting not found: " + groupId);
-            }
-            log.info("Group setting updated: {}", groupId);
-        }
+        groupSettingMapper.updateById(row);
         cache.invalidate(groupId);
+        log.info("Group setting updated: {}", groupId);
     }
 
     private GroupSettings load(String groupId) {
         GroupSetting setting = groupSettingMapper.selectById(groupId);
-        if (setting != null) return snapshot(setting);
-        setting = GroupSetting.builder()
-                .groupId(groupId)
-                .language(Language.AUTO)
-                .joinNoticeEnabled(false)
-                .leaveNoticeEnabled(false)
-                .antiRecallEnabled(false)
-                .limitEnabled(true)
-                .limitScope(LimitScope.USER)
-                .limitCapacity(5)
-                .limitRefill(2)
-                .limitInterval(1)
-                .aiEffort(Effort.HIGH)
-                .aiInjectionGuardEnabled(true)
-                .aiEpisodicMemoryEnabled(false)
-                .aiSemanticMemoryEnabled(false)
-                .aiAutoChatEnabled(false)
-                .aiAutoChatFrequency(0.001)
+        return setting == null ? withDefaults(GroupSettings.builder(groupId).build()) : snapshot(setting);
+    }
+
+    private static GroupSettings withDefaults(GroupSettings values) {
+        String prompt = values.aiPrompt();
+        return GroupSettings.builder(values.groupId())
+                .language(requireNonNullElse(values.language(), Language.AUTO))
+                .joinNoticeEnabled(requireNonNullElse(values.joinNoticeEnabled(), false))
+                .leaveNoticeEnabled(requireNonNullElse(values.leaveNoticeEnabled(), false))
+                .antiRecallEnabled(requireNonNullElse(values.antiRecallEnabled(), false))
+                .limitEnabled(requireNonNullElse(values.limitEnabled(), true))
+                .limitScope(requireNonNullElse(values.limitScope(), LimitScope.USER))
+                .limitCapacity(requireNonNullElse(values.limitCapacity(), 5))
+                .limitRefill(requireNonNullElse(values.limitRefill(), 2))
+                .limitInterval(requireNonNullElse(values.limitInterval(), 1))
+                .aiPrompt(prompt == null || prompt.isBlank() ? null : prompt)
+                .aiEffort(requireNonNullElse(values.aiEffort(), Effort.HIGH))
+                .aiInjectionGuardEnabled(requireNonNullElse(values.aiInjectionGuardEnabled(), true))
+                .aiEpisodicMemoryEnabled(requireNonNullElse(values.aiEpisodicMemoryEnabled(), false))
+                .aiSemanticMemoryEnabled(requireNonNullElse(values.aiSemanticMemoryEnabled(), false))
+                .aiAutoChatEnabled(requireNonNullElse(values.aiAutoChatEnabled(), false))
+                .aiChatFrequency(requireNonNullElse(values.aiChatFrequency(), 0.001))
                 .build();
-        groupSettingMapper.insert(setting);
-        log.info("Group setting created: {}", groupId);
-        return snapshot(setting);
     }
 
     private static void requireGroupId(String groupId) {

@@ -23,6 +23,7 @@ import com.zincoid.nullbot.spi.port.BotClient;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
@@ -104,7 +105,8 @@ class ChatMiddlewareTests {
 
     @Test
     void joinsOrdinaryMessagesAndUnknownCommandsDoNotRegisterIdentities(
-            @Autowired List<Middleware> middlewares, @Autowired CmdDispatcher commands) {
+            @Autowired List<Middleware> middlewares, @Autowired CmdDispatcher commands,
+            @Autowired JdbcTemplate database) {
         BotClient client = mock(BotClient.class);
         var join = new JoinEvent("bot", "quiet", "visitor", "admin");
         assertThat(new MiddlewareChain(middlewares).process(client, join)).isTrue();
@@ -115,6 +117,10 @@ class ChatMiddlewareTests {
         }
         assertThat(groups.find("quiet")).isNull();
         assertThat(users.find("visitor")).isNull();
+        assertThat(database.queryForObject(
+                "SELECT COUNT(*) FROM group_setting WHERE group_id = 'quiet'", Integer.class)).isZero();
+        assertThat(database.queryForObject(
+                "SELECT COUNT(*) FROM user_setting WHERE user_id = 'visitor'", Integer.class)).isZero();
         verifyNoInteractions(pipeline);
     }
 

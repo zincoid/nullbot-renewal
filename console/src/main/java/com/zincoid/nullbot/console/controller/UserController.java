@@ -84,8 +84,8 @@ public class UserController {
     // ════ Settings ════════════════
 
     /**
-     * 查询用户设置。
-     * <p>Returns the settings of a user.</p>
+     * 读取用户设置，缺失时返回默认值。
+     * <p>Returns the stored user settings or the defaults without creating a row.</p>
      *
      * @param id platform user id
      * @return the user settings
@@ -97,8 +97,8 @@ public class UserController {
     }
 
     /**
-     * 更新用户私聊 AI 设置（强度、提示词、防注入与记忆开关）。
-     * <p>Updates the user's private AI settings (effort, prompt, injection guard, and memory switches).</p>
+     * 全量更新私聊 AI 设置，省略提示词或传入 null 时清空提示词。
+     * <p>Replaces the private AI settings, clearing the prompt when omitted or null.</p>
      *
      * @param id   platform user id
      * @param body the new private AI settings

@@ -10,8 +10,8 @@ import com.zincoid.nullbot.api.model.UserSettings;
 public interface UserSettingOperations {
 
     /**
-     * 读取用户设置，缺失时返回临时默认值。
-     * <p>Returns the user settings, using transient defaults when absent.</p>
+     * 读取用户设置，缺失时返回默认快照，不写入数据库。
+     * <p>Returns the stored user settings or an unsaved snapshot of the defaults.</p>
      *
      * @param userId platform user ID
      * @return the current settings snapshot
@@ -20,8 +20,9 @@ public interface UserSettingOperations {
     UserSettings get(String userId);
 
     /**
-     * 仅更新非 null 字段，缺失时新建。空字符串可清除自定义提示词。
-     * <p>Writes non-null fields, creating settings if absent. An empty string clears the prompt.</p>
+     * 仅更新非 null 字段，首次偏离默认值时建行。传入空字符串可清除提示词。
+     * <p>Updates non-null fields and creates a row only for a change from the defaults.
+     * An empty string clears the prompt.</p>
      *
      * @param changes the user ID and the fields to change
      * @throws BotException if the settings are missing or the user ID is blank or exceeds 64 UTF-16 code units

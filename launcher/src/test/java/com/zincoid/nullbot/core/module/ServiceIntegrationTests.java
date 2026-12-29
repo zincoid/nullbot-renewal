@@ -311,7 +311,7 @@ class ServiceIntegrationTests {
     }
 
     @Test
-    void onlyGroupDefaultsArePersistedOnFirstRead(
+    void readingDefaultsAndSavingThemUnchangedNeverCreatesSettings(
             @Autowired UserSettingOperations userSettings, @Autowired JdbcTemplate database) {
         String id = "default-settings";
         GroupSettings group = settings.get(id);
@@ -322,12 +322,36 @@ class ServiceIntegrationTests {
         assertThat(user.privateAiEffort()).isEqualTo(Effort.HIGH);
         assertThat(user.userId()).isEqualTo(id);
         assertThat(group.groupId()).isEqualTo(id);
+        settings.update(GroupSettings.builder(id).build());
+        userSettings.update(UserSettings.builder(id).build());
+        settings.update(group);
+        userSettings.update(user);
+        settings.update(GroupSettings.builder(id).aiPrompt("").limitCapacity(5).build());
+        userSettings.update(UserSettings.builder(id).privateAiPrompt("").privateAiInjectionGuardEnabled(true).build());
         assertThat(database.queryForObject(
                 "SELECT COUNT(*) FROM group_setting WHERE group_id = ?", Integer.class, id))
-                .isOne();
+                .isZero();
         assertThat(database.queryForObject(
                 "SELECT COUNT(*) FROM user_setting WHERE user_id = ?", Integer.class, id))
                 .isZero();
+    }
+
+    @Test
+    void partialUpdatesKeepPromptsUntilTheyAreExplicitlyCleared(@Autowired UserSettingOperations userSettings) {
+        String id = "prompt-patch";
+        settings.update(GroupSettings.builder(id).aiPrompt("group").build());
+        userSettings.update(UserSettings.builder(id).privateAiPrompt("user").build());
+        settings.update(GroupSettings.builder(id).aiPrompt(null).limitEnabled(false).build());
+        userSettings.update(UserSettings.builder(id).privateAiPrompt(null).privateAiEffort(Effort.LOW).build());
+        assertThat(settings.get(id).aiPrompt()).isEqualTo("group");
+        assertThat(userSettings.get(id).privateAiPrompt()).isEqualTo("user");
+
+        settings.update(GroupSettings.builder(id).aiPrompt("").limitEnabled(true).build());
+        userSettings.update(UserSettings.builder(id).privateAiPrompt("").privateAiEffort(Effort.HIGH).build());
+        assertThat(settings.get(id).aiPrompt()).isEmpty();
+        assertThat(settings.get(id).limitEnabled()).isTrue();
+        assertThat(userSettings.get(id).privateAiPrompt()).isEmpty();
+        assertThat(userSettings.get(id).privateAiEffort()).isEqualTo(Effort.HIGH);
     }
 
     @Test
