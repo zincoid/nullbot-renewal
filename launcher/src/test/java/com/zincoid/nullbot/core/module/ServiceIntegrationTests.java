@@ -35,6 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -145,6 +147,31 @@ class ServiceIntegrationTests {
     }
 
     @Test
+    void configKeysFitThePrimaryKeyAndResolveUnambiguously() {
+        for (ConfigKey key : ConfigKey.values()) {
+            assertThat(key.getKey()).isNotBlank().hasSizeLessThanOrEqualTo(128);
+            assertThat(ConfigKey.find(key.getKey())).isSameAs(key);
+            assertThat(ConfigKey.find(key.name())).isSameAs(key);
+        }
+    }
+
+    @Test
+    void configTimestampTracksChangesToTheNormalizedValue(
+            @Autowired ConfigService config, @Autowired JdbcTemplate database) {
+        String key = ConfigKey.DEFAULT_LANGUAGE.getKey();
+        LocalDateTime previous = LocalDateTime.parse("2020-01-02T03:04:05.123");
+        database.update("UPDATE config SET updated_at = ? WHERE `key` = ?", previous.toString(), key);
+
+        config.update(key, " ZH ");
+        assertThat(config.get(key).updatedAt()).isEqualTo(previous);
+        config.update(key, " EN ");
+        var changed = config.get(key);
+        assertThat(changed.value()).isEqualTo("en");
+        assertThat(changed.updatedAt()).isAfter(previous)
+                .isEqualTo(changed.updatedAt().truncatedTo(ChronoUnit.MILLIS));
+    }
+
+    @Test
     void startupRestoresMissingKeysAndLeavesCustomizedValuesUntouched(
             @Autowired ConfigService config, @Autowired ConfigInitializer initializer) {
         config.update(ConfigKey.CMD_PREFIX, "!");
@@ -156,7 +183,9 @@ class ServiceIntegrationTests {
         initializer.run(new DefaultApplicationArguments());
 
         assertThat(config.getString("CMD_PREFIX")).isEqualTo("!");
-        assertThat(config.get(ConfigKey.AI_CHAT_MAX_TOKENS).getValue()).isEqualTo("1024");
+        var restored = config.get("ai_chat_max_tokens");
+        assertThat(restored.value()).isEqualTo("1024");
+        assertThat(restored.updatedAt()).isEqualTo(restored.updatedAt().truncatedTo(ChronoUnit.MILLIS));
         assertThat(config.storedEntries())
                 .containsKeys(ConfigKey.CMD_PREFIX.getKey(), ConfigKey.AI_CHAT_MAX_TOKENS.getKey());
     }

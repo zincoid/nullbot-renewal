@@ -6,13 +6,10 @@ USE nullbot_renewal;
 
 -- 全局配置
 CREATE TABLE IF NOT EXISTS `config` (
-    `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
-    `key`           VARCHAR(100)    NOT NULL                 COMMENT 'Configuration key',
-    `value`         TEXT            DEFAULT NULL             COMMENT 'Configuration value',
-    `description`   VARCHAR(255)    DEFAULT NULL             COMMENT 'Description of the config item',
-    `updated_at`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Updated at',
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_key` (`key`)
+    `key`           VARCHAR(128)    NOT NULL    COMMENT 'Configuration key',
+    `value`         TEXT            NULL        COMMENT 'Configuration value',
+    `updated_at`    DATETIME(3)     NOT NULL    COMMENT 'Updated at',
+    PRIMARY KEY (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Config table';
 
 -- 用户

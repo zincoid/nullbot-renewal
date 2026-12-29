@@ -51,12 +51,17 @@ class PluginContextTests {
         String key = "cmd_prefix";
         config.update(key, "!!");
         assertThat(config.getString("CMD_PREFIX")).isEqualTo("!!");
+        assertThat(config.get("CmD_Prefix").description()).isEqualTo("Command prefix");
         assertThat(config.get(key).value()).isEqualTo("!!");
         assertThat(config.get(key).toString()).doesNotContain("!!");
 
         config.update(key, null);
         assertThat(config.get(key).value()).isNull();
         assertThat(config.getString(key)).isEqualTo("#");
+
+        config.update(key, "");
+        assertThat(config.get(key).value()).isEmpty();
+        assertThat(config.getString(key)).isEmpty();
 
         config.delete(key);
         assertThat(config.get(key)).isNull();

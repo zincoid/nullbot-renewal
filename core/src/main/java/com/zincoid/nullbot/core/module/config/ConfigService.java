@@ -1,6 +1,5 @@
 package com.zincoid.nullbot.core.module.config;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.ConfigInfo;
@@ -12,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -43,13 +43,14 @@ public class ConfigService implements ConfigOperations {
 
     @Override
     public ConfigInfo get(String key) {
-        Config entry = get(ConfigKey.require(key));
+        ConfigKey configKey = ConfigKey.require(key);
+        Config entry = get(configKey);
         if (entry == null) return null;
-        return new ConfigInfo(entry.getKey(), entry.getValue(), entry.getDescription(), entry.getUpdatedAt());
+        return new ConfigInfo(entry.getKey(), entry.getValue(), configKey.getDescription(), entry.getUpdatedAt());
     }
 
     public Config get(ConfigKey key) {
-        return configMapper.selectOne(byKey(key));
+        return configMapper.selectById(keyName(key));
     }
 
     @Override
@@ -85,7 +86,7 @@ public class ConfigService implements ConfigOperations {
         configMapper.update(Wrappers.lambdaUpdate(Config.class)
                 .eq(Config::getKey, key.getKey())
                 .set(Config::getValue, value)
-                .set(Config::getUpdatedAt, LocalDateTime.now()));
+                .set(Config::getUpdatedAt, LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS)));
         log.info("Config updated: {}", key.getKey());
     }
 
@@ -95,25 +96,24 @@ public class ConfigService implements ConfigOperations {
     }
 
     public void delete(ConfigKey key) {
-        if (configMapper.delete(byKey(key)) == 0) {
+        if (configMapper.deleteById(keyName(key)) == 0) {
             throw BotException.notFound("Config not found: " + key.getKey());
         }
         log.info("Config deleted: {}", key.getKey());
     }
 
     void initializeIfMissing(ConfigKey key) {
-        if (configMapper.exists(byKey(key))) return;
+        if (get(key) != null) return;
         configMapper.insert(Config.builder()
                 .key(key.getKey())
                 .value(key.getDefaultValue())
-                .description(key.getDescription())
-                .updatedAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
                 .build());
         log.info("Config seeded: {}", key.getKey());
     }
 
-    private static LambdaQueryWrapper<Config> byKey(ConfigKey key) {
+    private static String keyName(ConfigKey key) {
         if (key == null) throw BotException.invalid("Missing key: conf");
-        return Wrappers.lambdaQuery(Config.class).eq(Config::getKey, key.getKey());
+        return key.getKey();
     }
 }

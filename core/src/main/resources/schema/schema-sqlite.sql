@@ -3,13 +3,10 @@
 
 -- 全局配置
 CREATE TABLE IF NOT EXISTS `config` (
-    `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
-    `key`           VARCHAR(100)    NOT NULL,
-    `value`         TEXT            DEFAULT NULL,
-    `description`   VARCHAR(255)    DEFAULT NULL,
-    `updated_at`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `key`           VARCHAR(128)    NOT NULL PRIMARY KEY,
+    `value`         TEXT            NULL,
+    `updated_at`    DATETIME        NOT NULL
 );
-CREATE UNIQUE INDEX IF NOT EXISTS `uk_config_key` ON `config` (`key`);
 
 -- 用户
 CREATE TABLE IF NOT EXISTS `user` (

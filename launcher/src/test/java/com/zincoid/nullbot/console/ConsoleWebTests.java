@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.console;
 
+import com.zincoid.nullbot.api.service.ConfigOperations;
 import com.zincoid.nullbot.console.config.ConsoleProperties;
 import com.zincoid.nullbot.console.dto.GroupCmdDisableCreate;
 import com.zincoid.nullbot.console.dto.GroupKeywordCreate;
@@ -22,7 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -93,6 +96,35 @@ class ConsoleWebTests {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"value\":\"-1\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("ai_chat_max_tool_calls must be at least 0"));
+    }
+
+    @Test
+    @Transactional
+    void configDescriptionsMatchPluginsEvenAfterDeletingTheRow(@Autowired ConfigOperations config) throws Exception {
+        String description = config.get("cmd_prefix").description();
+        String path = "/console/config/cmd_prefix";
+        mvc.perform(put(path).header("token", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"value\":\"!\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.description").value(description))
+                .andExpect(jsonPath("$.value").value("!"))
+                .andExpect(jsonPath("$.customized").value(true));
+        mvc.perform(post(path + "/reset").header("token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.description").value(description))
+                .andExpect(jsonPath("$.value").value("#"))
+                .andExpect(jsonPath("$.customized").value(false));
+
+        config.delete("cmd_prefix");
+        mvc.perform(get(path).header("token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.description").value(description))
+                .andExpect(jsonPath("$.value").value("#"))
+                .andExpect(jsonPath("$.updatedAt").doesNotExist());
+        mvc.perform(get("/console/config").header("token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.key == 'cmd_prefix')].description").value(contains(description)));
+        assertThat(config.get("cmd_prefix")).isNull();
     }
 
     @Test

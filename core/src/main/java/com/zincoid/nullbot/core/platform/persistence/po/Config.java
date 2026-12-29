@@ -1,7 +1,6 @@
 package com.zincoid.nullbot.core.platform.persistence.po;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.AllArgsConstructor;
@@ -12,8 +11,8 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 以配置键保存全局设置及其说明。
- * <p>Stores each global setting and its description by key.</p>
+ * 按配置键保存原始值和最后更新时间。
+ * <p>Stores the raw value and last update time of each setting by key.</p>
  */
 @Data
 @AllArgsConstructor
@@ -22,11 +21,8 @@ import java.time.LocalDateTime;
 @TableName("config")
 public class Config {
 
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
-    @TableField("`key`")
+    @TableId(value = "`key`", type = IdType.INPUT)
     private String key;
     private String value;
-    private String description;
     private LocalDateTime updatedAt;
 }

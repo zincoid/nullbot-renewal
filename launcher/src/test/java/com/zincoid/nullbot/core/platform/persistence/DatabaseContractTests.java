@@ -52,9 +52,14 @@ class DatabaseContractTests {
     void installedSchemaMatchesTheSharedBaseline(
             @Autowired DbProperties db, @Autowired DataSource dataSource) throws SQLException {
         // SQLite 启动时已建表。MySQL 脚本会切换数据库，只在准备独立实例时执行两遍。
-        if (db.getType() == DbProperties.DbType.SQLITE) {
-            try (var connection = dataSource.getConnection()) {
+        try (var connection = dataSource.getConnection()) {
+            if (db.getType() == DbProperties.DbType.SQLITE) {
                 ScriptUtils.executeSqlScript(connection, new ClassPathResource("schema/schema-sqlite.sql"));
+            }
+            try (var keys = connection.getMetaData().getPrimaryKeys(connection.getCatalog(), null, "config")) {
+                assertThat(keys.next()).isTrue();
+                assertThat(keys.getString("COLUMN_NAME")).isEqualTo("key");
+                assertThat(keys.next()).isFalse();
             }
         }
         String sql = switch (db.getType()) {
@@ -72,27 +77,27 @@ class DatabaseContractTests {
         };
         var columns = database.query(sql,
                 (row, _) -> new Column(row.getString(1), row.getString(2), row.getInt(3)));
-        assertThat(columns).hasSize(103).extracting(Column::table).containsOnly(
+        assertThat(columns).hasSize(101).extracting(Column::table).containsOnly(
                 "config", "user", "user_setting", "group", "group_setting", "group_keyword", "cmd_disable",
                 "file", "message", "memory", "attachment", "quote", "cmd_usage", "ai_usage");
+        assertThat(columns).filteredOn(column -> column.table().equals("config"))
+                .extracting(Column::name).containsExactlyInAnyOrder("key", "value", "updated_at");
 
         var widths = columns.stream()
                 .filter(column -> column.length() > 0)
                 .collect(Collectors.groupingBy(Column::length,
                         Collectors.mapping(column -> column.table() + "." + column.name(), Collectors.toList())));
-        assertThat(widths).containsOnlyKeys(64, 100, 128, 255, 1000);
+        assertThat(widths).containsOnlyKeys(64, 128, 255, 1000);
         assertThat(widths.get(64)).containsExactlyInAnyOrder(
                 "user.id", "user_setting.user_id", "group.id", "group_setting.group_id", "group_keyword.group_id",
                 "cmd_disable.chat_id", "cmd_disable.user_id", "file.user_id", "message.id", "message.chat_id",
                 "message.user_id", "memory.chat_id", "attachment.message_id", "attachment.user_id",
                 "quote.user_id", "cmd_usage.target_id", "cmd_usage.user_id", "ai_usage.target_id", "ai_usage.user_id");
-        assertThat(widths.get(100)).containsExactly("config.key");
         assertThat(widths.get(128)).containsExactlyInAnyOrder(
-                "group_keyword.cmd", "cmd_disable.cmd", "cmd_usage.cmd");
+                "config.key", "group_keyword.cmd", "cmd_disable.cmd", "cmd_usage.cmd");
         assertThat(widths.get(255)).containsExactlyInAnyOrder(
-                "config.description", "user.name", "group.name", "group_keyword.keyword", "file.original",
-                "file.stored", "file.description", "message.nickname", "attachment.original", "attachment.stored",
-                "quote.nickname");
+                "user.name", "group.name", "group_keyword.keyword", "file.original", "file.stored",
+                "file.description", "message.nickname", "attachment.original", "attachment.stored", "quote.nickname");
         assertThat(widths.get(1000)).containsExactly("quote.text");
     }
 
