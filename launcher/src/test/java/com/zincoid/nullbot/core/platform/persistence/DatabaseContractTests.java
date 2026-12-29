@@ -30,6 +30,8 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 import javax.sql.DataSource;
 
@@ -78,14 +80,15 @@ class DatabaseContractTests {
                 .filter(column -> column.length() > 0)
                 .collect(Collectors.groupingBy(Column::length,
                         Collectors.mapping(column -> column.table() + "." + column.name(), Collectors.toList())));
-        assertThat(widths).containsOnlyKeys(64, 100, 255, 1000);
+        assertThat(widths).containsOnlyKeys(64, 100, 128, 255, 1000);
         assertThat(widths.get(64)).containsExactlyInAnyOrder(
                 "user.id", "user_setting.user_id", "group.id", "group_setting.group_id", "group_keyword.group_id",
                 "cmd_disable.chat_id", "cmd_disable.user_id", "file.user_id", "message.id", "message.chat_id",
                 "message.user_id", "memory.chat_id", "attachment.message_id", "attachment.user_id",
                 "quote.user_id", "cmd_usage.target_id", "cmd_usage.user_id", "ai_usage.target_id", "ai_usage.user_id");
-        assertThat(widths.get(100)).containsExactlyInAnyOrder(
-                "config.key", "group_keyword.cmd", "cmd_disable.cmd", "cmd_usage.cmd");
+        assertThat(widths.get(100)).containsExactly("config.key");
+        assertThat(widths.get(128)).containsExactlyInAnyOrder(
+                "group_keyword.cmd", "cmd_disable.cmd", "cmd_usage.cmd");
         assertThat(widths.get(255)).containsExactlyInAnyOrder(
                 "config.description", "user.name", "group.name", "group_keyword.keyword", "file.original",
                 "file.stored", "file.description", "message.nickname", "attachment.original", "attachment.stored",
@@ -99,7 +102,7 @@ class DatabaseContractTests {
         var rule = GroupKeyword.builder()
                 .groupId("g".repeat(64))
                 .keyword("词".repeat(255))
-                .cmd("c".repeat(100))
+                .cmd("c".repeat(128))
                 .args(List.of("你好", "a\"b", "{userId}"))
                 .enabled(false)
                 .build();
@@ -174,6 +177,8 @@ class DatabaseContractTests {
                 .orderByAsc(CmdUsage::getTime));
         assertThat(daily).extracting(CmdUsage::getTime).containsExactly(date, date.plusDays(1));
         assertThat(daily).extracting(CmdUsage::getCount).containsExactly(2L, 1L);
+        assertThat(commands.totalByUser(user)).isEqualTo(3);
+        assertThat(commands.summary(date, date).getTotal()).isEqualTo(2);
 
         ai.increase(date, ChatType.GROUP, "g", user, AiSource.GROUP_CHAT, 12, null);
         ai.increase(date, ChatType.GROUP, "g", user, AiSource.GROUP_CHAT, 8, 5);
@@ -182,6 +187,61 @@ class DatabaseContractTests {
         assertThat(usage.getCount()).isEqualTo(2L);
         assertThat(usage.getInputTokens()).isEqualTo(20L);
         assertThat(usage.getOutputTokens()).isEqualTo(5L);
+        ai.increase(date.plusDays(1), ChatType.GROUP, "g", user, AiSource.GROUP_CHAT, 2, null);
+        assertThat(ai.daily(date, date.plusDays(1))).extracting(row -> row.getCount()).containsExactly(2L, 1L);
+    }
+
+    @Test
+    @Transactional
+    void usageRowsGetGeneratedIdsAndStartAtOne(
+            @Autowired CmdUsageMapper commands, @Autowired AiUsageMapper ai) {
+        LocalDate day = LocalDate.of(2026, 1, 2);
+        var command = CmdUsage.builder().time(day).chatType(ChatType.GROUP)
+                .targetId("g").userId("u").cmd("Echo").build();
+        var chat = AiUsage.builder().time(day).chatType(ChatType.GROUP)
+                .targetId("g").userId("u").source(AiSource.GROUP_CHAT).build();
+        commands.insert(command);
+        ai.insert(chat);
+
+        assertThat(command.getId()).isPositive();
+        assertThat(chat.getId()).isPositive();
+        assertThat(commands.selectById(command.getId()).getCount()).isOne();
+        var stored = ai.selectById(chat.getId());
+        assertThat(stored.getCount()).isOne();
+        assertThat(stored.getInputTokens()).isZero();
+        assertThat(stored.getOutputTokens()).isZero();
+    }
+
+    @Test
+    void concurrentUsageIncrementsKeepOneRowPerKey(
+            @Autowired CmdUsageMapper commands, @Autowired AiUsageMapper ai) throws Exception {
+        LocalDate day = LocalDate.of(2026, 1, 2);
+        String user = "usage-concurrency";
+        Callable<Void> writer = () -> {
+            for (int i = 0; i < 250; i++) {
+                commands.increase(day, ChatType.GROUP, user, user, "Echo");
+                ai.increase(day, ChatType.GROUP, user, user, AiSource.GROUP_CHAT, 2, 3);
+            }
+            return null;
+        };
+        try (var pool = Executors.newFixedThreadPool(4)) {
+            for (var result : pool.invokeAll(List.of(writer, writer, writer, writer))) result.get();
+            commands.increase(day, ChatType.PRIVATE, user, user, "Echo");
+            ai.increase(day, ChatType.GROUP, user, user, AiSource.GROUP_POKE, null, 5);
+
+            var calls = commands.selectList(Wrappers.lambdaQuery(CmdUsage.class).eq(CmdUsage::getUserId, user));
+            assertThat(calls).extracting(CmdUsage::getCount).containsExactlyInAnyOrder(1000L, 1L);
+            assertThat(commands.totalByUser(user)).isEqualTo(1001);
+            var chats = ai.selectList(Wrappers.lambdaQuery(AiUsage.class).eq(AiUsage::getUserId, user));
+            assertThat(chats).extracting(AiUsage::getCount).containsExactlyInAnyOrder(1000L, 1L);
+            var summary = ai.summary(day, day);
+            assertThat(summary.getTotal()).isEqualTo(1001);
+            assertThat(summary.getInputTokens()).isEqualTo(2000);
+            assertThat(summary.getOutputTokens()).isEqualTo(3005);
+        } finally {
+            database.update("DELETE FROM cmd_usage WHERE user_id = ?", user);
+            database.update("DELETE FROM ai_usage WHERE user_id = ?", user);
+        }
     }
 
     private record Column(String table, String name, int length) {

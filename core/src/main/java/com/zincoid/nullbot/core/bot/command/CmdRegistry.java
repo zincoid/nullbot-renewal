@@ -80,11 +80,9 @@ public class CmdRegistry {
             if (mapping == null || mapping.value().length == 0) {
                 throw BotException.invalid("Missing @CmdMapping: " + cmd.getClass().getSimpleName());
             }
+            Cmd.requireName(cmd.name());
             for (String name : mapping.value()) {
-                if (name == null || name.isBlank()) {
-                    throw BotException.invalid("Invalid command name: " + cmd.getClass().getSimpleName());
-                }
-                String key = key(name);
+                String key = key(Cmd.requireName(name));
                 Cmd registered = next.putIfAbsent(key, cmd);
                 if (registered != null && registered != cmd) {
                     throw BotException.conflict("Command name conflict: " + name);

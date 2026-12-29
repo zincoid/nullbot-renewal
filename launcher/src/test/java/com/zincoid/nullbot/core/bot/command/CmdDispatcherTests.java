@@ -35,9 +35,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -47,12 +49,30 @@ import static org.mockito.Mockito.when;
 @Transactional
 class CmdDispatcherTests {
 
+    private static final String NAME_64 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    private static final String NAME_128 = NAME_64 + NAME_64;
+
     private final BotClient client = mock(BotClient.class);
 
     @Autowired
     private CmdDispatcher dispatcher;
     @Autowired
     private CmdRegistry registry;
+
+    @Test
+    void registrationChecksAllNamesBeforePublishingTheBatch() {
+        var command = new LongNameCmd();
+        var local = new CmdRegistry(new CmdProperties(), List.of(command));
+        assertThat(local.get(NAME_128)).isSameAs(command);
+        assertThatThrownBy(() -> new CmdRegistry(new CmdProperties(), List.of(new InvalidNameCmd())))
+                .isInstanceOf(BotException.class);
+        for (Cmd invalid : List.of(new InvalidAliasCmd(), new InvalidCanonicalCmd())) {
+            assertThatThrownBy(() -> local.register(List.of(new EmptyCmd(), invalid)))
+                    .isInstanceOf(BotException.class);
+            assertThat(local.get("EmptyTest")).isNull();
+            assertThat(local.getNames()).containsExactly(NAME_128);
+        }
+    }
 
     @Test
     void handlersCheckPermissionsAndRulesBeforeCountingUsage(@Autowired List<CmdHandler> handlers) {
@@ -80,7 +100,8 @@ class CmdDispatcherTests {
     }
 
     @Test
-    void groupAliasAndPrivateCommandReplyToTheirOrigin(@Autowired UserService users) {
+    void groupAliasAndPrivateCommandReplyToTheirOrigin(
+            @Autowired UserService users, @Autowired CmdUsageService usage) {
         assertThat(registry.get("回响")).isSameAs(registry.get("eChO"));
         assertThat(registry.get("回响").name()).isEqualTo("Echo");
         assertThat(registry.get("Echo").getAccess()).isEqualTo(Access.NORMAL);
@@ -91,6 +112,8 @@ class CmdDispatcherTests {
         dispatcher.dispatch(client, new PrivateMsgEvent(
                 "bot", "sender", "id", "Sender", MsgContent.of("#eChO ping"), false));
         verify(client).sendPrivateMsg("sender", MsgContent.of("ping"));
+        LocalDate today = LocalDate.now();
+        assertThat(usage.stats(today, today, 10).cmds()).containsExactly(new CmdUsageService.Rank("Echo", 2));
     }
 
     @Test
@@ -108,21 +131,38 @@ class CmdDispatcherTests {
 
     @Test
     void keywordsKeepTheirAccessPolicyAndPassAllResolvedArguments(
-            @Autowired GroupKeywordService keywords, @Autowired KeywordMiddleware middleware) {
+            @Autowired GroupKeywordService keywords, @Autowired KeywordMiddleware middleware,
+            @Autowired CmdUsageService usage) {
         var command = new RestrictedCmd();
         registry.register(List.of(command));
         try {
             String group = "keyword-room";
             dispatchGroup(group, "#RestrictedTest first");
             verify(client).sendGroupMsg(group, MsgContent.of("🚫 权限不足：需要 2，当前 0"));
-            keywords.add(group, "hello", "RestrictedTest", List.of("{userId}", "--room={groupId}", "last"));
+            assertThat(usage.total("sender")).isZero();
+            keywords.add(group, "hello", NAME_128, List.of("{userId}", "--room={groupId}", "last"));
             var event = new GroupMsgEvent("bot", group, "sender", "id", "Sender", MsgContent.of("hello"), false);
             middleware.handle(client, event, new MiddlewareChain(List.of()));
 
             verify(client).sendGroupMsg(group, MsgContent.of("sender/keyword-room/last"));
+            LocalDate today = LocalDate.now();
+            assertThat(usage.stats(today, today, 10).cmds())
+                    .containsExactly(new CmdUsageService.Rank("RestrictedTest", 1));
         } finally {
             registry.unregister(List.of(command));
         }
+    }
+
+    @Test
+    void rateLimitedCallsDoNotCountButUsageCountsItself(
+            @Autowired GroupSettingService settings, @Autowired CmdUsageService usage) {
+        settings.update(GroupSettings.builder("limited").limitCapacity(1).build());
+        dispatchGroup("limited", "#Echo first");
+        dispatchGroup("limited", "#Echo second");
+        verify(client).sendGroupMsg("limited", MsgContent.of("⚠️ 请求过于频繁"));
+        assertThat(usage.total("sender")).isOne();
+        dispatchGroup("usage-card", "#Usage");
+        assertThat(usage.total("sender")).isEqualTo(2);
     }
 
     @Test
@@ -181,13 +221,14 @@ class CmdDispatcherTests {
     }
 
     @Test
-    void unexpectedCommandFailuresUseALocalizedReply() {
+    void unexpectedCommandFailuresUseALocalizedReply(@Autowired CmdUsageService usage) {
         when(client.sendGroupMsg("unexpected", MsgContent.of("ping")))
                 .thenThrow(new IllegalStateException("implementation detail"));
 
         dispatchGroup("unexpected", "#Echo ping");
 
         verify(client).sendGroupMsg("unexpected", MsgContent.of("❌ 处理失败，请稍后重试"));
+        assertThat(usage.total("sender")).isOne();
     }
 
     @Test
@@ -213,7 +254,7 @@ class CmdDispatcherTests {
                 MsgContent.of(message), false));
     }
 
-    @CmdMapping("RestrictedTest")
+    @CmdMapping({"RestrictedTest", NAME_128})
     private static class RestrictedCmd implements Cmd {
 
         @Override
@@ -229,5 +270,26 @@ class CmdDispatcherTests {
 
     @CmdMapping("EmptyTest")
     private static class EmptyCmd implements Cmd {
+    }
+
+    @CmdMapping(NAME_128)
+    private static class LongNameCmd implements Cmd {
+    }
+
+    @CmdMapping(NAME_128 + "x")
+    private static class InvalidNameCmd implements Cmd {
+    }
+
+    @CmdMapping({"AliasTest", NAME_128 + "x"})
+    private static class InvalidAliasCmd implements Cmd {
+    }
+
+    @CmdMapping("OverrideTest")
+    private static class InvalidCanonicalCmd implements Cmd {
+
+        @Override
+        public String name() {
+            return NAME_128 + "x";
+        }
     }
 }

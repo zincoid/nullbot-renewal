@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.module.usage;
 
+import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.mapper.CmdUsageMapper;
@@ -31,11 +32,8 @@ public class CmdUsageService {
      * @param cmd      command name
      */
     public void increase(ChatType chatType, String targetId, String userId, String cmd) {
-        if (chatType == null) throw BotException.invalid("Missing key: chatType");
-        if (targetId == null || targetId.isBlank()) throw BotException.invalid("Missing key: targetId");
-        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
-        if (cmd == null || cmd.isBlank()) throw BotException.invalid("Missing key: cmd");
-        mapper.increase(LocalDate.now(), chatType, targetId, userId, cmd);
+        UsageValidation.requireCaller(chatType, targetId, userId);
+        mapper.increase(LocalDate.now(), chatType, targetId, userId, Cmd.requireName(cmd));
     }
 
     // ════ Stats ═══════════════════
@@ -48,7 +46,7 @@ public class CmdUsageService {
      * @return the total usage count
      */
     public long total(String userId) {
-        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
+        UsageValidation.requireId(userId, "userId");
         return mapper.totalByUser(userId);
     }
 

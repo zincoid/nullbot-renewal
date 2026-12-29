@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS `group_keyword` (
     `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
     `group_id`      VARCHAR(64)     NOT NULL,
     `keyword`       VARCHAR(255)    NOT NULL,
-    `cmd`           VARCHAR(100)    NOT NULL,
+    `cmd`           VARCHAR(128)    NOT NULL,
     `args`          TEXT            DEFAULT NULL,
     `enabled`       BOOLEAN         NOT NULL DEFAULT 1
 );
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS `cmd_disable` (
     `chat_type`     TINYINT         NOT NULL,              -- 0 为群聊，1 为私聊
     `chat_id`       VARCHAR(64)     NOT NULL,              -- 群号或私聊用户 ID
     `user_id`       VARCHAR(64)     NOT NULL,              -- 目标用户 ID，'*' 表示全群
-    `cmd`           VARCHAR(100)    NOT NULL,
+    `cmd`           VARCHAR(128)    NOT NULL,
     `expires_at`    DATETIME        DEFAULT NULL           -- NULL 表示永久生效
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_cmd_disable`
@@ -153,26 +153,27 @@ CREATE INDEX IF NOT EXISTS `idx_quote_time` ON `quote` (`time`);
 
 -- 指令用量
 CREATE TABLE IF NOT EXISTS `cmd_usage` (
-    `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
+    `id`            INTEGER         NOT NULL PRIMARY KEY,
     `time`          DATE            NOT NULL,
     `chat_type`     TINYINT         NOT NULL,              -- 0 为群聊，1 为私聊
     `target_id`     VARCHAR(64)     NOT NULL,              -- 原始群号或用户 ID
     `user_id`       VARCHAR(64)     NOT NULL,              -- 操作用户 ID
-    `cmd`           VARCHAR(100)    NOT NULL,
-    `count`         BIGINT          NOT NULL DEFAULT 0
+    `cmd`           VARCHAR(128)    NOT NULL,
+    `count`         BIGINT          NOT NULL DEFAULT 1
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_cmd_usage_key`
     ON `cmd_usage` (`time`, `chat_type`, `target_id`, `user_id`, `cmd`);
+CREATE INDEX IF NOT EXISTS `idx_cmd_usage_user_id` ON `cmd_usage` (`user_id`);
 
 -- AI 用量
 CREATE TABLE IF NOT EXISTS `ai_usage` (
-    `id`             INTEGER         PRIMARY KEY AUTOINCREMENT,
+    `id`             INTEGER         NOT NULL PRIMARY KEY,
     `time`           DATE            NOT NULL,
     `chat_type`      TINYINT         NOT NULL,              -- 0 为群聊，1 为私聊
     `target_id`      VARCHAR(64)     NOT NULL,              -- 原始群号或用户 ID
     `user_id`        VARCHAR(64)     NOT NULL,              -- 触发用户 ID
     `source`         TINYINT         NOT NULL,              -- AI 调用来源，对应 AiSource 的持久化数值
-    `count`          BIGINT          NOT NULL DEFAULT 0,
+    `count`          BIGINT          NOT NULL DEFAULT 1,
     `input_tokens`   BIGINT          NOT NULL DEFAULT 0,
     `output_tokens`  BIGINT          NOT NULL DEFAULT 0
 );

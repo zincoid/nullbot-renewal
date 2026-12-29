@@ -2,6 +2,7 @@ package com.zincoid.nullbot.core.module.rule;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.mapper.CmdDisableMapper;
@@ -47,7 +48,7 @@ public class CmdDisableService {
 
     public CmdDisable findGroup(String groupId, String userId, String cmd) {
         return find(ChatType.GROUP, require(groupId, "groupId"),
-                require(userId, "userId"), require(cmd, "cmd"));
+                require(userId, "userId"), Cmd.requireName(cmd).trim());
     }
 
     /**
@@ -62,12 +63,12 @@ public class CmdDisableService {
      */
     public CmdDisable addGroup(String groupId, String userId, String cmd, Duration duration) {
         return add(ChatType.GROUP, require(groupId, "groupId"),
-                require(userId, "userId"), require(cmd, "cmd"), duration);
+                require(userId, "userId"), Cmd.requireName(cmd).trim(), duration);
     }
 
     public boolean removeGroup(String groupId, String userId, String cmd) {
         return remove(ChatType.GROUP, require(groupId, "groupId"),
-                require(userId, "userId"), require(cmd, "cmd"));
+                require(userId, "userId"), Cmd.requireName(cmd).trim());
     }
 
     // ════ Private ═════════════════
@@ -78,7 +79,7 @@ public class CmdDisableService {
 
     public CmdDisable findPrivate(String userId, String cmd) {
         String privateChatId = require(userId, "userId");
-        return find(ChatType.PRIVATE, privateChatId, privateChatId, require(cmd, "cmd"));
+        return find(ChatType.PRIVATE, privateChatId, privateChatId, Cmd.requireName(cmd).trim());
     }
 
     /**
@@ -92,12 +93,12 @@ public class CmdDisableService {
      */
     public CmdDisable addPrivate(String userId, String cmd, Duration duration) {
         String privateChatId = require(userId, "userId");
-        return add(ChatType.PRIVATE, privateChatId, privateChatId, require(cmd, "cmd"), duration);
+        return add(ChatType.PRIVATE, privateChatId, privateChatId, Cmd.requireName(cmd).trim(), duration);
     }
 
     public boolean removePrivate(String userId, String cmd) {
         String privateChatId = require(userId, "userId");
-        return remove(ChatType.PRIVATE, privateChatId, privateChatId, require(cmd, "cmd"));
+        return remove(ChatType.PRIVATE, privateChatId, privateChatId, Cmd.requireName(cmd).trim());
     }
 
     // ════ Helpers ═════════════════

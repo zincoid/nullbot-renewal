@@ -288,6 +288,82 @@ class ServiceIntegrationTests {
     }
 
     @Test
+    void commandNamesHaveTheSameLimitInRulesAndUsage(@Autowired CmdDisableService rules) {
+        String name = "𠮷".repeat(64);
+        String tooLong = name + "x";
+        var keyword = keywords.add("g", "hello", name, null);
+        assertThat(keywords.listEnabled("g").getFirst().getCmd()).isEqualTo(name);
+        rules.addGroup("g", "u", name, null);
+        assertThat(rules.findGroup("g", "u", name).getCmd()).isEqualTo(name);
+        usage.increase(ChatType.PRIVATE, "u", "u", name);
+        assertThat(usage.total("u")).isOne();
+
+        assertThatThrownBy(() -> keywords.add("g", "other", tooLong, null)).isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> keywords.update("g", keyword.getId(), "hello", tooLong, null))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> rules.addPrivate("u", tooLong, null)).isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> usage.increase(ChatType.PRIVATE, "u", "u", tooLong))
+                .isInstanceOf(BotException.class);
+    }
+
+    @Test
+    void usageKeepsExactIdsAndChecksThePrivateCaller() {
+        String id = "u".repeat(64);
+        usage.increase(ChatType.GROUP, id, id, "Echo");
+        usage.increase(ChatType.PRIVATE, id, id, "Echo");
+        usage.increase(ChatType.GROUP, id, "U", "Echo");
+        usage.increase(ChatType.GROUP, id, "u ", "Echo");
+        usage.increase(ChatType.GROUP, id, "ú", "Echo");
+        assertThat(usage.total(id)).isEqualTo(2);
+        assertThat(usage.total("u")).isZero();
+        assertThatThrownBy(() -> usage.increase(ChatType.PRIVATE, "u", "U", "Echo"))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> usage.increase(ChatType.GROUP, id + "x", "u", "Echo"))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> usage.increase(ChatType.GROUP, "g", id + "x", "Echo"))
+                .isInstanceOf(BotException.class);
+    }
+
+    @Test
+    void aiUsageChecksTheSourceCallerAndTokensBeforeWriting() {
+        assertThatThrownBy(() -> aiUsage.increase(ChatType.PRIVATE, "u", "u", AiSource.GROUP_AUTO_CHAT, 1, 1))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> aiUsage.increase(ChatType.GROUP, "g", "u", AiSource.PRIVATE_POKE, 1, 1))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> aiUsage.increase(ChatType.PRIVATE, "u", "v", AiSource.PRIVATE_CHAT, 1, 1))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> aiUsage.increase(ChatType.GROUP, "g", "u", AiSource.COMPACT, 1, 1))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> aiUsage.increase(ChatType.GROUP, "g", AiSource.GROUP_CHAT, 1, 1))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> aiUsage.increase(ChatType.GROUP, "g", "u", AiSource.GROUP_CHAT, -1, 0))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> aiUsage.increase(ChatType.PRIVATE, "u", AiSource.COMPACT, 0, -1))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> aiUsage.increase(ChatType.GROUP, "g".repeat(65), AiSource.COMPACT, 0, 0))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> aiUsage.increase(ChatType.GROUP, "g", "u".repeat(65), AiSource.GROUP_POKE, 0, 0))
+                .isInstanceOf(BotException.class);
+        assertThat(aiUsage.total()).isEqualTo(new AiUsageService.Total(0, 0, 0));
+    }
+
+    @Test
+    void compactionKeepsItsChatAndUsesTheSystemAccount(@Autowired JdbcTemplate database) {
+        String id = "u".repeat(64);
+        aiUsage.increase(ChatType.PRIVATE, id, id, AiSource.PRIVATE_CHAT, null, 3);
+        aiUsage.increase(ChatType.PRIVATE, id, id, AiSource.PRIVATE_POKE, 5, null);
+        aiUsage.increase(ChatType.PRIVATE, id, AiSource.COMPACT, 0, 0);
+        aiUsage.increase(ChatType.GROUP, id, AiSource.COMPACT, null, null);
+
+        assertThat(aiUsage.total()).isEqualTo(new AiUsageService.Total(4, 5, 3));
+        assertThat(database.queryForList("""
+                SELECT chat_type FROM ai_usage
+                WHERE target_id = ? AND user_id = 'System' AND source = ?
+                ORDER BY chat_type
+                """, Integer.class, id, AiSource.COMPACT.getValue())).containsExactly(0, 1);
+    }
+
+    @Test
     void compactionCountsTowardGroupAndTokenTotalsButNotUserActivity() {
         LocalDate today = LocalDate.now();
         aiUsage.increase(ChatType.GROUP, "g", "u", AiSource.GROUP_CHAT, 12, 5);

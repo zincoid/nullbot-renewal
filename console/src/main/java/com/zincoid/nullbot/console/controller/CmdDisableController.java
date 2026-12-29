@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.console.controller;
 
+import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.console.dto.CmdDisableView;
 import com.zincoid.nullbot.console.dto.GroupCmdDisableCreate;
@@ -88,7 +89,7 @@ public class CmdDisableController {
             @RequestParam(required = false) String userId) {
         String validatedGroupId = ConsoleValidation.required(groupId, 64, "groupId");
         String validatedUserId = ConsoleValidation.required(userId, 64, "userId");
-        String name = ConsoleValidation.required(cmd, 100, "cmd");
+        String name = ConsoleValidation.required(cmd, Cmd.MAX_NAME_LENGTH, "cmd");
         if (!cmdDisableService.removeGroup(validatedGroupId, validatedUserId, name)) {
             throw BotException.notFound("Disable rule not found: " + name);
         }
@@ -141,7 +142,7 @@ public class CmdDisableController {
             @PathVariable String userId,
             @PathVariable String cmd) {
         String validatedUserId = ConsoleValidation.required(userId, 64, "userId");
-        String name = ConsoleValidation.required(cmd, 100, "cmd");
+        String name = ConsoleValidation.required(cmd, Cmd.MAX_NAME_LENGTH, "cmd");
         if (!cmdDisableService.removePrivate(validatedUserId, name)) {
             throw BotException.notFound("Disable rule not found: " + name);
         }
@@ -151,7 +152,7 @@ public class CmdDisableController {
     // ════ Helpers ═════════════════
 
     private String command(String raw) {
-        String name = ConsoleValidation.required(raw, 100, "cmd");
+        String name = ConsoleValidation.required(raw, Cmd.MAX_NAME_LENGTH, "cmd");
         return catalog.commandName(name)
                 .orElseThrow(() -> BotException.invalid("Unknown command: " + name));
     }

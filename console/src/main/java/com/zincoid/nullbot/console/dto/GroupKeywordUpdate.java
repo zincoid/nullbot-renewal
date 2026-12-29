@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.console.dto;
 
+import com.zincoid.nullbot.api.cmd.Cmd;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -19,7 +20,7 @@ public record GroupKeywordUpdate(
         String keyword,
 
         @NotBlank(message = "Command is required")
-        @Size(max = 100, message = "Command must not exceed 100 characters")
+        @Size(max = Cmd.MAX_NAME_LENGTH, message = "Command must not exceed {max} characters")
         String cmd,
 
         @Size(max = 50, message = "Too many arguments")

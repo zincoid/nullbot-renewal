@@ -40,28 +40,33 @@ public class AiUsageService {
     public void increase(
             ChatType chatType, String targetId, String userId, AiSource source,
             Integer inputTokens, Integer outputTokens) {
-        if (chatType == null) throw BotException.invalid("Missing key: chatType");
-        if (targetId == null || targetId.isBlank()) throw BotException.invalid("Missing key: targetId");
-        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
+        UsageValidation.requireCaller(chatType, targetId, userId);
         if (source == null) throw BotException.invalid("Missing key: source");
-        mapper.increase(LocalDate.now(), chatType, targetId, userId,
-                source, inputTokens, outputTokens);
+        boolean matches = switch (source) {
+            case GROUP_CHAT, GROUP_AUTO_CHAT, GROUP_POKE -> chatType == ChatType.GROUP;
+            case PRIVATE_CHAT, PRIVATE_POKE -> chatType == ChatType.PRIVATE;
+            case COMPACT -> false;
+        };
+        if (!matches) throw BotException.invalid("Invalid source for a user-triggered " + chatType + " turn");
+        recordUsage(chatType, targetId, userId, source, inputTokens, outputTokens);
     }
 
     /**
-     * 将一次无触发用户的 AI 调用累加到当天的统计。
-     * <p>Adds one AI invocation without a triggering user to the current day's statistics.</p>
+     * 将记忆压缩计入原会话，用 System 标记无触发用户的调用。
+     * <p>Records memory compaction under System in the original chat.</p>
      *
      * @param chatType     chat type
      * @param targetId     raw group or user platform id
-     * @param source       invocation source
+     * @param source       must be {@link AiSource#COMPACT}
      * @param inputTokens  input token count, nullable
      * @param outputTokens output token count, nullable
      */
     public void increase(
             ChatType chatType, String targetId, AiSource source,
             Integer inputTokens, Integer outputTokens) {
-        increase(chatType, targetId, SYSTEM_USER, source, inputTokens, outputTokens);
+        UsageValidation.requireTarget(chatType, targetId);
+        if (source != AiSource.COMPACT) throw BotException.invalid("Only compaction can omit the triggering user");
+        recordUsage(chatType, targetId, SYSTEM_USER, source, inputTokens, outputTokens);
     }
 
     // ════ Stats ═══════════════════
@@ -119,6 +124,15 @@ public class AiUsageService {
     }
 
     // ════ Helpers ═════════════════
+
+    private void recordUsage(
+            ChatType chatType, String targetId, String userId, AiSource source,
+            Integer inputTokens, Integer outputTokens) {
+        if ((inputTokens != null && inputTokens < 0) || (outputTokens != null && outputTokens < 0)) {
+            throw BotException.invalid("Token counts must not be negative");
+        }
+        mapper.increase(LocalDate.now(), chatType, targetId, userId, source, inputTokens, outputTokens);
+    }
 
     private static List<Rank> ranks(List<AiUsageRankRow> rows) {
         return rows.stream()

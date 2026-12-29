@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.api.cmd;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Language;
@@ -11,6 +12,24 @@ import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
  * <p>A bot command: one run slot each for group and private message events.</p>
  */
 public interface Cmd {
+
+    int MAX_NAME_LENGTH = 128;
+
+    /**
+     * 校验主名或别名，长度按 {@link String#length()} 计算。
+     * <p>Validates a command name or alias in UTF-16 code units.</p>
+     *
+     * @param name the name to validate
+     * @return the original name
+     * @throws BotException if the name is blank or exceeds {@link #MAX_NAME_LENGTH}
+     */
+    static String requireName(String name) {
+        if (name == null || name.isBlank()) throw BotException.invalid("Missing key: cmd");
+        if (name.length() > MAX_NAME_LENGTH) {
+            throw BotException.invalid("Command must not exceed " + MAX_NAME_LENGTH + " characters");
+        }
+        return name;
+    }
 
     /**
      * 在群聊消息事件上执行指令。

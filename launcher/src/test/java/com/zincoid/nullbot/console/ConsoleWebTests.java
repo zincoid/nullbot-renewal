@@ -1,9 +1,15 @@
 package com.zincoid.nullbot.console;
 
 import com.zincoid.nullbot.console.config.ConsoleProperties;
+import com.zincoid.nullbot.console.dto.GroupCmdDisableCreate;
+import com.zincoid.nullbot.console.dto.GroupKeywordCreate;
+import com.zincoid.nullbot.console.dto.GroupKeywordUpdate;
+import com.zincoid.nullbot.console.dto.PrivateCmdDisableCreate;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
+import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
+import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,6 +19,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -84,6 +93,37 @@ class ConsoleWebTests {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"value\":\"-1\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("ai_chat_max_tool_calls must be at least 0"));
+    }
+
+    @Test
+    void keywordAndDisableRequestsUseTheSameCommandLimit(@Autowired Validator validator) {
+        String name = "𠮷".repeat(64);
+        for (var request : List.of(GroupKeywordCreate.class, GroupKeywordUpdate.class,
+                GroupCmdDisableCreate.class, PrivateCmdDisableCreate.class)) {
+            assertThat(validator.validateValue(request, "cmd", name)).isEmpty();
+            assertThat(validator.validateValue(request, "cmd", name + "x"))
+                    .singleElement().satisfies(error ->
+                            assertThat(error.getMessage()).isEqualTo("Command must not exceed 128 characters"));
+        }
+    }
+
+    @Test
+    @Transactional
+    void commandUsageSeparatesUsersAndAggregatesTheSameCommand(@Autowired CmdUsageService usage)
+            throws Exception {
+        String name = "c".repeat(128);
+        usage.increase(ChatType.GROUP, "g", "u", name);
+        usage.increase(ChatType.GROUP, "g", "U", name);
+        usage.increase(ChatType.PRIVATE, "u", "u", name);
+
+        mvc.perform(get("/console/usage").param("days", "1").header("token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(3))
+                .andExpect(jsonPath("$.activeUsers").value(2))
+                .andExpect(jsonPath("$.activeGroups").value(1))
+                .andExpect(jsonPath("$.cmds[0].key").value(name))
+                .andExpect(jsonPath("$.cmds[0].count").value(3))
+                .andExpect(jsonPath("$.topUsers[0].count").value(2));
     }
 
     @Test

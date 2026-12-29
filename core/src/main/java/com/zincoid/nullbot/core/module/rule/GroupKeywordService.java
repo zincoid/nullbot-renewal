@@ -2,6 +2,7 @@ package com.zincoid.nullbot.core.module.rule;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.mapper.GroupKeywordMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupKeyword;
@@ -102,7 +103,7 @@ public class GroupKeywordService {
     private void validateRule(String groupId, Long id, String keyword, String cmd) {
         if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
         if (keyword == null || keyword.isBlank()) throw BotException.invalid("Missing key: keyword");
-        if (cmd == null || cmd.isBlank()) throw BotException.invalid("Missing key: cmd");
+        Cmd.requireName(cmd);
         boolean exists = groupKeywordMapper.exists(Wrappers.lambdaQuery(GroupKeyword.class)
                 .eq(GroupKeyword::getGroupId, groupId)
                 .eq(GroupKeyword::getKeyword, keyword)

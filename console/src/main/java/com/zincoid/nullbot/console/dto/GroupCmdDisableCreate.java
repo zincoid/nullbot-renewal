@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.console.dto;
 
+import com.zincoid.nullbot.api.cmd.Cmd;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -17,7 +18,7 @@ public record GroupCmdDisableCreate(
         String userId,
 
         @NotBlank(message = "Command is required")
-        @Size(max = 100, message = "Command must not exceed 100 characters")
+        @Size(max = Cmd.MAX_NAME_LENGTH, message = "Command must not exceed {max} characters")
         String cmd,
 
         @Size(max = 20, message = "Duration must not exceed 20 characters")
