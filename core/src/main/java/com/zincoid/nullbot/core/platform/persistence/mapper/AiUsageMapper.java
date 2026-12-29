@@ -44,8 +44,8 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
             @Param("outputTokens") Integer outputTokens);
 
     /**
-     * 汇总指定日期范围内的 AI 调用、token 与活跃会话。
-     * <p>Summarizes AI invocations, tokens, and active chats in the date range.</p>
+     * 汇总区间用量，计算活跃用户数时排除记忆压缩（{@link AiSource#COMPACT}）。
+     * <p>Summarizes usage in the date range, excluding memory compaction from the active user count.</p>
      *
      * @param start inclusive start date
      * @param end   inclusive end date
@@ -55,7 +55,7 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
             SELECT COALESCE(SUM(`count`), 0) AS `total`,
                    COALESCE(SUM(`input_tokens`), 0) AS `inputTokens`,
                    COALESCE(SUM(`output_tokens`), 0) AS `outputTokens`,
-                   COUNT(DISTINCT `user_id`) AS `users`,
+                   COUNT(DISTINCT CASE WHEN `source` <> 5 THEN `user_id` END) AS `users`,
                    COUNT(DISTINCT CASE WHEN `chat_type` = 0 THEN `target_id` END) AS `groups`
             FROM `ai_usage`
             WHERE `time` BETWEEN #{start} AND #{end}
@@ -142,8 +142,8 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
                                 @Param("limit") int limit);
 
     /**
-     * 汇总指定日期范围内使用最多的用户。
-     * <p>Summarizes the most active users in the date range.</p>
+     * 按用户汇总区间用量，排除记忆压缩。
+     * <p>Ranks users by usage in the date range, excluding memory compaction.</p>
      *
      * @param start inclusive start date
      * @param end   inclusive end date
@@ -157,6 +157,7 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
                    COALESCE(SUM(`output_tokens`), 0) AS `outputTokens`
             FROM `ai_usage`
             WHERE `time` BETWEEN #{start} AND #{end}
+              AND `source` <> 5
             GROUP BY `user_id`
             ORDER BY `count` DESC, `key`
             LIMIT #{limit}

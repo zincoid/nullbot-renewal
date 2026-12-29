@@ -288,17 +288,37 @@ class ServiceIntegrationTests {
     }
 
     @Test
-    void aiUsageIncludesCompactionAndKeepsTheSourceBreakdown() {
+    void compactionCountsTowardGroupAndTokenTotalsButNotUserActivity() {
         LocalDate today = LocalDate.now();
         aiUsage.increase(ChatType.GROUP, "g", "u", AiSource.GROUP_CHAT, 12, 5);
         aiUsage.increase(ChatType.GROUP, "g", AiSource.COMPACT, 20, 3);
 
-        var stats = aiUsage.stats(today, today, 10);
+        var stats = aiUsage.stats(today, today, 1);
         assertThat(aiUsage.total()).isEqualTo(new AiUsageService.Total(2, 32, 8));
+        assertThat(stats.total()).isEqualTo(2);
+        assertThat(stats.inputTokens()).isEqualTo(32);
+        assertThat(stats.outputTokens()).isEqualTo(8);
+        assertThat(stats.users()).isOne();
+        assertThat(stats.groups()).isOne();
+        assertThat(stats.daily()).containsExactly(new AiUsageService.Daily(today, 2, 32, 8));
+        assertThat(stats.topUsers()).containsExactly(new AiUsageService.Rank("u", 1, 12, 5));
         assertThat(stats.triggers()).containsExactlyInAnyOrder(
                 new AiUsageService.Rank("group_chat", 1, 12, 5),
                 new AiUsageService.Rank("compact", 1, 20, 3));
         assertThat(stats.topGroups()).containsExactly(new AiUsageService.Rank("g", 2, 32, 8));
+    }
+
+    @Test
+    void privateCompactionAloneHasNoActiveUsersOrGroups() {
+        LocalDate today = LocalDate.now();
+        aiUsage.increase(ChatType.PRIVATE, "u", AiSource.COMPACT, 20, 3);
+
+        var stats = aiUsage.stats(today, today, 10);
+        assertThat(stats.users()).isZero();
+        assertThat(stats.groups()).isZero();
+        assertThat(stats.topUsers()).isEmpty();
+        assertThat(stats.topGroups()).isEmpty();
+        assertThat(stats.daily()).containsExactly(new AiUsageService.Daily(today, 1, 20, 3));
     }
 
     @Test

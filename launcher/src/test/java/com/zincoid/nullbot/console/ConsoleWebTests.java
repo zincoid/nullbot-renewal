@@ -1,6 +1,9 @@
 package com.zincoid.nullbot.console;
 
 import com.zincoid.nullbot.console.config.ConsoleProperties;
+import com.zincoid.nullbot.core.module.usage.AiUsageService;
+import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
+import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -8,6 +11,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -80,6 +84,23 @@ class ConsoleWebTests {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"value\":\"-1\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("ai_chat_max_tool_calls must be at least 0"));
+    }
+
+    @Test
+    @Transactional
+    void aiUsageCreditsAutoChatToAUserNamedSystem(@Autowired AiUsageService usage) throws Exception {
+        usage.increase(ChatType.GROUP, "g", "System", AiSource.GROUP_AUTO_CHAT, 12, 5);
+        usage.increase(ChatType.GROUP, "g", AiSource.COMPACT, 20, 3);
+
+        mvc.perform(get("/console/ai-usage").param("days", "1").header("token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.activeUsers").value(1))
+                .andExpect(jsonPath("$.topUsers.length()").value(1))
+                .andExpect(jsonPath("$.topUsers[0].key").value("System"))
+                .andExpect(jsonPath("$.topUsers[0].count").value(1))
+                .andExpect(jsonPath("$.topUsers[0].inputTokens").value(12))
+                .andExpect(jsonPath("$.topUsers[0].outputTokens").value(5));
     }
 
     @Test
