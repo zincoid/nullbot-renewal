@@ -331,6 +331,22 @@ class ServiceIntegrationTests {
     }
 
     @Test
+    void settingsUseTheFullPlatformIdAndRejectOverlongKeys(@Autowired UserSettingOperations userSettings) {
+        String id = "00" + "𠮷".repeat(31);
+        settings.update(GroupSettings.builder(id).aiPrompt("group").build());
+        userSettings.update(UserSettings.builder(id).privateAiPrompt("user").build());
+
+        assertThat(settings.get(id).aiPrompt()).isEqualTo("group");
+        assertThat(userSettings.get(id).privateAiPrompt()).isEqualTo("user");
+
+        String tooLong = id + "x";
+        expectInvalid(() -> settings.get(tooLong));
+        expectInvalid(() -> userSettings.get(tooLong));
+        expectInvalid(() -> settings.update(GroupSettings.builder(tooLong).limitEnabled(false).build()));
+        expectInvalid(() -> userSettings.update(UserSettings.builder(tooLong).privateAiPrompt("user").build()));
+    }
+
+    @Test
     void groupUpdatesPreserveUnspecifiedFieldsAndPreviousSnapshots() {
         String id = "group-patch";
         GroupSettings original = GroupSettings.builder(id)

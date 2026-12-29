@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.console;
 
 import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.service.ConfigOperations;
 import com.zincoid.nullbot.api.service.GroupOperations;
 import com.zincoid.nullbot.api.service.UserOperations;
@@ -28,8 +29,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
@@ -148,6 +152,50 @@ class ConsoleWebTests {
         assertThat(groups.find("001")).isNotNull();
         mvc.perform(delete("/console/groups/001").header("token", token)).andExpect(status().isNoContent());
         assertThat(groups.find("001")).isNull();
+    }
+
+    @Test
+    @Transactional
+    void groupSettingsKeepPublicFieldNamesAndRejectInvalidNumbers(@Autowired JsonMapper json) throws Exception {
+        String endpoint = "/console/groups/room-a/setting";
+        var response = mvc.perform(get(endpoint).header("token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.groupId").value("room-a"))
+                .andExpect(jsonPath("$.aiChatFrequency").value(0.001))
+                .andReturn().getResponse();
+        var body = json.readValue(response.getContentAsByteArray(), ObjectNode.class);
+        body.remove("groupId");
+        body.put("limitInterval", GroupSettings.MAX_LIMIT_INTERVAL_MINUTES);
+        body.put("aiChatFrequency", 0.25);
+        mvc.perform(put(endpoint).header("token", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(body.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.limitInterval").value(GroupSettings.MAX_LIMIT_INTERVAL_MINUTES))
+                .andExpect(jsonPath("$.aiChatFrequency").value(0.25))
+                .andExpect(jsonPath("$.aiAutoChatFrequency").doesNotExist());
+
+        long overflow = Integer.MAX_VALUE + 1L;
+        var invalid = Map.of("limitCapacity", overflow, "limitRefill", overflow,
+                "limitInterval", GroupSettings.MAX_LIMIT_INTERVAL_MINUTES + 1L,
+                "language", 99L, "limitScope", 99L, "aiEffort", 99L, "aiChatFrequency", 2L);
+        for (var entry : invalid.entrySet()) {
+            var request = body.deepCopy().put(entry.getKey(), entry.getValue());
+            mvc.perform(put(endpoint).header("token", token)
+                            .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    @Transactional
+    void privateSettingsRejectUnknownEffort(@Autowired UserOperations users) throws Exception {
+        users.register("user-a", "Alice");
+        mvc.perform(put("/console/users/user-a/setting").header("token", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                                {"privateAiEffort":99,"privateAiInjectionGuardEnabled":true,
+                                 "privateAiEpisodicMemoryEnabled":false,"privateAiSemanticMemoryEnabled":false}
+                                """))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

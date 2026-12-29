@@ -19,15 +19,13 @@ CREATE TABLE IF NOT EXISTS `user_identity` (
 
 -- 用户设置
 CREATE TABLE IF NOT EXISTS `user_setting` (
-    `id`                         INTEGER     PRIMARY KEY AUTOINCREMENT,
-    `user_id`                    VARCHAR(64) NOT NULL,
-    `private_ai_prompt`          TEXT        DEFAULT NULL,
-    `private_ai_effort`          TINYINT     NOT NULL DEFAULT 3,
-    `private_ai_injection_guard_enabled` BOOLEAN NOT NULL DEFAULT 1,
-    `private_ai_episodic_memory_enabled` BOOLEAN NOT NULL DEFAULT 0,
-    `private_ai_semantic_memory_enabled` BOOLEAN NOT NULL DEFAULT 0
+    `user_id`                            VARCHAR(64) NOT NULL PRIMARY KEY,
+    `private_ai_prompt`                  TEXT        NULL,
+    `private_ai_effort`                  TINYINT     NOT NULL DEFAULT 3,
+    `private_ai_injection_guard_enabled` BOOLEAN     NOT NULL DEFAULT 1,
+    `private_ai_episodic_memory_enabled` BOOLEAN     NOT NULL DEFAULT 0,
+    `private_ai_semantic_memory_enabled` BOOLEAN     NOT NULL DEFAULT 0
 );
-CREATE UNIQUE INDEX IF NOT EXISTS `uk_user_setting_user_id` ON `user_setting` (`user_id`);
 
 -- 群组登记
 CREATE TABLE IF NOT EXISTS `group_identity` (
@@ -40,26 +38,24 @@ CREATE TABLE IF NOT EXISTS `group_identity` (
 
 -- 群组设置
 CREATE TABLE IF NOT EXISTS `group_setting` (
-    `id`                   INTEGER     PRIMARY KEY AUTOINCREMENT,
-    `group_id`             VARCHAR(64) NOT NULL,
-    `language`             TINYINT     NOT NULL DEFAULT 0,
-    `join_notice_enabled`  BOOLEAN     NOT NULL DEFAULT 0,
-    `leave_notice_enabled` BOOLEAN     NOT NULL DEFAULT 0,
-    `anti_recall_enabled`  BOOLEAN     NOT NULL DEFAULT 0,
-    `limit_enabled`        BOOLEAN     NOT NULL DEFAULT 1,
-    `limit_scope`          TINYINT     NOT NULL DEFAULT 0,
-    `limit_capacity`       INT         NOT NULL DEFAULT 5,
-    `limit_refill`         INT         NOT NULL DEFAULT 2,
-    `limit_interval`       INT         NOT NULL DEFAULT 1,
-    `ai_prompt`            TEXT        DEFAULT NULL,
-    `ai_effort`            TINYINT     NOT NULL DEFAULT 3,
-    `ai_auto_chat_enabled` BOOLEAN     NOT NULL DEFAULT 0,
-    `ai_chat_frequency`    DOUBLE      NOT NULL DEFAULT 0.001,
-    `ai_injection_guard_enabled` BOOLEAN NOT NULL DEFAULT 1,
-    `ai_episodic_memory_enabled` BOOLEAN NOT NULL DEFAULT 0,
-    `ai_semantic_memory_enabled` BOOLEAN NOT NULL DEFAULT 0
+    `group_id`                   VARCHAR(64) NOT NULL PRIMARY KEY,
+    `language`                   TINYINT     NOT NULL DEFAULT 0,
+    `join_notice_enabled`        BOOLEAN     NOT NULL DEFAULT 0,
+    `leave_notice_enabled`       BOOLEAN     NOT NULL DEFAULT 0,
+    `anti_recall_enabled`        BOOLEAN     NOT NULL DEFAULT 0,
+    `limit_enabled`              BOOLEAN     NOT NULL DEFAULT 1,
+    `limit_scope`                TINYINT     NOT NULL DEFAULT 0,
+    `limit_capacity`             INT         NOT NULL DEFAULT 5,
+    `limit_refill`               INT         NOT NULL DEFAULT 2,
+    `limit_interval`             INT         NOT NULL DEFAULT 1,
+    `ai_prompt`                  TEXT        NULL,
+    `ai_effort`                  TINYINT     NOT NULL DEFAULT 3,
+    `ai_injection_guard_enabled` BOOLEAN     NOT NULL DEFAULT 1,
+    `ai_episodic_memory_enabled` BOOLEAN     NOT NULL DEFAULT 0,
+    `ai_semantic_memory_enabled` BOOLEAN     NOT NULL DEFAULT 0,
+    `ai_auto_chat_enabled`       BOOLEAN     NOT NULL DEFAULT 0,
+    `ai_auto_chat_frequency`     DOUBLE      NOT NULL DEFAULT 0.001
 );
-CREATE UNIQUE INDEX IF NOT EXISTS `uk_group_setting_group_id` ON `group_setting` (`group_id`);
 
 -- 群关键词
 CREATE TABLE IF NOT EXISTS `group_keyword` (

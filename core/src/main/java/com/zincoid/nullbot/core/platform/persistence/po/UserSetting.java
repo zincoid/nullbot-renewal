@@ -20,8 +20,7 @@ import lombok.NoArgsConstructor;
 @TableName("user_setting")
 public class UserSetting {
 
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
+    @TableId(value = "user_id", type = IdType.INPUT)
     private String userId;
     private String privateAiPrompt;
     private Effort privateAiEffort;

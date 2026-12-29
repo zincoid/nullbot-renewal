@@ -2,10 +2,17 @@ package com.zincoid.nullbot.core.platform.persistence;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.Effort;
+import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.GroupView;
+import com.zincoid.nullbot.api.model.Language;
+import com.zincoid.nullbot.api.model.LimitScope;
+import com.zincoid.nullbot.api.model.UserSettings;
 import com.zincoid.nullbot.api.model.UserView;
 import com.zincoid.nullbot.api.service.GroupOperations;
+import com.zincoid.nullbot.api.service.GroupSettingOperations;
 import com.zincoid.nullbot.api.service.UserOperations;
+import com.zincoid.nullbot.api.service.UserSettingOperations;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
@@ -25,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.test.context.ActiveProfiles;
@@ -35,12 +43,14 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 import javax.sql.DataSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 核对两个数据库的实际表结构和 Mapper 读写行为。
@@ -61,10 +71,14 @@ class DatabaseContractTests {
             if (db.getType() == DbProperties.DbType.SQLITE) {
                 ScriptUtils.executeSqlScript(connection, new ClassPathResource("schema/schema-sqlite.sql"));
             }
-            try (var keys = connection.getMetaData().getPrimaryKeys(connection.getCatalog(), null, "config")) {
-                assertThat(keys.next()).isTrue();
-                assertThat(keys.getString("COLUMN_NAME")).isEqualTo("key");
-                assertThat(keys.next()).isFalse();
+            var primaryKeys = Map.of("config", "key", "user_setting", "user_id", "group_setting", "group_id");
+            var metadata = connection.getMetaData();
+            for (var entry : primaryKeys.entrySet()) {
+                try (var keys = metadata.getPrimaryKeys(connection.getCatalog(), null, entry.getKey())) {
+                    assertThat(keys.next()).as(entry.getKey()).isTrue();
+                    assertThat(keys.getString("COLUMN_NAME")).as(entry.getKey()).isEqualTo(entry.getValue());
+                    assertThat(keys.next()).as(entry.getKey()).isFalse();
+                }
             }
         }
         String sql = switch (db.getType()) {
@@ -73,20 +87,32 @@ class DatabaseContractTests {
                            CASE WHEN c.type LIKE 'VARCHAR(%)' THEN CAST(substr(c.type, 9) AS INTEGER) END
                     FROM sqlite_schema t JOIN pragma_table_info(t.name) c
                     WHERE t.type = 'table' AND t.name NOT GLOB 'sqlite_*'
+                    ORDER BY t.name, c.cid
                     """;
             case MYSQL -> """
                     SELECT TABLE_NAME, COLUMN_NAME,
                            CASE WHEN DATA_TYPE = 'varchar' THEN CHARACTER_MAXIMUM_LENGTH END
                     FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE()
+                    ORDER BY TABLE_NAME, ORDINAL_POSITION
                     """;
         };
         var columns = database.query(sql,
                 (row, _) -> new Column(row.getString(1), row.getString(2), row.getInt(3)));
-        assertThat(columns).hasSize(101).extracting(Column::table).containsOnly(
+        assertThat(columns).hasSize(99).extracting(Column::table).containsOnly(
                 "config", "user_identity", "user_setting", "group_identity", "group_setting", "group_keyword",
                 "cmd_disable", "file", "message", "memory", "attachment", "quote", "cmd_usage", "ai_usage");
         assertThat(columns).filteredOn(column -> column.table().equals("config"))
-                .extracting(Column::name).containsExactlyInAnyOrder("key", "value", "updated_at");
+                .extracting(Column::name).containsExactly("key", "value", "updated_at");
+        assertThat(columns).filteredOn(column -> column.table().equals("user_setting"))
+                .extracting(Column::name).containsExactly(
+                        "user_id", "private_ai_prompt", "private_ai_effort", "private_ai_injection_guard_enabled",
+                        "private_ai_episodic_memory_enabled", "private_ai_semantic_memory_enabled");
+        assertThat(columns).filteredOn(column -> column.table().equals("group_setting"))
+                .extracting(Column::name).containsExactly(
+                        "group_id", "language", "join_notice_enabled", "leave_notice_enabled", "anti_recall_enabled",
+                        "limit_enabled", "limit_scope", "limit_capacity", "limit_refill", "limit_interval",
+                        "ai_prompt", "ai_effort", "ai_injection_guard_enabled", "ai_episodic_memory_enabled",
+                        "ai_semantic_memory_enabled", "ai_auto_chat_enabled", "ai_auto_chat_frequency");
 
         var widths = columns.stream()
                 .filter(column -> column.length() > 0)
@@ -115,6 +141,41 @@ class DatabaseContractTests {
         database.update("INSERT INTO group_identity (id, name) VALUES ('001', 'Room')");
         assertThat(users.find("001")).isEqualTo(new UserView("001", "User", Access.NORMAL, false, false));
         assertThat(groups.find("001")).isEqualTo(new GroupView("001", "Room", Access.NORMAL, false, false));
+    }
+
+    @Test
+    @Transactional
+    void settingKeysAreUniquePerTableAndDefaultsMatchTheServices(
+            @Autowired UserSettingOperations users, @Autowired GroupSettingOperations groups) {
+        String id = "setting-owner";
+        String userInsert = "INSERT INTO user_setting (user_id) VALUES (?)";
+        String groupInsert = "INSERT INTO group_setting (group_id) VALUES (?)";
+        database.update(userInsert, id);
+        database.update(groupInsert, id);
+
+        assertThat(users.get(id)).isEqualTo(new UserSettings(id, null, Effort.HIGH, true, false, false));
+        assertThat(groups.get(id)).isEqualTo(GroupSettings.builder(id)
+                .language(Language.AUTO)
+                .joinNoticeEnabled(false)
+                .leaveNoticeEnabled(false)
+                .antiRecallEnabled(false)
+                .limitEnabled(true)
+                .limitScope(LimitScope.USER)
+                .limitCapacity(5)
+                .limitRefill(2)
+                .limitInterval(1)
+                .aiEffort(Effort.HIGH)
+                .aiInjectionGuardEnabled(true)
+                .aiEpisodicMemoryEnabled(false)
+                .aiSemanticMemoryEnabled(false)
+                .aiAutoChatEnabled(false)
+                .aiChatFrequency(0.001)
+                .build());
+        for (String insert : List.of(userInsert, groupInsert)) {
+            assertThatThrownBy(() -> database.update(insert, id))
+                    .isInstanceOf(DataAccessException.class)
+                    .hasRootCauseInstanceOf(SQLException.class);
+        }
     }
 
     @Test

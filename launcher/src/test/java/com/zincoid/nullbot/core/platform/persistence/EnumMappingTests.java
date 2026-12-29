@@ -86,18 +86,18 @@ class EnumMappingTests {
         UserSetting user = UserSetting.builder().userId("enum-user").privateAiEffort(effort).build();
         users.insert(user);
         assertThat(database.queryForObject(
-                "SELECT private_ai_effort FROM user_setting WHERE id = ?", Integer.class, user.getId()))
+                "SELECT private_ai_effort FROM user_setting WHERE user_id = ?", Integer.class, user.getUserId()))
                 .isEqualTo(code);
-        assertThat(users.selectById(user.getId()).getPrivateAiEffort()).isEqualTo(effort);
+        assertThat(users.selectById(user.getUserId()).getPrivateAiEffort()).isEqualTo(effort);
 
         GroupSetting group = GroupSetting.builder().groupId("enum-group").build();
         groups.insert(group);
         group.setAiEffort(effort);
         groups.updateById(group);
         assertThat(database.queryForObject(
-                "SELECT ai_effort FROM group_setting WHERE id = ?", Integer.class, group.getId()))
+                "SELECT ai_effort FROM group_setting WHERE group_id = ?", Integer.class, group.getGroupId()))
                 .isEqualTo(code);
-        assertThat(groups.selectById(group.getId()).getAiEffort()).isEqualTo(effort);
+        assertThat(groups.selectById(group.getGroupId()).getAiEffort()).isEqualTo(effort);
     }
 
     @ParameterizedTest
@@ -107,9 +107,9 @@ class EnumMappingTests {
         GroupSetting group = GroupSetting.builder().groupId("enum-group").language(language).build();
         groups.insert(group);
         assertThat(database.queryForObject(
-                "SELECT language FROM group_setting WHERE id = ?", Integer.class, group.getId()))
+                "SELECT language FROM group_setting WHERE group_id = ?", Integer.class, group.getGroupId()))
                 .isEqualTo(code);
-        assertThat(groups.selectById(group.getId()).getLanguage()).isEqualTo(language);
+        assertThat(groups.selectById(group.getGroupId()).getLanguage()).isEqualTo(language);
     }
 
     @ParameterizedTest
@@ -122,9 +122,9 @@ class EnumMappingTests {
         GroupSetting group = GroupSetting.builder().groupId("enum-group").limitScope(scope).build();
         groups.insert(group);
         assertThat(database.queryForObject(
-                "SELECT limit_scope FROM group_setting WHERE id = ?", Integer.class, group.getId()))
+                "SELECT limit_scope FROM group_setting WHERE group_id = ?", Integer.class, group.getGroupId()))
                 .isEqualTo(code);
-        assertThat(groups.selectById(group.getId()).getLimitScope()).isEqualTo(scope);
+        assertThat(groups.selectById(group.getGroupId()).getLimitScope()).isEqualTo(scope);
     }
 
     @Test

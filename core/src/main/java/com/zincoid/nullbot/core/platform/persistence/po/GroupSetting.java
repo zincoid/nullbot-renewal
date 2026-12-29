@@ -22,8 +22,7 @@ import lombok.NoArgsConstructor;
 @TableName("group_setting")
 public class GroupSetting {
 
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
+    @TableId(value = "group_id", type = IdType.INPUT)
     private String groupId;
     private Language language;
     private Boolean joinNoticeEnabled;
@@ -36,9 +35,9 @@ public class GroupSetting {
     private Integer limitInterval;
     private String aiPrompt;
     private Effort aiEffort;
-    private Boolean aiAutoChatEnabled;
-    private Double aiChatFrequency;
     private Boolean aiInjectionGuardEnabled;
     private Boolean aiEpisodicMemoryEnabled;
     private Boolean aiSemanticMemoryEnabled;
+    private Boolean aiAutoChatEnabled;
+    private Double aiAutoChatFrequency;
 }

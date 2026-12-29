@@ -7,7 +7,9 @@ import com.zincoid.nullbot.api.exception.BotException.Kind;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.FileInfo;
+import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.QuoteInfo;
+import com.zincoid.nullbot.api.model.UserSettings;
 import com.zincoid.nullbot.api.service.ConfigOperations;
 import com.zincoid.nullbot.api.service.FileOperations;
 import com.zincoid.nullbot.api.service.QuoteOperations;
@@ -64,6 +66,22 @@ class PluginContextTests {
         groups.delete(id);
         assertThat(groups.isCmdEnabled(id)).isFalse();
         assertThat(users.find(id).name()).isEqualTo("Alice");
+    }
+
+    @Test
+    void pluginsCanUpdateGroupAndPrivateSettingsForTheSameId() {
+        String id = "plugin-owner";
+        context.groupSettings().update(GroupSettings.builder(id).limitInterval(3).aiChatFrequency(0.5).build());
+        context.userSettings().update(UserSettings.builder(id).privateAiPrompt("user").build());
+        context.groupSettings().update(GroupSettings.builder(id).aiChatFrequency(0.0).build());
+        context.userSettings().update(UserSettings.builder(id).privateAiInjectionGuardEnabled(false).build());
+
+        GroupSettings group = context.groupSettings().get(id);
+        UserSettings user = context.userSettings().get(id);
+        assertThat(group.limitInterval()).isEqualTo(3);
+        assertThat(group.aiChatFrequency()).isZero();
+        assertThat(user.privateAiPrompt()).isEqualTo("user");
+        assertThat(user.privateAiInjectionGuardEnabled()).isFalse();
     }
 
     @Test

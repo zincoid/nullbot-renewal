@@ -15,7 +15,7 @@ public interface UserSettingOperations {
      *
      * @param userId platform user ID
      * @return the current settings snapshot
-     * @throws BotException if the user ID is missing
+     * @throws BotException if the user ID is blank or exceeds 64 UTF-16 code units
      */
     UserSettings get(String userId);
 
@@ -24,7 +24,7 @@ public interface UserSettingOperations {
      * <p>Writes non-null fields, creating settings if absent. An empty string clears the prompt.</p>
      *
      * @param changes the user ID and the fields to change
-     * @throws BotException if the settings or user ID are missing
+     * @throws BotException if the settings are missing or the user ID is blank or exceeds 64 UTF-16 code units
      */
     void update(UserSettings changes);
 }

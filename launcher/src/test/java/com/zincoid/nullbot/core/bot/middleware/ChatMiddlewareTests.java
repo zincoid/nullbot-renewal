@@ -80,6 +80,29 @@ class ChatMiddlewareTests {
     }
 
     @Test
+    void onlyOrdinaryGroupMessagesCanTriggerAutomaticReplies(@Autowired GroupSettingService settings) {
+        BotClient client = mock(BotClient.class);
+        String id = "auto-room";
+        when(client.getGroupInfo(id)).thenReturn(new GroupInfo(id, "Auto room"));
+        groups.register(id, "Auto room");
+        groups.updatePermissions(id, Access.NORMAL, null, true);
+        settings.update(GroupSettings.builder(id).aiAutoChatEnabled(true).aiChatFrequency(0.0).build());
+        var ordinary = new GroupMsgEvent("bot", id, "user", "msg", "Alice", MsgContent.of("Hi"), false);
+        assertThat(new MiddlewareChain(List.of(chat)).process(client, ordinary)).isFalse();
+
+        settings.update(GroupSettings.builder(id).aiChatFrequency(1.0).build());
+        var self = new GroupMsgEvent("bot", id, "bot", "self", "Bot", MsgContent.of("Hi"), false);
+        var command = new GroupMsgEvent("bot", id, "user", "cmd", "Alice", MsgContent.of("#Help"), false);
+        assertThat(new MiddlewareChain(List.of(chat)).process(client, self)).isFalse();
+        assertThat(new MiddlewareChain(List.of(chat)).process(client, command)).isFalse();
+        verifyNoInteractions(pipeline);
+
+        when(pipeline.chat(client, ordinary, AiSource.GROUP_AUTO_CHAT)).thenReturn(true);
+        assertThat(new MiddlewareChain(List.of(chat)).process(client, ordinary)).isTrue();
+        verify(pipeline, only()).chat(client, ordinary, AiSource.GROUP_AUTO_CHAT);
+    }
+
+    @Test
     void joinsOrdinaryMessagesAndUnknownCommandsDoNotRegisterIdentities(
             @Autowired List<Middleware> middlewares, @Autowired CmdDispatcher commands) {
         BotClient client = mock(BotClient.class);

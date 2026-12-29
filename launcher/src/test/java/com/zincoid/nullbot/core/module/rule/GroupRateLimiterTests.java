@@ -50,6 +50,24 @@ class GroupRateLimiterTests {
     }
 
     @Test
+    void twoTokensPerMinuteRefillContinuously() {
+        when(settings.get("g")).thenReturn(GroupSettings.builder("g")
+                .limitEnabled(true)
+                .limitScope(LimitScope.GROUP)
+                .limitCapacity(1)
+                .limitRefill(2)
+                .limitInterval(1)
+                .build());
+        GroupRateLimiter limiter = new GroupRateLimiter(settings, clock);
+
+        assertThat(limiter.tryConsume("g", "u", "Echo")).isTrue();
+        advanceTo(29_500);
+        assertThat(limiter.tryConsume("g", "u", "Echo")).isFalse();
+        advanceTo(30_000);
+        assertThat(limiter.tryConsume("g", "u", "Echo")).isTrue();
+    }
+
+    @Test
     void disablingTheGroupPolicyClearsItsConsumedTokens() {
         var enabled = policy(LimitScope.GROUP);
         var disabled = GroupSettings.builder("g").limitEnabled(false).build();

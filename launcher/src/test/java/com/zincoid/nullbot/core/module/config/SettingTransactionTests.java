@@ -75,15 +75,34 @@ class SettingTransactionTests {
     }
 
     @Test
+    void ownerOnlyUpdatesKeepExistingSettingsAndTheirCachedSnapshots() {
+        groups.update(GroupSettings.builder(id).aiPrompt("group").build());
+        users.update(UserSettings.builder(id).privateAiPrompt("user").build());
+        GroupSettings group = groups.get(id);
+        UserSettings user = users.get(id);
+
+        groups.update(GroupSettings.builder(id).build());
+        users.update(UserSettings.builder(id).build());
+
+        assertThat(groups.get(id)).isSameAs(group);
+        assertThat(users.get(id)).isSameAs(user);
+    }
+
+    @Test
     void partialUpdatesAcceptProbabilityEndpointsAndPositiveLimits() {
-        groups.update(GroupSettings.builder(id).aiChatFrequency(0.0).limitCapacity(1).build());
+        groups.update(GroupSettings.builder(id)
+                .aiChatFrequency(0.0)
+                .limitCapacity(Integer.MAX_VALUE)
+                .limitRefill(Integer.MAX_VALUE)
+                .build());
         assertThat(groups.get(id).aiChatFrequency()).isZero();
+        assertThat(groups.get(id).limitRefill()).isEqualTo(Integer.MAX_VALUE);
 
         groups.update(GroupSettings.builder(id).aiChatFrequency(1.0).limitRefill(1).limitInterval(1).build());
 
         GroupSettings group = groups.get(id);
         assertThat(group.aiChatFrequency()).isEqualTo(1.0);
-        assertThat(group.limitCapacity()).isOne();
+        assertThat(group.limitCapacity()).isEqualTo(Integer.MAX_VALUE);
         assertThat(group.limitRefill()).isOne();
         assertThat(group.limitInterval()).isOne();
     }

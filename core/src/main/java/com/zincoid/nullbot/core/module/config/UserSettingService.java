@@ -1,6 +1,5 @@
 package com.zincoid.nullbot.core.module.config;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.UserSettings;
@@ -26,7 +25,7 @@ public class UserSettingService implements UserSettingOperations {
 
     @Override
     public UserSettings get(String userId) {
-        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
+        requireUserId(userId);
         return cache.get(userId, this::load);
     }
 
@@ -34,7 +33,7 @@ public class UserSettingService implements UserSettingOperations {
     public void update(UserSettings changes) {
         if (changes == null) throw BotException.invalid("Missing key: setting");
         String userId = changes.userId();
-        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
+        requireUserId(userId);
         UserSetting row = UserSetting.builder()
                 .userId(userId)
                 .privateAiPrompt(changes.privateAiPrompt())
@@ -43,13 +42,12 @@ public class UserSettingService implements UserSettingOperations {
                 .privateAiEpisodicMemoryEnabled(changes.privateAiEpisodicMemoryEnabled())
                 .privateAiSemanticMemoryEnabled(changes.privateAiSemanticMemoryEnabled())
                 .build();
-        UserSetting existing = find(userId);
-        if (existing == null) {
+        if (userSettingMapper.selectById(userId) == null) {
             userSettingMapper.insert(row);
             log.info("User setting created: {}", userId);
         } else {
-            row.setId(existing.getId());
-            if (userSettingMapper.updateById(row) == 0 && userSettingMapper.selectById(row.getId()) == null) {
+            if (changes.equals(UserSettings.builder(userId).build())) return;
+            if (userSettingMapper.updateById(row) == 0 && userSettingMapper.selectById(userId) == null) {
                 throw BotException.internal("User setting not found: " + userId);
             }
             log.info("User setting updated: {}", userId);
@@ -57,13 +55,8 @@ public class UserSettingService implements UserSettingOperations {
         cache.invalidate(userId);
     }
 
-    private UserSetting find(String userId) {
-        return userSettingMapper.selectOne(Wrappers.lambdaQuery(UserSetting.class)
-                .eq(UserSetting::getUserId, userId));
-    }
-
     private UserSettings load(String userId) {
-        UserSetting setting = find(userId);
+        UserSetting setting = userSettingMapper.selectById(userId);
         if (setting != null) return snapshot(setting);
         return UserSettings.builder(userId)
                 .privateAiEffort(Effort.HIGH)
@@ -71,6 +64,11 @@ public class UserSettingService implements UserSettingOperations {
                 .privateAiEpisodicMemoryEnabled(false)
                 .privateAiSemanticMemoryEnabled(false)
                 .build();
+    }
+
+    private static void requireUserId(String userId) {
+        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
+        if (userId.length() > 64) throw BotException.invalid("userId must not exceed 64 characters");
     }
 
     private static UserSettings snapshot(UserSetting setting) {

@@ -1,6 +1,5 @@
 package com.zincoid.nullbot.core.module.config;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.GroupSettings;
@@ -28,7 +27,7 @@ public class GroupSettingService implements GroupSettingOperations {
 
     @Override
     public GroupSettings get(String groupId) {
-        if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
+        requireGroupId(groupId);
         return cache.get(groupId, this::load);
     }
 
@@ -36,7 +35,7 @@ public class GroupSettingService implements GroupSettingOperations {
     public void update(GroupSettings changes) {
         if (changes == null) throw BotException.invalid("Missing key: setting");
         String groupId = changes.groupId();
-        if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
+        requireGroupId(groupId);
         requirePositive("limitCapacity", changes.limitCapacity());
         requirePositive("limitRefill", changes.limitRefill());
         Integer interval = changes.limitInterval();
@@ -62,19 +61,18 @@ public class GroupSettingService implements GroupSettingOperations {
                 .limitInterval(interval)
                 .aiPrompt(changes.aiPrompt())
                 .aiEffort(changes.aiEffort())
-                .aiAutoChatEnabled(changes.aiAutoChatEnabled())
-                .aiChatFrequency(frequency)
                 .aiInjectionGuardEnabled(changes.aiInjectionGuardEnabled())
                 .aiEpisodicMemoryEnabled(changes.aiEpisodicMemoryEnabled())
                 .aiSemanticMemoryEnabled(changes.aiSemanticMemoryEnabled())
+                .aiAutoChatEnabled(changes.aiAutoChatEnabled())
+                .aiAutoChatFrequency(frequency)
                 .build();
-        GroupSetting existing = find(groupId);
-        if (existing == null) {
+        if (groupSettingMapper.selectById(groupId) == null) {
             groupSettingMapper.insert(row);
             log.info("Group setting created: {}", groupId);
         } else {
-            row.setId(existing.getId());
-            if (groupSettingMapper.updateById(row) == 0 && groupSettingMapper.selectById(row.getId()) == null) {
+            if (changes.equals(GroupSettings.builder(groupId).build())) return;
+            if (groupSettingMapper.updateById(row) == 0 && groupSettingMapper.selectById(groupId) == null) {
                 throw BotException.internal("Group setting not found: " + groupId);
             }
             log.info("Group setting updated: {}", groupId);
@@ -82,13 +80,8 @@ public class GroupSettingService implements GroupSettingOperations {
         cache.invalidate(groupId);
     }
 
-    private GroupSetting find(String groupId) {
-        return groupSettingMapper.selectOne(Wrappers.lambdaQuery(GroupSetting.class)
-                .eq(GroupSetting::getGroupId, groupId));
-    }
-
     private GroupSettings load(String groupId) {
-        GroupSetting setting = find(groupId);
+        GroupSetting setting = groupSettingMapper.selectById(groupId);
         if (setting != null) return snapshot(setting);
         setting = GroupSetting.builder()
                 .groupId(groupId)
@@ -102,15 +95,20 @@ public class GroupSettingService implements GroupSettingOperations {
                 .limitRefill(2)
                 .limitInterval(1)
                 .aiEffort(Effort.HIGH)
-                .aiAutoChatEnabled(false)
-                .aiChatFrequency(0.001)
                 .aiInjectionGuardEnabled(true)
                 .aiEpisodicMemoryEnabled(false)
                 .aiSemanticMemoryEnabled(false)
+                .aiAutoChatEnabled(false)
+                .aiAutoChatFrequency(0.001)
                 .build();
         groupSettingMapper.insert(setting);
         log.info("Group setting created: {}", groupId);
         return snapshot(setting);
+    }
+
+    private static void requireGroupId(String groupId) {
+        if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
+        if (groupId.length() > 64) throw BotException.invalid("groupId must not exceed 64 characters");
     }
 
     private static void requirePositive(String key, Integer value) {
@@ -131,7 +129,7 @@ public class GroupSettingService implements GroupSettingOperations {
                 .aiPrompt(setting.getAiPrompt())
                 .aiEffort(setting.getAiEffort())
                 .aiAutoChatEnabled(setting.getAiAutoChatEnabled())
-                .aiChatFrequency(setting.getAiChatFrequency())
+                .aiChatFrequency(setting.getAiAutoChatFrequency())
                 .aiInjectionGuardEnabled(setting.getAiInjectionGuardEnabled())
                 .aiEpisodicMemoryEnabled(setting.getAiEpisodicMemoryEnabled())
                 .aiSemanticMemoryEnabled(setting.getAiSemanticMemoryEnabled())
