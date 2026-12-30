@@ -2,14 +2,13 @@ package com.zincoid.nullbot.core.module.ai.memory;
 
 import com.zincoid.nullbot.core.module.config.ChatAiSettingsResolver;
 import com.zincoid.nullbot.core.module.content.MessageService;
-import com.zincoid.nullbot.core.platform.persistence.po.Memory;
+import com.zincoid.nullbot.core.platform.persistence.po.EpisodicSummary;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * 在模型调用前后分别读取、校验并提交摘要，等待模型时不占用锁或数据库连接。
@@ -24,7 +23,7 @@ class CompactionStore {
     private final ChatAiSettingsResolver settings;
     private final TransactionTemplate transactions;
 
-    Memory current(String chatId) {
+    EpisodicSummary current(String chatId) {
         return memories.getEpisodic(chatId);
     }
 
@@ -48,21 +47,20 @@ class CompactionStore {
      * @param summary  the model's new summary
      * @return true when the entire batch was committed
      */
-    boolean commitIfUnchanged(String chatId, Memory previous, List<Message> batch, String summary) {
+    boolean commitIfUnchanged(String chatId, EpisodicSummary previous, List<Message> batch, String summary) {
         return messages.callLocked(chatId, () -> Boolean.TRUE.equals(transactions.execute(status -> {
             if (!settings.resolve(chatId).episodicMemory()) return false;
-            if (!Objects.equals(previous, current(chatId))) return false;
             if (!batch.equals(messages.getRead(chatId, batch.size()))) return false;
+            if (!memories.saveEpisodic(chatId, previous, summary)) return false;
             List<Long> ids = batch.stream().map(Message::getId).toList();
             if (messages.markCompacted(ids) != ids.size()) {
                 status.setRollbackOnly();
                 return false;
             }
-            memories.putEpisodic(chatId, summary);
             return true;
         })));
     }
 
-    record Snapshot(Memory previous, List<Message> messages) {
+    record Snapshot(EpisodicSummary previous, List<Message> messages) {
     }
 }

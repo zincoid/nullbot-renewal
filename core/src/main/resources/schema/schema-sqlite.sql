@@ -127,16 +127,31 @@ CREATE TABLE IF NOT EXISTS `attachment` (
 );
 CREATE INDEX IF NOT EXISTS `idx_attachment_message_id` ON `attachment` (`message_id`);
 
--- 记忆
-CREATE TABLE IF NOT EXISTS `memory` (
-    `id`            INTEGER     PRIMARY KEY AUTOINCREMENT,
-    `chat_id`       VARCHAR(64) NOT NULL,
-    `type`          TINYINT     NOT NULL,              -- 0 为情景记忆，1 为语义记忆
-    `content`       TEXT        NOT NULL,
-    `created_at`    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at`    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP
+-- 情景记忆
+CREATE TABLE IF NOT EXISTS `episodic_memory` (
+    `id`            INTEGER         NOT NULL PRIMARY KEY AUTOINCREMENT,
+    `chat_type`     TINYINT         NOT NULL,              -- 0 为群聊，1 为私聊
+    `target_id`     VARCHAR(64)     NOT NULL,
+    `content`       TEXT            NOT NULL,
+    `created_at`    DATETIME        NOT NULL,
+    `updated_at`    DATETIME        NOT NULL
 );
-CREATE INDEX IF NOT EXISTS `idx_memory_chat_type` ON `memory` (`chat_id`, `type`);
+CREATE UNIQUE INDEX IF NOT EXISTS `uk_episodic_memory_chat`
+    ON `episodic_memory` (`chat_type`, `target_id`);
+
+-- 语义记忆
+CREATE TABLE IF NOT EXISTS `semantic_memory` (
+    `id`            INTEGER         NOT NULL PRIMARY KEY AUTOINCREMENT,
+    `chat_type`     TINYINT         NOT NULL,              -- 0 为群聊，1 为私聊
+    `target_id`     VARCHAR(64)     NOT NULL,
+    `content`       TEXT            NOT NULL,
+    `created_at`    DATETIME        NOT NULL,
+    `updated_at`    DATETIME        NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS `uk_semantic_memory_content`
+    ON `semantic_memory` (`chat_type`, `target_id`, `content`);
+CREATE INDEX IF NOT EXISTS `idx_semantic_memory_chat_updated`
+    ON `semantic_memory` (`chat_type`, `target_id`, `updated_at`, `id`);
 
 -- 语录
 CREATE TABLE IF NOT EXISTS `quote` (

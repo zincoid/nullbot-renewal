@@ -2,7 +2,7 @@ package com.zincoid.nullbot.core.module.ai.memory;
 
 import com.zincoid.nullbot.core.module.ai.context.ContextPacket;
 import com.zincoid.nullbot.core.module.ai.context.TextPacket;
-import com.zincoid.nullbot.core.platform.persistence.po.Memory;
+import com.zincoid.nullbot.core.platform.persistence.po.SemanticFact;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,10 +31,10 @@ public class SemanticMemory {
      */
     public List<ContextPacket> context(String chatId) {
         try {
-            List<Memory> memories = memoryService.latestSemantic(chatId, CONTEXT_LIMIT);
+            List<SemanticFact> memories = memoryService.latestSemantic(chatId, CONTEXT_LIMIT);
             if (memories.isEmpty()) return List.of();
             StringBuilder text = new StringBuilder("[Semantic memory]");
-            for (Memory memory : memories) {
+            for (SemanticFact memory : memories) {
                 text.append("\n- id=").append(memory.getId())
                         .append(": ").append(memory.getContent());
             }

@@ -4,6 +4,7 @@ import com.zincoid.nullbot.api.ai.tool.Tool;
 import com.zincoid.nullbot.api.ai.tool.ToolDefinition;
 import com.zincoid.nullbot.api.ai.tool.ToolHost;
 import com.zincoid.nullbot.api.ai.tool.ToolResult;
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.module.ai.memory.MemoryService;
 import lombok.RequiredArgsConstructor;
@@ -12,8 +13,8 @@ import org.springframework.stereotype.Component;
 import java.util.Set;
 
 /**
- * 记忆工具：让模型新增、删除与搜索当前会话的长期事实。
- * <p>Memory tool: lets the model add, delete, and search long-term facts of the current chat.</p>
+ * 让模型维护当前会话的长期事实。
+ * <p>Manages long-term facts in the current chat.</p>
  */
 @Component
 @RequiredArgsConstructor
@@ -30,13 +31,15 @@ public class MemoryTool implements Tool {
         return ToolDefinition.builder("memory", """
                         Manages long-term notes of the current chat.
                         Use "add" only for durable facts or preferences the user explicitly stated.
+                        Use "update" by id only for an explicit correction to the same subject and fact.
+                        Ask for clarification if the subject or note is ambiguous in a shared chat.
                         Use "delete" to remove one note by id.
                         Use "search" to find notes by keyword; an empty keyword lists the latest notes.""")
-                .addEnum("action", "operation", Set.of("add", "delete", "search"), true)
-                .addString("content", "note content for add")
-                .addInteger("id", "note id for delete")
+                .addEnum("action", "operation", Set.of("add", "update", "delete", "search"), true)
+                .addString("content", "full note for add or update, up to 512 UTF-16 code units")
+                .addInteger("id", "note id for update or delete")
                 .addString("keyword", "keyword for search; empty lists the latest notes")
-                .addInteger("limit", "maximum number of results")
+                .addInteger("limit", "maximum number of results, default 16, up to 64")
                 .build();
     }
 
@@ -47,29 +50,25 @@ public class MemoryTool implements Tool {
             return ToolResult.error("Missing action");
         }
         String chatId = host.chatId();
-        return switch (args.action) {
-            case "add" -> add(chatId, args);
-            case "delete" -> delete(chatId, args);
-            case "search" -> search(chatId, args);
-            default -> ToolResult.error("Unsupported action: " + args.action);
-        };
-    }
-
-    // ════ Actions ═════════════════
-
-    private ToolResult add(String chatId, Args args) {
-        if (args.content == null || args.content.isBlank()) {
-            return ToolResult.error("Missing content");
+        try {
+            return switch (args.action) {
+                case "add" -> ToolResult.success("Memory saved: id="
+                        + memoryService.addSemantic(chatId, args.content).getId());
+                case "update", "delete" -> {
+                    if (args.id == null) yield ToolResult.error("Missing id");
+                    boolean update = args.action.equals("update");
+                    boolean found = update
+                            ? memoryService.updateSemantic(chatId, args.id, args.content)
+                            : memoryService.deleteSemantic(chatId, args.id);
+                    if (!found) yield ToolResult.error("Memory not found: id=" + args.id);
+                    yield ToolResult.success((update ? "Memory updated: id=" : "Memory deleted: id=") + args.id);
+                }
+                case "search" -> search(chatId, args);
+                default -> ToolResult.error("Unsupported action: " + args.action);
+            };
+        } catch (BotException e) {
+            return ToolResult.error(e.getMessage());
         }
-        return ToolResult.success("Memory saved: id="
-                + memoryService.addSemantic(chatId, args.content).getId());
-    }
-
-    private ToolResult delete(String chatId, Args args) {
-        if (args.id == null) return ToolResult.error("Missing id");
-        return memoryService.deleteSemantic(chatId, args.id)
-                ? ToolResult.success("Memory deleted: id=" + args.id)
-                : ToolResult.error("Memory not found: id=" + args.id);
     }
 
     private ToolResult search(String chatId, Args args) {

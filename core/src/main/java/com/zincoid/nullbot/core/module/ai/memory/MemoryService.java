@@ -1,15 +1,22 @@
 package com.zincoid.nullbot.core.module.ai.memory;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.exception.BotException;
-import com.zincoid.nullbot.core.platform.persistence.enums.MemoryType;
-import com.zincoid.nullbot.core.platform.persistence.mapper.MemoryMapper;
-import com.zincoid.nullbot.core.platform.persistence.po.Memory;
+import com.zincoid.nullbot.core.module.identity.ChatIds;
+import com.zincoid.nullbot.core.platform.persistence.DbErrors;
+import com.zincoid.nullbot.core.platform.persistence.mapper.EpisodicSummaryMapper;
+import com.zincoid.nullbot.core.platform.persistence.mapper.SemanticFactMapper;
+import com.zincoid.nullbot.core.platform.persistence.po.EpisodicSummary;
+import com.zincoid.nullbot.core.platform.persistence.po.SemanticFact;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
@@ -25,7 +32,8 @@ public class MemoryService {
     private static final int MAX_SEMANTIC_LIMIT = 64;
     private static final int CONSOLE_SEMANTIC_LIMIT = 500;
 
-    private final MemoryMapper memoryMapper;
+    private final EpisodicSummaryMapper summaries;
+    private final SemanticFactMapper facts;
 
     // ════ Episodic ════════════════
 
@@ -36,45 +44,12 @@ public class MemoryService {
      * @param chatId chat identifier
      * @return the summary, or null when absent
      */
-    public Memory getEpisodic(String chatId) {
-        requireChatId(chatId);
-        return queryEpisodic(chatId);
-    }
-
-    /**
-     * 为会话创建摘要或替换现有摘要。
-     * <p>Creates or replaces the summary for a chat.</p>
-     *
-     * @param chatId  chat identifier
-     * @param content nonblank summary text
-     */
-    public void putEpisodic(String chatId, String content) {
-        requireChatId(chatId);
-        if (content == null || content.isBlank()) throw BotException.invalid("Missing content");
-        LocalDateTime now = LocalDateTime.now();
-        Memory existing = queryEpisodic(chatId);
-        if (existing != null) {
-            existing.setContent(content);
-            existing.setUpdatedAt(now);
-            if (memoryMapper.updateById(existing) == 0) {
-                throw BotException.internal("Failed to update episodic memory");
-            }
-            log.info("Episodic memory updated: chat={}, id={}", chatId, existing.getId());
-            return;
-        }
-        Memory memory = Memory.builder()
-                .chatId(chatId)
-                .type(MemoryType.EPISODIC)
-                .content(content)
-                .createdAt(now)
-                .updatedAt(now)
-                .build();
-        if (memoryMapper.insert(memory) == 0) throw BotException.internal("Failed to save episodic memory");
-        log.info("Episodic memory saved: chat={}, id={}", chatId, memory.getId());
+    public EpisodicSummary getEpisodic(String chatId) {
+        return summaries.selectOne(summaryIn(chatId));
     }
 
     public void clearEpisodic(String chatId) {
-        clearByType(chatId, MemoryType.EPISODIC);
+        summaries.delete(summaryIn(chatId));
     }
 
     // ════ Semantic ════════════════
@@ -87,8 +62,8 @@ public class MemoryService {
      * @param limit  the maximum number of records
      * @return the memories, newest first
      */
-    public List<Memory> latestSemantic(String chatId, int limit) {
-        return querySemantic(chatId, null, Math.clamp(limit, 1, MAX_SEMANTIC_LIMIT));
+    public List<SemanticFact> latestSemantic(String chatId, int limit) {
+        return searchSemantic(chatId, null, limit);
     }
 
     /**
@@ -98,7 +73,7 @@ public class MemoryService {
      * @param chatId chat identifier
      * @return the memories, newest first
      */
-    public List<Memory> listSemantic(String chatId) {
+    public List<SemanticFact> listSemantic(String chatId) {
         return querySemantic(chatId, null, CONSOLE_SEMANTIC_LIMIT);
     }
 
@@ -111,7 +86,7 @@ public class MemoryService {
      * @param limit   the maximum number of records
      * @return the matching memories, newest first
      */
-    public List<Memory> searchSemantic(String chatId, String keyword, int limit) {
+    public List<SemanticFact> searchSemantic(String chatId, String keyword, int limit) {
         return querySemantic(chatId, keyword, Math.clamp(limit, 1, MAX_SEMANTIC_LIMIT));
     }
 
@@ -123,30 +98,53 @@ public class MemoryService {
      * @param content the memory content
      * @return the stored memory
      */
-    public Memory addSemantic(String chatId, String content) {
-        requireChatId(chatId);
-        if (content == null || content.isBlank()) throw BotException.invalid("Missing content");
-        String normalized = content.strip().replaceAll("\\s+", " ");
-        if (normalized.length() > MAX_SEMANTIC_CONTENT) {
-            throw BotException.invalid("Content too long: " + normalized.length());
-        }
-        Memory existing = memoryMapper.selectOne(Wrappers.lambdaQuery(Memory.class)
-                .eq(Memory::getChatId, chatId)
-                .eq(Memory::getType, MemoryType.SEMANTIC)
-                .eq(Memory::getContent, normalized)
-                .last("LIMIT 1"));
-        if (existing != null) return existing;
-        LocalDateTime now = LocalDateTime.now();
-        Memory memory = Memory.builder()
-                .chatId(chatId)
-                .type(MemoryType.SEMANTIC)
+    @Transactional
+    public SemanticFact addSemantic(String chatId, String content) {
+        String targetId = ChatIds.requireTarget(chatId);
+        String normalized = normalize(content);
+        LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
+        SemanticFact fact = SemanticFact.builder()
+                .chatType(ChatIds.type(chatId))
+                .targetId(targetId)
                 .content(normalized)
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
-        if (memoryMapper.insert(memory) == 0) throw BotException.internal("Failed to save memory");
-        log.info("Memory saved: chat={}, id={}", chatId, memory.getId());
-        return memory;
+        try {
+            facts.insert(fact);
+        } catch (DataAccessException e) {
+            if (!DbErrors.isDuplicateKey(e)) throw e;
+            SemanticFact existing = facts.selectStored(fact);
+            if (existing == null) throw e;
+            return existing;
+        }
+        log.info("Semantic fact added: chat={}, id={}", chatId, fact.getId());
+        return fact;
+    }
+
+    /**
+     * 在原记录上纠正事实，内容相同时保留更新时间。
+     * <p>Corrects one fact in place and preserves its timestamp when the content is unchanged.</p>
+     *
+     * @return false if the chat has no fact with this id
+     */
+    @Transactional
+    public boolean updateSemantic(String chatId, long id, String content) {
+        String normalized = normalize(content);
+        SemanticFact current = facts.selectOne(factsIn(chatId).eq(SemanticFact::getId, id));
+        if (current == null) return false;
+        if (current.getContent().equals(normalized)) return true;
+        try {
+            return facts.update(Wrappers.lambdaUpdate(SemanticFact.class)
+                    .eq(SemanticFact::getId, id)
+                    .eq(SemanticFact::getChatType, current.getChatType())
+                    .eq(SemanticFact::getTargetId, current.getTargetId())
+                    .set(SemanticFact::getContent, normalized)
+                    .set(SemanticFact::getUpdatedAt, LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))) == 1;
+        } catch (DataAccessException e) {
+            if (!DbErrors.isDuplicateKey(e)) throw e;
+            throw BotException.conflict("Another memory already contains this fact", e);
+        }
     }
 
     /**
@@ -158,19 +156,11 @@ public class MemoryService {
      * @return true when the memory was deleted
      */
     public boolean deleteSemantic(String chatId, long id) {
-        requireChatId(chatId);
-        boolean removed = memoryMapper.delete(Wrappers.lambdaQuery(Memory.class)
-                .eq(Memory::getId, id)
-                .eq(Memory::getChatId, chatId)
-                .eq(Memory::getType, MemoryType.SEMANTIC)) > 0;
-        if (removed) {
-            log.info("Memory deleted: chat={}, id={}", chatId, id);
-        }
-        return removed;
+        return facts.delete(factsIn(chatId).eq(SemanticFact::getId, id)) == 1;
     }
 
     public void clearSemantic(String chatId) {
-        clearByType(chatId, MemoryType.SEMANTIC);
+        facts.delete(factsIn(chatId));
     }
 
     /**
@@ -180,53 +170,75 @@ public class MemoryService {
      * @return memory counts and the latest update for each chat
      */
     public List<ChatSummary> chats() {
-        return memoryMapper.chats().stream()
+        return summaries.chats().stream()
                 .map(row -> new ChatSummary(
-                        row.getChatId(),
-                        count(row.getEpisodic()),
-                        count(row.getSemantic()),
+                        ChatIds.of(row.getChatType(), row.getTargetId()),
+                        row.getEpisodic(),
+                        row.getSemantic(),
                         row.getLastAt()))
                 .toList();
     }
 
-    // ════ Helpers ═════════════════
-
-    private Memory queryEpisodic(String chatId) {
-        return memoryMapper.selectOne(Wrappers.lambdaQuery(Memory.class)
-                .eq(Memory::getChatId, chatId)
-                .eq(Memory::getType, MemoryType.EPISODIC)
-                .orderByDesc(Memory::getCreatedAt)
-                .orderByDesc(Memory::getId)
-                .last("LIMIT 1"));
-    }
-
-    private List<Memory> querySemantic(String chatId, String keyword, int limit) {
-        requireChatId(chatId);
-        return memoryMapper.selectList(Wrappers.lambdaQuery(Memory.class)
-                .eq(Memory::getChatId, chatId)
-                .eq(Memory::getType, MemoryType.SEMANTIC)
-                .like(keyword != null && !keyword.isBlank(), Memory::getContent, keyword)
-                .orderByDesc(Memory::getCreatedAt)
-                .orderByDesc(Memory::getId)
-                .last("LIMIT " + limit));
-    }
-
-    private void clearByType(String chatId, MemoryType type) {
-        requireChatId(chatId);
-        boolean removed = memoryMapper.delete(Wrappers.lambdaQuery(Memory.class)
-                .eq(Memory::getChatId, chatId)
-                .eq(Memory::getType, type)) > 0;
-        if (removed) {
-            log.info("AI memory cleared: chat={}, type={}", chatId, type);
+    /**
+     * 在压缩事务中按生成前的快照写入，摘要已被清空或替换时放弃本次结果。
+     * <p>Writes against the original snapshot so stale compaction cannot restore a cleared summary.</p>
+     */
+    boolean saveEpisodic(String chatId, EpisodicSummary previous, String content) {
+        String targetId = ChatIds.requireTarget(chatId);
+        if (content == null || content.isBlank()) throw BotException.invalid("Missing content");
+        LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
+        if (previous != null) {
+            return summaries.update(Wrappers.lambdaUpdate(EpisodicSummary.class)
+                    .eq(EpisodicSummary::getId, previous.getId())
+                    .eq(EpisodicSummary::getChatType, ChatIds.type(chatId))
+                    .eq(EpisodicSummary::getTargetId, targetId)
+                    .eq(EpisodicSummary::getUpdatedAt, previous.getUpdatedAt())
+                    .eq(EpisodicSummary::getContent, previous.getContent())
+                    .set(EpisodicSummary::getContent, content)
+                    .set(EpisodicSummary::getUpdatedAt, now)) == 1;
+        }
+        EpisodicSummary summary = EpisodicSummary.builder()
+                .chatType(ChatIds.type(chatId))
+                .targetId(targetId)
+                .content(content)
+                .createdAt(now)
+                .updatedAt(now)
+                .build();
+        try {
+            return summaries.insert(summary) == 1;
+        } catch (DataAccessException e) {
+            if (DbErrors.isDuplicateKey(e)) return false;
+            throw e;
         }
     }
 
-    private static long count(Long value) {
-        return value == null ? 0 : value;
+    private List<SemanticFact> querySemantic(String chatId, String keyword, int limit) {
+        return facts.selectList(factsIn(chatId)
+                .like(keyword != null && !keyword.isBlank(), SemanticFact::getContent, keyword)
+                .orderByDesc(SemanticFact::getUpdatedAt)
+                .orderByDesc(SemanticFact::getId)
+                .last("LIMIT " + limit));
     }
 
-    private static void requireChatId(String chatId) {
-        if (chatId == null || chatId.isBlank()) throw BotException.invalid("Missing key: chatId");
+    private static LambdaQueryWrapper<EpisodicSummary> summaryIn(String chatId) {
+        return Wrappers.lambdaQuery(EpisodicSummary.class)
+                .eq(EpisodicSummary::getChatType, ChatIds.type(chatId))
+                .eq(EpisodicSummary::getTargetId, ChatIds.requireTarget(chatId));
+    }
+
+    private static LambdaQueryWrapper<SemanticFact> factsIn(String chatId) {
+        return Wrappers.lambdaQuery(SemanticFact.class)
+                .eq(SemanticFact::getChatType, ChatIds.type(chatId))
+                .eq(SemanticFact::getTargetId, ChatIds.requireTarget(chatId));
+    }
+
+    private static String normalize(String content) {
+        if (content == null || content.isBlank()) throw BotException.invalid("Missing content");
+        String normalized = content.strip().replaceAll("\\s+", " ");
+        if (normalized.length() > MAX_SEMANTIC_CONTENT) {
+            throw BotException.invalid("Content too long: " + normalized.length());
+        }
+        return normalized;
     }
 
     /**

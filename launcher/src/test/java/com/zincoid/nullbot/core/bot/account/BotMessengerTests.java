@@ -46,13 +46,14 @@ class BotMessengerTests {
     @Test
     void groupHistoryKeepsReasoningButOmitsMediaPayloads() {
         var content = MsgContent.builder().at("u").text(" hi ").imageBase64(new byte[]{1, 2, 3}).build();
-        var result = messenger.send(session, "g:room", content, "notes");
+        String target = "x".repeat(64);
+        var result = messenger.send(session, "g:" + target, content, "notes");
 
-        assertThat(targets).containsExactly("group room");
+        assertThat(targets).containsExactly("group " + target);
         assertThat(result.stored()).isTrue();
-        var message = messages.find("g:room", result.messageId());
+        var message = messages.find("g:" + target, result.messageId());
         assertThat(message.getChatType()).isEqualTo(ChatType.GROUP);
-        assertThat(message.getTargetId()).isEqualTo("room");
+        assertThat(message.getTargetId()).isEqualTo(target);
         assertThat(message.getSenderId()).isEqualTo("bot");
         assertThat(message.getRole()).isEqualTo(MessageRole.ASSISTANT);
         assertThat(message.getContent()).isEqualTo("@u hi (sent image)");

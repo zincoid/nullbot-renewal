@@ -5,16 +5,15 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.identity.IdentityValidation;
+import com.zincoid.nullbot.core.platform.persistence.DbErrors;
 import com.zincoid.nullbot.core.platform.persistence.mapper.GroupKeywordMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupKeyword;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -120,11 +119,7 @@ public class GroupKeywordService {
     }
 
     private static RuntimeException writeFailure(String keyword, DataAccessException cause) {
-        // SQLite JDBC 将唯一键冲突与其他约束错误归为同一错误码，扩展码保留在消息前缀中。
-        boolean sqliteUnique = cause.getMostSpecificCause() instanceof SQLException sql
-                && sql.getMessage() != null
-                && sql.getMessage().startsWith("[SQLITE_CONSTRAINT_UNIQUE]");
-        if (cause instanceof DuplicateKeyException || sqliteUnique) {
+        if (DbErrors.isDuplicateKey(cause)) {
             return BotException.conflict("Keyword exists: " + keyword, cause);
         }
         return cause;

@@ -75,7 +75,9 @@ function renderFacts() {
         <article class="memories-fact">
             <div class="memories-fact__head">
                 <span class="memories-fact__id">#${escapeHtml(String(fact.id))}</span>
-                <time class="memories-fact__time">${escapeHtml(formatTime(fact.createdAt))}</time>
+                <time class="memories-fact__time" title="${escapeHtml(memoryTime(fact))}">
+                    ${escapeHtml(formatTime(fact.updatedAt))}
+                </time>
                 <button type="button" class="memories-fact__delete btn-delete"
                         data-action="delete-semantic" data-id="${escapeHtml(String(fact.id))}"
                         title="${escapeHtml(t('common.delete'))}"
@@ -187,6 +189,7 @@ async function loadDetail(chatId, changed = false) {
 
 async function deleteMemory(action, id) {
     if (state.busy || !chats.id) return;
+    const requestId = detailRequestId;
     const chatId = chats.id;
     const name = chats.current?.name || chatId;
     let path;
@@ -203,13 +206,15 @@ async function deleteMemory(action, id) {
     } else {
         return;
     }
-    if (!await confirmAction(prompt) || chats.id !== chatId) return;
+    if (!await confirmAction(prompt) || requestId !== detailRequestId) return;
     state.busy = true;
     try {
         await api(path + '?' + new URLSearchParams({chatId}), {method: 'DELETE'});
+        if (requestId !== detailRequestId) return;
         toast(t(action === 'clear-semantic' ? 'memories.cleared' : 'memories.deleted'), 'ok');
         await loadMemories();
     } catch (e) {
+        if (requestId !== detailRequestId) return;
         toast(t('memories.actionFailed', {msg: e.message}), 'error');
     } finally {
         state.busy = false;

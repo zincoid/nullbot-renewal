@@ -121,7 +121,8 @@ class ChatAgentTests {
     @Test
     void finalRoundOmitsToolsAndKeepsResultsBeforeImages() {
         var image = new ToolCall("image", "lookup", "{}");
-        var memory = new ToolCall("blocked", "memory", "{}");
+        var memory = new ToolCall("blocked", "memory", """
+                {"action":"update","id":1,"content":"tea"}""");
         var unknown = new ToolCall("unknown", "missing", "{}");
         var calls = List.of(image, memory, unknown);
         var urls = List.of("https://example.org/image");

@@ -16,7 +16,7 @@ import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
-import com.zincoid.nullbot.core.platform.persistence.po.Memory;
+import com.zincoid.nullbot.core.platform.persistence.po.EpisodicSummary;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -66,7 +66,7 @@ public class EpisodicMemory {
      */
     public List<ContextPacket> context(String chatId) {
         try {
-            Memory memory = store.current(chatId);
+            EpisodicSummary memory = store.current(chatId);
             if (memory == null || memory.getContent() == null || memory.getContent().isBlank()) {
                 return List.of();
             }
@@ -134,7 +134,7 @@ public class EpisodicMemory {
         }
     }
 
-    private static Batch input(Memory previous, List<Message> read, int maxLength) {
+    private static Batch input(EpisodicSummary previous, List<Message> read, int maxLength) {
         StringBuilder text = new StringBuilder();
         if (previous != null && previous.getContent() != null && !previous.getContent().isBlank()) {
             text.append("Previous summary:\n")
@@ -172,7 +172,9 @@ public class EpisodicMemory {
     }
 
     private static String truncate(String text, int maxLength) {
-        return text.length() <= maxLength ? text : text.substring(0, maxLength);
+        if (text.length() <= maxLength) return text;
+        boolean splitsPair = Character.isSurrogatePair(text.charAt(maxLength - 1), text.charAt(maxLength));
+        return text.substring(0, splitsPair ? maxLength - 1 : maxLength);
     }
 
     private record Batch(List<Message> messages, String text) {

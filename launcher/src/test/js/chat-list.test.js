@@ -73,6 +73,44 @@ for (const view of ['messages', 'memories']) {
     });
 }
 
+test('changing chats while a reset is pending cancels the old confirmation', async () => {
+    const page = await import(views + 'messages.js?confirm');
+    const deleted = [];
+    request = (path, options) => {
+        if (options?.method === 'DELETE') deleted.push(path);
+        return path.endsWith('/chats') ? [group, user] : [];
+    };
+    page.bind();
+    await page.loadMessages();
+    const reset = element('messages-reset').onclick();
+    element('messages-chat-switch').press({chatKind: 'private'});
+    confirm.resolve(true);
+    await reset;
+    assert.deepEqual(deleted, []);
+    assert.deepEqual(warnings, []);
+});
+
+test('a pending send cannot leave group text in the private composer', async () => {
+    const page = await import(views + 'messages.js?send');
+    const delivery = Promise.withResolvers();
+    request = (path, options) => {
+        if (options?.method === 'POST') return delivery.promise;
+        return path.endsWith('/chats') ? [group, user] : [];
+    };
+    page.bind();
+    await page.loadMessages();
+    const input = element('messages-input');
+    input.style = {};
+    input.value = 'for the group';
+    const sending = element('messages-compose').submit({preventDefault() {}});
+    element('messages-chat-switch').press({chatKind: 'private'});
+    assert.equal(input.value, '');
+    delivery.resolve({stored: true});
+    await sending;
+    assert.equal(input.disabled, false);
+    assert.deepEqual(warnings, []);
+});
+
 test('the newest list wins and a manual tab choice survives a refresh', async () => {
     const page = await import(views + 'messages.js?refresh');
     const first = Promise.withResolvers();
@@ -182,6 +220,33 @@ test('switching chats clears the memory filter and cancels a pending deletion', 
     await setImmediate();
     assert.doesNotMatch(list.innerHTML, /value="search"/);
     assert.deepEqual(deleted, []);
+});
+
+test('late deletion errors and details stay in the originating chat', async () => {
+    const page = await import(views + 'memories.js?late');
+    const deletion = Promise.withResolvers();
+    const detail = Promise.withResolvers();
+    request = (path, options) => {
+        if (path.endsWith('/chats')) return [group, user];
+        if (options?.method === 'DELETE') return deletion.promise;
+        if (path.includes('p%3A1')) return {semantic: [{id: 1, content: 'private fact'}]};
+        return detail.promise;
+    };
+    page.bind();
+    const loading = page.loadMemories();
+    await setImmediate();
+    element('memories-chat-switch').press({chatKind: 'private'});
+    detail.resolve({semantic: [{id: 1, content: 'group fact'}]});
+    await loading;
+    assert.match(element('memories-facts').innerHTML, /private fact/);
+    confirm.resolve(true);
+    element('memories-list').press({action: 'delete-semantic', id: '1'});
+    await setImmediate();
+    element('memories-chat-switch').press({chatKind: 'group'});
+    deletion.reject(new Error('stale response'));
+    await setImmediate();
+    assert.match(element('memories-facts').innerHTML, /group fact/);
+    assert.deepEqual(warnings, []);
 });
 
 test('confirmed memory actions target the displayed chat and the intended resource', async () => {

@@ -145,17 +145,30 @@ CREATE TABLE IF NOT EXISTS `attachment` (
     CONSTRAINT `fk_attachment_message` FOREIGN KEY (`message_id`) REFERENCES `message` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Chat attachment table';
 
--- 记忆
-CREATE TABLE IF NOT EXISTS `memory` (
+-- 情景记忆
+CREATE TABLE IF NOT EXISTS `episodic_memory` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
-    `chat_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Chat identifier',
-    `type`          TINYINT         NOT NULL                 COMMENT 'Memory type: 0=EPISODIC, 1=SEMANTIC',
-    `content`       TEXT            NOT NULL                 COMMENT 'Memory content',
-    `created_at`    DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Created at',
-    `updated_at`    DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Updated at',
+    `chat_type`     TINYINT         NOT NULL                 COMMENT 'Chat type: 0=group, 1=private',
+    `target_id`     VARCHAR(64)     NOT NULL                 COMMENT 'Group id or private user id',
+    `content`       TEXT            NOT NULL                 COMMENT 'Rolling chat summary',
+    `created_at`    DATETIME(3)     NOT NULL                 COMMENT 'Created at',
+    `updated_at`    DATETIME(3)     NOT NULL                 COMMENT 'Updated at',
     PRIMARY KEY (`id`),
-    KEY `idx_memory_chat_type` (`chat_id`, `type`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='AI memory table';
+    UNIQUE KEY `uk_episodic_memory_chat` (`chat_type`, `target_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Episodic memory table';
+
+-- 语义记忆
+CREATE TABLE IF NOT EXISTS `semantic_memory` (
+    `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
+    `chat_type`     TINYINT         NOT NULL                 COMMENT 'Chat type: 0=group, 1=private',
+    `target_id`     VARCHAR(64)     NOT NULL                 COMMENT 'Group id or private user id',
+    `content`       TEXT            NOT NULL                 COMMENT 'Long-term chat fact',
+    `created_at`    DATETIME(3)     NOT NULL                 COMMENT 'Created at',
+    `updated_at`    DATETIME(3)     NOT NULL                 COMMENT 'Updated at',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_semantic_memory_content` (`chat_type`, `target_id`, `content`(512)),
+    KEY `idx_semantic_memory_chat_updated` (`chat_type`, `target_id`, `updated_at`, `id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Semantic memory table';
 
 -- 语录
 CREATE TABLE IF NOT EXISTS `quote` (

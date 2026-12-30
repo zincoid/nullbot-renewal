@@ -82,7 +82,8 @@ class DatabaseContractTests {
                 ScriptUtils.executeSqlScript(connection, new ClassPathResource("schema/schema-sqlite.sql"));
             }
             var primaryKeys = Map.of("config", "key", "user_identity", "id", "group_identity", "id",
-                    "user_setting", "user_id", "group_setting", "group_id", "message", "id", "attachment", "id");
+                    "user_setting", "user_id", "group_setting", "group_id", "message", "id", "attachment", "id",
+                    "episodic_memory", "id", "semantic_memory", "id");
             var metadata = connection.getMetaData();
             for (var entry : primaryKeys.entrySet()) {
                 try (var keys = metadata.getPrimaryKeys(connection.getCatalog(), null, entry.getKey())) {
@@ -109,9 +110,10 @@ class DatabaseContractTests {
         };
         var columns = database.query(sql,
                 (row, _) -> new Column(row.getString(1), row.getString(2), row.getInt(3)));
-        assertThat(columns).hasSize(100).extracting(Column::table).containsOnly(
+        assertThat(columns).hasSize(106).extracting(Column::table).containsOnly(
                 "config", "user_identity", "user_setting", "group_identity", "group_setting", "group_keyword",
-                "cmd_disable", "file", "message", "memory", "attachment", "quote", "cmd_usage", "ai_usage");
+                "cmd_disable", "file", "message", "attachment", "episodic_memory", "semantic_memory",
+                "quote", "cmd_usage", "ai_usage");
         assertThat(columns).filteredOn(column -> column.table().equals("config"))
                 .extracting(Column::name).containsExactly("key", "value", "updated_at");
         assertThat(columns).filteredOn(column -> column.table().equals("user_setting"))
@@ -135,6 +137,12 @@ class DatabaseContractTests {
                 .extracting(Column::name)
                 .containsExactly("id", "message_id", "original", "stored", "size", "created_at");
 
+        for (String table : List.of("episodic_memory", "semantic_memory")) {
+            assertThat(columns).filteredOn(column -> column.table().equals(table))
+                    .extracting(Column::name)
+                    .containsExactly("id", "chat_type", "target_id", "content", "created_at", "updated_at");
+        }
+
         var widths = columns.stream()
                 .filter(column -> column.length() > 0)
                 .collect(Collectors.groupingBy(Column::length,
@@ -143,7 +151,8 @@ class DatabaseContractTests {
         assertThat(widths.get(64)).containsExactlyInAnyOrder(
                 "user_identity.id", "user_setting.user_id", "group_identity.id", "group_setting.group_id",
                 "group_keyword.group_id", "cmd_disable.target_id", "cmd_disable.user_id", "file.user_id",
-                "message.target_id", "message.external_id", "message.sender_id", "memory.chat_id",
+                "message.target_id", "message.external_id", "message.sender_id",
+                "episodic_memory.target_id", "semantic_memory.target_id",
                 "quote.user_id", "cmd_usage.target_id", "cmd_usage.user_id", "ai_usage.target_id", "ai_usage.user_id");
         assertThat(widths.get(128)).containsExactlyInAnyOrder(
                 "config.key", "group_keyword.keyword", "group_keyword.cmd", "cmd_disable.cmd", "cmd_usage.cmd");

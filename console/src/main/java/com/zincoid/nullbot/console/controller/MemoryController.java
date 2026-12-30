@@ -5,11 +5,10 @@ import com.zincoid.nullbot.console.dto.MemoryChatView;
 import com.zincoid.nullbot.console.dto.MemoryDetailView;
 import com.zincoid.nullbot.console.dto.MemoryView;
 import com.zincoid.nullbot.console.service.ChatNameService;
-import com.zincoid.nullbot.console.web.ConsoleValidation;
 import com.zincoid.nullbot.core.module.ai.memory.MemoryService;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
-import com.zincoid.nullbot.core.platform.persistence.po.Memory;
+import com.zincoid.nullbot.core.platform.persistence.po.EpisodicSummary;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -70,14 +69,12 @@ public class MemoryController {
      * @return the memory detail
      */
     @GetMapping
-    public MemoryDetailView detail(@RequestParam(required = false) String chatId) {
-        String id = ConsoleValidation.required(chatId, 64, "chatId");
-        Memory episodic = memoryService.getEpisodic(id);
-        List<Memory> semantic = memoryService.listSemantic(id);
+    public MemoryDetailView detail(@RequestParam String chatId) {
+        EpisodicSummary summary = memoryService.getEpisodic(chatId);
         return new MemoryDetailView(
-                id,
-                episodic == null ? null : MemoryView.of(episodic),
-                semantic.stream().map(MemoryView::of).toList());
+                chatId,
+                summary == null ? null : MemoryView.of(summary),
+                memoryService.listSemantic(chatId).stream().map(MemoryView::of).toList());
     }
 
     /**
@@ -88,8 +85,8 @@ public class MemoryController {
      * @return an empty response
      */
     @DeleteMapping("/episodic")
-    public ResponseEntity<Void> clearEpisodic(@RequestParam(required = false) String chatId) {
-        memoryService.clearEpisodic(ConsoleValidation.required(chatId, 64, "chatId"));
+    public ResponseEntity<Void> clearEpisodic(@RequestParam String chatId) {
+        memoryService.clearEpisodic(chatId);
         return ResponseEntity.noContent().build();
     }
 
@@ -101,8 +98,8 @@ public class MemoryController {
      * @return an empty response
      */
     @DeleteMapping("/semantic")
-    public ResponseEntity<Void> clearSemantic(@RequestParam(required = false) String chatId) {
-        memoryService.clearSemantic(ConsoleValidation.required(chatId, 64, "chatId"));
+    public ResponseEntity<Void> clearSemantic(@RequestParam String chatId) {
+        memoryService.clearSemantic(chatId);
         return ResponseEntity.noContent().build();
     }
 
@@ -115,11 +112,8 @@ public class MemoryController {
      * @return an empty response
      */
     @DeleteMapping("/semantic/{id}")
-    public ResponseEntity<Void> deleteSemantic(
-            @PathVariable long id,
-            @RequestParam(required = false) String chatId) {
-        String chat = ConsoleValidation.required(chatId, 64, "chatId");
-        if (!memoryService.deleteSemantic(chat, id)) {
+    public ResponseEntity<Void> deleteSemantic(@PathVariable long id, @RequestParam String chatId) {
+        if (!memoryService.deleteSemantic(chatId, id)) {
             throw BotException.notFound("Memory not found: " + id);
         }
         return ResponseEntity.noContent().build();

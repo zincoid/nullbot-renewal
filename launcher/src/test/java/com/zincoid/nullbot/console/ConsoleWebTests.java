@@ -14,6 +14,7 @@ import com.zincoid.nullbot.console.dto.GroupKeywordUpdate;
 import com.zincoid.nullbot.console.dto.PrivateCmdDisableCreate;
 import com.zincoid.nullbot.core.bot.command.CmdDispatcher;
 import com.zincoid.nullbot.core.bot.command.CmdRegistry;
+import com.zincoid.nullbot.core.module.ai.memory.MemoryService;
 import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
@@ -164,6 +165,43 @@ class ConsoleWebTests {
         }
         mvc.perform(get("/console/messages").header("token", token).param("chatId", chat + "x"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @Transactional
+    void memoriesKeepChatAndTypeSeparateEvenWhenIdsMatch(
+            @Autowired MemoryService memories, @Autowired JdbcTemplate database) throws Exception {
+        String target = "x".repeat(64);
+        String chat = "g:" + target;
+        var fact = memories.addSemantic(chat, "fact");
+        database.update("""
+                INSERT INTO episodic_memory (id, chat_type, target_id, content, created_at, updated_at)
+                VALUES (?, 0, ?, 'summary', ?, ?)
+                """, fact.getId(), target, fact.getCreatedAt(), fact.getUpdatedAt());
+
+        String path = "/console/memories";
+        mvc.perform(get(path).header("token", token).param("chatId", chat))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.episodic.type").value("episodic"))
+                .andExpect(jsonPath("$.episodic.createdAt").isString())
+                .andExpect(jsonPath("$.semantic[0].type").value("semantic"))
+                .andExpect(jsonPath("$.semantic[0].updatedAt").isString());
+        for (String invalid : List.of("g:", "p: ", "x:1", chat + "x")) {
+            mvc.perform(get(path).header("token", token).param("chatId", invalid))
+                    .andExpect(status().isBadRequest());
+        }
+        String one = path + "/semantic/{id}";
+        mvc.perform(delete(one, fact.getId()).header("token", token).param("chatId", "p:" + target))
+                .andExpect(status().isNotFound());
+        mvc.perform(delete(one, fact.getId()).header("token", token).param("chatId", chat))
+                .andExpect(status().isNoContent());
+        mvc.perform(get(path + "/chats").header("token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.chatId == '" + chat + "')].episodic").value(contains(1)))
+                .andExpect(jsonPath("$[?(@.chatId == '" + chat + "')].semantic").value(contains(0)));
+        mvc.perform(delete(path + "/episodic").header("token", token).param("chatId", chat))
+                .andExpect(status().isNoContent());
+        assertThat(memories.getEpisodic(chat)).isNull();
     }
 
     @Test

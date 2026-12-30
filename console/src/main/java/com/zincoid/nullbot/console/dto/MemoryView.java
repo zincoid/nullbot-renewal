@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.console.dto;
 
-import com.zincoid.nullbot.core.platform.persistence.po.Memory;
+import com.zincoid.nullbot.core.platform.persistence.po.EpisodicSummary;
+import com.zincoid.nullbot.core.platform.persistence.po.SemanticFact;
 
 import java.time.LocalDateTime;
 
@@ -21,19 +22,12 @@ public record MemoryView(
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {
 
-    /**
-     * 由记忆记录构建视图。
-     * <p>Builds the view from a memory record.</p>
-     *
-     * @param memory the memory record
-     * @return the view
-     */
-    public static MemoryView of(Memory memory) {
-        return new MemoryView(
-                memory.getId(),
-                memory.getType() == null ? null : memory.getType().getLabel(),
-                memory.getContent(),
-                memory.getCreatedAt(),
-                memory.getUpdatedAt());
+    public static MemoryView of(EpisodicSummary summary) {
+        return new MemoryView(summary.getId(), "episodic", summary.getContent(),
+                summary.getCreatedAt(), summary.getUpdatedAt());
+    }
+
+    public static MemoryView of(SemanticFact fact) {
+        return new MemoryView(fact.getId(), "semantic", fact.getContent(), fact.getCreatedAt(), fact.getUpdatedAt());
     }
 }

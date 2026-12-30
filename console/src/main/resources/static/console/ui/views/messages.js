@@ -130,8 +130,12 @@ function renderMessages() {
     timeline.scrollTop = timeline.scrollHeight;
 }
 
-async function loadChatMessages(chatId) {
+async function loadChatMessages(chatId, changed = false) {
     resetAttachments();
+    if (changed && state.sending) {
+        $('messages-input').value = '';
+        resizeInput();
+    }
     const requestId = ++messagesRequestId;
     state.messagesLoading = !!chatId;
     state.messagesError = '';
@@ -157,20 +161,21 @@ async function loadChatMessages(chatId) {
 
 async function resetChat() {
     if (!chats.id || state.sending || state.resetting) return;
+    const requestId = messagesRequestId;
     const chatId = chats.id;
     const chat = chats.current;
     const name = chat ? (chat.name || chat.chatId) : chatId;
-    if (!await confirmAction(t('messages.resetConfirm', {name}))) return;
+    if (!await confirmAction(t('messages.resetConfirm', {name})) || requestId !== messagesRequestId) return;
     state.resetting = true;
     renderComposer();
     try {
         await api('/messages?' + new URLSearchParams({chatId}), {method: 'DELETE'});
+        if (requestId !== messagesRequestId) return;
         toast(t('messages.resetDone'), 'ok');
-        if (chatId === chats.id) {
-            chats.id = null;
-        }
+        chats.id = null;
         await loadMessages();
     } catch (e) {
+        if (requestId !== messagesRequestId) return;
         toast(t('messages.resetFailed', {msg: e.message}), 'error');
     } finally {
         state.resetting = false;
@@ -187,6 +192,7 @@ async function sendMessage(event) {
         input.focus();
         return;
     }
+    const requestId = messagesRequestId;
     const chatId = chats.id;
     state.sending = true;
     renderComposer();
@@ -195,14 +201,14 @@ async function sendMessage(event) {
             method: 'POST',
             body: JSON.stringify({chatId, content})
         });
+        if (requestId !== messagesRequestId) return;
         const stored = result?.stored !== false;
         toast(t(stored ? 'messages.sent' : 'messages.sentNotStored'), stored ? 'ok' : 'error');
         input.value = '';
         resizeInput();
-        if (chatId === chats.id) {
-            await loadMessages();
-        }
+        await loadMessages();
     } catch (e) {
+        if (requestId !== messagesRequestId) return;
         toast(t('messages.sendFailed', {msg: e.message}), 'error');
     } finally {
         state.sending = false;
@@ -422,7 +428,7 @@ async function refreshSilently() {
             chatList.scrollTop = chatScroll;
         }
         if (chats.id !== chatId) {
-            await loadChatMessages(chats.id);
+            await loadChatMessages(chats.id, true);
             return;
         }
         if (!chatId) return;

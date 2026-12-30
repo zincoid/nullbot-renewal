@@ -255,7 +255,7 @@
             'memories.deleted': '记忆已删除',
             'memories.cleared': '长期事实已清空',
             'memories.actionFailed': '操作失败：{msg}',
-            'memories.truncated': '仅显示前 {n} 条长期事实',
+            'memories.truncated': '仅显示最近更新的 {n} 条长期事实',
 
             'accounts.usersTab': '用户',
             'accounts.groupsTab': '群组',
@@ -758,7 +758,7 @@
             'memories.episodic': 'Episodic summary',
             'memories.episodicShort': 'Summary',
             'memories.semantic': 'Long-term facts',
-            'memories.semanticCount': '{n} long-term facts',
+            'memories.semanticCount': 'Long-term facts ({n})',
             'memories.episodicEmpty': 'No episodic summary in this chat',
             'memories.semanticEmpty': 'No long-term facts in this chat',
             'memories.searchPlaceholder': 'Search long-term facts...',
@@ -770,7 +770,7 @@
             'memories.deleted': 'Memory deleted',
             'memories.cleared': 'Long-term facts cleared',
             'memories.actionFailed': 'Action failed: {msg}',
-            'memories.truncated': 'Showing the first {n} long-term facts',
+            'memories.truncated': 'Showing the {n} most recently updated long-term facts',
 
             'accounts.usersTab': 'Users',
             'accounts.groupsTab': 'Groups',

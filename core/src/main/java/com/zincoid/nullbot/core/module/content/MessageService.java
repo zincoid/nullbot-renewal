@@ -8,6 +8,7 @@ import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.module.identity.IdentityValidation;
+import com.zincoid.nullbot.core.platform.persistence.DbErrors;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageStatus;
 import com.zincoid.nullbot.core.platform.persistence.mapper.MessageMapper;
@@ -18,11 +19,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataAccessException;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
@@ -313,7 +312,7 @@ public class MessageService {
         try {
             messageMapper.insert(message);
         } catch (DataAccessException e) {
-            if (!isDuplicateKey(e)) throw e;
+            if (!DbErrors.isDuplicateKey(e)) throw e;
             Message existing = find(chatId, message.getExternalId());
             if (existing == null) throw e;
             if (existing.getRole() == MessageRole.USER && message.getRole() == MessageRole.USER
@@ -385,12 +384,6 @@ public class MessageService {
 
     private static boolean belongsTo(Message row, String chatId) {
         return ChatIds.of(row.getChatType(), row.getTargetId()).equals(chatId);
-    }
-
-    private static boolean isDuplicateKey(DataAccessException failure) {
-        return failure instanceof DuplicateKeyException
-                || (failure.getMostSpecificCause() instanceof SQLException sql
-                    && sql.getMessage() != null && sql.getMessage().startsWith("[SQLITE_CONSTRAINT_UNIQUE]"));
     }
 
     private static List<Long> distinctIds(Collection<Long> ids) {
