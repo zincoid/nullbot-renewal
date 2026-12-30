@@ -10,15 +10,18 @@ import com.zincoid.nullbot.api.i18n.CmdText;
 import com.zincoid.nullbot.api.input.InputOperations;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.Language;
+import com.zincoid.nullbot.core.bot.account.BotNameResolver;
 import com.zincoid.nullbot.core.module.content.FileService;
 import com.zincoid.nullbot.core.module.content.QuoteService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.core.platform.persistence.mapper.FileMapper;
 import com.zincoid.nullbot.core.platform.persistence.mapper.QuoteMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.File;
+import com.zincoid.nullbot.core.platform.persistence.po.Quote;
 import com.zincoid.nullbot.core.platform.storage.FileStorage;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgContent;
+import com.zincoid.nullbot.spi.model.MsgDetail;
 import com.zincoid.nullbot.spi.port.BotClient;
 import org.junit.jupiter.api.Test;
 
@@ -26,6 +29,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -43,6 +47,27 @@ class ContentCmdTests {
     private final BotClient client = mock(BotClient.class);
     private final GroupMsgEvent event = new GroupMsgEvent(
             "bot", "room", "user", "id", "Admin", MsgContent.of(""), false);
+
+    @Test
+    void saveAttributesAReplyToTheSpeakerInsteadOfTheCollector() {
+        var save = new SaveCmd(mock(BotNameResolver.class), fileService, quoteService);
+        var reply = new GroupMsgEvent("bot", "room", "user", "id", "Admin",
+                MsgContent.builder().reply("source").text("#Save").build(), false);
+        var ctx = new CmdContext(client, mock(InputOperations.class), reply, save, List.of(), Language.ZH, true);
+        String text = "  first\n" + "好".repeat(1001);
+        when(client.getMsg("source")).thenReturn(new MsgDetail("source", "007", "Alice", MsgContent.of(text)));
+        when(quotes.insert(any(Quote.class))).thenAnswer(call -> {
+            Quote quote = call.getArgument(0);
+            assertThat(quote.getAuthorId()).isEqualTo("007");
+            assertThat(quote.getAuthorName()).isEqualTo("Alice");
+            assertThat(quote.getText()).isEqualTo(text);
+            quote.setId(42L);
+            return 1;
+        });
+
+        save.run(ctx, reply, CmdArgs.of(ctx.params()));
+        verify(client).sendGroupMsg("room", MsgContent.of(ctx.text(Text.QUOTE_SAVED, 42L)));
+    }
 
     @Test
     void deleteChecksTheStoredTypeInOneLookup() {

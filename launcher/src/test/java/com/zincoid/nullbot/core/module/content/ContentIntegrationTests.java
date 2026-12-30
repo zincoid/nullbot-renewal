@@ -13,6 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayInputStream;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -51,6 +52,55 @@ class ContentIntegrationTests {
         assertThat(files.find(image.id())).isNull();
         assertThat(files.random(BizType.IMAGE)).isNull();
         assertThatThrownBy(() -> files.delete(image.id())).isInstanceOf(BotException.class);
+    }
+
+    @Test
+    void fileMetadataUsesTheFinalDisplayNameAndRequiresAPlatformSource() {
+        String user = "u".repeat(64);
+        String base = "名".repeat(252);
+        String description = "d".repeat(256);
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G'};
+        var first = files.save(user, BizType.IMAGE, base, new ByteArrayInputStream(png), description);
+        var second = files.save(user, BizType.IMAGE, base, new ByteArrayInputStream(png), null);
+        assertThat(first.original()).isEqualTo(base + ".png");
+        assertThat(first.createdAt().getNano() % 1_000_000).isZero();
+        assertThat(files.find(first.id())).isEqualTo(first);
+        assertThat(second.original()).isEqualTo(first.original());
+        assertThat(second.stored()).isNotEqualTo(first.stored());
+
+        var renamed = files.update(first.id(), description, description);
+        assertThat(renamed.stored()).isEqualTo(first.stored());
+        assertThat(files.read(renamed)).isEqualTo(png);
+        String longValue = description + "x";
+        assertThatThrownBy(() -> files.update(first.id(), longValue, null)).isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> files.update(first.id(), base, longValue)).isInstanceOf(BotException.class);
+        assertThat(files.find(first.id())).isEqualTo(renamed);
+        assertThatThrownBy(() -> files.save(user, BizType.IMAGE, base, new ByteArrayInputStream(png), longValue))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> files.save(user + "x", BizType.IMAGE, base, new ByteArrayInputStream(png), null))
+                .isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> files.save(null, BizType.IMAGE, base, new ByteArrayInputStream(png), null))
+                .isInstanceOf(BotException.class);
+        assertThat(files.page(null, null, 1, 10).total()).isEqualTo(2);
+    }
+
+    @Test
+    void quotesKeepWhitespaceAndAcceptFullUtf8TextWithoutTruncation() {
+        String author = "0".repeat(64);
+        String name = "林".repeat(256);
+        String exact = "好".repeat(21_845);
+        for (String text : List.of("𠮷".repeat(1000), "🌿".repeat(1001), "  first\nsecond  ", exact)) {
+            var saved = quotes.add(author, name, text);
+            assertThat(saved.time().getNano() % 1_000_000).isZero();
+            assertThat(quotes.find(saved.id())).isEqualTo(saved);
+            assertThat(saved.text()).isEqualTo(text);
+        }
+        assertThatThrownBy(() -> quotes.add(author, name, exact + "x")).isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> quotes.add(author, name + "x", "ok")).isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> quotes.add(author + "x", name, "ok")).isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> quotes.add(" ", name, "ok")).isInstanceOf(BotException.class);
+        assertThatThrownBy(() -> quotes.add(author, null, "ok")).isInstanceOf(BotException.class);
+        assertThat(quotes.page(null, 1, 10).total()).isEqualTo(4);
     }
 
     @Test

@@ -7,8 +7,8 @@ import java.time.LocalDateTime;
  * <p>Metadata for a collected file with a host-generated storage name.</p>
  *
  * @param id          file ID
- * @param userId      uploader's platform ID
- * @param original    display name
+ * @param userId      source user's platform ID, or null for console uploads
+ * @param original    editable display name
  * @param stored      filename in the host's storage directory
  * @param description optional description
  * @param size        file size in bytes

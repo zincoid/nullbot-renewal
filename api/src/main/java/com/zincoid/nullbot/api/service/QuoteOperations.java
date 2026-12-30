@@ -52,14 +52,14 @@ public interface QuoteOperations {
     // ════ Records ═════════════════
 
     /**
-     * 保存一条语录。
-     * <p>Adds a quote to the collection.</p>
+     * 按原发言人的署名收录语录，保留正文空格与换行。
+     * <p>Stores the speaker's attribution and the original text, including whitespace.</p>
      *
-     * @param userId   author's platform ID
-     * @param nickname author's nickname
-     * @param text     quote content
+     * @param userId   author's platform ID, up to 64 UTF-16 code units
+     * @param nickname author's name at collection time, non-null and up to 256 UTF-16 code units
+     * @param text     non-blank quote, up to 65,535 UTF-8 bytes
      * @return the saved quote with its ID and collection time
-     * @throws BotException if the owner, nickname or quote content is missing
+     * @throws BotException if a required value is missing or a limit is exceeded
      */
     QuoteInfo add(String userId, String nickname, String text);
 

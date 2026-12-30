@@ -5,6 +5,7 @@ import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.api.model.QuoteInfo;
 import com.zincoid.nullbot.api.service.QuoteOperations;
+import com.zincoid.nullbot.core.module.identity.IdentityValidation;
 import com.zincoid.nullbot.core.platform.persistence.PageUtils;
 import com.zincoid.nullbot.core.platform.persistence.mapper.QuoteMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Quote;
@@ -12,8 +13,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Pattern;
 
@@ -26,6 +29,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class QuoteService implements QuoteOperations {
 
+    private static final int MAX_TEXT_BYTES = 65_535;
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private static final Pattern FORMATTED_PATTERN = Pattern.compile(
             "^\\[\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}]\\[No\\.\\d+][\\s\\S]*");
@@ -46,7 +50,7 @@ public class QuoteService implements QuoteOperations {
 
     @Override
     public QuoteInfo random(String userId) {
-        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
+        IdentityValidation.requireId(userId, "userId");
         return pick(userId);
     }
 
@@ -55,9 +59,9 @@ public class QuoteService implements QuoteOperations {
         String key = keyword == null || keyword.isBlank() ? null : keyword.trim();
         var query = Wrappers.lambdaQuery(Quote.class)
                 .and(key != null, q -> q.like(Quote::getText, key)
-                        .or().like(Quote::getNickname, key)
-                        .or().like(Quote::getUserId, key))
-                .orderByDesc(Quote::getTime)
+                        .or().like(Quote::getAuthorName, key)
+                        .or().like(Quote::getAuthorId, key))
+                .orderByDesc(Quote::getCreatedAt)
                 .orderByDesc(Quote::getId);
         var result = quoteMapper.selectPage(PageUtils.of(page, size), query);
         return PageUtils.view(result, QuoteService::info);
@@ -67,14 +71,19 @@ public class QuoteService implements QuoteOperations {
 
     @Override
     public QuoteInfo add(String userId, String nickname, String text) {
-        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
+        IdentityValidation.requireId(userId, "userId");
         if (nickname == null) throw BotException.invalid("Missing key: nickname");
+        if (nickname.length() > 256) throw BotException.invalid("nickname must not exceed 256 characters");
         if (text == null || text.isBlank()) throw BotException.invalid("Missing key: text");
+        // 按 MySQL TEXT 的字节容量校验，两库均保留完整原文。
+        if (text.getBytes(StandardCharsets.UTF_8).length > MAX_TEXT_BYTES) {
+            throw BotException.invalid("Quote text must not exceed " + MAX_TEXT_BYTES + " UTF-8 bytes");
+        }
         Quote quote = Quote.builder()
-                .time(LocalDateTime.now())
-                .userId(userId)
-                .nickname(nickname)
+                .authorId(userId)
+                .authorName(nickname)
                 .text(text)
+                .createdAt(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
                 .build();
         quoteMapper.insert(quote);
         log.info("Quote added: {}", quote.getId());
@@ -106,7 +115,7 @@ public class QuoteService implements QuoteOperations {
     }
 
     private QuoteInfo pick(String userId) {
-        var query = Wrappers.lambdaQuery(Quote.class).eq(userId != null, Quote::getUserId, userId);
+        var query = Wrappers.lambdaQuery(Quote.class).eq(userId != null, Quote::getAuthorId, userId);
         long count = quoteMapper.selectCount(query);
         if (count == 0) return null;
         long offset = ThreadLocalRandom.current().nextLong(count);
@@ -115,7 +124,7 @@ public class QuoteService implements QuoteOperations {
 
     private static QuoteInfo info(Quote quote) {
         if (quote == null) return null;
-        return new QuoteInfo(quote.getId(), quote.getTime(), quote.getUserId(),
-                quote.getNickname(), quote.getText());
+        return new QuoteInfo(quote.getId(), quote.getCreatedAt(), quote.getAuthorId(),
+                quote.getAuthorName(), quote.getText());
     }
 }

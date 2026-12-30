@@ -28,6 +28,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.LocalDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
@@ -68,7 +70,8 @@ class EnumMappingTests {
     @CsvSource({"IMAGE,0", "VIDEO,1", "AUDIO,2", "MEME,3"})
     void fileTypeMapsInWritesAndPredicates(BizType type, int code, @Autowired FileMapper files) {
         assertJsonMapping(type, code);
-        File file = File.builder().userId("enum-user").original("sample").stored("stored").type(type).build();
+        File file = File.builder().userId("enum-user").original("sample").stored("stored")
+                .size(0L).type(type).createdAt(LocalDateTime.of(2026, 1, 2, 12, 0)).build();
         files.insert(file);
         assertThat(database.queryForObject("SELECT type FROM file WHERE id = ?", Integer.class, file.getId()))
                 .isEqualTo(code);

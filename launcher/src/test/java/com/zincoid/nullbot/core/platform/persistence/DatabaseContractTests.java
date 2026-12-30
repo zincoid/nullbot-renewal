@@ -13,6 +13,7 @@ import com.zincoid.nullbot.api.model.UserSettings;
 import com.zincoid.nullbot.api.model.UserView;
 import com.zincoid.nullbot.api.service.GroupOperations;
 import com.zincoid.nullbot.api.service.GroupSettingOperations;
+import com.zincoid.nullbot.api.service.QuoteOperations;
 import com.zincoid.nullbot.api.service.UserOperations;
 import com.zincoid.nullbot.api.service.UserSettingOperations;
 import com.zincoid.nullbot.api.util.JsonUtils;
@@ -81,9 +82,11 @@ class DatabaseContractTests {
             if (db.getType() == DbProperties.DbType.SQLITE) {
                 ScriptUtils.executeSqlScript(connection, new ClassPathResource("schema/schema-sqlite.sql"));
             }
-            var primaryKeys = Map.of("config", "key", "user_identity", "id", "group_identity", "id",
-                    "user_setting", "user_id", "group_setting", "group_id", "message", "id", "attachment", "id",
-                    "episodic_memory", "id", "semantic_memory", "id");
+            var primaryKeys = Map.ofEntries(
+                    Map.entry("config", "key"), Map.entry("user_identity", "id"), Map.entry("group_identity", "id"),
+                    Map.entry("user_setting", "user_id"), Map.entry("group_setting", "group_id"),
+                    Map.entry("file", "id"), Map.entry("message", "id"), Map.entry("attachment", "id"),
+                    Map.entry("quote", "id"), Map.entry("episodic_memory", "id"), Map.entry("semantic_memory", "id"));
             var metadata = connection.getMetaData();
             for (var entry : primaryKeys.entrySet()) {
                 try (var keys = metadata.getPrimaryKeys(connection.getCatalog(), null, entry.getKey())) {
@@ -112,8 +115,8 @@ class DatabaseContractTests {
                 (row, _) -> new Column(row.getString(1), row.getString(2), row.getInt(3)));
         assertThat(columns).hasSize(106).extracting(Column::table).containsOnly(
                 "config", "user_identity", "user_setting", "group_identity", "group_setting", "group_keyword",
-                "cmd_disable", "file", "message", "attachment", "episodic_memory", "semantic_memory",
-                "quote", "cmd_usage", "ai_usage");
+                "cmd_disable", "file", "message", "attachment", "quote", "episodic_memory", "semantic_memory",
+                "cmd_usage", "ai_usage");
         assertThat(columns).filteredOn(column -> column.table().equals("config"))
                 .extracting(Column::name).containsExactly("key", "value", "updated_at");
         assertThat(columns).filteredOn(column -> column.table().equals("user_setting"))
@@ -129,6 +132,9 @@ class DatabaseContractTests {
         assertThat(columns).filteredOn(column -> column.table().equals("cmd_disable"))
                 .extracting(Column::name)
                 .containsExactly("id", "chat_type", "target_id", "user_id", "cmd", "expires_at");
+        assertThat(columns).filteredOn(column -> column.table().equals("file"))
+                .extracting(Column::name).containsExactly(
+                        "id", "user_id", "original", "stored", "description", "size", "type", "created_at");
         assertThat(columns).filteredOn(column -> column.table().equals("message"))
                 .extracting(Column::name).containsExactly(
                         "id", "chat_type", "target_id", "external_id", "sender_id", "sender_name",
@@ -136,7 +142,8 @@ class DatabaseContractTests {
         assertThat(columns).filteredOn(column -> column.table().equals("attachment"))
                 .extracting(Column::name)
                 .containsExactly("id", "message_id", "original", "stored", "size", "created_at");
-
+        assertThat(columns).filteredOn(column -> column.table().equals("quote"))
+                .extracting(Column::name).containsExactly("id", "author_id", "author_name", "text", "created_at");
         for (String table : List.of("episodic_memory", "semantic_memory")) {
             assertThat(columns).filteredOn(column -> column.table().equals(table))
                     .extracting(Column::name)
@@ -147,21 +154,20 @@ class DatabaseContractTests {
                 .filter(column -> column.length() > 0)
                 .collect(Collectors.groupingBy(Column::length,
                         Collectors.mapping(column -> column.table() + "." + column.name(), Collectors.toList())));
-        assertThat(widths).containsOnlyKeys(64, 128, 255, 256, 1000);
+        assertThat(widths).containsOnlyKeys(64, 128, 256);
         assertThat(widths.get(64)).containsExactlyInAnyOrder(
                 "user_identity.id", "user_setting.user_id", "group_identity.id", "group_setting.group_id",
                 "group_keyword.group_id", "cmd_disable.target_id", "cmd_disable.user_id", "file.user_id",
                 "message.target_id", "message.external_id", "message.sender_id",
                 "episodic_memory.target_id", "semantic_memory.target_id",
-                "quote.user_id", "cmd_usage.target_id", "cmd_usage.user_id", "ai_usage.target_id", "ai_usage.user_id");
+                "quote.author_id", "cmd_usage.target_id", "cmd_usage.user_id",
+                "ai_usage.target_id", "ai_usage.user_id");
         assertThat(widths.get(128)).containsExactlyInAnyOrder(
                 "config.key", "group_keyword.keyword", "group_keyword.cmd", "cmd_disable.cmd", "cmd_usage.cmd");
-        assertThat(widths.get(255)).containsExactlyInAnyOrder(
-                "file.original", "file.stored", "file.description", "quote.nickname");
         assertThat(widths.get(256)).containsExactlyInAnyOrder(
                 "user_identity.name", "group_identity.name", "message.sender_name",
-                "attachment.original", "attachment.stored");
-        assertThat(widths.get(1000)).containsExactly("quote.text");
+                "file.original", "file.stored", "file.description",
+                "attachment.original", "attachment.stored", "quote.author_name");
     }
 
     @Test
@@ -353,15 +359,17 @@ class DatabaseContractTests {
 
     @Test
     @Transactional
-    void quotesKeepOneThousandUnicodeCharacters(@Autowired QuoteMapper quotes) {
-        var quote = Quote.builder()
-                .time(LocalDateTime.of(2026, 1, 2, 12, 0))
-                .userId("quote-author")
-                .nickname("Author")
-                .text("𠮷".repeat(1000))
-                .build();
-        quotes.insert(quote);
-        assertThat(quotes.selectById(quote.getId())).isEqualTo(quote);
+    void identicalQuotesInOneMillisecondHaveStablePages(
+            @Autowired QuoteMapper mapper, @Autowired QuoteOperations quotes) {
+        var time = LocalDateTime.of(2026, 1, 2, 12, 0, 0, 123_000_000);
+        var quote = Quote.builder().authorId("0012").authorName("").text("same").createdAt(time);
+        var first = quote.build();
+        var second = quote.build();
+        mapper.insert(first);
+        mapper.insert(second);
+        assertThat(mapper.selectById(first.getId())).isEqualTo(first);
+        assertThat(quotes.page("0012", 1, 1).items().getFirst().id()).isEqualTo(second.getId());
+        assertThat(quotes.page("0012", 2, 1).items().getFirst().id()).isEqualTo(first.getId());
     }
 
     @Test

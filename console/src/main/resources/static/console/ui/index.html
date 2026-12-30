@@ -438,7 +438,7 @@
                     <select id="upload-type"></select>
                 </label>
                 <label class="field grow"><span data-i18n="files.descriptionOptional">描述（可选）</span>
-                    <input id="upload-description" maxlength="255"
+                    <input id="upload-description" maxlength="256"
                             data-i18n-placeholder="files.descriptionPlaceholder"
                             placeholder="同一批文件使用相同描述">
                 </label>
@@ -466,7 +466,7 @@
             <div class="search-box">
                 <input id="file-keyword" class="search"
                         data-i18n-placeholder="files.searchPlaceholder"
-                        placeholder="搜索文件名或描述">
+                        placeholder="搜索展示名或描述">
             </div>
             <button id="file-search" class="primary btn-search" data-i18n="common.search">搜索</button>
             <button id="file-reset" class="btn-reset" data-i18n="common.reset">重置</button>
@@ -482,12 +482,12 @@
                                 data-i18n-aria-label="files.selectAll" aria-label="全选">
                     </th>
                     <th data-i18n="common.id">ID</th>
-                    <th data-i18n="files.name">文件名</th>
+                    <th data-i18n="files.name">展示名</th>
                     <th data-i18n="files.description">描述</th>
                     <th data-i18n="files.type">类型</th>
                     <th data-i18n="files.size">大小</th>
-                    <th data-i18n="files.uploader">上传者</th>
-                    <th data-i18n="common.time">时间</th>
+                    <th data-i18n="files.source">来源</th>
+                    <th data-i18n="common.collectedAt">收录时间</th>
                     <th data-i18n="files.actions">操作</th>
                 </tr>
                 </thead>
@@ -720,7 +720,7 @@
         <div class="toolbar">
             <input id="quote-keyword" class="search"
                     data-i18n-placeholder="quotes.searchPlaceholder"
-                    placeholder="搜索内容、昵称或用户 ID">
+                    placeholder="搜索内容、作者名或作者 ID">
             <button id="quote-search" class="primary btn-search" data-i18n="common.search">搜索</button>
             <button id="quote-reset" class="btn-reset" data-i18n="common.reset">重置</button>
             <span id="quotes-total" class="muted"></span>
@@ -730,10 +730,10 @@
                 <thead>
                 <tr>
                     <th data-i18n="common.id">ID</th>
-                    <th data-i18n="quotes.nickname">昵称</th>
-                    <th data-i18n="quotes.userId">用户 ID</th>
+                    <th data-i18n="quotes.nickname">作者名</th>
+                    <th data-i18n="quotes.userId">作者 ID</th>
                     <th data-i18n="quotes.content">内容</th>
-                    <th data-i18n="common.time">时间</th>
+                    <th data-i18n="common.collectedAt">收录时间</th>
                     <th data-i18n="common.actions">操作</th>
                 </tr>
                 </thead>
@@ -819,11 +819,12 @@
     </div>
     <div class="dialog-body">
         <form id="file-form" class="form">
-            <label class="field"><span data-i18n="files.original">原始文件名</span>
-                <input id="file-original" maxlength="255" required>
+            <label class="field"><span data-i18n="files.name">展示名</span>
+                <input id="file-original" maxlength="256" required>
+                <small class="muted" data-i18n="files.nameHint">修改展示名不会更改宿主生成的磁盘名。</small>
             </label>
             <label class="field"><span data-i18n="files.description">描述</span>
-                <textarea id="file-description" rows="3" maxlength="255"></textarea>
+                <textarea id="file-description" rows="3" maxlength="256"></textarea>
             </label>
             <p id="file-form-status" class="status"></p>
             <div class="dialog-foot">

@@ -13,8 +13,8 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 记录上传文件的归属、原始文件名和磁盘存储名。
- * <p>Links a file owner and original filename to the stored file.</p>
+ * 记录收藏来源、可编辑的展示名与宿主生成的磁盘名。
+ * <p>Stores the collection source, editable display name and host-generated filename.</p>
  */
 @Data
 @AllArgsConstructor

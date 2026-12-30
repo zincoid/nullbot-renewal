@@ -3,9 +3,12 @@ package com.zincoid.nullbot.console;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.Access;
+import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.service.ConfigOperations;
+import com.zincoid.nullbot.api.service.FileOperations;
 import com.zincoid.nullbot.api.service.GroupOperations;
+import com.zincoid.nullbot.api.service.QuoteOperations;
 import com.zincoid.nullbot.api.service.UserOperations;
 import com.zincoid.nullbot.console.config.ConsoleProperties;
 import com.zincoid.nullbot.console.dto.GroupCmdDisableCreate;
@@ -37,6 +40,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,6 +54,8 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -59,6 +65,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -115,6 +122,68 @@ class ConsoleWebTests {
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value("File not found: -1"));
+    }
+
+    @Test
+    @Transactional
+    void consoleUploadsStayDistinctFromAUserNamedConsole(
+            @Autowired FileOperations files, @Autowired JsonMapper json) throws Exception {
+        String path = "/console/files";
+        byte[] bytes = {'a', 'b'};
+        var upload = new MockMultipartFile("file", "same.bin", "application/octet-stream", bytes);
+        var platform = files.save("console", BizType.IMAGE, upload.getOriginalFilename(),
+                new ByteArrayInputStream(bytes), null);
+        String limit = "图".repeat(256);
+        var result = mvc.perform(multipart(path).file(upload).header("token", token)
+                        .param("type", "0").param("description", limit))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.userId").value(nullValue()))
+                .andExpect(jsonPath("$.description").value(limit))
+                .andExpect(jsonPath("$.stored").doesNotHaveJsonPath())
+                .andReturn().getResponse();
+        long id = json.readTree(result.getContentAsByteArray()).get("id").asLong();
+        var saved = files.find(id);
+        assertThat(saved.userId()).isNull();
+        assertThat(saved.stored()).isNotEqualTo(platform.stored());
+        mvc.perform(get(path).header("token", token))
+                .andExpect(jsonPath("$.items[0].userId").value(nullValue()))
+                .andExpect(jsonPath("$.items[1].userId").value("console"));
+        mvc.perform(put(path + "/" + id).header("token", token).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsBytes(Map.of("original", limit, "description", limit))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.original").value(limit));
+        assertThat(files.find(id).stored()).isEqualTo(saved.stored());
+        mvc.perform(get(path + "/" + id + "/content").header("token", token))
+                .andExpect(status().isOk()).andExpect(content().bytes(bytes));
+        mvc.perform(multipart(path).file(upload).header("token", token)
+                        .param("type", "0").param("description", limit + "x"))
+                .andExpect(status().isBadRequest());
+        for (String field : List.of("original", "description")) {
+            var body = json.createObjectNode().put("original", "name").put(field, limit + "x");
+            mvc.perform(put(path + "/" + id).header("token", token).contentType(MediaType.APPLICATION_JSON)
+                            .content(json.writeValueAsBytes(body)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    @Transactional
+    void quoteViewsRetainTheOriginalAttribution(
+            @Autowired QuoteOperations quotes, @Autowired UserOperations users) throws Exception {
+        users.register("007", "Alice");
+        String text = "  line one\n" + "好".repeat(1001);
+        var saved = quotes.add("007", "Alice", text);
+        users.update("007", "Bob");
+        users.delete("007");
+
+        mvc.perform(get("/console/quotes").header("token", token).param("keyword", "lic"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].userId").value("007"))
+                .andExpect(jsonPath("$.items[0].nickname").value("Alice"))
+                .andExpect(jsonPath("$.items[0].text").value(text))
+                .andExpect(jsonPath("$.items[0].time").isString());
+        mvc.perform(delete("/console/quotes/{id}", saved.id()).header("token", token))
+                .andExpect(status().isNoContent());
+        assertThat(quotes.find(saved.id())).isNull();
     }
 
     @Test
@@ -566,6 +635,10 @@ class ConsoleWebTests {
                 .andExpect(jsonPath("$.components.securitySchemes['console-token'].in").value("header"))
                 .andExpect(jsonPath("$.components.securitySchemes['console-token'].name").value("token"))
                 .andExpect(jsonPath("$.paths['/console/plugins'].get.security[0]['console-token']").isArray())
+                .andExpect(jsonPath("$.components.schemas.FileView.properties.userId.type")
+                        .value(containsInAnyOrder("string", "null")))
+                .andExpect(jsonPath("$.components.schemas.FileUpdate.properties.original.maxLength").value(256))
+                .andExpect(jsonPath("$.components.schemas.FileUpdate.properties.description.maxLength").value(256))
                 .andExpect(jsonPath("$.components.schemas.MessageView.properties.recordId.type").value("string"))
                 .andExpect(jsonPath("$.paths['/console/messages/{recordId}/attachments'].get.parameters"
                         + "[?(@.name == 'chatId')].required").value(contains(true)))

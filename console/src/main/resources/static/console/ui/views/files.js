@@ -60,7 +60,7 @@ function renderFiles(data) {
         body.innerHTML = data.items.map(file => {
             const name = escapeHtml(file.original || '-');
             const title = escapeHtml(file.original || '');
-            const userId = escapeHtml(file.userId || '-');
+            const source = escapeHtml(file.userId ?? t('files.console'));
             const description = escapeHtml(file.description || '');
             const fileName = previewable(file.contentType)
                 ? `<button type="button" class="file-name file-name--link"
@@ -77,7 +77,9 @@ function renderFiles(data) {
                 <td><span class="file-description" title="${description}">${description || '-'}</span></td>
                 <td class="nowrap">${escapeHtml(bizLabel(file.type) || file.type || '-')}</td>
                 <td class="nowrap">${formatBytes(file.size)}</td>
-                <td class="nowrap" title="${userId}"><code>${userId}</code></td>
+                <td class="nowrap" title="${source}">
+                    ${file.userId == null ? source : `<code>${source}</code>`}
+                </td>
                 <td class="nowrap">${formatTime(file.createdAt)}</td>
                 <td class="actions">
                     <button class="small btn-edit" data-action="edit"

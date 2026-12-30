@@ -97,21 +97,21 @@ CREATE TABLE IF NOT EXISTS `cmd_disable` (
     UNIQUE KEY `uk_cmd_disable` (`chat_type`, `target_id`, `cmd`, `user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Command disable rule table';
 
--- 文件
+-- 收藏文件
 CREATE TABLE IF NOT EXISTS `file` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
-    `user_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Uploader platform user id',
-    `original`      VARCHAR(255)    NOT NULL                 COMMENT 'Original filename',
-    `stored`        VARCHAR(255)    NOT NULL                 COMMENT 'Stored flat filename',
-    `description`   VARCHAR(255)    DEFAULT NULL             COMMENT 'File description',
-    `size`          BIGINT          NOT NULL DEFAULT 0       COMMENT 'File size in bytes',
-    `type`          TINYINT         NOT NULL DEFAULT 0       COMMENT 'Business type: 0=IMAGE, 1=VIDEO, 2=AUDIO, 3=MEME',
-    `created_at`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Created at',
+    `user_id`       VARCHAR(64)     NULL                     COMMENT 'Platform user id, NULL for console uploads',
+    `original`      VARCHAR(256)    NOT NULL                 COMMENT 'Editable display name',
+    `stored`        VARCHAR(256)    NOT NULL                 COMMENT 'Host-generated filename on disk',
+    `description`   VARCHAR(256)    NULL                     COMMENT 'File description',
+    `size`          BIGINT          NOT NULL                 COMMENT 'File size in bytes',
+    `type`          TINYINT         NOT NULL                 COMMENT 'Business type: 0=IMAGE, 1=VIDEO, 2=AUDIO, 3=MEME',
+    `created_at`    DATETIME(3)     NOT NULL                 COMMENT 'Collected at',
     PRIMARY KEY (`id`),
-    KEY `idx_user_id` (`user_id`),
-    KEY `idx_type` (`type`),
-    KEY `idx_created_at` (`created_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='File table';
+    KEY `idx_file_user_id` (`user_id`),
+    KEY `idx_file_type` (`type`),
+    KEY `idx_file_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Collected file table';
 
 -- 消息
 CREATE TABLE IF NOT EXISTS `message` (
@@ -145,6 +145,18 @@ CREATE TABLE IF NOT EXISTS `attachment` (
     CONSTRAINT `fk_attachment_message` FOREIGN KEY (`message_id`) REFERENCES `message` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Chat attachment table';
 
+-- 语录
+CREATE TABLE IF NOT EXISTS `quote` (
+    `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
+    `author_id`     VARCHAR(64)     NOT NULL                 COMMENT 'Author platform user id',
+    `author_name`   VARCHAR(256)    NOT NULL                 COMMENT 'Author name at collection time',
+    `text`          TEXT            NOT NULL                 COMMENT 'Quote content',
+    `created_at`    DATETIME(3)     NOT NULL                 COMMENT 'Collected at',
+    PRIMARY KEY (`id`),
+    KEY `idx_quote_author_id` (`author_id`),
+    KEY `idx_quote_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Quote table';
+
 -- 情景记忆
 CREATE TABLE IF NOT EXISTS `episodic_memory` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
@@ -169,18 +181,6 @@ CREATE TABLE IF NOT EXISTS `semantic_memory` (
     UNIQUE KEY `uk_semantic_memory_content` (`chat_type`, `target_id`, `content`(512)),
     KEY `idx_semantic_memory_chat_updated` (`chat_type`, `target_id`, `updated_at`, `id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Semantic memory table';
-
--- 语录
-CREATE TABLE IF NOT EXISTS `quote` (
-    `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
-    `time`          DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Record time',
-    `user_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Author platform user id',
-    `nickname`      VARCHAR(255)    NOT NULL                 COMMENT 'Author nickname',
-    `text`          VARCHAR(1000)   NOT NULL                 COMMENT 'Quote content',
-    PRIMARY KEY (`id`),
-    KEY `idx_user_id` (`user_id`),
-    KEY `idx_time` (`time`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Quote table';
 
 -- 指令用量
 CREATE TABLE IF NOT EXISTS `cmd_usage` (

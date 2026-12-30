@@ -80,16 +80,16 @@ CREATE TABLE IF NOT EXISTS `cmd_disable` (
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_cmd_disable`
     ON `cmd_disable` (`chat_type`, `target_id`, `cmd`, `user_id`);
 
--- 文件
+-- 收藏文件
 CREATE TABLE IF NOT EXISTS `file` (
-    `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
-    `user_id`       VARCHAR(64)     NOT NULL,
-    `original`      VARCHAR(255)    NOT NULL,
-    `stored`        VARCHAR(255)    NOT NULL,
-    `description`   VARCHAR(255)    DEFAULT NULL,
-    `size`          BIGINT          NOT NULL DEFAULT 0,
-    `type`          TINYINT         NOT NULL DEFAULT 0,
-    `created_at`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `id`            INTEGER         NOT NULL PRIMARY KEY AUTOINCREMENT,
+    `user_id`       VARCHAR(64)     NULL,                  -- 平台用户 ID，控制台上传时为空
+    `original`      VARCHAR(256)    NOT NULL,              -- 可编辑的展示名
+    `stored`        VARCHAR(256)    NOT NULL,              -- 宿主生成的磁盘名
+    `description`   VARCHAR(256)    NULL,
+    `size`          BIGINT          NOT NULL,              -- 文件字节数
+    `type`          TINYINT         NOT NULL,              -- 0 图片，1 视频，2 音频，3 表情包
+    `created_at`    DATETIME        NOT NULL
 );
 CREATE INDEX IF NOT EXISTS `idx_file_user_id` ON `file` (`user_id`);
 CREATE INDEX IF NOT EXISTS `idx_file_type` ON `file` (`type`);
@@ -127,6 +127,17 @@ CREATE TABLE IF NOT EXISTS `attachment` (
 );
 CREATE INDEX IF NOT EXISTS `idx_attachment_message_id` ON `attachment` (`message_id`);
 
+-- 语录
+CREATE TABLE IF NOT EXISTS `quote` (
+    `id`            INTEGER         NOT NULL PRIMARY KEY AUTOINCREMENT,
+    `author_id`     VARCHAR(64)     NOT NULL,              -- 原发言人的平台 ID
+    `author_name`   VARCHAR(256)    NOT NULL,              -- 收录时的署名
+    `text`          TEXT            NOT NULL,
+    `created_at`    DATETIME        NOT NULL               -- 收录时间
+);
+CREATE INDEX IF NOT EXISTS `idx_quote_author_id` ON `quote` (`author_id`);
+CREATE INDEX IF NOT EXISTS `idx_quote_created_at` ON `quote` (`created_at`);
+
 -- 情景记忆
 CREATE TABLE IF NOT EXISTS `episodic_memory` (
     `id`            INTEGER         NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -152,17 +163,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS `uk_semantic_memory_content`
     ON `semantic_memory` (`chat_type`, `target_id`, `content`);
 CREATE INDEX IF NOT EXISTS `idx_semantic_memory_chat_updated`
     ON `semantic_memory` (`chat_type`, `target_id`, `updated_at`, `id`);
-
--- 语录
-CREATE TABLE IF NOT EXISTS `quote` (
-    `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
-    `time`          DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `user_id`       VARCHAR(64)     NOT NULL,
-    `nickname`      VARCHAR(255)    NOT NULL,
-    `text`          VARCHAR(1000)   NOT NULL
-);
-CREATE INDEX IF NOT EXISTS `idx_quote_user_id` ON `quote` (`user_id`);
-CREATE INDEX IF NOT EXISTS `idx_quote_time` ON `quote` (`time`);
 
 -- 指令用量
 CREATE TABLE IF NOT EXISTS `cmd_usage` (

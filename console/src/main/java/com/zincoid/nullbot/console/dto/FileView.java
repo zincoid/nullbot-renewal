@@ -3,6 +3,7 @@ package com.zincoid.nullbot.console.dto;
 import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.util.MimeUtils;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
 
@@ -13,8 +14,8 @@ import java.time.LocalDateTime;
  * <p>Console view of a stored file.</p>
  *
  * @param id          the record id
- * @param userId      the uploader platform user id
- * @param original    the original filename
+ * @param userId      source platform user ID, or null for console uploads
+ * @param original    the editable display name
  * @param description the file description
  * @param size        the file size in bytes
  * @param type        the business type
@@ -23,8 +24,11 @@ import java.time.LocalDateTime;
  */
 public record FileView(
         Long id,
+        @Schema(types = {"string", "null"}, maxLength = 64, description = "Platform user ID, null for console uploads")
         String userId,
+        @Schema(maxLength = 256, description = "Editable display name")
         String original,
+        @Schema(types = {"string", "null"}, maxLength = 256)
         String description,
         long size,
         BizType type,

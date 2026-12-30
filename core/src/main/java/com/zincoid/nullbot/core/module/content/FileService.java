@@ -8,6 +8,7 @@ import com.zincoid.nullbot.api.model.BizType;
 import com.zincoid.nullbot.api.model.FileInfo;
 import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.api.service.FileOperations;
+import com.zincoid.nullbot.core.module.identity.IdentityValidation;
 import com.zincoid.nullbot.core.platform.persistence.PageUtils;
 import com.zincoid.nullbot.core.platform.persistence.mapper.FileMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.File;
@@ -20,6 +21,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -40,7 +42,8 @@ public class FileService implements FileOperations {
 
     @Override
     public FileInfo saveFromUrl(String userId, BizType type, String url, String original) {
-        validate(userId, type);
+        IdentityValidation.requireId(userId, "userId");
+        requireType(type);
         try {
             var saved = fileStorage.saveDownload(original, http.open(url));
             return insert(userId, type, saved, null);
@@ -51,13 +54,16 @@ public class FileService implements FileOperations {
 
     @Override
     public FileInfo save(String userId, BizType type, String original, InputStream input, String description) {
-        validate(userId, type);
-        if (input == null) throw BotException.invalid("Missing key: input");
-        try {
-            return insert(userId, type, fileStorage.save(original, input), description);
-        } catch (IOException e) {
-            throw BotException.internal("Failed to store file: " + original, e);
-        }
+        IdentityValidation.requireId(userId, "userId");
+        return saveStream(userId, type, original, input, description);
+    }
+
+    /**
+     * 保存没有平台用户来源的控制台上传。
+     * <p>Stores a console upload without a platform user ID.</p>
+     */
+    public FileInfo upload(BizType type, String original, InputStream input, String description) {
+        return saveStream(null, type, original, input, description);
     }
 
     // ════ Query ═══════════════════
@@ -69,7 +75,7 @@ public class FileService implements FileOperations {
 
     @Override
     public List<FileInfo> search(BizType type, String keyword, int limit) {
-        if (type == null) throw BotException.invalid("Missing key: type");
+        requireType(type);
         int size = Math.max(1, limit);
         return fileMapper.selectList(query(type, keyword).last("LIMIT " + size))
                 .stream()
@@ -85,7 +91,7 @@ public class FileService implements FileOperations {
 
     @Override
     public FileInfo random(BizType type) {
-        if (type == null) throw BotException.invalid("Missing key: type");
+        requireType(type);
         var query = Wrappers.lambdaQuery(File.class).eq(File::getType, type);
         long count = fileMapper.selectCount(query);
         if (count == 0) return null;
@@ -122,6 +128,8 @@ public class FileService implements FileOperations {
     @Override
     public FileInfo update(Long id, String original, String description) {
         if (original == null || original.isBlank()) throw BotException.invalid("Missing filename: " + id);
+        if (original.length() > 256) throw BotException.invalid("Display name must not exceed 256 characters");
+        validateDescription(description);
         int updated = fileMapper.update(Wrappers.lambdaUpdate(File.class)
                 .eq(File::getId, id)
                 .set(File::getOriginal, original)
@@ -156,6 +164,18 @@ public class FileService implements FileOperations {
 
     // ════ Storage ═════════════════
 
+    private FileInfo saveStream(
+            String userId, BizType type, String original, InputStream input, String description) {
+        requireType(type);
+        validateDescription(description);
+        if (input == null) throw BotException.invalid("Missing key: input");
+        try {
+            return insert(userId, type, fileStorage.save(original, input), description);
+        } catch (IOException e) {
+            throw BotException.internal("Failed to store file: " + original, e);
+        }
+    }
+
     private FileInfo insert(String userId, BizType type, FileStorage.StoredFile saved, String description) {
         File file = File.builder()
                 .userId(userId)
@@ -164,7 +184,7 @@ public class FileService implements FileOperations {
                 .description(description)
                 .size(saved.size())
                 .type(type)
-                .createdAt(LocalDateTime.now())
+                .createdAt(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
                 .build();
         try {
             fileMapper.insert(file);
@@ -182,9 +202,14 @@ public class FileService implements FileOperations {
                 file.getDescription(), file.getSize(), file.getType(), file.getCreatedAt());
     }
 
-    private static void validate(String userId, BizType type) {
-        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
+    private static void requireType(BizType type) {
         if (type == null) throw BotException.invalid("Missing key: type");
+    }
+
+    private static void validateDescription(String description) {
+        if (description != null && description.length() > 256) {
+            throw BotException.invalid("Description must not exceed 256 characters");
+        }
     }
 
     private static String normalize(String value) {

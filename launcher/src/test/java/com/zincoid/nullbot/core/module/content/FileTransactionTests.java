@@ -238,6 +238,30 @@ class FileTransactionTests {
     }
 
     @Test
+    void collectionAndHistoryDeleteOnlyTheirOwnCopies() {
+        String id = UUID.randomUUID().toString();
+        String chat = "g:" + id;
+        FileInfo saved = files.saveFromUrl("u", BizType.IMAGE, "image", "test.png");
+        try {
+            recordImage(id, "image");
+            messages.clear(chat);
+            assertThat(files.read(files.find(saved.id()))).isEqualTo(DATA);
+
+            recordImage(id, "image");
+            var attachment = attachments.listByMessageId(messages.find(chat, id).getId()).getFirst();
+            files.delete(saved.id());
+            assertThat(files.path(saved)).doesNotExist();
+            assertThat(attachments.read(attachments.find(attachment.getId()))).isEqualTo(DATA);
+        } finally {
+            messages.clear(chat);
+            if (files.find(saved.id()) != null) {
+                files.delete(saved.id());
+            }
+        }
+        assertThat(root).isEmptyDirectory();
+    }
+
+    @Test
     void rollbackRemovesNewFilesAndAttachments() {
         Pair pair = transactions.execute(status -> {
             Pair saved = save();

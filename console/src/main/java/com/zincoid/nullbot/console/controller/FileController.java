@@ -9,6 +9,8 @@ import com.zincoid.nullbot.console.dto.FileView;
 import com.zincoid.nullbot.console.web.ConsoleDownloads;
 import com.zincoid.nullbot.console.web.ConsoleValidation;
 import com.zincoid.nullbot.core.module.content.FileService;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -41,8 +43,6 @@ import java.nio.file.Path;
 @RequiredArgsConstructor
 public class FileController {
 
-    private static final String UPLOADER = "console";
-
     private final FileService fileService;
 
     /**
@@ -66,8 +66,8 @@ public class FileController {
     }
 
     /**
-     * 上传单个文件。
-     * <p>Uploads a single file.</p>
+     * 从控制台上传文件，不关联平台用户。
+     * <p>Uploads a file from the console without a platform user ID.</p>
      *
      * @param type        business type value
      * @param description optional description
@@ -77,14 +77,14 @@ public class FileController {
     @PostMapping
     public ResponseEntity<FileView> upload(
             @RequestParam Integer type,
-            @RequestParam(required = false) String description,
+            @Parameter(schema = @Schema(maxLength = 256)) @RequestParam(required = false) String description,
             @RequestParam("file") MultipartFile file) {
         BizType bizType = bizType(type);
         MultipartFile upload = ConsoleValidation.requiredFile(file);
-        String text = ConsoleValidation.text(description, 255, "description");
+        String text = ConsoleValidation.text(description, 256, "description");
         String original = upload.getOriginalFilename();
         try (InputStream input = upload.getInputStream()) {
-            FileInfo saved = fileService.save(UPLOADER, bizType, original, input, text);
+            FileInfo saved = fileService.upload(bizType, original, input, text);
             return ResponseEntity.status(HttpStatus.CREATED).body(FileView.of(saved));
         } catch (IOException e) {
             throw BotException.internal("Failed to read upload: " + original, e);
@@ -92,8 +92,8 @@ public class FileController {
     }
 
     /**
-     * 修改文件的原始文件名与描述。
-     * <p>Updates the original filename and description of a file.</p>
+     * 修改文件的展示名与描述。
+     * <p>Updates the display name and description of a file.</p>
      *
      * @param id   record id
      * @param body the new file information
@@ -102,7 +102,7 @@ public class FileController {
     @PutMapping("/{id}")
     public FileView update(@PathVariable Long id, @Valid @RequestBody FileUpdate body) {
         String original = body.original().trim();
-        String description = ConsoleValidation.text(body.description(), 255, "description");
+        String description = ConsoleValidation.text(body.description(), 256, "description");
         return FileView.of(fileService.update(id, original, description));
     }
 

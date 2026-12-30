@@ -11,8 +11,8 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 记录收藏的原文、发言人和时间。
- * <p>Stores a saved quote with the speaker and timestamp.</p>
+ * 保存语录原文、原发言人的署名和收录时间。
+ * <p>Stores the original quote, its attribution and the collection time.</p>
  */
 @Data
 @AllArgsConstructor
@@ -23,8 +23,8 @@ public class Quote {
 
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
-    private LocalDateTime time;
-    private String userId;
-    private String nickname;
+    private String authorId;
+    private String authorName;
     private String text;
+    private LocalDateTime createdAt;
 }

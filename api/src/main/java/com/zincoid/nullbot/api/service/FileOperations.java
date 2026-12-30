@@ -21,12 +21,12 @@ public interface FileOperations {
      * 下载并收藏 URL 指向的文件。
      * <p>Downloads and stores a file from a URL.</p>
      *
-     * @param userId   uploader's platform ID
+     * @param userId   required platform user ID, up to 64 UTF-16 code units
      * @param type     business type
      * @param url      source URL
-     * @param original optional original filename
+     * @param original optional filename, up to 256 UTF-16 code units after extension correction
      * @return the saved file metadata
-     * @throws BotException if the owner or type is missing, or the download or save fails
+     * @throws BotException if the input is invalid or the download or save fails
      */
     FileInfo saveFromUrl(String userId, BizType type, String url, String original);
 
@@ -34,13 +34,13 @@ public interface FileOperations {
      * 从输入流保存文件，调用方负责关闭输入流。
      * <p>Stores the stream's contents. The caller retains ownership of the stream.</p>
      *
-     * @param userId      uploader's platform ID
+     * @param userId      required platform user ID, up to 64 UTF-16 code units
      * @param type        business type
-     * @param original    optional original filename
+     * @param original    optional filename, up to 256 UTF-16 code units after extension correction
      * @param input       source stream
-     * @param description optional description
+     * @param description optional description, up to 256 UTF-16 code units
      * @return the saved file metadata
-     * @throws BotException if required input is missing or storage fails
+     * @throws BotException if the input is invalid or storage fails
      */
     FileInfo save(String userId, BizType type, String original, InputStream input, String description);
 
@@ -56,8 +56,8 @@ public interface FileOperations {
     FileInfo find(long id);
 
     /**
-     * 按类型、描述或原始文件名搜索文件。
-     * <p>Searches descriptions and original filenames within a business type.</p>
+     * 按类型搜索展示名或描述。
+     * <p>Searches descriptions and display names within a business type.</p>
      *
      * @param type    business type
      * @param keyword optional search term
@@ -72,7 +72,7 @@ public interface FileOperations {
      * <p>Pages matching files, newest first.</p>
      *
      * @param type    business type, or null for all types
-     * @param keyword optional search term for descriptions and original filenames
+     * @param keyword optional search term for descriptions and display names
      * @param page    one-based page number
      * @param size    page size, clamped to 1..100
      * @return matching files
@@ -122,14 +122,14 @@ public interface FileOperations {
     // ════ Records ═════════════════
 
     /**
-     * 修改原始文件名和描述，保留存储名与文件内容。
+     * 修改展示名和描述，保留磁盘名与文件内容。
      * <p>Updates the display name and description without moving or rewriting the file.</p>
      *
      * @param id          file ID
-     * @param original    new display name
-     * @param description new description, or null to clear it
+     * @param original    non-blank display name, up to 256 UTF-16 code units
+     * @param description description up to 256 UTF-16 code units, or null to clear it
      * @return the updated file metadata
-     * @throws BotException if the name is blank or the record is missing
+     * @throws BotException if the input is invalid or the record is missing
      */
     FileInfo update(Long id, String original, String description);
 
