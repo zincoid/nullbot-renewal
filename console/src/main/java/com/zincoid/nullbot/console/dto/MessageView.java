@@ -1,6 +1,8 @@
 package com.zincoid.nullbot.console.dto;
 
+import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
 
@@ -9,6 +11,7 @@ import java.time.LocalDateTime;
  * <p>Console view of a retained message.</p>
  *
  * @param id              the platform message id
+ * @param recordId        the internal message id as a decimal string for attachment requests
  * @param chatId          the composite chat id
  * @param userId          the sender platform user id
  * @param role            the role label
@@ -20,6 +23,8 @@ import java.time.LocalDateTime;
  */
 public record MessageView(
         String id,
+        @Schema(description = "Internal message id for attachment requests", example = "9007199254740993")
+        String recordId,
         String chatId,
         String userId,
         String role,
@@ -40,11 +45,12 @@ public record MessageView(
      */
     public static MessageView of(Message message, long attachmentCount) {
         return new MessageView(
-                message.getId(),
-                message.getChatId(),
-                message.getUserId(),
-                message.getRole() == null ? null : message.getRole().getLabel(),
-                message.getNickname(),
+                message.getExternalId(),
+                message.getId().toString(),
+                ChatIds.of(message.getChatType(), message.getTargetId()),
+                message.getSenderId(),
+                message.getRole().getLabel(),
+                message.getSenderName(),
                 message.getContent(),
                 message.getReasoning(),
                 message.getCreatedAt(),

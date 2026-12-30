@@ -52,14 +52,16 @@ public class FileStorage {
         }
         String extension = MimeUtils.extension(mime);
         String corrected = corrected(original, extension);
+        if (corrected.length() > 256) throw BotException.invalid("Filename must not exceed 256 characters");
         String stored = stored(corrected);
-        Path root = root();
-        Path target = root.resolve(stored);
-        Files.createDirectories(root);
+        Path target = path(stored);
+        Files.createDirectories(target.getParent());
         long size;
         try (OutputStream output = Files.newOutputStream(target)) {
             output.write(header);
-            size = header.length + in.transferTo(output);
+            long transferred = in.transferTo(output);
+            if (transferred < 0) throw new IOException("Invalid file size");
+            size = Math.addExact(header.length, transferred);
         } catch (IOException | RuntimeException e) {
             try {
                 Files.deleteIfExists(target);
@@ -155,7 +157,7 @@ public class FileStorage {
     public void deleteQuietly(String stored) {
         try {
             delete(stored);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             log.warn("Failed to delete stored file: {}", stored, e);
         }
     }
@@ -219,19 +221,13 @@ public class FileStorage {
         return base + "." + extension;
     }
 
-    /**
-     * 根据纠正后的文件名生成随机存储名，缺少扩展名时使用 bin。
-     * <p>Builds a random stored name from the corrected filename, falling back to bin.</p>
-     *
-     * @param original corrected filename, may be null or blank
-     * @return UUID-based stored name that always carries an extension
-     */
     private static String stored(String original) {
-        String ext = original == null ? "" : FilenameUtils.getExtension(original);
-        if (ext.isEmpty()) {
+        String ext = FilenameUtils.getExtension(original);
+        String id = UUID.randomUUID().toString();
+        // 路径分量最多使用 255 个 ASCII 字符，原名只作展示。
+        if (id.length() + 1 + ext.length() > 255 || !ext.matches("[a-zA-Z0-9]+")) {
             ext = "bin";
         }
-        String id = UUID.randomUUID().toString();
         return id + "." + ext.toLowerCase(Locale.ROOT);
     }
 

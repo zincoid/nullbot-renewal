@@ -1,5 +1,6 @@
 package com.zincoid.nullbot.core.platform.persistence.row;
 
+import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -11,7 +12,8 @@ import java.time.LocalDateTime;
 @Data
 public class MessageChatRow {
 
-    private String chatId;
+    private ChatType chatType;
+    private String targetId;
     private Long messages;
     private LocalDateTime lastAt;
 }

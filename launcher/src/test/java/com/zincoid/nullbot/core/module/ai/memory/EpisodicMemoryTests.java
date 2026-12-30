@@ -7,6 +7,7 @@ import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
+import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,13 +46,12 @@ class EpisodicMemoryTests {
     @BeforeEach
     void prepare() {
         enable(true);
-        List<String> ids = List.of("m1", "m2", "m3", "m4");
-        for (String id : ids) {
+        for (String id : List.of("m1", "m2", "m3", "m4")) {
             messages.record(Message.builder()
-                    .id(id).chatId(CHAT).userId("u").nickname("user")
+                    .chatType(ChatType.GROUP).targetId("summary").externalId(id).senderId("u").senderName("user")
                     .role(MessageRole.USER).content("Message " + id).build());
         }
-        messages.markRead(ids);
+        messages.markRead(messages.window(CHAT).stream().map(Message::getId).toList());
     }
 
     @Test
@@ -59,12 +59,12 @@ class EpisodicMemoryTests {
         compact(() -> {});
 
         assertThat(memories.getEpisodic(CHAT).getContent()).isEqualTo("summary");
-        assertThat(messages.getRead(CHAT)).extracting(Message::getId).containsExactly("m3", "m4");
+        assertThat(messages.getRead(CHAT)).extracting(Message::getExternalId).containsExactly("m3", "m4");
     }
 
     @Test
     void discardsReplyIfOneOfTheSourceMessagesWasDeleted() {
-        compact(() -> messages.remove(List.of("m1")));
+        compact(() -> messages.remove(List.of(messages.find(CHAT, "m1").getId())));
 
         assertThat(memories.getEpisodic(CHAT)).isNull();
         assertThat(messages.getRead(CHAT)).hasSize(3);

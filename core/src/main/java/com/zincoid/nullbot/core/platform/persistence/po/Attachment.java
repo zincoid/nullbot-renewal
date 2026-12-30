@@ -24,8 +24,7 @@ public class Attachment {
 
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
-    private String messageId;
-    private String userId;
+    private Long messageId;
     private String original;
     @TableField("`stored`")
     private String stored;

@@ -106,7 +106,7 @@ public class HistoryCmd implements Cmd {
 
     private static String speaker(CmdContext ctx, Message message) {
         if (message.getRole() == MessageRole.ASSISTANT) return ctx.text(Text.HISTORY_ASSISTANT);
-        return message.getNickname() == null ? message.getUserId() : message.getNickname();
+        return message.getSenderName();
     }
 
     private static String preview(String content) {

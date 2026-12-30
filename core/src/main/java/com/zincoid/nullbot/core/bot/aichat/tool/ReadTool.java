@@ -36,14 +36,14 @@ public class ReadTool implements Tool {
     @Override
     public ToolResult run(ToolHost host, String json) {
         Args args = JsonUtils.parse(json, Args.class);
-        Message msg = messageService.find(args.id);
+        Message msg = messageService.find(host.chatId(), args.id);
         if (msg == null) return ToolResult.error("Message not found: " + args.id);
-        String content = msg.getContent() == null ? "(No content)" : msg.getContent();
         String ids = attachmentService.idsByMessageId(msg.getId()).stream()
                 .map(String::valueOf)
                 .collect(Collectors.joining(", "));
         String text = "[id=%s] %s: %s\nAttachments: %s".formatted(
-                msg.getId(), UserLabels.of(msg.getNickname(), msg.getUserId()), content, ids.isEmpty() ? "none" : ids);
+                msg.getExternalId(), UserLabels.of(msg.getSenderName(), msg.getSenderId()),
+                msg.getContent(), ids.isEmpty() ? "none" : ids);
         return ToolResult.success(text);
     }
 

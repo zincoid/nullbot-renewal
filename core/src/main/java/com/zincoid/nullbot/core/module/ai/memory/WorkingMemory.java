@@ -54,8 +54,8 @@ public class WorkingMemory {
             return AiMsg.assistant(content).withReasoning(message.getReasoning());
         }
         String formatted = "[id=%s] %s: %s".formatted(
-                message.getId(),
-                UserLabels.of(message.getNickname(), message.getUserId()),
+                message.getExternalId(),
+                UserLabels.of(message.getSenderName(), message.getSenderId()),
                 content
         );
         return AiMsg.user(formatted);

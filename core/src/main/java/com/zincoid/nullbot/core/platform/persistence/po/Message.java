@@ -3,6 +3,7 @@ package com.zincoid.nullbot.core.platform.persistence.po;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageStatus;
 import lombok.AllArgsConstructor;
@@ -23,13 +24,15 @@ import java.time.LocalDateTime;
 @TableName("message")
 public class Message {
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id;
-    private String chatId;
-    private String userId;
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+    private ChatType chatType;
+    private String targetId;
+    private String externalId;
+    private String senderId;
+    private String senderName;
     private MessageRole role;
     private MessageStatus status;
-    private String nickname;
     private String content;
     private String reasoning;
     private LocalDateTime createdAt;

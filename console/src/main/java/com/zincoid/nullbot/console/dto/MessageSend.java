@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Size;
  */
 public record MessageSend(
         @NotBlank(message = "Chat id is required")
-        @Size(max = 64, message = "Chat id must not exceed 64 characters")
+        @Size(max = 66, message = "Chat id must not exceed 66 characters")
         String chatId,
 
         @NotBlank(message = "Content is required")

@@ -89,7 +89,8 @@ public class DataSourceConfiguration {
                 throw BotException.internal("Cannot create SQLite directory: " + parent, exception);
             }
         }
-        String url = "jdbc:sqlite:" + file.toString().replace('\\', '/') + "?journal_mode=WAL&busy_timeout=5000";
+        String url = "jdbc:sqlite:" + file.toString().replace('\\', '/')
+                + "?journal_mode=WAL&busy_timeout=5000&foreign_keys=on";
         HikariDataSource dataSource = new HikariDataSource();
         dataSource.setPoolName("nullbot-sqlite");
         dataSource.setDriverClassName(SQLITE_DRIVER);

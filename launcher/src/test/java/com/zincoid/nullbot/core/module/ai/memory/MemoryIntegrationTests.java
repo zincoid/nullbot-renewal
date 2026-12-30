@@ -5,6 +5,7 @@ import com.zincoid.nullbot.api.ai.tool.ToolHost;
 import com.zincoid.nullbot.core.bot.aichat.tool.MemoryTool;
 import com.zincoid.nullbot.core.module.ai.context.TextPacket;
 import com.zincoid.nullbot.core.module.content.MessageService;
+import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import org.junit.jupiter.api.Test;
@@ -30,16 +31,16 @@ class MemoryIntegrationTests {
     void workingMemoryLabelsUsersAndKeepsAssistantReasoning(
             @Autowired WorkingMemory working, @Autowired MessageService messages) {
         messages.record(Message.builder()
-                .id("msg1").chatId(CHAT).userId("u").nickname("Alice")
+                .chatType(ChatType.GROUP).targetId("notes").externalId("msg1").senderId("u").senderName("Alice")
                 .role(MessageRole.USER).content("hello").build());
         messages.record(Message.builder()
-                .id("msg2").chatId(CHAT).userId("bot").nickname("Bot")
+                .chatType(ChatType.GROUP).targetId("notes").externalId("msg2").senderId("bot").senderName("Bot")
                 .role(MessageRole.ASSISTANT).content("hi").reasoning("greet").build());
 
         assertThat(working.read(CHAT)).containsExactly(
                 AiMsg.user("[id=msg1] Alice(u): hello"), AiMsg.assistant("hi").withReasoning("greet"));
         assertThat(messages.getRead(CHAT)).hasSize(2);
-        assertThat(messages.markCompacted(List.of("msg1"))).isOne();
+        assertThat(messages.markCompacted(List.of(messages.find(CHAT, "msg1").getId()))).isOne();
         assertThat(working.read(CHAT)).containsExactly(AiMsg.assistant("hi").withReasoning("greet"));
     }
 

@@ -2,6 +2,7 @@ package com.zincoid.nullbot.core.bot.account;
 
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.content.MessageService;
+import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.port.BotClient;
@@ -49,12 +50,23 @@ class BotMessengerTests {
 
         assertThat(targets).containsExactly("group room");
         assertThat(result.stored()).isTrue();
-        var message = messages.find(result.messageId());
-        assertThat(message.getChatId()).isEqualTo("g:room");
-        assertThat(message.getUserId()).isEqualTo("bot");
+        var message = messages.find("g:room", result.messageId());
+        assertThat(message.getChatType()).isEqualTo(ChatType.GROUP);
+        assertThat(message.getTargetId()).isEqualTo("room");
+        assertThat(message.getSenderId()).isEqualTo("bot");
         assertThat(message.getRole()).isEqualTo(MessageRole.ASSISTANT);
         assertThat(message.getContent()).isEqualTo("@u hi (sent image)");
         assertThat(message.getReasoning()).isEqualTo("notes");
+    }
+
+    @Test
+    void conflictingReceiptDoesNotResendOrReplaceHistory() {
+        messenger.send(session, "g:room", MsgContent.of("first"), null);
+        var result = messenger.send(session, "g:room", MsgContent.of("second"), null);
+
+        assertThat(result).isEqualTo(new BotMessenger.Delivery("group-reply", false));
+        assertThat(targets).containsExactly("group room", "group room");
+        assertThat(messages.find("g:room", "group-reply").getContent()).isEqualTo("first");
     }
 
     @Test
@@ -70,6 +82,8 @@ class BotMessengerTests {
     void invalidChatAndOfflineAccountDoNotSend() {
         assertThatThrownBy(() -> messenger.send(session, "g:", MsgContent.of("hi"), null))
                 .isInstanceOf(BotException.class).hasMessageContaining("Unknown chat");
+        assertThatThrownBy(() -> messenger.send(session, "p:" + "x".repeat(65), MsgContent.of("hi"), null))
+                .isInstanceOf(BotException.class);
         assertThatThrownBy(() -> messenger.send(null, "p:friend", MsgContent.of("hi"), null))
                 .isInstanceOf(BotException.class).hasMessageContaining("Bot offline");
         assertThat(targets).isEmpty();

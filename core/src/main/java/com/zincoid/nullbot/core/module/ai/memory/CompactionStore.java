@@ -53,7 +53,7 @@ class CompactionStore {
             if (!settings.resolve(chatId).episodicMemory()) return false;
             if (!Objects.equals(previous, current(chatId))) return false;
             if (!batch.equals(messages.getRead(chatId, batch.size()))) return false;
-            List<String> ids = batch.stream().map(Message::getId).toList();
+            List<Long> ids = batch.stream().map(Message::getId).toList();
             if (messages.markCompacted(ids) != ids.size()) {
                 status.setRollbackOnly();
                 return false;

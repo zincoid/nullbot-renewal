@@ -8,7 +8,6 @@ import com.zincoid.nullbot.console.dto.MessageSendView;
 import com.zincoid.nullbot.console.dto.MessageView;
 import com.zincoid.nullbot.console.service.ChatNameService;
 import com.zincoid.nullbot.console.web.ConsoleDownloads;
-import com.zincoid.nullbot.console.web.ConsoleValidation;
 import com.zincoid.nullbot.core.bot.account.BotMessenger;
 import com.zincoid.nullbot.core.bot.account.BotSessionHolder;
 import com.zincoid.nullbot.core.module.content.AttachmentService;
@@ -20,6 +19,7 @@ import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
@@ -90,15 +90,13 @@ public class MessageController {
      * @return the message views
      */
     @GetMapping
-    public List<MessageView> list(@RequestParam(required = false) String chatId) {
-        String id = ConsoleValidation.required(chatId, 64, "chatId");
-        List<Message> messages = messageService.window(id);
+    public List<MessageView> list(@RequestParam String chatId) {
+        List<Message> messages = messageService.window(chatId);
         if (messages.isEmpty()) return List.of();
-        Map<String, Long> counts = attachmentService.countByMessageIds(
+        Map<Long, Long> counts = attachmentService.countByMessageIds(
                 messages.stream().map(Message::getId).toList());
         return messages.stream()
-                .map(message -> MessageView.of(message,
-                        counts.getOrDefault(message.getId(), 0L)))
+                .map(message -> MessageView.of(message, counts.getOrDefault(message.getId(), 0L)))
                 .toList();
     }
 
@@ -110,9 +108,8 @@ public class MessageController {
      * @return an empty response
      */
     @DeleteMapping
-    public ResponseEntity<Void> reset(@RequestParam(required = false) String chatId) {
-        String id = ConsoleValidation.required(chatId, 64, "chatId");
-        messageService.clear(id);
+    public ResponseEntity<Void> reset(@RequestParam String chatId) {
+        messageService.clear(chatId);
         return ResponseEntity.noContent().build();
     }
 
@@ -125,7 +122,7 @@ public class MessageController {
      */
     @PostMapping
     public MessageSendView send(@Valid @RequestBody MessageSend body) {
-        String chatId = body.chatId().trim();
+        String chatId = body.chatId();
         var delivery = messenger.send(sessionHolder.current(), chatId, MsgContent.of(body.content().trim()), null);
         if (delivery.messageId() == null) throw BotException.external("Missing message id");
         log.info("Console message sent: chat={}, id={}, stored={}", chatId, delivery.messageId(), delivery.stored());
@@ -138,14 +135,14 @@ public class MessageController {
      * 返回指定消息的附件元数据，不读取磁盘内容。
      * <p>Returns the attachment metadata of a message without reading stored content.</p>
      *
-     * @param messageId platform message id
+     * @param recordId internal message id
+     * @param chatId   composite chat id
      * @return the attachment views
      */
-    @GetMapping("/{messageId}/attachments")
-    public List<AttachmentView> attachments(@PathVariable String messageId) {
-        String id = ConsoleValidation.required(messageId, 64, "messageId");
-        if (messageService.find(id) == null) throw BotException.notFound("Message not found: " + id);
-        return attachmentService.listByMessageId(id).stream()
+    @GetMapping("/{recordId}/attachments")
+    public List<AttachmentView> attachments(@PathVariable @Positive long recordId, @RequestParam String chatId) {
+        requireMessage(chatId, recordId);
+        return attachmentService.listByMessageId(recordId).stream()
                 .map(AttachmentView::of)
                 .toList();
     }
@@ -154,17 +151,18 @@ public class MessageController {
      * 以内联方式读取指定消息的附件内容。
      * <p>Reads the stored content of a message attachment inline.</p>
      *
-     * @param messageId    platform message id
+     * @param recordId     internal message id
      * @param attachmentId attachment record id
+     * @param chatId       composite chat id
      * @return the inline attachment content
      */
-    @GetMapping("/{messageId}/attachments/{attachmentId}/content")
+    @GetMapping("/{recordId}/attachments/{attachmentId}/content")
     public ResponseEntity<Resource> content(
-            @PathVariable String messageId,
-            @PathVariable Long attachmentId) {
-        String id = ConsoleValidation.required(messageId, 64, "messageId");
+            @PathVariable @Positive long recordId, @PathVariable @Positive long attachmentId,
+            @RequestParam String chatId) {
+        requireMessage(chatId, recordId);
         Attachment attachment = attachmentService.find(attachmentId);
-        if (attachment == null || !id.equals(attachment.getMessageId())) {
+        if (attachment == null || attachment.getMessageId() != recordId) {
             throw BotException.notFound("Attachment not found: " + attachmentId);
         }
         Path path = attachmentService.path(attachment);
@@ -173,5 +171,11 @@ public class MessageController {
         }
         return ConsoleDownloads.inline(path, attachment.getOriginal(),
                 AttachmentView.contentType(attachment));
+    }
+
+    private void requireMessage(String chatId, long recordId) {
+        if (messageService.findRecord(chatId, recordId) == null) {
+            throw BotException.notFound("Message not found: " + recordId);
+        }
     }
 }

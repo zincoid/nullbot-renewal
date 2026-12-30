@@ -3,6 +3,7 @@ package com.zincoid.nullbot.core.module.content;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.api.model.BizType;
+import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.mapper.AttachmentMapper;
 import com.zincoid.nullbot.core.platform.persistence.mapper.FileMapper;
 import com.zincoid.nullbot.core.platform.persistence.mapper.MessageMapper;
@@ -44,7 +45,7 @@ class AttachmentServiceTests {
         properties.setRoot(root.toString());
         storage = new FileStorage(properties);
         attachments = new AttachmentService(mapper, storage, http);
-        messages = new MessageService(owners, null, attachments, null, null);
+        messages = new MessageService(owners, null, attachments, null, null, null);
     }
 
     @Test
@@ -53,8 +54,8 @@ class AttachmentServiceTests {
         var failure = new DataIntegrityViolationException("insert failed");
         when(mapper.insert(any(Attachment.class))).thenThrow(failure);
 
-        Message message = Message.builder().id("m").chatId("g:a").userId("u").build();
-        when(owners.selectById("m")).thenReturn(message);
+        Message message = owner("a");
+        when(owners.selectById(1L)).thenReturn(message);
 
         assertThatThrownBy(() -> messages.attach(message, "image", "image.png"))
                 .isInstanceOf(BotException.class)
@@ -65,9 +66,9 @@ class AttachmentServiceTests {
     @Test
     void ignoresReusedMessageIdInAnotherChat() {
         when(http.open("image")).thenReturn(new ByteArrayInputStream(new byte[]{1}));
-        when(owners.selectById("m")).thenReturn(Message.builder().id("m").chatId("g:b").userId("u").build());
+        when(owners.selectById(1L)).thenReturn(owner("b"));
 
-        messages.attach(Message.builder().id("m").chatId("g:a").userId("u").build(), "image", "photo.png");
+        messages.attach(owner("a"), "image", "photo.png");
 
         verifyNoInteractions(mapper);
         assertThat(root).isEmptyDirectory();
@@ -86,9 +87,13 @@ class AttachmentServiceTests {
 
         assertThatThrownBy(() -> files.saveFromUrl("u", BizType.IMAGE, "image", "test.png"))
                 .isInstanceOf(BotException.class).hasCauseInstanceOf(IOException.class);
-        assertThatThrownBy(() -> attachments.download("m", "u", "image", "test.png"))
+        assertThatThrownBy(() -> attachments.download(1L, "image", "test.png"))
                 .isInstanceOf(BotException.class).hasCauseInstanceOf(IOException.class);
         verifyNoInteractions(fileMapper, mapper);
         assertThat(root).isEmptyDirectory();
+    }
+
+    private static Message owner(String groupId) {
+        return Message.builder().id(1L).chatType(ChatType.GROUP).targetId(groupId).senderId("u").build();
     }
 }

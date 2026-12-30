@@ -35,10 +35,7 @@ public class BotMessenger {
      */
     public Delivery send(BotSessionHolder.Session session, String chatId, MsgContent message, String reasoning) {
         ChatType type = ChatIds.type(chatId);
-        String target = ChatIds.rawId(chatId);
-        if (type == null || target == null || target.isBlank()) {
-            throw BotException.invalid("Unknown chat: " + chatId);
-        }
+        String target = ChatIds.requireTarget(chatId);
         if (session == null) throw BotException.unavailable("Bot offline");
         if (message == null) throw BotException.invalid("Missing message");
 
@@ -50,16 +47,17 @@ public class BotMessenger {
             return new Delivery(null, false);
         }
         try {
-            messages.record(Message.builder()
-                    .id(id)
-                    .chatId(chatId)
-                    .userId(session.selfId())
+            boolean stored = messages.record(Message.builder()
+                    .chatType(type)
+                    .targetId(target)
+                    .externalId(id)
+                    .senderId(session.selfId())
+                    .senderName("NullBot")
                     .role(MessageRole.ASSISTANT)
-                    .nickname("NullBot")
                     .content(memoryText(message))
                     .reasoning(reasoning)
                     .build());
-            return new Delivery(id, true);
+            return new Delivery(id, stored);
         } catch (RuntimeException e) {
             log.warn("Message sent but not recorded: chat={}, id={}", chatId, id, e);
             return new Delivery(id, false);

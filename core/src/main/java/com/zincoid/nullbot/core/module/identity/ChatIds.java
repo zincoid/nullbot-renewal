@@ -1,14 +1,22 @@
 package com.zincoid.nullbot.core.module.identity;
 
+import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 
 /**
- * 会话标识编码：消息记录与窗口键共用的类型前缀复合串。
- * <p>Chat identifier codec: typed-prefix composite strings shared by chat records and window keys.</p>
+ * 在会话键与平台原始标识之间转换。
+ * <p>Converts between chat keys and raw platform identifiers.</p>
  */
 public final class ChatIds {
 
     private ChatIds() {
+    }
+
+    public static String of(ChatType type, String targetId) {
+        return switch (type) {
+            case GROUP -> ofGroup(targetId);
+            case PRIVATE -> ofPrivate(targetId);
+        };
     }
 
     /**
@@ -45,6 +53,13 @@ public final class ChatIds {
         if (chatId.startsWith("g:")) return ChatType.GROUP;
         if (chatId.startsWith("p:")) return ChatType.PRIVATE;
         return null;
+    }
+
+    public static String requireTarget(String chatId) {
+        String targetId = rawId(chatId);
+        if (targetId == null || targetId.isBlank()) throw BotException.invalid("Unknown chat: " + chatId);
+        IdentityValidation.requireId(targetId, "chatId");
+        return targetId;
     }
 
     /**

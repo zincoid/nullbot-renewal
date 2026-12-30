@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.core.platform.persistence;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.zaxxer.hikari.HikariDataSource;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.Effort;
@@ -21,11 +22,13 @@ import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.mapper.AiUsageMapper;
+import com.zincoid.nullbot.core.platform.persistence.mapper.AttachmentMapper;
 import com.zincoid.nullbot.core.platform.persistence.mapper.CmdUsageMapper;
 import com.zincoid.nullbot.core.platform.persistence.mapper.GroupKeywordMapper;
 import com.zincoid.nullbot.core.platform.persistence.mapper.MessageMapper;
 import com.zincoid.nullbot.core.platform.persistence.mapper.QuoteMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.AiUsage;
+import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import com.zincoid.nullbot.core.platform.persistence.po.CmdUsage;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupKeyword;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
@@ -79,7 +82,7 @@ class DatabaseContractTests {
                 ScriptUtils.executeSqlScript(connection, new ClassPathResource("schema/schema-sqlite.sql"));
             }
             var primaryKeys = Map.of("config", "key", "user_identity", "id", "group_identity", "id",
-                    "user_setting", "user_id", "group_setting", "group_id");
+                    "user_setting", "user_id", "group_setting", "group_id", "message", "id", "attachment", "id");
             var metadata = connection.getMetaData();
             for (var entry : primaryKeys.entrySet()) {
                 try (var keys = metadata.getPrimaryKeys(connection.getCatalog(), null, entry.getKey())) {
@@ -106,7 +109,7 @@ class DatabaseContractTests {
         };
         var columns = database.query(sql,
                 (row, _) -> new Column(row.getString(1), row.getString(2), row.getInt(3)));
-        assertThat(columns).hasSize(99).extracting(Column::table).containsOnly(
+        assertThat(columns).hasSize(100).extracting(Column::table).containsOnly(
                 "config", "user_identity", "user_setting", "group_identity", "group_setting", "group_keyword",
                 "cmd_disable", "file", "message", "memory", "attachment", "quote", "cmd_usage", "ai_usage");
         assertThat(columns).filteredOn(column -> column.table().equals("config"))
@@ -124,6 +127,13 @@ class DatabaseContractTests {
         assertThat(columns).filteredOn(column -> column.table().equals("cmd_disable"))
                 .extracting(Column::name)
                 .containsExactly("id", "chat_type", "target_id", "user_id", "cmd", "expires_at");
+        assertThat(columns).filteredOn(column -> column.table().equals("message"))
+                .extracting(Column::name).containsExactly(
+                        "id", "chat_type", "target_id", "external_id", "sender_id", "sender_name",
+                        "role", "status", "content", "reasoning", "created_at");
+        assertThat(columns).filteredOn(column -> column.table().equals("attachment"))
+                .extracting(Column::name)
+                .containsExactly("id", "message_id", "original", "stored", "size", "created_at");
 
         var widths = columns.stream()
                 .filter(column -> column.length() > 0)
@@ -133,15 +143,15 @@ class DatabaseContractTests {
         assertThat(widths.get(64)).containsExactlyInAnyOrder(
                 "user_identity.id", "user_setting.user_id", "group_identity.id", "group_setting.group_id",
                 "group_keyword.group_id", "cmd_disable.target_id", "cmd_disable.user_id", "file.user_id",
-                "message.id", "message.chat_id", "message.user_id", "memory.chat_id",
-                "attachment.message_id", "attachment.user_id",
+                "message.target_id", "message.external_id", "message.sender_id", "memory.chat_id",
                 "quote.user_id", "cmd_usage.target_id", "cmd_usage.user_id", "ai_usage.target_id", "ai_usage.user_id");
         assertThat(widths.get(128)).containsExactlyInAnyOrder(
                 "config.key", "group_keyword.keyword", "group_keyword.cmd", "cmd_disable.cmd", "cmd_usage.cmd");
         assertThat(widths.get(255)).containsExactlyInAnyOrder(
-                "file.original", "file.stored", "file.description", "message.nickname",
-                "attachment.original", "attachment.stored", "quote.nickname");
-        assertThat(widths.get(256)).containsExactlyInAnyOrder("user_identity.name", "group_identity.name");
+                "file.original", "file.stored", "file.description", "quote.nickname");
+        assertThat(widths.get(256)).containsExactlyInAnyOrder(
+                "user_identity.name", "group_identity.name", "message.sender_name",
+                "attachment.original", "attachment.stored");
         assertThat(widths.get(1000)).containsExactly("quote.text");
     }
 
@@ -346,27 +356,50 @@ class DatabaseContractTests {
     }
 
     @Test
+    void attachmentForeignKeysAreEnabledOnNewConnections(
+            @Autowired DbProperties db, @Autowired DataSource dataSource) throws SQLException {
+        if (db.getType() == DbProperties.DbType.MYSQL) {
+            assertThat(database.queryForObject("SELECT @@foreign_key_checks", Integer.class)).isOne();
+            return;
+        }
+        assertThat(database.queryForObject("PRAGMA foreign_keys", Integer.class)).isOne();
+        dataSource.unwrap(HikariDataSource.class).getHikariPoolMXBean().softEvictConnections();
+        assertThat(database.queryForObject("PRAGMA foreign_keys", Integer.class)).isOne();
+    }
+
+    @Test
     @Transactional
-    void messagesKeepMillisecondsAndSortByCreationTime(@Autowired MessageMapper messages) {
-        String chat = "g:time-contract";
+    void messageTimeAndAttachmentOwnershipRoundTrip(
+            @Autowired MessageMapper messages, @Autowired AttachmentMapper attachments) {
+        String target = "time-contract";
         LocalDateTime first = LocalDateTime.parse("2026-01-02T12:00:00.123");
         LocalDateTime second = LocalDateTime.parse("2026-01-02T12:00:00.124");
         var message = Message.builder()
-                .chatId(chat)
-                .userId("sender")
-                .nickname("Sender")
+                .chatType(ChatType.GROUP)
+                .targetId(target)
+                .senderId("sender")
+                .senderName("Sender")
                 .role(MessageRole.USER)
                 .content("hello");
-        // 让插入顺序和 ID 顺序都与时间相反。
-        messages.insert(message.id("time-a").createdAt(second).build());
-        messages.insert(message.id("time-b").createdAt(first).build());
+        var later = message.externalId("9").createdAt(second).build();
+        messages.insert(later);
+        messages.insert(message.externalId("10").createdAt(first).build());
 
         var rows = messages.selectList(Wrappers.lambdaQuery(Message.class)
-                .eq(Message::getChatId, chat)
+                .eq(Message::getChatType, ChatType.GROUP)
+                .eq(Message::getTargetId, target)
                 .orderByAsc(Message::getCreatedAt));
         assertThat(rows).extracting(Message::getCreatedAt).containsExactly(first, second);
-        assertThat(messages.chats()).filteredOn(row -> chat.equals(row.getChatId()))
+        assertThat(messages.chats()).filteredOn(row -> target.equals(row.getTargetId()))
                 .singleElement().satisfies(row -> assertThat(row.getLastAt()).isEqualTo(second));
+
+        var file = Attachment.builder().original("image").stored("image.bin").size(0L).createdAt(first);
+        assertThatThrownBy(() -> attachments.insert(file.messageId(-1L).build()))
+                .isInstanceOf(DataAccessException.class);
+        var attachment = file.messageId(later.getId()).build();
+        attachments.insert(attachment);
+        assertThat(attachments.selectById(attachment.getId())).isEqualTo(attachment);
+        assertThatThrownBy(() -> messages.deleteById(later.getId())).isInstanceOf(DataAccessException.class);
     }
 
     @Test

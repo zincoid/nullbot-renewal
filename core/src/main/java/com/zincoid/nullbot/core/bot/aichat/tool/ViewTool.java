@@ -9,6 +9,7 @@ import com.zincoid.nullbot.api.render.ImageData;
 import com.zincoid.nullbot.api.util.JsonUtils;
 import com.zincoid.nullbot.core.module.content.AttachmentService;
 import com.zincoid.nullbot.core.module.content.FileService;
+import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -28,6 +29,7 @@ public class ViewTool implements Tool {
 
     private final FileService fileService;
     private final AttachmentService attachmentService;
+    private final MessageService messageService;
 
     @Override
     public ToolDefinition definition() {
@@ -55,7 +57,9 @@ public class ViewTool implements Tool {
                     () -> fileService.read(file));
         }
         Attachment attachment = attachmentService.find(args.attachment);
-        if (attachment == null) return ToolResult.error("Attachment not found: " + args.attachment);
+        if (attachment == null || messageService.findRecord(host.chatId(), attachment.getMessageId()) == null) {
+            return ToolResult.error("Attachment not found: " + args.attachment);
+        }
         return attach(attachment.getOriginal(), attachment.getSize(),
                 () -> attachmentService.read(attachment));
     }

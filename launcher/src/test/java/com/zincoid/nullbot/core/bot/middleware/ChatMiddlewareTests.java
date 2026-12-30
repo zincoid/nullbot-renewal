@@ -6,13 +6,17 @@ import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.GroupView;
 import com.zincoid.nullbot.console.controller.GroupController;
 import com.zincoid.nullbot.console.dto.GroupUpdate;
+import com.zincoid.nullbot.core.bot.BotDispatcher;
+import com.zincoid.nullbot.core.bot.account.BotSessionHolder;
 import com.zincoid.nullbot.core.bot.aichat.ChatPipeline;
 import com.zincoid.nullbot.core.bot.command.CmdDispatcher;
 import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.config.GroupSettingService;
+import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.identity.GroupService;
 import com.zincoid.nullbot.core.module.identity.UserService;
+import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.JoinEvent;
@@ -52,6 +56,33 @@ class ChatMiddlewareTests {
     private ConfigService config;
     @MockitoBean
     private ChatPipeline pipeline;
+
+    @Test
+    void redeliveryStopsBeforeCommandsChatAndUsage(
+            @Autowired List<Middleware> middlewares, @Autowired CmdDispatcher commands,
+            @Autowired CmdUsageService usage, @Autowired MessageService history,
+            @Autowired GroupSettingService settings) {
+        var client = mock(BotClient.class);
+        var sessions = new BotSessionHolder();
+        sessions.online("bot", client);
+        var dispatcher = new BotDispatcher(sessions, groups, users, middlewares, commands);
+        groups.register("room", "Room");
+        groups.updatePermissions("room", Access.NORMAL, true, true);
+        settings.update(GroupSettings.builder("room").limitEnabled(false).build());
+        when(client.getGroupInfo("room")).thenReturn(new GroupInfo("room", "Room"));
+        var echo = new GroupMsgEvent("bot", "room", "alice", "cmd", "Alice", MsgContent.of("#Echo hi"), false);
+        var mention = new GroupMsgEvent("bot", "room", "alice", "chat", "Alice", MsgContent.of("Hi"), true);
+        when(pipeline.chat(client, mention, AiSource.GROUP_CHAT)).thenReturn(true);
+
+        for (var event : List.of(echo, echo, mention, mention)) {
+            dispatcher.handle(client, event);
+        }
+        dispatcher.handle(client, new GroupMsgEvent("bot", "room", "bot", "self", "Bot", MsgContent.of("hi"), false));
+        verify(client).sendGroupMsg("room", MsgContent.of("hi"));
+        verify(pipeline, only()).chat(client, mention, AiSource.GROUP_CHAT);
+        assertThat(usage.total("alice")).isOne();
+        assertThat(history.window("g:room")).hasSize(2);
+    }
 
     @Test
     void mentionRegistersBeforeCheckingChatAndAutomaticRepliesRespectReregistration(

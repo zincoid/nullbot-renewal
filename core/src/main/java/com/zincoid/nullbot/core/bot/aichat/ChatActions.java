@@ -2,6 +2,7 @@ package com.zincoid.nullbot.core.bot.aichat;
 
 import com.zincoid.nullbot.api.ai.tool.ToolResult;
 import com.zincoid.nullbot.core.bot.account.BotMessenger;
+import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgSegment;
@@ -21,6 +22,7 @@ public class ChatActions {
     private static final int MAX_MUTE_MINUTES = 30 * 24 * 60;
 
     private final BotMessenger messenger;
+    private final MessageService messages;
 
     /**
      * 发送工具构建的消息并返回工具调用结果。
@@ -71,6 +73,9 @@ public class ChatActions {
     ToolResult recall(ChatTurn turn, String messageId) {
         if (messageId == null || messageId.isBlank()) {
             return ToolResult.error("Missing message id");
+        }
+        if (!messages.canRecall(turn.chatId(), messageId)) {
+            return ToolResult.error("Message not found in this chat or ambiguous: " + messageId);
         }
         turn.session().client().recall(messageId);
         return ToolResult.success("Message recalled: " + messageId);

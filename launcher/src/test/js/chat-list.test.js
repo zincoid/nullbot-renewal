@@ -4,7 +4,7 @@ import {setImmediate} from 'node:timers/promises';
 
 const views = '../../../../console/src/main/resources/static/console/ui/views/';
 const group = {chatId: 'g:1', name: 'Group', type: 'group'};
-const user = {chatId: 'u:1', name: 'User', type: 'private'};
+const user = {chatId: 'p:1', name: 'User', type: 'private'};
 const elements = new Map();
 const warnings = [];
 let request;
@@ -18,7 +18,14 @@ function element(id) {
             querySelectorAll: () => [],
             insertAdjacentHTML() {},
             addEventListener(event, listener) {
-                this[event] = listener;
+                this[event === 'close' ? 'onclose' : event] = listener;
+            },
+            showModal() {
+                this.open = true;
+            },
+            close() {
+                this.open = false;
+                this.onclose?.();
             },
             press(dataset) {
                 this.click({target: {closest: () => ({dataset})}});
@@ -33,6 +40,9 @@ globalThis.window = {
     ConsoleUtils: {
         $: element, escapeHtml: String, formatTime: String,
         api: (...args) => request(...args),
+        apiBlob: path => request(path),
+        formatBytes: String,
+        setStatus: (node, value) => node.textContent = value,
         confirmAction: () => confirm.promise,
         toast: text => warnings.push(text)
     }
@@ -79,6 +89,76 @@ test('the newest list wins and a manual tab choice survives a refresh', async ()
     assert.equal(element('messages-chat-id').textContent, user.chatId);
     assert.equal(element('messages-group-count').textContent, 1);
     assert.equal(element('messages-private-count').textContent, 1);
+});
+
+test('message refresh tracks late images and reused platform ids without rounding record ids', async t => {
+    const page = await import(views + 'messages.js?records');
+    let refresh;
+    t.mock.method(globalThis, 'setInterval', callback => { refresh = callback; });
+    globalThis.document = {hidden: false};
+    const item = {chatId: group.chatId, id: '9', recordId: '9007199254740993', attachmentCount: 0};
+    const last = {...item, id: '10', recordId: '9007199254740994'};
+    let first = item;
+    const pending = Promise.withResolvers();
+    const paths = [];
+    request = path => {
+        if (path.endsWith('/chats')) return [group];
+        if (path.includes('/attachments')) {
+            paths.push(path);
+            return pending.promise;
+        }
+        return [first, last];
+    };
+    page.bind();
+    await page.loadMessages();
+    const timeline = element('messages-timeline');
+    assert.doesNotMatch(timeline.innerHTML, /data-record-id/);
+    first = {...item, attachmentCount: 1};
+    const toggle = element('messages-auto-refresh');
+    toggle.checked = true;
+    toggle.change();
+    await setImmediate();
+    assert.match(timeline.innerHTML, /data-record-id="9007199254740993"/);
+    timeline.press({action: 'attachments', recordId: item.recordId});
+    assert.deepEqual(paths, ['/messages/9007199254740993/attachments?chatId=g%3A1']);
+    first = {...first, recordId: '9007199254740995'};
+    await refresh();
+    assert.match(timeline.innerHTML, /data-record-id="9007199254740995"/);
+    assert.equal(element('message-attachments-dialog').open, false);
+    pending.reject(new Error('obsolete'));
+    await setImmediate();
+    assert.equal(element('message-attachments-status').textContent, '');
+});
+
+test('attachment thumbnails, previews and downloads expire when the chat changes', async t => {
+    const page = await import(views + 'messages.js?attachments');
+    const content = Promise.withResolvers();
+    const paths = [];
+    const urls = t.mock.method(URL, 'createObjectURL', () => 'blob:test');
+    globalThis.document = {querySelector: () => ({})};
+    request = path => {
+        if (path.endsWith('/chats')) return [group, user];
+        if (path.includes('/content?')) {
+            paths.push(path);
+            return content.promise;
+        }
+        if (path.includes('/attachments?')) return [{id: 8, original: 'a.png', contentType: 'image/png'}];
+        return [{chatId: group.chatId, id: '9', recordId: '21', attachmentCount: 1}];
+    };
+    page.bind();
+    await page.loadMessages();
+    element('messages-timeline').press({action: 'attachments', recordId: '21'});
+    await setImmediate();
+    const list = element('message-attachments-list');
+    list.press({action: 'preview-attachment', id: '8'});
+    list.press({action: 'download-attachment', id: '8'});
+    assert.deepEqual(paths, Array(3).fill('/messages/21/attachments/8/content?chatId=g%3A1'));
+    element('messages-chat-switch').press({chatKind: 'private'});
+    content.resolve(new Blob());
+    await setImmediate();
+    assert.equal(urls.mock.callCount(), 0);
+    assert.equal(element('message-attachments-dialog').open, false);
+    assert.deepEqual(warnings, []);
 });
 
 test('switching chats clears the memory filter and cancels a pending deletion', async () => {

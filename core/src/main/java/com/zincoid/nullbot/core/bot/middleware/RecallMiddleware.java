@@ -63,7 +63,7 @@ public class RecallMiddleware implements Middleware {
      */
     private void resend(BotClient client, GroupRecallEvent event) {
         Message message = messageService.window(ChatIds.ofGroup(event.groupId())).stream()
-                .filter(m -> event.messageId().equals(m.getId()))
+                .filter(m -> event.messageId().equals(m.getExternalId()))
                 .filter(m -> m.getRole() == MessageRole.USER)
                 .findFirst()
                 .orElse(null);
@@ -73,7 +73,7 @@ public class RecallMiddleware implements Middleware {
         }
         Language language = languageService.group(event.groupId());
         MsgContent.Builder msg = MsgContent.builder().text(Text.ANTI_RECALL_DETECTED.of(
-                language, message.getNickname(), message.getUserId(), message.getContent()));
+                language, message.getSenderName(), message.getSenderId(), message.getContent()));
         attachmentService.urisByMessageId(message.getId()).forEach(msg::image);
         client.sendGroupMsg(event.groupId(), msg.build());
         log.info("Anti-recall: group={}, user={}, message={}",

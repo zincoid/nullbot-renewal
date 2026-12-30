@@ -222,8 +222,8 @@ class ServiceIntegrationTests {
         settings.update(GroupSettings.builder(id).language(Language.EN).build());
         keywords.add(id, "hello", "Echo", null);
         rules.addPrivate(id, "Echo", null);
-        messages.record(Message.builder().id("saved").chatId("g:" + id).userId(id)
-                .nickname("Alice").role(MessageRole.USER).content("hello").build());
+        messages.record(Message.builder().chatType(ChatType.GROUP).targetId(id).externalId("saved")
+                .senderId(id).senderName("Alice").role(MessageRole.USER).content("hello").build());
         usage.increase(ChatType.GROUP, id, id, "Echo");
 
         groups.delete(id);
@@ -238,7 +238,7 @@ class ServiceIntegrationTests {
         assertThat(settings.get(id).language()).isEqualTo(Language.EN);
         assertThat(keywords.listEnabled(id)).hasSize(1);
         assertThat(rules.findPrivate(id, "Echo")).isNotNull();
-        assertThat(messages.find("saved").getContent()).isEqualTo("hello");
+        assertThat(messages.find("g:" + id, "saved").getContent()).isEqualTo("hello");
         assertThat(usage.total(id)).isOne();
     }
 

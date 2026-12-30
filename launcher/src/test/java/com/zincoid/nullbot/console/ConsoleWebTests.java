@@ -14,10 +14,16 @@ import com.zincoid.nullbot.console.dto.GroupKeywordUpdate;
 import com.zincoid.nullbot.console.dto.PrivateCmdDisableCreate;
 import com.zincoid.nullbot.core.bot.command.CmdDispatcher;
 import com.zincoid.nullbot.core.bot.command.CmdRegistry;
+import com.zincoid.nullbot.core.module.content.MessageService;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
+import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
+import com.zincoid.nullbot.core.platform.persistence.mapper.AttachmentMapper;
+import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
+import com.zincoid.nullbot.core.platform.persistence.po.Message;
+import com.zincoid.nullbot.core.platform.storage.FileStorage;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.model.GroupInfo;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -36,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.io.ByteArrayInputStream;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -107,6 +114,56 @@ class ConsoleWebTests {
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value("File not found: -1"));
+    }
+
+    @Test
+    @Transactional
+    void attachmentsRequireTheSelectedChatAndRecord(
+            @Autowired MessageService messages, @Autowired AttachmentMapper attachments,
+            @Autowired FileStorage storage) throws Exception {
+        String target = "x".repeat(64);
+        String chat = "g:" + target;
+        var message = Message.builder().chatType(ChatType.GROUP).targetId(target)
+                .senderId("sender").senderName("Alice").role(MessageRole.USER).content("[Image]");
+        var first = message.externalId("9").build();
+        var second = message.externalId("10").build();
+        messages.record(first);
+        messages.record(second);
+        byte[] bytes = {(byte) 0x89, 'P', 'N', 'G'};
+        var saved = storage.save("test.png", new ByteArrayInputStream(bytes));
+        var image = Attachment.builder().messageId(first.getId()).original(saved.original()).stored(saved.stored())
+                .size(saved.size()).createdAt(first.getCreatedAt()).build();
+        attachments.insert(image);
+
+        mvc.perform(get("/console/messages").header("token", token).param("chatId", chat))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("9"))
+                .andExpect(jsonPath("$[0].recordId").isString())
+                .andExpect(jsonPath("$[0].recordId").value(first.getId().toString()))
+                .andExpect(jsonPath("$[0].attachmentCount").value(1))
+                .andExpect(jsonPath("$[1].attachmentCount").value(0));
+        String list = "/console/messages/{id}/attachments";
+        String file = list + "/" + image.getId() + "/content";
+        mvc.perform(get(list, first.getId()).header("token", token).param("chatId", chat))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].original").value("test.png"));
+        mvc.perform(get(file, first.getId()).header("token", token).param("chatId", chat))
+                .andExpect(status().isOk()).andExpect(content().bytes(bytes));
+        mvc.perform(get(file, second.getId()).header("token", token).param("chatId", chat))
+                .andExpect(status().isNotFound());
+        for (String path : List.of(list, file)) {
+            mvc.perform(get(path, first.getId()).header("token", token).param("chatId", "p:" + target))
+                    .andExpect(status().isNotFound());
+            mvc.perform(get(path, first.getId()).header("token", token))
+                    .andExpect(status().isBadRequest());
+            mvc.perform(get(path, first.getId()).header("token", token).param("chatId", "other"))
+                    .andExpect(status().isBadRequest());
+            mvc.perform(get(path, "bad").header("token", token).param("chatId", chat))
+                    .andExpect(status().isBadRequest());
+            mvc.perform(get(path, 0).header("token", token).param("chatId", chat))
+                    .andExpect(status().isBadRequest());
+        }
+        mvc.perform(get("/console/messages").header("token", token).param("chatId", chat + "x"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -470,7 +527,12 @@ class ConsoleWebTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.components.securitySchemes['console-token'].in").value("header"))
                 .andExpect(jsonPath("$.components.securitySchemes['console-token'].name").value("token"))
-                .andExpect(jsonPath("$.paths['/console/plugins'].get.security[0]['console-token']").isArray());
+                .andExpect(jsonPath("$.paths['/console/plugins'].get.security[0]['console-token']").isArray())
+                .andExpect(jsonPath("$.components.schemas.MessageView.properties.recordId.type").value("string"))
+                .andExpect(jsonPath("$.paths['/console/messages/{recordId}/attachments'].get.parameters"
+                        + "[?(@.name == 'chatId')].required").value(contains(true)))
+                .andExpect(jsonPath("$.paths['/console/messages/{recordId}/attachments/{attachmentId}/content']"
+                        + ".get.parameters[?(@.name == 'chatId')].required").value(contains(true)));
     }
 
     private ObjectNode readSettings(String endpoint, String owner, JsonMapper json) throws Exception {

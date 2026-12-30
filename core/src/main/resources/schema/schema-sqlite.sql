@@ -97,18 +97,35 @@ CREATE INDEX IF NOT EXISTS `idx_file_created_at` ON `file` (`created_at`);
 
 -- 消息
 CREATE TABLE IF NOT EXISTS `message` (
-    `id`            VARCHAR(64)     NOT NULL PRIMARY KEY,
-    `chat_id`       VARCHAR(64)     NOT NULL,
-    `user_id`       VARCHAR(64)     NOT NULL,
-    `role`          TINYINT         NOT NULL DEFAULT 0,
+    `id`            INTEGER         NOT NULL PRIMARY KEY AUTOINCREMENT,
+    `chat_type`     TINYINT         NOT NULL,              -- 0 为群聊，1 为私聊
+    `target_id`     VARCHAR(64)     NOT NULL,
+    `external_id`   VARCHAR(64)     NOT NULL,
+    `sender_id`     VARCHAR(64)     NOT NULL,
+    `sender_name`   VARCHAR(256)    NOT NULL,
+    `role`          TINYINT         NOT NULL,              -- 0 为用户，1 为助手
     `status`        TINYINT         NOT NULL DEFAULT 0,    -- 0 为未读，1 为已读，2 为已压缩
-    `nickname`      VARCHAR(255)    NOT NULL,
-    `content`       TEXT            DEFAULT NULL,
-    `reasoning`     TEXT            DEFAULT NULL,
-    `created_at`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `content`       TEXT            NOT NULL,
+    `reasoning`     TEXT            NULL,
+    `created_at`    DATETIME        NOT NULL
 );
-CREATE INDEX IF NOT EXISTS `idx_message_chat_created` ON `message` (`chat_id`, `created_at`);
+CREATE UNIQUE INDEX IF NOT EXISTS `uk_message_chat_external`
+    ON `message` (`chat_type`, `target_id`, `external_id`);
+CREATE INDEX IF NOT EXISTS `idx_message_chat_created`
+    ON `message` (`chat_type`, `target_id`, `created_at`, `id`);
 CREATE INDEX IF NOT EXISTS `idx_message_created_at` ON `message` (`created_at`);
+
+-- 附件
+CREATE TABLE IF NOT EXISTS `attachment` (
+    `id`            INTEGER         NOT NULL PRIMARY KEY AUTOINCREMENT,
+    `message_id`    INTEGER         NOT NULL,
+    `original`      VARCHAR(256)    NOT NULL,
+    `stored`        VARCHAR(256)    NOT NULL,
+    `size`          BIGINT          NOT NULL,
+    `created_at`    DATETIME        NOT NULL,
+    FOREIGN KEY (`message_id`) REFERENCES `message` (`id`) ON DELETE RESTRICT
+);
+CREATE INDEX IF NOT EXISTS `idx_attachment_message_id` ON `attachment` (`message_id`);
 
 -- 记忆
 CREATE TABLE IF NOT EXISTS `memory` (
@@ -120,18 +137,6 @@ CREATE TABLE IF NOT EXISTS `memory` (
     `updated_at`    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS `idx_memory_chat_type` ON `memory` (`chat_id`, `type`);
-
--- 附件
-CREATE TABLE IF NOT EXISTS `attachment` (
-    `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
-    `message_id`    VARCHAR(64)     DEFAULT NULL,
-    `user_id`       VARCHAR(64)     NOT NULL,
-    `original`      VARCHAR(255)    NOT NULL,
-    `stored`        VARCHAR(255)    NOT NULL,
-    `size`          BIGINT          NOT NULL DEFAULT 0,
-    `created_at`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-CREATE INDEX IF NOT EXISTS `idx_attachment_message_id` ON `attachment` (`message_id`);
 
 -- 语录
 CREATE TABLE IF NOT EXISTS `quote` (

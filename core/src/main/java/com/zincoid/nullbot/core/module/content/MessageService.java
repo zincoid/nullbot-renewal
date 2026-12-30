@@ -1,10 +1,14 @@
 package com.zincoid.nullbot.core.module.content;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.core.module.config.ChatAiSettingsResolver;
 import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
+import com.zincoid.nullbot.core.module.identity.ChatIds;
+import com.zincoid.nullbot.core.module.identity.IdentityValidation;
+import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageStatus;
 import com.zincoid.nullbot.core.platform.persistence.mapper.MessageMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.Attachment;
@@ -13,12 +17,18 @@ import com.zincoid.nullbot.core.platform.runtime.ChatLocks;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -32,16 +42,37 @@ public class MessageService {
 
     private static final int DELETE_BATCH_SIZE = 256;
 
-    private final ChatLocks locks = new ChatLocks();
-
     private final MessageMapper messageMapper;
     private final ConfigService configService;
     private final AttachmentService attachmentService;
     private final ApplicationEventPublisher eventPublisher;
     private final ChatAiSettingsResolver settings;
+    private final TransactionTemplate transactions;
+    private final ChatLocks locks = new ChatLocks();
 
-    public Message find(String id) {
-        return messageMapper.selectById(id);
+    public Message find(String chatId, String externalId) {
+        IdentityValidation.requireId(externalId, "externalId");
+        Message row = messageMapper.selectOne(inChat(chatId).eq(Message::getExternalId, externalId));
+        return row != null && externalId.equals(row.getExternalId()) && belongsTo(row, chatId) ? row : null;
+    }
+
+    public Message findRecord(String chatId, long recordId) {
+        ChatIds.requireTarget(chatId);
+        Message row = messageMapper.selectById(recordId);
+        return row != null && belongsTo(row, chatId) ? row : null;
+    }
+
+    /**
+     * 协议只能按平台消息号撤回，历史中必须能唯一定位到当前会话。
+     * <p>Allows an ID-only recall only when the retained history identifies this chat unambiguously.</p>
+     */
+    public boolean canRecall(String chatId, String externalId) {
+        List<Message> matches = messageMapper.selectList(Wrappers.lambdaQuery(Message.class)
+                .select(Message::getChatType, Message::getTargetId, Message::getExternalId)
+                .eq(Message::getExternalId, externalId)
+                .last("LIMIT 2"));
+        return matches.size() == 1 && externalId.equals(matches.getFirst().getExternalId())
+                && belongsTo(matches.getFirst(), chatId);
     }
 
     /**
@@ -62,19 +93,18 @@ public class MessageService {
      * <p>Records a message and protects pending summaries when episodic memory is enabled.</p>
      *
      * @param message the message to record
-     * @return the persisted record
+     * @return true for a new record with a generated id, false for a redelivered user message
      */
-    public Message record(Message message) {
+    public boolean record(Message message) {
         if (message == null) throw BotException.invalid("Missing key: message");
-        if (message.getId() == null || message.getId().isBlank()) {
-            throw BotException.invalid("Missing key: id");
-        }
-        requireChatId(message.getChatId());
-        if (message.getUserId() == null || message.getUserId().isBlank()) {
-            throw BotException.invalid("Missing key: userId");
-        }
+        if (message.getId() != null) throw BotException.invalid("Message already has a record id");
+        if (message.getChatType() == null) throw BotException.invalid("Missing key: chatType");
+        IdentityValidation.requireId(message.getTargetId(), "targetId");
+        IdentityValidation.requireId(message.getExternalId(), "externalId");
+        IdentityValidation.requireId(message.getSenderId(), "senderId");
+        if (message.getSenderName() == null) throw BotException.invalid("Missing key: senderName");
+        if (message.getSenderName().length() > 256) throw BotException.invalid("Sender name exceeds 256 characters");
         if (message.getRole() == null) throw BotException.invalid("Missing key: role");
-        if (message.getNickname() == null) throw BotException.invalid("Missing key: nickname");
         if (message.getContent() == null || message.getContent().isEmpty()) {
             throw BotException.invalid("Missing content");
         }
@@ -84,21 +114,16 @@ public class MessageService {
         if (message.getReasoning() != null && message.getReasoning().isEmpty()) {
             message.setReasoning(null);
         }
-        String chatId = message.getChatId();
-        boolean blocked = callLocked(chatId, () -> {
-            message.setCreatedAt(LocalDateTime.now());
-            messageMapper.insert(message);
-            log.debug("Message saved: {}", message.getId());
-            return trimMessages(chatId);
-        });
-        if (blocked) {
+        String chatId = ChatIds.of(message.getChatType(), message.getTargetId());
+        RecordResult result = callLocked(chatId, () -> insertAndTrim(chatId, message));
+        if (result == RecordResult.TRIM_BLOCKED) {
             try {
                 eventPublisher.publishEvent(new MessageTrimBlockedEvent(chatId));
             } catch (RuntimeException e) {
-                log.warn("Failed to publish trim blocked event: {}", e.getMessage());
+                log.warn("Failed to publish trim blocked event: chat={}", chatId, e);
             }
         }
-        return message;
+        return result != RecordResult.DUPLICATE;
     }
 
     /**
@@ -110,15 +135,14 @@ public class MessageService {
      * @param original original filename, nullable
      */
     public void attach(Message message, String url, String original) {
-        Attachment attachment = attachmentService.download(message.getId(), message.getUserId(), url, original);
+        String chatId = ChatIds.of(message.getChatType(), message.getTargetId());
+        long recordId = message.getId();
+        Attachment attachment = attachmentService.download(recordId, url, original);
         boolean saved = false;
         try {
-            saved = callLocked(message.getChatId(), () -> {
-                Message owner = find(message.getId());
-                if (owner == null || !message.getChatId().equals(owner.getChatId())
-                        || !message.getUserId().equals(owner.getUserId())) {
-                    return false;
-                }
+            saved = callLocked(chatId, () -> {
+                Message owner = findRecord(chatId, recordId);
+                if (owner == null || !message.getSenderId().equals(owner.getSenderId())) return false;
                 attachmentService.insert(attachment);
                 return true;
             });
@@ -152,9 +176,7 @@ public class MessageService {
      * @return the chat window, oldest first
      */
     public List<Message> window(String chatId) {
-        requireChatId(chatId);
-        List<Message> newest = messageMapper.selectList(Wrappers.lambdaQuery(Message.class)
-                .eq(Message::getChatId, chatId)
+        List<Message> newest = messageMapper.selectList(inChat(chatId)
                 .orderByDesc(Message::getCreatedAt)
                 .orderByDesc(Message::getId)
                 .last("LIMIT " + windowSize()));
@@ -184,10 +206,8 @@ public class MessageService {
      * @return the matching messages in chronological order
      */
     public List<Message> getRead(String chatId, int limit) {
-        requireChatId(chatId);
         if (limit <= 0) return List.of();
-        return messageMapper.selectList(Wrappers.lambdaQuery(Message.class)
-                .eq(Message::getChatId, chatId)
+        return messageMapper.selectList(inChat(chatId)
                 .eq(Message::getStatus, MessageStatus.READ)
                 .orderByAsc(Message::getCreatedAt)
                 .orderByAsc(Message::getId)
@@ -202,9 +222,7 @@ public class MessageService {
      * @return the uncompacted messages, oldest first
      */
     public List<Message> getUncompacted(String chatId) {
-        requireChatId(chatId);
-        return messageMapper.selectList(Wrappers.lambdaQuery(Message.class)
-                .eq(Message::getChatId, chatId)
+        return messageMapper.selectList(inChat(chatId)
                 .ne(Message::getStatus, MessageStatus.COMPACTED)
                 .orderByAsc(Message::getCreatedAt)
                 .orderByAsc(Message::getId));
@@ -216,7 +234,7 @@ public class MessageService {
      *
      * @param ids message identifiers
      */
-    public void markRead(Collection<String> ids) {
+    public void markRead(Collection<Long> ids) {
         updateStatus(ids, MessageStatus.UNREAD, MessageStatus.READ);
     }
 
@@ -227,7 +245,7 @@ public class MessageService {
      * @param ids the message ids
      * @return the number of messages that changed state
      */
-    public int markCompacted(Collection<String> ids) {
+    public int markCompacted(Collection<Long> ids) {
         return updateStatus(ids, MessageStatus.READ, MessageStatus.COMPACTED);
     }
 
@@ -240,7 +258,7 @@ public class MessageService {
     public List<ChatSummary> chats() {
         return messageMapper.chats().stream()
                 .map(row -> new ChatSummary(
-                        row.getChatId(),
+                        ChatIds.of(row.getChatType(), row.getTargetId()),
                         row.getMessages() == null ? 0L : row.getMessages(),
                         row.getLastAt()))
                 .toList();
@@ -255,17 +273,15 @@ public class MessageService {
      * @param ids the message ids
      * @return the number of deleted messages
      */
-    public int remove(Collection<String> ids) {
-        List<String> distinct = distinctIds(ids);
+    public int remove(Collection<Long> ids) {
+        List<Long> distinct = distinctIds(ids);
         if (distinct.isEmpty()) return 0;
-        int removed = messageMapper.deleteByIds(distinct);
-        try {
+        transactions.executeWithoutResult(_ -> {
             attachmentService.deleteByMessageIds(distinct);
-        } catch (RuntimeException e) {
-            log.warn("Failed to delete attachments for {} messages", distinct.size(), e);
-        }
-        log.debug("Messages removed: {}", removed);
-        return removed;
+            int deleted = messageMapper.deleteByIds(distinct);
+            if (deleted != distinct.size()) throw BotException.conflict("Messages changed during deletion");
+        });
+        return distinct.size();
     }
 
     /**
@@ -276,22 +292,44 @@ public class MessageService {
      * @return the number of messages removed
      */
     public int clear(String chatId) {
-        requireChatId(chatId);
         return callLocked(chatId, () -> {
             int removed = 0;
             while (true) {
-                List<Message> batch = messageMapper.selectList(Wrappers.lambdaQuery(Message.class)
+                List<Message> batch = messageMapper.selectList(inChat(chatId)
                         .select(Message::getId)
-                        .eq(Message::getChatId, chatId)
+                        .orderByAsc(Message::getId)
                         .last("LIMIT " + DELETE_BATCH_SIZE));
                 if (batch.isEmpty()) break;
-                int count = remove(batch.stream().map(Message::getId).toList());
-                removed += count;
-                if (count == 0 || batch.size() < DELETE_BATCH_SIZE) break;
+                removed += remove(batch.stream().map(Message::getId).toList());
+                if (batch.size() < DELETE_BATCH_SIZE) break;
             }
             log.info("Chat history cleared: {}, messages={}", chatId, removed);
             return removed;
         });
+    }
+
+    private RecordResult insertAndTrim(String chatId, Message message) {
+        message.setCreatedAt(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
+        try {
+            messageMapper.insert(message);
+        } catch (DataAccessException e) {
+            if (!isDuplicateKey(e)) throw e;
+            Message existing = find(chatId, message.getExternalId());
+            if (existing == null) throw e;
+            if (existing.getRole() == MessageRole.USER && message.getRole() == MessageRole.USER
+                    && existing.getSenderId().equals(message.getSenderId())
+                    && existing.getContent().equals(message.getContent())) {
+                return RecordResult.DUPLICATE;
+            }
+            throw BotException.conflict("Message id conflict in " + chatId + ": " + message.getExternalId(), e);
+        }
+        // 消息已写入，裁剪失败不能让发送方误判为发送失败。
+        try {
+            if (trimMessages(chatId)) return RecordResult.TRIM_BLOCKED;
+        } catch (RuntimeException e) {
+            log.warn("Failed to trim history: chat={}, record={}", chatId, message.getId(), e);
+        }
+        return RecordResult.SAVED;
     }
 
     /**
@@ -303,8 +341,8 @@ public class MessageService {
      * @param to   the target status
      * @return the number of messages that changed state
      */
-    private int updateStatus(Collection<String> ids, MessageStatus from, MessageStatus to) {
-        List<String> distinct = distinctIds(ids);
+    private int updateStatus(Collection<Long> ids, MessageStatus from, MessageStatus to) {
+        List<Long> distinct = distinctIds(ids);
         if (distinct.isEmpty()) return 0;
         return messageMapper.update(Wrappers.lambdaUpdate(Message.class)
                 .in(Message::getId, distinct)
@@ -322,11 +360,12 @@ public class MessageService {
     private boolean trimMessages(String chatId) {
         int offset = windowSize() - 1;
         while (true) {
-            List<Message> excess = messageMapper.overflow(chatId, offset, DELETE_BATCH_SIZE);
+            List<Message> excess = messageMapper.overflow(
+                    ChatIds.type(chatId), ChatIds.rawId(chatId), offset, DELETE_BATCH_SIZE);
             if (excess.isEmpty()) return false;
             boolean blocked = excess.stream().anyMatch(message -> message.getStatus() == MessageStatus.READ)
                     && settings.resolve(chatId).episodicMemory();
-            List<String> ids = excess.stream()
+            List<Long> ids = excess.stream()
                     .takeWhile(message -> !blocked || message.getStatus() != MessageStatus.READ)
                     .map(Message::getId)
                     .toList();
@@ -337,16 +376,30 @@ public class MessageService {
         }
     }
 
-    private static List<String> distinctIds(Collection<String> ids) {
-        if (ids == null) return List.of();
-        return ids.stream()
-                .filter(id -> id != null && !id.isBlank())
-                .distinct()
-                .toList();
+    private static LambdaQueryWrapper<Message> inChat(String chatId) {
+        String targetId = ChatIds.requireTarget(chatId);
+        return Wrappers.lambdaQuery(Message.class)
+                .eq(Message::getChatType, ChatIds.type(chatId))
+                .eq(Message::getTargetId, targetId);
     }
 
-    private static void requireChatId(String chatId) {
-        if (chatId == null || chatId.isBlank()) throw BotException.invalid("Missing key: chatId");
+    private static boolean belongsTo(Message row, String chatId) {
+        return ChatIds.of(row.getChatType(), row.getTargetId()).equals(chatId);
+    }
+
+    private static boolean isDuplicateKey(DataAccessException failure) {
+        return failure instanceof DuplicateKeyException
+                || (failure.getMostSpecificCause() instanceof SQLException sql
+                    && sql.getMessage() != null && sql.getMessage().startsWith("[SQLITE_CONSTRAINT_UNIQUE]"));
+    }
+
+    private static List<Long> distinctIds(Collection<Long> ids) {
+        if (ids == null) return List.of();
+        return ids.stream().filter(Objects::nonNull).distinct().toList();
+    }
+
+    private enum RecordResult {
+        SAVED, TRIM_BLOCKED, DUPLICATE
     }
 
     /**

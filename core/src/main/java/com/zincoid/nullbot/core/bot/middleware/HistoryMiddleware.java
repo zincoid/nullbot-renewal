@@ -2,8 +2,8 @@ package com.zincoid.nullbot.core.bot.middleware;
 
 import com.zincoid.nullbot.core.bot.account.BotNameResolver;
 import com.zincoid.nullbot.core.module.content.MessageService;
-import com.zincoid.nullbot.core.module.identity.ChatIds;
 import com.zincoid.nullbot.core.module.identity.UserLabels;
+import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.enums.MessageRole;
 import com.zincoid.nullbot.core.platform.persistence.po.Message;
 import com.zincoid.nullbot.spi.event.BotEvent;
@@ -38,8 +38,8 @@ public class HistoryMiddleware implements Middleware {
     private final MessageService messageService;
 
     /**
-     * 记录消息与戳一戳事件，保存消息中的媒体附件后继续传递事件。
-     * <p>Records message and poke events, stores message media attachments, then passes the event on.</p>
+     * 记录消息与戳一戳，拦截已处理的重复投递。
+     * <p>Records messages and pokes and stops redelivered messages before downstream processing.</p>
      *
      * @param client the outbound port
      * @param event  the inbound event
@@ -48,25 +48,18 @@ public class HistoryMiddleware implements Middleware {
     @Override
     public void handle(BotClient client, BotEvent event, MiddlewareChain chain) {
         switch (event) {
-            case GroupMsgEvent e -> recordMsg(client, ChatIds.ofGroup(e.groupId()), e);
-            case PrivateMsgEvent e -> recordMsg(client, ChatIds.ofPrivate(e.userId()), e);
-            case GroupPokeEvent e -> recordPoke(client, ChatIds.ofGroup(e.groupId()), e);
-            case PrivatePokeEvent e -> recordPoke(client, ChatIds.ofPrivate(e.userId()), e);
+            case GroupMsgEvent e -> recordMsg(client, e, ChatType.GROUP, e.groupId(), chain);
+            case PrivateMsgEvent e -> recordMsg(client, e, ChatType.PRIVATE, e.userId(), chain);
+            case GroupPokeEvent e -> recordPoke(client, e, ChatType.GROUP, e.groupId());
+            case PrivatePokeEvent e -> recordPoke(client, e, ChatType.PRIVATE, e.userId());
             default -> {
             }
         }
         chain.doHandle(client, event);
     }
 
-    /**
-     * 记录事件消息，随后落盘其中的媒体附件；跳过机器人自身的消息回显。
-     * <p>Records the event message, then stores its media attachments, skipping echoes of the bot's own messages.</p>
-     *
-     * @param client the outbound port
-     * @param chatId chat identifier
-     * @param event  the message event
-     */
-    private void recordMsg(BotClient client, String chatId, MsgEvent event) {
+    private void recordMsg(
+            BotClient client, MsgEvent event, ChatType type, String targetId, MiddlewareChain chain) {
         if (event.selfId().equals(event.userId())) return;
         StringBuilder content = new StringBuilder();
         List<MsgSegment.Image> images = new ArrayList<>();
@@ -87,14 +80,18 @@ public class HistoryMiddleware implements Middleware {
         }
         if (content.isEmpty()) return;
         Message message = Message.builder()
-                .id(event.messageId())
-                .chatId(chatId)
-                .userId(event.userId())
+                .chatType(type)
+                .targetId(targetId)
+                .externalId(event.messageId())
+                .senderId(event.userId())
+                .senderName(event.nickname())
                 .role(MessageRole.USER)
-                .nickname(event.nickname())
                 .content(content.toString())
                 .build();
-        messageService.record(message);
+        if (!messageService.record(message)) {
+            chain.consume();
+            return;
+        }
         for (MsgSegment.Image image : images) {
             try {
                 messageService.attach(message, image.url(), image.file());
@@ -104,23 +101,16 @@ public class HistoryMiddleware implements Middleware {
         }
     }
 
-    /**
-     * 记录发向机器人的戳一戳。
-     * <p>Records a poke aimed at the bot.</p>
-     *
-     * @param client the outbound port
-     * @param chatId chat identifier
-     * @param event  the poke event
-     */
-    private void recordPoke(BotClient client, String chatId, PokeEvent event) {
+    private void recordPoke(BotClient client, PokeEvent event, ChatType type, String targetId) {
         if (!event.selfId().equals(event.targetId())) return;
         if (event.selfId().equals(event.userId())) return;
         messageService.record(Message.builder()
-                .id(UUID.randomUUID().toString())
-                .chatId(chatId)
-                .userId(event.userId())
+                .chatType(type)
+                .targetId(targetId)
+                .externalId(UUID.randomUUID().toString())
+                .senderId(event.userId())
+                .senderName(nameResolver.userName(client, event.userId()))
                 .role(MessageRole.USER)
-                .nickname(nameResolver.userName(client, event.userId()))
                 .content("[Rubbed you]")
                 .build());
     }

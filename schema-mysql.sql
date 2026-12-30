@@ -115,19 +115,35 @@ CREATE TABLE IF NOT EXISTS `file` (
 
 -- 消息
 CREATE TABLE IF NOT EXISTS `message` (
-    `id`            VARCHAR(64)     NOT NULL                 COMMENT 'Platform message id',
-    `chat_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Chat identifier',
-    `user_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Sender platform user id',
-    `role`          TINYINT         NOT NULL DEFAULT 0       COMMENT 'Message role: 0=USER, 1=ASSISTANT',
+    `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
+    `chat_type`     TINYINT         NOT NULL                 COMMENT 'Chat type: 0=group, 1=private',
+    `target_id`     VARCHAR(64)     NOT NULL                 COMMENT 'Group id or private user id',
+    `external_id`   VARCHAR(64)     NOT NULL                 COMMENT 'Platform message id or event id',
+    `sender_id`     VARCHAR(64)     NOT NULL                 COMMENT 'Sender platform user id',
+    `sender_name`   VARCHAR(256)    NOT NULL                 COMMENT 'Sender name at the time of the message',
+    `role`          TINYINT         NOT NULL                 COMMENT 'Message role: 0=USER, 1=ASSISTANT',
     `status`        TINYINT         NOT NULL DEFAULT 0       COMMENT 'Message status: 0=UNREAD, 1=READ, 2=COMPACTED',
-    `nickname`      VARCHAR(255)    NOT NULL                 COMMENT 'Sender nickname',
-    `content`       TEXT            DEFAULT NULL             COMMENT 'Text content',
-    `reasoning`     TEXT            DEFAULT NULL             COMMENT 'Assistant reasoning content for thinking models',
-    `created_at`    DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT 'Created at',
+    `content`       TEXT            NOT NULL                 COMMENT 'Text content',
+    `reasoning`     TEXT            NULL                     COMMENT 'Assistant reasoning content for thinking models',
+    `created_at`    DATETIME(3)     NOT NULL                 COMMENT 'Created at',
     PRIMARY KEY (`id`),
-    KEY `idx_chat_created` (`chat_id`, `created_at`),
+    UNIQUE KEY `uk_message_chat_external` (`chat_type`, `target_id`, `external_id`),
+    KEY `idx_message_chat_created` (`chat_type`, `target_id`, `created_at`, `id`),
     KEY `idx_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Chat message table';
+
+-- 附件
+CREATE TABLE IF NOT EXISTS `attachment` (
+    `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
+    `message_id`    BIGINT          NOT NULL                 COMMENT 'Owning message id',
+    `original`      VARCHAR(256)    NOT NULL                 COMMENT 'Original filename',
+    `stored`        VARCHAR(256)    NOT NULL                 COMMENT 'Stored flat filename',
+    `size`          BIGINT          NOT NULL                 COMMENT 'File size in bytes',
+    `created_at`    DATETIME(3)     NOT NULL                 COMMENT 'Created at',
+    PRIMARY KEY (`id`),
+    KEY `idx_attachment_message_id` (`message_id`),
+    CONSTRAINT `fk_attachment_message` FOREIGN KEY (`message_id`) REFERENCES `message` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Chat attachment table';
 
 -- 记忆
 CREATE TABLE IF NOT EXISTS `memory` (
@@ -140,19 +156,6 @@ CREATE TABLE IF NOT EXISTS `memory` (
     PRIMARY KEY (`id`),
     KEY `idx_memory_chat_type` (`chat_id`, `type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='AI memory table';
-
--- 附件
-CREATE TABLE IF NOT EXISTS `attachment` (
-    `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
-    `message_id`    VARCHAR(64)     DEFAULT NULL             COMMENT 'Owning message id',
-    `user_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Uploader platform user id',
-    `original`      VARCHAR(255)    NOT NULL                 COMMENT 'Original filename',
-    `stored`        VARCHAR(255)    NOT NULL                 COMMENT 'Stored flat filename',
-    `size`          BIGINT          NOT NULL DEFAULT 0       COMMENT 'File size in bytes',
-    `created_at`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Created at',
-    PRIMARY KEY (`id`),
-    KEY `idx_attachment_message_id` (`message_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Chat attachment table';
 
 -- 语录
 CREATE TABLE IF NOT EXISTS `quote` (

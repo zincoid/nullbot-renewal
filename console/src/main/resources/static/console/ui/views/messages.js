@@ -23,12 +23,7 @@ const AUTO_REFRESH_KEY = 'nullbot.console.messages.autoRefresh';
 let autoRefreshTimer = 0;
 let autoRefreshBusy = false;
 
-const attachmentState = {
-    messageId: null,
-    items: [],
-    urls: [],
-    requestId: 0
-};
+let attachmentState = null;
 
 function stamp(value) {
     if (!value) return '-';
@@ -87,7 +82,7 @@ function renderMessage(message) {
         : '';
     const attachments = count > 0
         ? `<button type="button" class="messages-message__attachments"
-                   data-action="attachments" data-message-id="${escapeHtml(message.id)}"
+                   data-action="attachments" data-record-id="${escapeHtml(message.recordId)}"
                    title="${escapeHtml(t('messages.attachmentsCount', {n: count}))}"
                    aria-label="${escapeHtml(t('messages.viewAttachments'))}">
                ${paperclipIcon}
@@ -136,6 +131,7 @@ function renderMessages() {
 }
 
 async function loadChatMessages(chatId) {
+    resetAttachments();
     const requestId = ++messagesRequestId;
     state.messagesLoading = !!chatId;
     state.messagesError = '';
@@ -223,17 +219,23 @@ function attachmentCard(id) {
     return document.querySelector(`#message-attachments-list [data-attachment-id="${id}"]`);
 }
 
-function releaseAttachmentUrls() {
-    attachmentState.urls.forEach(url => URL.revokeObjectURL(url));
-    attachmentState.urls = [];
+function attachmentPath({recordId, chatId}, item) {
+    const path = '/messages/' + encodeURIComponent(recordId) + '/attachments';
+    const content = item ? '/' + item.id + '/content' : '';
+    return path + content + '?' + new URLSearchParams({chatId});
+}
+
+function isCurrent(selection) {
+    return selection === attachmentState && selection.chatId === chats.id && $('message-attachments-dialog').open;
 }
 
 function resetAttachments() {
+    if (!attachmentState) return;
     invalidatePendingPreview();
-    attachmentState.requestId++;
-    attachmentState.messageId = null;
-    attachmentState.items = [];
-    releaseAttachmentUrls();
+    attachmentState.urls.forEach(url => URL.revokeObjectURL(url));
+    attachmentState = null;
+    if ($('preview-dialog').open) $('preview-dialog').close();
+    if ($('message-attachments-dialog').open) $('message-attachments-dialog').close();
     $('message-attachments-list').innerHTML = '';
     $('message-attachments-subtitle').textContent = '';
     setStatus($('message-attachments-status'), '');
@@ -251,22 +253,19 @@ function markAttachmentPreview(item) {
     preview.appendChild(label);
 }
 
-async function loadAttachmentPreview(item, requestId) {
-    const messageId = attachmentState.messageId;
-    if (!messageId) return;
+async function loadAttachmentPreview(item, selection) {
     const card = attachmentCard(item.id);
     if (!card) return;
     try {
-        const blob = await apiBlob('/messages/' + encodeURIComponent(messageId)
-            + '/attachments/' + item.id + '/content');
-        if (requestId !== attachmentState.requestId) return;
+        const blob = await apiBlob(attachmentPath(selection, item));
+        if (!isCurrent(selection)) return;
         const url = URL.createObjectURL(blob);
         const preview = card.querySelector('[data-role="preview"]');
         if (!preview) {
             URL.revokeObjectURL(url);
             return;
         }
-        attachmentState.urls.push(url);
+        selection.urls.push(url);
         preview.textContent = '';
         const image = document.createElement('img');
         image.className = 'message-attachment__image';
@@ -274,6 +273,7 @@ async function loadAttachmentPreview(item, requestId) {
         image.loading = 'lazy';
         image.src = url;
         image.addEventListener('error', () => {
+            if (!isCurrent(selection)) return;
             preview.textContent = '';
             const label = document.createElement('span');
             label.className = 'muted';
@@ -282,7 +282,7 @@ async function loadAttachmentPreview(item, requestId) {
         }, {once: true});
         preview.appendChild(image);
     } catch {
-        if (requestId !== attachmentState.requestId) return;
+        if (!isCurrent(selection)) return;
         const preview = card.querySelector('[data-role="preview"]');
         if (!preview) return;
         preview.textContent = '';
@@ -293,10 +293,10 @@ async function loadAttachmentPreview(item, requestId) {
     }
 }
 
-function renderAttachments(requestId) {
+function renderAttachments(selection) {
     const list = $('message-attachments-list');
     const downloadLabel = escapeHtml(t('common.download'));
-    list.innerHTML = attachmentState.items.map(item => `
+    list.innerHTML = selection.items.map(item => `
         <figure class="message-attachment" data-attachment-id="${item.id}">
             <div class="message-attachment__preview" data-role="preview">
                 <span class="muted">${escapeHtml(t('common.loading'))}</span>
@@ -316,9 +316,9 @@ function renderAttachments(requestId) {
                 </div>
             </figcaption>
         </figure>`).join('');
-    attachmentState.items.forEach(item => {
+    selection.items.forEach(item => {
         if ((item.contentType || '').toLowerCase().startsWith('image/')) {
-            loadAttachmentPreview(item, requestId);
+            loadAttachmentPreview(item, selection);
         } else {
             markAttachmentPreview(item);
         }
@@ -326,10 +326,10 @@ function renderAttachments(requestId) {
 }
 
 async function openAttachments(message) {
-    const requestId = ++attachmentState.requestId;
-    attachmentState.messageId = message.id;
-    attachmentState.items = [];
-    releaseAttachmentUrls();
+    if (message.chatId !== chats.id) return;
+    resetAttachments();
+    const selection = {recordId: message.recordId, chatId: message.chatId, items: [], urls: []};
+    attachmentState = selection;
     const count = Number(message.attachmentCount) || 0;
     $('message-attachments-list').innerHTML = '';
     $('message-attachments-subtitle').textContent =
@@ -340,42 +340,40 @@ async function openAttachments(message) {
         dialog.showModal();
     }
     try {
-        const items = await api('/messages/' + encodeURIComponent(message.id) + '/attachments');
-        if (requestId !== attachmentState.requestId) return;
-        attachmentState.items = Array.isArray(items) ? items : [];
-        if (!attachmentState.items.length) {
+        const items = await api(attachmentPath(selection));
+        if (!isCurrent(selection)) return;
+        selection.items = Array.isArray(items) ? items : [];
+        if (!selection.items.length) {
             setStatus($('message-attachments-status'), t('messages.attachmentsEmpty'));
             return;
         }
         setStatus($('message-attachments-status'), '');
-        renderAttachments(requestId);
+        renderAttachments(selection);
     } catch (e) {
-        if (requestId !== attachmentState.requestId) return;
+        if (!isCurrent(selection)) return;
         setStatus($('message-attachments-status'),
             t('messages.attachmentsLoadFailed', {msg: e.message}), 'error');
     }
 }
 
-async function downloadAttachment(messageId, item) {
-    if (!messageId) return;
+async function downloadAttachment(selection, item) {
+    if (!isCurrent(selection)) return;
     try {
-        const blob = await apiBlob('/messages/' + encodeURIComponent(messageId)
-            + '/attachments/' + item.id + '/content');
+        const blob = await apiBlob(attachmentPath(selection, item));
+        if (!isCurrent(selection)) return;
         downloadBlob(blob, item.original || ('attachment-' + item.id));
     } catch (e) {
+        if (!isCurrent(selection)) return;
         toast(t('messages.attachmentDownloadFailed', {msg: e.message}), 'error');
     }
 }
 
-function openAttachmentPreview(item) {
-    const messageId = attachmentState.messageId;
-    if (!messageId) return;
+function openAttachmentPreview(selection, item) {
     openPreview({
         title: item.original || ('attachment-' + item.id),
         contentType: item.contentType,
-        load: () => apiBlob('/messages/' + encodeURIComponent(messageId)
-            + '/attachments/' + item.id + '/content'),
-        download: () => downloadAttachment(messageId, item)
+        load: () => apiBlob(attachmentPath(selection, item)),
+        download: () => downloadAttachment(selection, item)
     });
 }
 
@@ -395,8 +393,8 @@ function sameChatList(next, current) {
 }
 
 function sameMessageList(next, current) {
-    if (next.length !== current.length) return false;
-    return !next.length || next[next.length - 1].id === current[current.length - 1].id;
+    return next.length === current.length && next.every((message, index) =>
+        message.recordId === current[index].recordId && message.attachmentCount === current[index].attachmentCount);
 }
 
 async function refreshSilently() {
@@ -435,6 +433,9 @@ async function refreshSilently() {
         }
         const nextMessages = Array.isArray(messages) ? messages : [];
         if (!state.messagesError && sameMessageList(nextMessages, state.messages)) return;
+        if (attachmentState && !nextMessages.some(message => message.recordId === attachmentState.recordId)) {
+            resetAttachments();
+        }
         const timeline = $('messages-timeline');
         const scrollTop = timeline.scrollTop;
         const atBottom = timeline.scrollHeight - timeline.scrollTop - timeline.clientHeight < 8;
@@ -504,7 +505,7 @@ export function bind() {
         const button = event.target.closest('button[data-action]');
         if (!button) return;
         if (button.dataset.action === 'attachments') {
-            const message = state.messages.find(item => item.id === button.dataset.messageId);
+            const message = state.messages.find(item => item.recordId === button.dataset.recordId);
             if (message) {
                 openAttachments(message);
             }
@@ -517,15 +518,18 @@ export function bind() {
     $('message-attachments-list').addEventListener('click', event => {
         const button = event.target.closest('button[data-action]');
         if (!button) return;
-        const item = attachmentState.items.find(entry => entry.id === Number(button.dataset.id));
+        const item = attachmentState?.items.find(entry => entry.id === Number(button.dataset.id));
         if (!item) return;
         if (button.dataset.action === 'preview-attachment') {
-            openAttachmentPreview(item);
+            openAttachmentPreview(attachmentState, item);
         } else if (button.dataset.action === 'download-attachment') {
-            downloadAttachment(attachmentState.messageId, item);
+            downloadAttachment(attachmentState, item);
         }
     });
-    $('message-attachments-dialog').addEventListener('close', resetAttachments);
+    const dialog = $('message-attachments-dialog');
+    dialog.addEventListener('close', () => {
+        if (!dialog.open) resetAttachments();
+    });
 }
 
 export function onLocaleChange() {

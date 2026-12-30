@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -50,11 +51,11 @@ public class AttachmentService {
         return fileStorage.path(attachment.getStored());
     }
 
-    public List<Attachment> listByMessageId(String messageId) {
+    public List<Attachment> listByMessageId(Long messageId) {
         return attachmentMapper.selectList(byMessage(messageId));
     }
 
-    public List<Long> idsByMessageId(String messageId) {
+    public List<Long> idsByMessageId(Long messageId) {
         return attachmentMapper.<Number>selectObjs(byMessage(messageId).select(Attachment::getId))
                 .stream()
                 .map(Number::longValue)
@@ -68,7 +69,7 @@ public class AttachmentService {
      * @param messageId source message identifier
      * @return the ordered file URIs
      */
-    public List<String> urisByMessageId(String messageId) {
+    public List<String> urisByMessageId(Long messageId) {
         return attachmentMapper.<String>selectObjs(byMessage(messageId).select(Attachment::getStored))
                 .stream()
                 .map(fileStorage::uri)
@@ -82,7 +83,7 @@ public class AttachmentService {
      * @param messageIds message identifiers to include
      * @return attachment counts keyed by message ID
      */
-    public Map<String, Long> countByMessageIds(Collection<String> messageIds) {
+    public Map<Long, Long> countByMessageIds(Collection<Long> messageIds) {
         if (messageIds == null || messageIds.isEmpty()) return Map.of();
         return attachmentMapper.selectList(Wrappers.lambdaQuery(Attachment.class)
                 .select(Attachment::getMessageId)
@@ -97,18 +98,19 @@ public class AttachmentService {
      *
      * @param messageIds owning message ids
      */
-    public void deleteByMessageIds(Collection<String> messageIds) {
+    void deleteByMessageIds(Collection<Long> messageIds) {
         if (messageIds == null || messageIds.isEmpty()) return;
         List<Attachment> attachments = attachmentMapper.selectList(Wrappers.lambdaQuery(Attachment.class)
                 .select(Attachment::getId, Attachment::getStored)
                 .in(Attachment::getMessageId, messageIds));
         if (attachments.isEmpty()) return;
-        attachmentMapper.deleteByIds(attachments.stream().map(Attachment::getId).toList());
+        int deleted = attachmentMapper.deleteByIds(attachments.stream().map(Attachment::getId).toList());
+        if (deleted != attachments.size()) throw BotException.conflict("Attachments changed during deletion");
         attachments.forEach(attachment -> fileStorage.deleteAfterCommit(attachment.getStored()));
         log.debug("Attachments deleted: count={}", attachments.size());
     }
 
-    Attachment download(String messageId, String userId, String url, String original) {
+    Attachment download(Long messageId, String url, String original) {
         FileStorage.StoredFile saved;
         try {
             saved = fileStorage.saveDownload(original, http.open(url));
@@ -117,11 +119,10 @@ public class AttachmentService {
         }
         return Attachment.builder()
                 .messageId(messageId)
-                .userId(userId)
                 .original(saved.original())
                 .stored(saved.stored())
                 .size(saved.size())
-                .createdAt(LocalDateTime.now())
+                .createdAt(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS))
                 .build();
     }
 
@@ -138,8 +139,8 @@ public class AttachmentService {
         fileStorage.deleteQuietly(attachment.getStored());
     }
 
-    private static LambdaQueryWrapper<Attachment> byMessage(String messageId) {
-        if (messageId == null || messageId.isBlank()) throw BotException.invalid("Missing key: messageId");
+    private static LambdaQueryWrapper<Attachment> byMessage(Long messageId) {
+        if (messageId == null) throw BotException.invalid("Missing key: messageId");
         return Wrappers.lambdaQuery(Attachment.class)
                 .eq(Attachment::getMessageId, messageId)
                 .orderByAsc(Attachment::getId);

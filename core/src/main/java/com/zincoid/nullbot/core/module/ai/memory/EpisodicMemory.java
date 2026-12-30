@@ -166,8 +166,8 @@ public class EpisodicMemory {
             content = truncate(content, COMPACT_INPUT_LINE_MAX_LENGTH) + "...";
         }
         String speaker = message.getRole() == MessageRole.ASSISTANT
-                ? message.getNickname()
-                : UserLabels.of(message.getNickname(), message.getUserId());
+                ? message.getSenderName()
+                : UserLabels.of(message.getSenderName(), message.getSenderId());
         return speaker + ": " + content;
     }
 
