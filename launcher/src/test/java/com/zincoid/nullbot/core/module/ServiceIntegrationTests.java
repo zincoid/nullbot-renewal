@@ -337,24 +337,6 @@ class ServiceIntegrationTests {
     }
 
     @Test
-    void partialUpdatesKeepPromptsUntilTheyAreExplicitlyCleared(@Autowired UserSettingOperations userSettings) {
-        String id = "prompt-patch";
-        settings.update(GroupSettings.builder(id).aiPrompt("group").build());
-        userSettings.update(UserSettings.builder(id).privateAiPrompt("user").build());
-        settings.update(GroupSettings.builder(id).aiPrompt(null).limitEnabled(false).build());
-        userSettings.update(UserSettings.builder(id).privateAiPrompt(null).privateAiEffort(Effort.LOW).build());
-        assertThat(settings.get(id).aiPrompt()).isEqualTo("group");
-        assertThat(userSettings.get(id).privateAiPrompt()).isEqualTo("user");
-
-        settings.update(GroupSettings.builder(id).aiPrompt("").limitEnabled(true).build());
-        userSettings.update(UserSettings.builder(id).privateAiPrompt("").privateAiEffort(Effort.HIGH).build());
-        assertThat(settings.get(id).aiPrompt()).isEmpty();
-        assertThat(settings.get(id).limitEnabled()).isTrue();
-        assertThat(userSettings.get(id).privateAiPrompt()).isEmpty();
-        assertThat(userSettings.get(id).privateAiEffort()).isEqualTo(Effort.HIGH);
-    }
-
-    @Test
     void settingsUseTheFullPlatformIdAndRejectOverlongKeys(@Autowired UserSettingOperations userSettings) {
         String id = "00" + "𠮷".repeat(31);
         settings.update(GroupSettings.builder(id).aiPrompt("group").build());
@@ -395,7 +377,9 @@ class ServiceIntegrationTests {
         GroupSettings snapshot = settings.get(id);
         assertThat(snapshot).isEqualTo(original);
 
-        settings.update(GroupSettings.builder(id).aiPrompt("").limitEnabled(true).build());
+        settings.update(GroupSettings.builder(id).aiPrompt(null).limitEnabled(true).build());
+        assertThat(settings.get(id).aiPrompt()).isEqualTo("custom");
+        settings.update(GroupSettings.builder(id).aiPrompt("").build());
 
         assertThat(snapshot.aiPrompt()).isEqualTo("custom");
         assertThat(snapshot.limitEnabled()).isFalse();
@@ -416,9 +400,11 @@ class ServiceIntegrationTests {
         assertThat(snapshot).isEqualTo(original);
 
         userSettings.update(UserSettings.builder(id)
-                .privateAiPrompt("")
+                .privateAiPrompt(null)
                 .privateAiSemanticMemoryEnabled(true)
                 .build());
+        assertThat(userSettings.get(id).privateAiPrompt()).isEqualTo("private");
+        userSettings.update(UserSettings.builder(id).privateAiPrompt("").build());
 
         assertThat(snapshot.privateAiPrompt()).isEqualTo("private");
         assertThat(userSettings.get(id)).isEqualTo(new UserSettings(id, "", Effort.LOW, false, true, true));
@@ -466,61 +452,32 @@ class ServiceIntegrationTests {
     }
 
     @Test
-    void commandNamesHaveTheSameLimitInRulesAndUsage(@Autowired CmdDisableService rules) {
-        String name = "𠮷".repeat(64);
-        String tooLong = name + "x";
-        var keyword = keywords.add("g", "hello", name, null);
-        assertThat(keywords.listEnabled("g").getFirst().getCmd()).isEqualTo(name);
-        rules.addGroup("g", "u", name, null);
-        assertThat(rules.findGroup("g", "u", name).getCmd()).isEqualTo(name);
-        usage.increase(ChatType.PRIVATE, "u", "u", name);
-        assertThat(usage.total("u")).isOne();
-
-        assertThatThrownBy(() -> keywords.add("g", "other", tooLong, null)).isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> keywords.update("g", keyword.getId(), "hello", tooLong, null))
-                .isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> rules.addPrivate("u", tooLong, null)).isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> usage.increase(ChatType.PRIVATE, "u", "u", tooLong))
-                .isInstanceOf(BotException.class);
-    }
-
-    @Test
-    void usageSeparatesUsersAtTheIdLimitAndChecksThePrivateCaller() {
+    void commandUsageChecksIdAndNameLimitsAndPrivateOwnership() {
         String id = "u".repeat(64);
         String otherId = "u".repeat(63) + "v";
+        String name = "𠮷".repeat(64);
         usage.increase(ChatType.GROUP, id, id, "Echo");
-        usage.increase(ChatType.PRIVATE, id, id, "Echo");
+        usage.increase(ChatType.PRIVATE, id, id, name);
         usage.increase(ChatType.GROUP, id, otherId, "Echo");
         assertThat(usage.total(id)).isEqualTo(2);
         assertThat(usage.total(otherId)).isOne();
-        assertThatThrownBy(() -> usage.increase(ChatType.PRIVATE, "u", "U", "Echo"))
-                .isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> usage.increase(ChatType.GROUP, id + "x", "u", "Echo"))
-                .isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> usage.increase(ChatType.GROUP, "g", id + "x", "Echo"))
-                .isInstanceOf(BotException.class);
+        expectInvalid(() -> usage.increase(ChatType.PRIVATE, id, id, name + "x"));
+        expectInvalid(() -> usage.increase(ChatType.PRIVATE, "u", "U", "Echo"));
+        expectInvalid(() -> usage.increase(ChatType.GROUP, id + "x", "u", "Echo"));
+        expectInvalid(() -> usage.increase(ChatType.GROUP, "g", id + "x", "Echo"));
     }
 
     @Test
     void aiUsageChecksTheSourceCallerAndTokensBeforeWriting() {
-        assertThatThrownBy(() -> aiUsage.increase(ChatType.PRIVATE, "u", "u", AiSource.GROUP_AUTO_CHAT, 1, 1))
-                .isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> aiUsage.increase(ChatType.GROUP, "g", "u", AiSource.PRIVATE_POKE, 1, 1))
-                .isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> aiUsage.increase(ChatType.PRIVATE, "u", "v", AiSource.PRIVATE_CHAT, 1, 1))
-                .isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> aiUsage.increase(ChatType.GROUP, "g", "u", AiSource.COMPACT, 1, 1))
-                .isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> aiUsage.increase(ChatType.GROUP, "g", AiSource.GROUP_CHAT, 1, 1))
-                .isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> aiUsage.increase(ChatType.GROUP, "g", "u", AiSource.GROUP_CHAT, -1, 0))
-                .isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> aiUsage.increase(ChatType.PRIVATE, "u", AiSource.COMPACT, 0, -1))
-                .isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> aiUsage.increase(ChatType.GROUP, "g".repeat(65), AiSource.COMPACT, 0, 0))
-                .isInstanceOf(BotException.class);
-        assertThatThrownBy(() -> aiUsage.increase(ChatType.GROUP, "g", "u".repeat(65), AiSource.GROUP_POKE, 0, 0))
-                .isInstanceOf(BotException.class);
+        expectInvalid(() -> aiUsage.increase(ChatType.PRIVATE, "u", "u", AiSource.GROUP_AUTO_CHAT, 1, 1));
+        expectInvalid(() -> aiUsage.increase(ChatType.GROUP, "g", "u", AiSource.PRIVATE_POKE, 1, 1));
+        expectInvalid(() -> aiUsage.increase(ChatType.PRIVATE, "u", "v", AiSource.PRIVATE_CHAT, 1, 1));
+        expectInvalid(() -> aiUsage.increase(ChatType.GROUP, "g", "u", AiSource.COMPACT, 1, 1));
+        expectInvalid(() -> aiUsage.increase(ChatType.GROUP, "g", AiSource.GROUP_CHAT, 1, 1));
+        expectInvalid(() -> aiUsage.increase(ChatType.GROUP, "g", "u", AiSource.GROUP_CHAT, -1, 0));
+        expectInvalid(() -> aiUsage.increase(ChatType.PRIVATE, "u", AiSource.COMPACT, 0, -1));
+        expectInvalid(() -> aiUsage.increase(ChatType.GROUP, "g".repeat(65), AiSource.COMPACT, 0, 0));
+        expectInvalid(() -> aiUsage.increase(ChatType.GROUP, "g", "u".repeat(65), AiSource.GROUP_POKE, 0, 0));
         assertThat(aiUsage.total()).isEqualTo(new AiUsageService.Total(0, 0, 0));
     }
 
@@ -640,9 +597,12 @@ class ServiceIntegrationTests {
         String excess = name + "x";
         var rule = keywords.add(group, name, name, null);
         Long id = rule.getId();
+        assertThat(keywords.listEnabled(group)).containsExactly(rule);
         expectInvalid(() -> keywords.add(group + "x", "other", "Echo", null));
         expectInvalid(() -> keywords.add(group, excess, "Echo", null));
         expectInvalid(() -> keywords.update(group, id, excess, "Echo", null));
+        expectInvalid(() -> keywords.add(group, "other", excess, null));
+        expectInvalid(() -> keywords.update(group, id, name, excess, null));
         expectInvalid(() -> keywords.update(group + "x", id, "other", "Echo", null));
         expectInvalid(() -> keywords.listAll(group + "x"));
         assertThat(keywords.listAll(group)).containsExactly(rule);

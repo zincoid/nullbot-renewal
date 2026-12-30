@@ -4,6 +4,7 @@ import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Effort;
 import com.zincoid.nullbot.api.model.UserSettings;
 import com.zincoid.nullbot.api.service.UserSettingOperations;
+import com.zincoid.nullbot.core.module.identity.IdentityValidation;
 import com.zincoid.nullbot.core.platform.persistence.CommittedCache;
 import com.zincoid.nullbot.core.platform.persistence.mapper.UserSettingMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.UserSetting;
@@ -28,7 +29,7 @@ public class UserSettingService implements UserSettingOperations {
 
     @Override
     public UserSettings get(String userId) {
-        requireUserId(userId);
+        IdentityValidation.requireId(userId, "userId");
         return cache.get(userId, this::load);
     }
 
@@ -37,7 +38,7 @@ public class UserSettingService implements UserSettingOperations {
     public void update(UserSettings changes) {
         if (changes == null) throw BotException.invalid("Missing key: setting");
         String userId = changes.userId();
-        requireUserId(userId);
+        IdentityValidation.requireId(userId, "userId");
 
         UserSettings empty = UserSettings.builder(userId).build();
         if (changes.equals(empty)) return;
@@ -74,11 +75,6 @@ public class UserSettingService implements UserSettingOperations {
                 .privateAiEpisodicMemoryEnabled(requireNonNullElse(values.privateAiEpisodicMemoryEnabled(), false))
                 .privateAiSemanticMemoryEnabled(requireNonNullElse(values.privateAiSemanticMemoryEnabled(), false))
                 .build();
-    }
-
-    private static void requireUserId(String userId) {
-        if (userId == null || userId.isBlank()) throw BotException.invalid("Missing key: userId");
-        if (userId.length() > 64) throw BotException.invalid("userId must not exceed 64 characters");
     }
 
     private static UserSettings snapshot(UserSetting setting) {

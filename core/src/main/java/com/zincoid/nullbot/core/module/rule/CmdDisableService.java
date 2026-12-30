@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.core.module.identity.IdentityValidation;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.mapper.CmdDisableMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.CmdDisable;
@@ -176,9 +177,8 @@ public class CmdDisableService {
     }
 
     private static String requireId(String value, String field) {
-        if (value == null || value.isBlank()) throw BotException.invalid("Missing key: " + field);
-        String id = value.trim();
-        if (id.length() > 64) throw BotException.invalid(field + " must not exceed 64 characters");
+        String id = value == null ? null : value.trim();
+        IdentityValidation.requireId(id, field);
         return id;
     }
 }

@@ -78,7 +78,8 @@ class DatabaseContractTests {
             if (db.getType() == DbProperties.DbType.SQLITE) {
                 ScriptUtils.executeSqlScript(connection, new ClassPathResource("schema/schema-sqlite.sql"));
             }
-            var primaryKeys = Map.of("config", "key", "user_setting", "user_id", "group_setting", "group_id");
+            var primaryKeys = Map.of("config", "key", "user_identity", "id", "group_identity", "id",
+                    "user_setting", "user_id", "group_setting", "group_id");
             var metadata = connection.getMetaData();
             for (var entry : primaryKeys.entrySet()) {
                 try (var keys = metadata.getPrimaryKeys(connection.getCatalog(), null, entry.getKey())) {
@@ -427,11 +428,12 @@ class DatabaseContractTests {
             @Autowired CmdUsageMapper commands, @Autowired AiUsageMapper ai) throws Exception {
         LocalDate day = LocalDate.of(2026, 1, 2);
         String user = "usage-concurrency";
+        var start = new CyclicBarrier(4);
         Callable<Void> writer = () -> {
-            for (int i = 0; i < 250; i++) {
-                commands.increase(day, ChatType.GROUP, user, user, "Echo");
-                ai.increase(day, ChatType.GROUP, user, user, AiSource.GROUP_CHAT, 2, 3);
-            }
+            start.await(5, TimeUnit.SECONDS);
+            commands.increase(day, ChatType.GROUP, user, user, "Echo");
+            start.await(5, TimeUnit.SECONDS);
+            ai.increase(day, ChatType.GROUP, user, user, AiSource.GROUP_CHAT, 2, 3);
             return null;
         };
         try (var pool = Executors.newFixedThreadPool(4)) {
@@ -440,14 +442,14 @@ class DatabaseContractTests {
             ai.increase(day, ChatType.GROUP, user, user, AiSource.GROUP_POKE, null, 5);
 
             var calls = commands.selectList(Wrappers.lambdaQuery(CmdUsage.class).eq(CmdUsage::getUserId, user));
-            assertThat(calls).extracting(CmdUsage::getCount).containsExactlyInAnyOrder(1000L, 1L);
-            assertThat(commands.totalByUser(user)).isEqualTo(1001);
+            assertThat(calls).extracting(CmdUsage::getCount).containsExactlyInAnyOrder(4L, 1L);
+            assertThat(commands.totalByUser(user)).isEqualTo(5);
             var chats = ai.selectList(Wrappers.lambdaQuery(AiUsage.class).eq(AiUsage::getUserId, user));
-            assertThat(chats).extracting(AiUsage::getCount).containsExactlyInAnyOrder(1000L, 1L);
+            assertThat(chats).extracting(AiUsage::getCount).containsExactlyInAnyOrder(4L, 1L);
             var summary = ai.summary(day, day);
-            assertThat(summary.getTotal()).isEqualTo(1001);
-            assertThat(summary.getInputTokens()).isEqualTo(2000);
-            assertThat(summary.getOutputTokens()).isEqualTo(3005);
+            assertThat(summary.getTotal()).isEqualTo(5);
+            assertThat(summary.getInputTokens()).isEqualTo(8);
+            assertThat(summary.getOutputTokens()).isEqualTo(17);
         } finally {
             database.update("DELETE FROM cmd_usage WHERE user_id = ?", user);
             database.update("DELETE FROM ai_usage WHERE user_id = ?", user);

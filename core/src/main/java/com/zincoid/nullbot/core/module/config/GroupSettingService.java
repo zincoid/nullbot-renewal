@@ -6,6 +6,7 @@ import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.model.LimitScope;
 import com.zincoid.nullbot.api.service.GroupSettingOperations;
+import com.zincoid.nullbot.core.module.identity.IdentityValidation;
 import com.zincoid.nullbot.core.platform.persistence.CommittedCache;
 import com.zincoid.nullbot.core.platform.persistence.mapper.GroupSettingMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupSetting;
@@ -30,7 +31,7 @@ public class GroupSettingService implements GroupSettingOperations {
 
     @Override
     public GroupSettings get(String groupId) {
-        requireGroupId(groupId);
+        IdentityValidation.requireId(groupId, "groupId");
         return cache.get(groupId, this::load);
     }
 
@@ -39,7 +40,7 @@ public class GroupSettingService implements GroupSettingOperations {
     public void update(GroupSettings changes) {
         if (changes == null) throw BotException.invalid("Missing key: setting");
         String groupId = changes.groupId();
-        requireGroupId(groupId);
+        IdentityValidation.requireId(groupId, "groupId");
         requirePositive("limitCapacity", changes.limitCapacity());
         requirePositive("limitRefill", changes.limitRefill());
         Integer interval = changes.limitInterval();
@@ -109,11 +110,6 @@ public class GroupSettingService implements GroupSettingOperations {
                 .aiAutoChatEnabled(requireNonNullElse(values.aiAutoChatEnabled(), false))
                 .aiChatFrequency(requireNonNullElse(values.aiChatFrequency(), 0.001))
                 .build();
-    }
-
-    private static void requireGroupId(String groupId) {
-        if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
-        if (groupId.length() > 64) throw BotException.invalid("groupId must not exceed 64 characters");
     }
 
     private static void requirePositive(String key, Integer value) {

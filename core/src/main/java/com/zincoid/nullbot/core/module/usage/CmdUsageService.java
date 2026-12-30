@@ -2,6 +2,7 @@ package com.zincoid.nullbot.core.module.usage;
 
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.core.module.identity.IdentityValidation;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 import com.zincoid.nullbot.core.platform.persistence.mapper.CmdUsageMapper;
 import com.zincoid.nullbot.core.platform.persistence.row.CmdUsageRankRow;
@@ -46,7 +47,7 @@ public class CmdUsageService {
      * @return the total usage count
      */
     public long total(String userId) {
-        UsageValidation.requireId(userId, "userId");
+        IdentityValidation.requireId(userId, "userId");
         return mapper.totalByUser(userId);
     }
 

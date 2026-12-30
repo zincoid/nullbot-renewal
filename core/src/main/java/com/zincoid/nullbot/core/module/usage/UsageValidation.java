@@ -1,6 +1,7 @@
 package com.zincoid.nullbot.core.module.usage;
 
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.core.module.identity.IdentityValidation;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 
 /**
@@ -14,7 +15,7 @@ final class UsageValidation {
 
     static void requireCaller(ChatType chatType, String targetId, String userId) {
         requireTarget(chatType, targetId);
-        requireId(userId, "userId");
+        IdentityValidation.requireId(userId, "userId");
         if (chatType == ChatType.PRIVATE && !targetId.equals(userId)) {
             throw BotException.invalid("Private chat targetId must match userId");
         }
@@ -22,11 +23,6 @@ final class UsageValidation {
 
     static void requireTarget(ChatType chatType, String targetId) {
         if (chatType == null) throw BotException.invalid("Missing key: chatType");
-        requireId(targetId, "targetId");
-    }
-
-    static void requireId(String id, String field) {
-        if (id == null || id.isBlank()) throw BotException.invalid("Missing key: " + field);
-        if (id.length() > 64) throw BotException.invalid(field + " must not exceed 64 characters");
+        IdentityValidation.requireId(targetId, "targetId");
     }
 }

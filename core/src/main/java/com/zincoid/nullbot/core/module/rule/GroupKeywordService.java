@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zincoid.nullbot.api.cmd.Cmd;
 import com.zincoid.nullbot.api.exception.BotException;
+import com.zincoid.nullbot.core.module.identity.IdentityValidation;
 import com.zincoid.nullbot.core.platform.persistence.mapper.GroupKeywordMapper;
 import com.zincoid.nullbot.core.platform.persistence.po.GroupKeyword;
 import lombok.RequiredArgsConstructor;
@@ -52,7 +53,7 @@ public class GroupKeywordService {
     }
 
     public GroupKeyword add(String groupId, String keyword, String cmd, List<String> args) {
-        requireGroupId(groupId);
+        IdentityValidation.requireId(groupId, "groupId");
         GroupKeyword rule = ruleValues(keyword, cmd, args);
         rule.setGroupId(groupId);
         rule.setEnabled(true);
@@ -95,16 +96,11 @@ public class GroupKeywordService {
     }
 
     private List<GroupKeyword> list(String groupId, boolean enabledOnly) {
-        requireGroupId(groupId);
+        IdentityValidation.requireId(groupId, "groupId");
         return groupKeywordMapper.selectList(Wrappers.lambdaQuery(GroupKeyword.class)
                 .eq(GroupKeyword::getGroupId, groupId)
                 .eq(enabledOnly, GroupKeyword::getEnabled, true)
                 .orderByAsc(GroupKeyword::getId));
-    }
-
-    private static void requireGroupId(String groupId) {
-        if (groupId == null || groupId.isBlank()) throw BotException.invalid("Missing key: groupId");
-        if (groupId.length() > 64) throw BotException.invalid("groupId must not exceed 64 characters");
     }
 
     private static GroupKeyword ruleValues(String keyword, String cmd, List<String> args) {
@@ -135,7 +131,7 @@ public class GroupKeywordService {
     }
 
     private static LambdaQueryWrapper<GroupKeyword> ruleKey(String groupId, Long id) {
-        requireGroupId(groupId);
+        IdentityValidation.requireId(groupId, "groupId");
         if (id == null) throw BotException.invalid("Missing key: id");
         return Wrappers.lambdaQuery(GroupKeyword.class)
                 .eq(GroupKeyword::getGroupId, groupId)
