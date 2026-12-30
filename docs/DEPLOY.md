@@ -85,7 +85,7 @@ nullbot:
 
 ### 运行时配置
 
-在控制台「配置」页修改以下数据库配置。管理员也可在群内用 `#Config default_language` 查询、`#Config default_language en` 修改、`#Config default_language reset` 恢复默认值。敏感值只通过受保护的控制台填写。
+在控制台「配置」页修改以下配置。若群已开启指令，且群和操作者均为 `ADMIN`，可在群内用 `#Config default_language` 查询、`#Config default_language en` 修改、`#Config default_language reset` 恢复默认值。敏感值只通过受保护的控制台填写。
 
 | 配置键 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -101,15 +101,19 @@ nullbot:
 | `ai_compact_input_max_length` | `4096` | 每次压缩纳入的新消息字符数上限 |
 | `ai_default_prompt` | `You are a helpful assistant.` | 默认系统提示词 |
 
-AI 需要同时填写地址、密钥和模型名。群与用户各自的功能开关、记忆设置及群限速见「角色」页。启用模型前，确认聊天内容、附件与工具结果可以发送给所选服务商。
+AI 需要同时填写地址、密钥和模型名。群与用户各自的功能开关、记忆设置及群限速见「角色」页。开启群指令后，群和操作者均达到 `MANAGER` 即可使用 `#Setting` 管理群设置。启用模型前，确认聊天内容、附件与工具结果可以发送给所选服务商。
 
 ## 数据库
 
+两套脚本各定义 15 张主表。应用按本地时间写入毫秒级时间戳，按自然日汇总用量。用户和群的设置首次偏离默认值时才会创建记录。移除登记会清除权限与封禁，保留设置、规则、消息、记忆、收藏和用量。
+
 ### SQLite
 
-`nullbot.db.type` 默认是 `sqlite`，`nullbot.db.sqlite.path` 默认是 `./data/sqlite.db`。启动时创建父目录并执行 [SQLite 建表脚本](../core/src/main/resources/schema/schema-sqlite.sql)。数据库采用 WAL 模式，运行账号需能在数据库所在目录创建辅助文件。
+`nullbot.db.type` 默认是 `sqlite`，`nullbot.db.sqlite.path` 默认是 `./data/sqlite.db`。启动时创建父目录并执行 [SQLite 建表脚本](../core/src/main/resources/schema/schema-sqlite.sql)。数据库采用 WAL 模式，运行账号需能在数据库所在目录创建辅助文件。应用为每个连接开启外键检查。
 
 ### MySQL
+
+语义记忆使用会话标识和 `content(512)` 组成唯一索引。使用 `utf8mb4` 时需容纳约 2,305 字节的索引键。本项目在 MySQL 8.4、InnoDB 16 KiB 页、`DYNAMIC` 行格式和严格模式下验证。脚本使用 `utf8mb4_unicode_ci`，仅大小写不同的键可能被判为重复。
 
 在目标实例上用有建库建表权限的账号执行 [schema-mysql.sql](../schema-mysql.sql)。脚本创建并选择 `nullbot_renewal` 库。下面的命令在仓库根目录执行，按提示输入密码。
 
@@ -196,7 +200,7 @@ nullbot:
 
 [stdin 适配器](../adapters/adapter-stdin/)无需额外配置。机器人 ID 为 `1`，测试用户为 `2`，群为 `100`。应用启动后在终端逐行输入事件，只在指令文本前加 `#`。
 
-首次运行时先输入 `msg g #Help` 登记群和用户，再到控制台「角色」页为群 `100` 开启指令并保存。新群和新用户的权限均为 `NORMAL`，指令和 AI 对话都需分别开启。
+首次启动先输入 `msg g #Help` 登记群和用户。两者默认为 `NORMAL`，指令和 AI 对话都关闭，首次登记不会收到回复。在控制台「角色」页为群 `100` 开启指令并保存，再输入 `msg g #Echo ping`。日志应出现 `Send group message to 100: ping`。
 
 | 输入 | 模拟事件 |
 | --- | --- |
@@ -206,7 +210,7 @@ nullbot:
 | `recall g <序号>`、`recall ga <序号>`、`recall p <序号>` | 群内本人撤回、管理员撤回、私聊撤回 |
 | `join`、`leave`、`leave kick` | 入群、主动退群、被移出群 |
 
-撤回时使用本次启动内的消息序号，从 `1` 开始，收发共用计数。若本次启动依次输入了登记用的 `msg g #Help` 和验证用的 `msg g #Echo ping`，且第一条没有回复，输入 `recall g 2` 可模拟撤回第二条群消息。要观察重发效果，先在群设置中开启防撤回。
+撤回时使用本次启动内的消息序号，从 `1` 开始，收发共用计数。按上述首次启动流程，登记消息是 `1`，授权后输入的 `#Echo ping` 是 `2`，机器人回复是 `3`。若没有其他收发，输入 `recall g 2` 可模拟用户撤回 `#Echo ping`。要观察重发效果，先在群设置中开启防撤回。
 
 ## 控制台
 
@@ -222,6 +226,8 @@ nullbot:
 **插件**　将可信 JAR 直接放在插件目录第一层，启动时加载，或从「插件」页上传和重载。插件数据保存在 `<插件目录>/<插件ID>/`，常见配置文件为 `config.properties`。`disabled.txt` 和 `plugin-ids.txt` 由宿主管理，按需生成。删除 JAR 后数据目录仍保留。不要让多个 JAR 使用相同的插件 ID。
 
 **日志**　先看 `./logs/output.log` 和「日志」页。需要诊断插件时临时将 `nullbot.log.level.plugin` 调为 `INFO`，复现后恢复。对外提供日志前遮盖登录链接、密钥、账号和消息内容。
+
+**清理数据**　在「消息」页清空会话时，应用先删除附件记录和消息，事务提交后再清理附件文件。已收藏的文件和语录单独保存。「记忆」页可独立清理摘要或长期事实，操作不影响聊天记录。
 
 **备份**　将数据库、文件根目录、插件目录与部署配置作为一组保存，密钥单独保管。SQLite 停机后复制完整数据库目录，或用 SQLite 在线备份工具制作一致快照。MySQL 使用数据库备份工具。定期在隔离目录恢复，检查聊天附件、收藏文件和插件数据能否正确读取。
 

@@ -14,7 +14,7 @@ Set-Location workspace
 java -jar ../launcher/target/stdin-launcher.jar --server.address=127.0.0.1
 ```
 
-首次运行时先输入 `msg g #Help` 登记群和用户，在控制台「角色」页为群 `100` 开启指令并保存。然后逐行输入以下内容，等上一次回复结束再间隔一秒发送下一条。
+首次运行时先输入 `msg g #Help` 登记群和用户，在控制台「角色」页为群 `100` 开启指令并保存。输入 `msg g #Echo ping`，确认日志出现 `Send group message to 100: ping`。然后逐行输入以下内容，每次收到回复后间隔一秒再发下一条。
 
 ```text
 msg g #Hello
@@ -132,6 +132,8 @@ public class HelloPlugin implements Plugin {
 | `properties()`、`dataDir()` | `PluginConfigProperties`、`Path` | 读取插件自己的配置快照，定位私有数据 |
 | `model()`、`http()`、`renderer()` | `Model`、`HttpService`、`PluginRenderer` | 调用模型、发起网络请求、渲染图片 |
 
+平台用户 ID 和群 ID 最多 64 个 UTF-16 代码单元。新登记的用户和群默认为 `NORMAL`，指令和 AI 对话均关闭。重复登记只刷新名称。移除登记会清除权限和封禁，保留设置、规则、历史、记忆、收藏和用量。
+
 用户和群组的设置在首次偏离默认值时保存。读取设置或原样提交默认值不会创建记录。调用 `userSettings().update(...)` 或 `groupSettings().update(...)` 时只填写要修改的字段。`null` 保留原值，提示词传入空字符串后恢复使用当前全局提示词。
 
 群设置的 `limitCapacity`、`limitRefill` 和 `limitInterval`（分钟）必须为正整数。间隔上限为 `GroupSettings.MAX_LIMIT_INTERVAL_MINUTES`（153722867 分钟）。`aiChatFrequency` 必须是 0 到 1 之间的有限数，含两端。参数无效时宿主抛出 `BotException`（`Kind.INVALID`），本次更新不会写入。
@@ -140,7 +142,9 @@ public class HelloPlugin implements Plugin {
 
 ## 指令与参数
 
-[Cmd](../api/src/main/java/com/zincoid/nullbot/api/cmd/Cmd.java) 的 `@CmdMapping({"Hello", "你好"})` 将第一个名字作为主名，后续名字作为别名。指令名不带前缀，默认忽略大小写。按需实现 `run(CmdContext, GroupMsgEvent, CmdArgs)` 或 `run(CmdContext, PrivateMsgEvent, CmdArgs)`，没有实现的会话类型会收到不支持提示。
+[Cmd](../api/src/main/java/com/zincoid/nullbot/api/cmd/Cmd.java) 的 `@CmdMapping({"Hello", "你好"})` 将第一个名字作为主名，后续名字作为别名。指令名不带前缀，默认忽略大小写。主名和每个别名均不得为空白，各自最多 128 个 UTF-16 代码单元，按 `String.length()` 计算。缺少注解、名称列表为空、任一名称无效或与其他指令实例冲突时，整批指令均不注册。
+
+按需实现 `run(CmdContext, GroupMsgEvent, CmdArgs)` 或 `run(CmdContext, PrivateMsgEvent, CmdArgs)`，没有实现的会话类型会收到不支持提示。
 
 - `getAccess()` 默认返回 `Access.NORMAL`。群聊手动调用检查群与用户两级权限，私聊检查用户。关键词触发跳过常规指令等级检查。需要独立授权的敏感操作应在执行前再次检查。
 - `getHelp(Language)` 返回指令帮助。在群里用 `#Hello -H` 或 `#Hello --help` 查看，帮助标志要放在第一个参数位置。
@@ -207,6 +211,10 @@ public class HelloPlugin implements Plugin {
 检查 `Response.ok()` 和 `status()` 后再解析 `text()` 或 `body()`，按需检查 `contentType()`。HTTP 错误状态码不会自动触发 I/O 重试。上传或其他有副作用的操作需考虑重复请求的影响。
 
 读取网络流用 `open(url)`，在 try-with-resources 中关闭返回的流。保存到自有目录可用 `download(url, target)`。处理用户提供的 URL 和文件名时限制可访问的来源、目标路径和大小。需要纳入宿主收藏管理时，使用 [FileOperations](../api/src/main/java/com/zincoid/nullbot/api/service/FileOperations.java) 的 `saveFromUrl`、`save`、`find`、`search` 和 `read` 等方法。
+
+插件收藏文件时必须提供来源用户 ID。控制台上传的文件在 `FileInfo.userId()` 中返回 `null`。展示名和描述各限 256 个 UTF-16 代码单元，展示名在修正扩展名后校验。修改展示名不会改动磁盘文件名。
+
+`quotes().add(...)` 保留收录时的作者 ID、署名、正文空格和换行。署名最多 256 个 UTF-16 代码单元，正文不得为空白，按 UTF-8 编码最多 65,535 字节。
 
 ## 图片渲染与 JTE
 

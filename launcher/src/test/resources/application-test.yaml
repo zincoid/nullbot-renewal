@@ -1,20 +1,29 @@
-# 集成测试的日志、数据库、文件和插件都隔离在当前模块的 target/test-runtime 下。
+# ═══════ NullBot 测试配置文件 ═══════ #
+# 默认使用独立的 SQLite 测试库。       #
+# 测试数据写入 target/test-runtime/。  #
+# ════════════════════════════════════ #
+
 nullbot:
+  # ─── 日志 ─────────── #
   log:
     path: ./target/test-runtime/logs/output.log
 
+  # ─── 数据 ─────────── #
   db:
     type: sqlite
     sqlite:
       path: ./target/test-runtime/data/sqlite-${random.uuid}.db
 
+  # ─── 文件 ─────────── #
   file:
     root: ./target/test-runtime/files
 
+  # ─── 插件 ─────────── #
   plugin:
     enabled: true
     dir: ./target/test-runtime/plugins
 
+# ─── MySQL ────────── #
 # 在一次性实例中执行 schema-mysql.sql 后，设置 NULLBOT_DB_TYPE=mysql。
 # 单独读取测试账号，避免沿用部署配置。未指定用户名时连接应直接失败。
 bot:

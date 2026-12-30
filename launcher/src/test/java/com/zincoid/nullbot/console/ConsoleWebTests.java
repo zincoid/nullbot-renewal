@@ -639,6 +639,11 @@ class ConsoleWebTests {
                         .value(containsInAnyOrder("string", "null")))
                 .andExpect(jsonPath("$.components.schemas.FileUpdate.properties.original.maxLength").value(256))
                 .andExpect(jsonPath("$.components.schemas.FileUpdate.properties.description.maxLength").value(256))
+                .andExpect(jsonPath("$.components.schemas.GroupKeywordCreate.properties.keyword.maxLength").value(128))
+                .andExpect(jsonPath("$.components.schemas.GroupKeywordUpdate.properties.cmd.maxLength").value(128))
+                .andExpect(jsonPath("$.components.schemas.GroupCmdDisableCreate.properties.cmd.maxLength").value(128))
+                .andExpect(jsonPath("$.components.schemas.PrivateCmdDisableCreate.properties.cmd.maxLength").value(128))
+                .andExpect(jsonPath("$.components.schemas.MessageSend.properties.chatId.maxLength").value(66))
                 .andExpect(jsonPath("$.components.schemas.MessageView.properties.recordId.type").value("string"))
                 .andExpect(jsonPath("$.paths['/console/messages/{recordId}/attachments'].get.parameters"
                         + "[?(@.name == 'chatId')].required").value(contains(true)))

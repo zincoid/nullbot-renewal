@@ -51,7 +51,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CyclicBarrier;
@@ -75,60 +75,56 @@ class DatabaseContractTests {
     private JdbcTemplate database;
 
     @Test
-    void installedSchemaMatchesTheSharedBaseline(
+    void installedKeysAndDefaultsMatchTheSharedSchema(
             @Autowired DbProperties db, @Autowired DataSource dataSource) throws SQLException {
         // SQLite 启动时已建表。MySQL 脚本会切换数据库，只在准备独立实例时执行两遍。
-        try (var connection = dataSource.getConnection()) {
-            if (db.getType() == DbProperties.DbType.SQLITE) {
+        if (db.getType() == DbProperties.DbType.SQLITE) {
+            try (var connection = dataSource.getConnection()) {
                 ScriptUtils.executeSqlScript(connection, new ClassPathResource("schema/schema-sqlite.sql"));
             }
-            var primaryKeys = Map.ofEntries(
-                    Map.entry("config", "key"), Map.entry("user_identity", "id"), Map.entry("group_identity", "id"),
-                    Map.entry("user_setting", "user_id"), Map.entry("group_setting", "group_id"),
-                    Map.entry("file", "id"), Map.entry("message", "id"), Map.entry("attachment", "id"),
-                    Map.entry("quote", "id"), Map.entry("episodic_memory", "id"), Map.entry("semantic_memory", "id"));
-            var metadata = connection.getMetaData();
-            for (var entry : primaryKeys.entrySet()) {
-                try (var keys = metadata.getPrimaryKeys(connection.getCatalog(), null, entry.getKey())) {
-                    assertThat(keys.next()).as(entry.getKey()).isTrue();
-                    assertThat(keys.getString("COLUMN_NAME")).as(entry.getKey()).isEqualTo(entry.getValue());
-                    assertThat(keys.next()).as(entry.getKey()).isFalse();
-                }
-            }
         }
-        String sql = switch (db.getType()) {
-            case SQLITE -> """
-                    SELECT t.name, c.name,
-                           CASE WHEN c.type LIKE 'VARCHAR(%)' THEN CAST(substr(c.type, 9) AS INTEGER) END
-                    FROM sqlite_schema t JOIN pragma_table_info(t.name) c
-                    WHERE t.type = 'table' AND t.name NOT GLOB 'sqlite_*'
-                    ORDER BY t.name, c.cid
-                    """;
-            case MYSQL -> """
-                    SELECT TABLE_NAME, COLUMN_NAME,
-                           CASE WHEN DATA_TYPE = 'varchar' THEN CHARACTER_MAXIMUM_LENGTH END
-                    FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE()
-                    ORDER BY TABLE_NAME, ORDINAL_POSITION
-                    """;
-        };
-        var columns = database.query(sql,
-                (row, _) -> new Column(row.getString(1), row.getString(2), row.getInt(3)));
-        assertThat(columns).hasSize(106).extracting(Column::table).containsOnly(
-                "config", "user_identity", "user_setting", "group_identity", "group_setting", "group_keyword",
-                "cmd_disable", "file", "message", "attachment", "quote", "episodic_memory", "semantic_memory",
-                "cmd_usage", "ai_usage");
+        var columns = installedColumns(db);
+        assertThat(columns).hasSize(106);
+        assertThat(columns).filteredOn(Column::primary).extracting(Column::path).containsExactlyInAnyOrder(
+                "config.key", "user_identity.id", "user_setting.user_id", "group_identity.id", "group_setting.group_id",
+                "group_keyword.id", "cmd_disable.id", "file.id", "message.id", "attachment.id", "quote.id",
+                "episodic_memory.id", "semantic_memory.id", "cmd_usage.id", "ai_usage.id");
+        assertThat(columns).filteredOn(Column::nullable).extracting(Column::path).containsExactlyInAnyOrder(
+                "config.value", "user_setting.private_ai_prompt", "group_setting.ai_prompt", "cmd_disable.expires_at",
+                "file.user_id", "file.description", "message.reasoning");
+        String timestamp = db.getType() == DbProperties.DbType.MYSQL ? "datetime(3)" : "datetime";
+        assertThat(columns).filteredOn(column -> column.name().endsWith("_at")).hasSize(10)
+                .allSatisfy(column -> {
+                    assertThat(column.type()).as(column.path()).isEqualTo(timestamp);
+                    assertThat(column.defaultValue()).as(column.path()).isNull();
+                });
+        var required = Set.of("message.role", "attachment.size", "file.type", "file.size");
+        assertThat(columns).filteredOn(column -> required.contains(column.path())).hasSize(4)
+                .extracting(Column::defaultValue).containsOnlyNulls();
+    }
+
+    @Test
+    void columnOrderMatchesTheSharedSchema(@Autowired DbProperties db) {
+        var columns = installedColumns(db);
         assertThat(columns).filteredOn(column -> column.table().equals("config"))
                 .extracting(Column::name).containsExactly("key", "value", "updated_at");
+        assertThat(columns).filteredOn(column -> column.table().equals("user_identity"))
+                .extracting(Column::name)
+                .containsExactly("id", "name", "access", "private_cmd_enabled", "private_ai_chat_enabled");
         assertThat(columns).filteredOn(column -> column.table().equals("user_setting"))
                 .extracting(Column::name).containsExactly(
                         "user_id", "private_ai_prompt", "private_ai_effort", "private_ai_injection_guard_enabled",
                         "private_ai_episodic_memory_enabled", "private_ai_semantic_memory_enabled");
+        assertThat(columns).filteredOn(column -> column.table().equals("group_identity"))
+                .extracting(Column::name).containsExactly("id", "name", "access", "cmd_enabled", "ai_chat_enabled");
         assertThat(columns).filteredOn(column -> column.table().equals("group_setting"))
                 .extracting(Column::name).containsExactly(
                         "group_id", "language", "join_notice_enabled", "leave_notice_enabled", "anti_recall_enabled",
                         "limit_enabled", "limit_scope", "limit_capacity", "limit_refill", "limit_interval",
                         "ai_prompt", "ai_effort", "ai_injection_guard_enabled", "ai_episodic_memory_enabled",
                         "ai_semantic_memory_enabled", "ai_auto_chat_enabled", "ai_auto_chat_frequency");
+        assertThat(columns).filteredOn(column -> column.table().equals("group_keyword"))
+                .extracting(Column::name).containsExactly("id", "group_id", "keyword", "cmd", "args", "enabled");
         assertThat(columns).filteredOn(column -> column.table().equals("cmd_disable"))
                 .extracting(Column::name)
                 .containsExactly("id", "chat_type", "target_id", "user_id", "cmd", "expires_at");
@@ -149,11 +145,20 @@ class DatabaseContractTests {
                     .extracting(Column::name)
                     .containsExactly("id", "chat_type", "target_id", "content", "created_at", "updated_at");
         }
+        assertThat(columns).filteredOn(column -> column.table().equals("cmd_usage"))
+                .extracting(Column::name)
+                .containsExactly("id", "time", "chat_type", "target_id", "user_id", "cmd", "count");
+        assertThat(columns).filteredOn(column -> column.table().equals("ai_usage"))
+                .extracting(Column::name).containsExactly(
+                        "id", "time", "chat_type", "target_id", "user_id", "source",
+                        "count", "input_tokens", "output_tokens");
+    }
 
-        var widths = columns.stream()
+    @Test
+    void varcharLengthsMatchInputLimits(@Autowired DbProperties db) {
+        var widths = installedColumns(db).stream()
                 .filter(column -> column.length() > 0)
-                .collect(Collectors.groupingBy(Column::length,
-                        Collectors.mapping(column -> column.table() + "." + column.name(), Collectors.toList())));
+                .collect(Collectors.groupingBy(Column::length, Collectors.mapping(Column::path, Collectors.toList())));
         assertThat(widths).containsOnlyKeys(64, 128, 256);
         assertThat(widths.get(64)).containsExactlyInAnyOrder(
                 "user_identity.id", "user_setting.user_id", "group_identity.id", "group_setting.group_id",
@@ -382,6 +387,7 @@ class DatabaseContractTests {
         assertThat(database.queryForObject("PRAGMA foreign_keys", Integer.class)).isOne();
         dataSource.unwrap(HikariDataSource.class).getHikariPoolMXBean().softEvictConnections();
         assertThat(database.queryForObject("PRAGMA foreign_keys", Integer.class)).isOne();
+        assertThat(database.queryForList("PRAGMA foreign_key_check")).isEmpty();
     }
 
     @Test
@@ -416,6 +422,9 @@ class DatabaseContractTests {
         var attachment = file.messageId(later.getId()).build();
         attachments.insert(attachment);
         assertThat(attachments.selectById(attachment.getId())).isEqualTo(attachment);
+        attachments.insert(file.messageId(later.getId()).stored("other.bin").build());
+        assertThat(attachments.selectCount(Wrappers.lambdaQuery(Attachment.class)
+                .eq(Attachment::getMessageId, later.getId()))).isEqualTo(2L);
         assertThatThrownBy(() -> messages.deleteById(later.getId())).isInstanceOf(DataAccessException.class);
     }
 
@@ -506,6 +515,32 @@ class DatabaseContractTests {
         }
     }
 
-    private record Column(String table, String name, int length) {
+    private List<Column> installedColumns(DbProperties db) {
+        String sql = switch (db.getType()) {
+            case SQLITE -> """
+                    SELECT t.name, c.name, c.pk, c."notnull" = 0, c.dflt_value, lower(c.type),
+                           CASE WHEN c.type LIKE 'VARCHAR(%)' THEN CAST(substr(c.type, 9) AS INTEGER) END
+                    FROM sqlite_schema t JOIN pragma_table_info(t.name) c
+                    WHERE t.type = 'table' AND t.name NOT GLOB 'sqlite_*'
+                    ORDER BY t.name, c.cid
+                    """;
+            case MYSQL -> """
+                    SELECT TABLE_NAME, COLUMN_NAME, COLUMN_KEY = 'PRI', IS_NULLABLE = 'YES', COLUMN_DEFAULT,
+                           COLUMN_TYPE, CASE WHEN DATA_TYPE = 'varchar' THEN CHARACTER_MAXIMUM_LENGTH END
+                    FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE()
+                    ORDER BY TABLE_NAME, ORDINAL_POSITION
+                    """;
+        };
+        return database.query(sql, (row, _) -> new Column(
+                row.getString(1), row.getString(2), row.getBoolean(3), row.getBoolean(4),
+                row.getString(5), row.getString(6), row.getInt(7)));
+    }
+
+    private record Column(
+            String table, String name, boolean primary, boolean nullable, String defaultValue, String type, int length
+    ) {
+        String path() {
+            return table + "." + name;
+        }
     }
 }

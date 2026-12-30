@@ -71,7 +71,8 @@ Linux 或 macOS 使用 `sh mvnw`，可用 `sh mvnw "-Dnullbot.plugins.output=$PW
 - **启动器**　默认产物为 `launcher/target/shiro-launcher.jar`。改动模块依赖、适配器或装配时，再分别运行 `sh mvnw -pl launcher -am -P adapter-stdin package` 和 `sh mvnw -pl launcher -am -P adapter-qq -DskipTests package`，检查 `stdin-launcher.jar`、`qq-launcher.jar`。`StdinClientTests` 只在选择 stdin 适配器时执行。
 - **实机检查**　在 `target/verification/` 下执行 `java -jar ../../launcher/target/stdin-launcher.jar --server.address=127.0.0.1`。首次运行先输入 `msg g #Help` 登记，在控制台「角色」页为群 `100` 开启指令并保存。输入 `msg g #Echo ping`，确认日志包含 `Send group message to 100: ping`。插件改动还需验证加载、调用、重载和数据保留。
 - **控制台**　使用 Node.js 24 对改动脚本执行 `node --check`，运行 `node --test "launcher/src/test/js/*.test.js"`。涉及交互时验证登录、异常状态和会话切换，涉及图片时实际渲染检查。
-- **数据库与配置**　调整持久化时同步核对 [SQLite](core/src/main/resources/schema/schema-sqlite.sql) 与 [MySQL](schema-mysql.sql) 脚本、枚举和 JSON 映射。调整配置时核对[部署模板](application.yaml.template)、默认值与相关文档。
+- **数据库与配置**　调整持久化时同步核对 [SQLite](core/src/main/resources/schema/schema-sqlite.sql) 与 [MySQL](schema-mysql.sql) 的列顺序、主外键、索引、枚举和 JSON 映射。显式声明 `NULL` 或 `NOT NULL`，按需指定默认值。应用负责业务校验和毫秒时间戳。调整配置时核对[部署模板](application.yaml.template)、默认值与相关文档。
+- **双库回归**　默认测试使用隔离的 SQLite。验证 MySQL 时仅使用一次性实例，在空实例执行两遍 `schema-mysql.sql`，为测试账号授予 `nullbot_renewal` 库的读写权限。按 [application-test.yaml](launcher/src/test/resources/application-test.yaml) 在测试进程中设置 `NULLBOT_DB_TYPE=mysql`、`NULLBOT_TEST_MYSQL_HOST`、`NULLBOT_TEST_MYSQL_PORT`、`NULLBOT_TEST_MYSQL_USERNAME` 和 `NULLBOT_TEST_MYSQL_PASSWORD`。用 Maven Wrapper 运行测试，核对 `DatabaseContractTests` 的报告。
 
 ## 提交与评审
 

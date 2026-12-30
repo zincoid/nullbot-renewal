@@ -39,8 +39,8 @@ public interface QuoteOperations {
     QuoteInfo random(String userId);
 
     /**
-     * 按正文、昵称或作者 ID 搜索语录，最近收录的排在前面。
-     * <p>Searches text, nickname or author ID, newest first.</p>
+     * 按正文、收录时的署名或作者 ID 搜索，按收录时间、ID 降序排列。
+     * <p>Searches text, saved author name or author ID and sorts by collection time then ID, both descending.</p>
      *
      * @param keyword optional search term
      * @param page    one-based page number

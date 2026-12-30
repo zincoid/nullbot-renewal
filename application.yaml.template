@@ -1,23 +1,34 @@
-# NullBot 部署配置示例。未指定的设置使用内置默认值。
+# ═══════ NullBot 部署配置文件 ═══════ #
+# 未指定的配置项使用内置默认值。       #
+# 1. 控制台令牌在启动时随机生成        #
+# 2. 默认使用内置 SQLite 数据库        #
+# 3. 端口为 0 时由系统自动分配         #
+# ════════════════════════════════════ #
+
 nullbot:
-  # 端口为 0 时由系统分配可用端口。
+  # ═══ 启动 ═══════════ #
+
+  # ─── 端口 ─────────── #
   port: 0
 
-  # 是否启用 OpenAPI 接口文档。
+  # ─── 文档 ─────────── #
   docs:
     enabled: false
 
-  # 令牌留空时，每次启动自动生成。
+  # ─── 管理 ─────────── #
   console:
     token:
 
+  # ─── 日志 ─────────── #
   log:
     path: ./logs/output.log
     level:
       app: INFO
       plugin: WARN
 
-  # 默认使用 SQLite，选择 MySQL 时需填写连接信息。
+  # ═══ 数据 ═══════════ #
+
+  # ─── Db ──────────── #
   db:
     type: sqlite
     sqlite:
@@ -29,15 +40,18 @@ nullbot:
       username:
       password:
 
+  # ─── 文件 ─────────── #
   file:
     root: ./files
 
-  # 加载目录下的插件 JAR，插件数据保存在各自的子目录。
+  # ─── 插件 ─────────── #
   plugin:
     enabled: true
     dir: ./plugins
 
-  # Shiro 适配器的 WebSocket 服务端与客户端设置。
+  # ═══ 适配 ═══════════ #
+
+  # ─── Shiro ───────── #
   shiro:
     token:
     server:
@@ -47,9 +61,11 @@ nullbot:
       enable: false
       url:
 
-  # QQ 官方适配器使用的应用凭据和接口地址。
+  # ─── QQ Official ─── #
   qq:
     app-id:
     app-secret:
     api-url:
     token-url:
+
+  # ════════════════════ #

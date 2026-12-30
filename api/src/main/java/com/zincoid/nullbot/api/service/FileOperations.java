@@ -62,14 +62,14 @@ public interface FileOperations {
      * @param type    business type
      * @param keyword optional search term
      * @param limit   result limit, at least one
-     * @return matching files, newest first
+     * @return matching files in descending file ID order
      * @throws BotException if the type is missing
      */
     List<FileInfo> search(BizType type, String keyword, int limit);
 
     /**
-     * 分页查询文件，最近收藏的排在前面。
-     * <p>Pages matching files, newest first.</p>
+     * 按文件 ID 降序分页查询。
+     * <p>Pages matching files by descending file ID.</p>
      *
      * @param type    business type, or null for all types
      * @param keyword optional search term for descriptions and display names

@@ -99,6 +99,25 @@ class MemoryIntegrationTests {
     }
 
     @Test
+    void historyAndMemoriesCanBeClearedIndependently(
+            @Autowired MessageService messages, @Autowired MemoryService memories) {
+        var message = Message.builder().chatType(ChatType.GROUP).targetId("notes")
+                .senderId("u").senderName("Alice").role(MessageRole.USER).content("hello");
+        messages.record(message.externalId("first").build());
+        assertThat(memories.saveEpisodic(CHAT, null, "summary")).isTrue();
+        var fact = memories.addSemantic(CHAT, "likes tea");
+
+        assertThat(messages.clear(CHAT)).isOne();
+        assertThat(memories.getEpisodic(CHAT).getContent()).isEqualTo("summary");
+        assertThat(memories.listSemantic(CHAT)).containsExactly(fact);
+
+        messages.record(message.externalId("next").build());
+        memories.clearSemantic(CHAT);
+        memories.clearEpisodic(CHAT);
+        assertThat(messages.window(CHAT)).extracting(Message::getExternalId).containsExactly("next");
+    }
+
+    @Test
     void correctionsKeepTheIdAndReachTheNextContext(
             @Autowired MemoryTool tool, @Autowired MemoryService memories, @Autowired SemanticMemory semantic) {
         ToolHost host = mock(ToolHost.class);
