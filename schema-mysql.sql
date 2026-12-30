@@ -89,12 +89,12 @@ CREATE TABLE IF NOT EXISTS `group_keyword` (
 CREATE TABLE IF NOT EXISTS `cmd_disable` (
     `id`            BIGINT          NOT NULL AUTO_INCREMENT  COMMENT 'Primary key',
     `chat_type`     TINYINT         NOT NULL                 COMMENT 'Chat type: 0=group, 1=private',
-    `chat_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Group id or private user id',
-    `user_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Target user id; * for a whole group',
+    `target_id`     VARCHAR(64)     NOT NULL                 COMMENT 'Group id or private user id',
+    `user_id`       VARCHAR(64)     NOT NULL                 COMMENT 'Restricted user id or * for the whole group',
     `cmd`           VARCHAR(128)    NOT NULL                 COMMENT 'Command canonical name',
-    `expires_at`    DATETIME        DEFAULT NULL             COMMENT 'Expiry time; NULL means permanent',
+    `expires_at`    DATETIME(3)     NULL                     COMMENT 'Expiry time or NULL for a permanent rule',
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_cmd_disable` (`chat_type`, `chat_id`, `cmd`, `user_id`)
+    UNIQUE KEY `uk_cmd_disable` (`chat_type`, `target_id`, `cmd`, `user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Command disable rule table';
 
 -- 文件

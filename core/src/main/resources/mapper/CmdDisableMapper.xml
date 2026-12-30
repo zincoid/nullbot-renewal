@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zincoid.nullbot.core.platform.persistence.mapper.CmdDisableMapper">
+
+    <insert id="upsert" databaseId="mysql">
+        INSERT INTO `cmd_disable` (`chat_type`, `target_id`, `user_id`, `cmd`, `expires_at`)
+        VALUES (#{chatType}, #{targetId}, #{userId}, #{cmd}, #{expiresAt})
+        ON DUPLICATE KEY UPDATE
+            `expires_at` = IF(`expires_at` IS NULL, NULL, #{expiresAt})
+    </insert>
+
+    <insert id="upsert" databaseId="sqlite">
+        INSERT INTO `cmd_disable` (`chat_type`, `target_id`, `user_id`, `cmd`, `expires_at`)
+        VALUES (#{chatType}, #{targetId}, #{userId}, #{cmd}, #{expiresAt})
+        ON CONFLICT(`chat_type`, `target_id`, `cmd`, `user_id`) DO UPDATE SET
+            `expires_at` = excluded.`expires_at`
+        WHERE `cmd_disable`.`expires_at` IS NOT NULL
+    </insert>
+
+    <select id="selectStored" resultType="com.zincoid.nullbot.core.platform.persistence.po.CmdDisable">
+        SELECT `id`, `chat_type`, `target_id`, `user_id`, `cmd`, `expires_at`
+        FROM `cmd_disable`
+        WHERE `chat_type` = #{chatType} AND `target_id` = #{targetId}
+          AND `cmd` = #{cmd} AND `user_id` = #{userId}
+        <!-- 永久规则未被修改时，MySQL 的普通快照读可能还看不到其他事务刚提交的行。 -->
+        <if test="_databaseId == 'mysql'">FOR UPDATE</if>
+    </select>
+</mapper>

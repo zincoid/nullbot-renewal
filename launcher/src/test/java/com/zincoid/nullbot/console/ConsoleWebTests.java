@@ -1,5 +1,7 @@
 package com.zincoid.nullbot.console;
 
+import com.zincoid.nullbot.api.cmd.Cmd;
+import com.zincoid.nullbot.api.cmd.CmdMapping;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.GroupSettings;
 import com.zincoid.nullbot.api.service.ConfigOperations;
@@ -11,6 +13,7 @@ import com.zincoid.nullbot.console.dto.GroupKeywordCreate;
 import com.zincoid.nullbot.console.dto.GroupKeywordUpdate;
 import com.zincoid.nullbot.console.dto.PrivateCmdDisableCreate;
 import com.zincoid.nullbot.core.bot.command.CmdDispatcher;
+import com.zincoid.nullbot.core.bot.command.CmdRegistry;
 import com.zincoid.nullbot.core.module.usage.AiUsageService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
@@ -372,6 +375,61 @@ class ConsoleWebTests {
 
     @Test
     @Transactional
+    void disableRulesRemainRemovableAfterCommandUnregistration(@Autowired CmdRegistry registry) throws Exception {
+        String group = "/console/groups/001/cmd-disables";
+        String direct = "/console/users/001/cmd-disables";
+        var command = new TemporaryCmd();
+        registry.register(List.of(command));
+        try {
+            mvc.perform(post(group).header("token", token).contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"userId":"*","cmd":"临时别名","duration":"5m"}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").isNumber())
+                    .andExpect(jsonPath("$.userId").value("*"))
+                    .andExpect(jsonPath("$.cmd").value("Temporary"))
+                    .andExpect(jsonPath("$.expiresAt").isString())
+                    .andExpect(jsonPath("$.targetId").doesNotExist());
+            mvc.perform(post(direct).header("token", token).contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"cmd":"temporary"}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.userId").value("001"))
+                    .andExpect(jsonPath("$.cmd").value("Temporary"))
+                    .andExpect(jsonPath("$.expiresAt").isEmpty());
+        } finally {
+            registry.unregister(List.of(command));
+        }
+        mvc.perform(get(group).header("token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].cmd").value("Temporary"));
+        mvc.perform(delete(group + "/Temporary").param("userId", "*").header("token", token))
+                .andExpect(status().isNoContent());
+        mvc.perform(get(direct).header("token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].cmd").value("Temporary"));
+        mvc.perform(delete(direct + "/Temporary").header("token", token))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @Transactional
+    void disableRulesRejectUnknownCommandsAndPrivateWildcards() throws Exception {
+        mvc.perform(delete("/console/groups/001/cmd-disables/Echo").header("token", token))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/console/users/*/cmd-disables").header("token", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"cmd\":\"Echo\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/console/groups/001/cmd-disables").header("token", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"userId\":\"001\",\"cmd\":\"UnknownCommand\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @Transactional
     void commandUsageSeparatesUsersAndAggregatesTheSameCommand(@Autowired CmdUsageService usage)
             throws Exception {
         String name = "c".repeat(128);
@@ -422,5 +480,9 @@ class ConsoleWebTests {
         var body = json.readValue(response.getContentAsByteArray(), ObjectNode.class);
         body.remove(owner + "Id");
         return body;
+    }
+
+    @CmdMapping({"Temporary", "临时别名"})
+    private static class TemporaryCmd implements Cmd {
     }
 }

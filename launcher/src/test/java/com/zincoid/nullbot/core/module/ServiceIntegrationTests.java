@@ -587,20 +587,49 @@ class ServiceIntegrationTests {
         assertThat(rules.removeGroup("1", "1", "Echo")).isFalse();
         assertThat(rules.findPrivate("1", "Echo")).isEqualTo(user);
         assertThat(rules.findGroup("1", CmdDisableService.WHOLE_GROUP, "Echo")).isEqualTo(group);
+        assertThat(rules.removeGroup("1", CmdDisableService.WHOLE_GROUP, "Echo")).isTrue();
+        assertThat(rules.listGroup("1")).isEmpty();
+        assertThat(rules.listPrivate("1")).containsExactly(user);
+    }
+
+    @Test
+    void disableRulesValidateIdsAndCommandNamesInBothScopes(@Autowired CmdDisableService rules) {
+        String id = "0".repeat(64);
+        String cmd = "𠮷".repeat(64);
+        var group = rules.addGroup(id, id, cmd, null);
+        var direct = rules.addPrivate(id, cmd, null);
+        assertThat(rules.findGroup(id, id, cmd)).isEqualTo(group);
+        assertThat(rules.findPrivate(id, cmd)).isEqualTo(direct);
+        expectInvalid(() -> rules.addGroup(id + "x", id, cmd, null));
+        expectInvalid(() -> rules.addGroup(id, id + "x", cmd, null));
+        expectInvalid(() -> rules.addPrivate(id + "x", cmd, null));
+        expectInvalid(() -> rules.addGroup(id, id, cmd + "x", null));
+        expectInvalid(() -> rules.addPrivate(id, cmd + "x", null));
+        expectInvalid(() -> rules.addPrivate(" * ", cmd, null));
+        expectInvalid(() -> rules.listPrivate("*"));
+        expectInvalid(() -> rules.findPrivate("*", cmd));
+        expectInvalid(() -> rules.removePrivate("*", cmd));
     }
 
     @Test
     void expiredRuleCanBeRenewedAndMadePermanent(@Autowired CmdDisableService rules) {
-        // MySQL 的秒级 DATETIME 可能向上取整，固定使用已过期的规则。
-        var expired = rules.addPrivate("u", "Echo", Duration.ofSeconds(-1));
+        var expired = rules.addPrivate("u", "Echo", Duration.ZERO);
         assertThat(rules.listPrivate("u")).isEmpty();
         assertThat(rules.findPrivate("u", "Echo")).isNull();
 
-        var renewed = rules.addPrivate("u", "Echo", Duration.ofMinutes(1));
+        var duration = Duration.ofMinutes(1).plusNanos(123456);
+        var before = LocalDateTime.now().plus(duration).truncatedTo(ChronoUnit.MILLIS);
+        var renewed = rules.addPrivate("u", "Echo", duration);
+        var after = LocalDateTime.now().plus(duration).truncatedTo(ChronoUnit.MILLIS);
         assertThat(renewed.getId()).isEqualTo(expired.getId());
-        assertThat(rules.findPrivate("u", "Echo").getExpiresAt()).isNotNull();
-        rules.addPrivate("u", "Echo", null);
-        assertThat(rules.findPrivate("u", "Echo").getExpiresAt()).isNull();
+        assertThat(renewed.getExpiresAt()).isBetween(before, after)
+                .isEqualTo(renewed.getExpiresAt().truncatedTo(ChronoUnit.MILLIS));
+        assertThat(rules.findPrivate("u", "Echo")).isEqualTo(renewed);
+        var permanent = rules.addPrivate("u", "Echo", null);
+        assertThat(permanent.getId()).isEqualTo(expired.getId());
+        assertThat(permanent.getExpiresAt()).isNull();
+        assertThat(rules.addPrivate("u", "Echo", duration)).isEqualTo(permanent);
+        assertThat(rules.findPrivate("u", "Echo")).isEqualTo(permanent);
         assertThat(rules.removePrivate("u", "Echo")).isTrue();
     }
 

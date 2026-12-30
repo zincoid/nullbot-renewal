@@ -27,8 +27,8 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * 控制台指令禁用接口：分别管理群聊与私聊规则。
- * <p>Console command-disable API: manages group-chat and private-chat rules separately.</p>
+ * 分别管理群聊与私聊的指令禁用规则。
+ * <p>Manages command restrictions in group and private chats.</p>
  */
 @RestController
 @RequestMapping("/console")
@@ -50,8 +50,7 @@ public class CmdDisableController {
      */
     @GetMapping("/groups/{groupId}/cmd-disables")
     public List<CmdDisableView> listGroup(@PathVariable String groupId) {
-        String validatedGroupId = ConsoleValidation.required(groupId, 64, "groupId");
-        return cmdDisableService.listGroup(validatedGroupId).stream().map(CmdDisableView::of).toList();
+        return cmdDisableService.listGroup(groupId).stream().map(CmdDisableView::of).toList();
     }
 
     /**
@@ -59,17 +58,15 @@ public class CmdDisableController {
      * <p>Adds or updates a group disable rule.</p>
      *
      * @param groupId platform group id
-     * @param body    the new rule; {@code userId = *} means the whole group
+     * @param body    the new rule, with {@code userId = *} for the whole group
      * @return the stored rule
      */
     @PostMapping("/groups/{groupId}/cmd-disables")
     public CmdDisableView addGroup(
             @PathVariable String groupId,
             @Valid @RequestBody GroupCmdDisableCreate body) {
-        String validatedGroupId = ConsoleValidation.required(groupId, 64, "groupId");
-        String validatedUserId = ConsoleValidation.required(body.userId(), 64, "userId");
         CmdDisable rule = cmdDisableService.addGroup(
-                validatedGroupId, validatedUserId, command(body.cmd()), parseDuration(body.duration()));
+                groupId, body.userId(), command(body.cmd()), parseDuration(body.duration()));
         return CmdDisableView.of(rule);
     }
 
@@ -87,10 +84,8 @@ public class CmdDisableController {
             @PathVariable String groupId,
             @PathVariable String cmd,
             @RequestParam(required = false) String userId) {
-        String validatedGroupId = ConsoleValidation.required(groupId, 64, "groupId");
-        String validatedUserId = ConsoleValidation.required(userId, 64, "userId");
         String name = ConsoleValidation.required(cmd, Cmd.MAX_NAME_LENGTH, "cmd");
-        if (!cmdDisableService.removeGroup(validatedGroupId, validatedUserId, name)) {
+        if (!cmdDisableService.removeGroup(groupId, userId, name)) {
             throw BotException.notFound("Disable rule not found: " + name);
         }
         return ResponseEntity.noContent().build();
@@ -107,8 +102,7 @@ public class CmdDisableController {
      */
     @GetMapping("/users/{userId}/cmd-disables")
     public List<CmdDisableView> listPrivate(@PathVariable String userId) {
-        String validatedUserId = ConsoleValidation.required(userId, 64, "userId");
-        return cmdDisableService.listPrivate(validatedUserId).stream().map(CmdDisableView::of).toList();
+        return cmdDisableService.listPrivate(userId).stream().map(CmdDisableView::of).toList();
     }
 
     /**
@@ -123,9 +117,8 @@ public class CmdDisableController {
     public CmdDisableView addPrivate(
             @PathVariable String userId,
             @Valid @RequestBody PrivateCmdDisableCreate body) {
-        String validatedUserId = ConsoleValidation.required(userId, 64, "userId");
         CmdDisable rule = cmdDisableService.addPrivate(
-                validatedUserId, command(body.cmd()), parseDuration(body.duration()));
+                userId, command(body.cmd()), parseDuration(body.duration()));
         return CmdDisableView.of(rule);
     }
 
@@ -141,9 +134,8 @@ public class CmdDisableController {
     public ResponseEntity<Void> removePrivate(
             @PathVariable String userId,
             @PathVariable String cmd) {
-        String validatedUserId = ConsoleValidation.required(userId, 64, "userId");
         String name = ConsoleValidation.required(cmd, Cmd.MAX_NAME_LENGTH, "cmd");
-        if (!cmdDisableService.removePrivate(validatedUserId, name)) {
+        if (!cmdDisableService.removePrivate(userId, name)) {
             throw BotException.notFound("Disable rule not found: " + name);
         }
         return ResponseEntity.noContent().build();

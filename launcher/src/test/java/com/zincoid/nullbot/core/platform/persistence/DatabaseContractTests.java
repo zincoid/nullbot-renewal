@@ -15,6 +15,7 @@ import com.zincoid.nullbot.api.service.GroupSettingOperations;
 import com.zincoid.nullbot.api.service.UserOperations;
 import com.zincoid.nullbot.api.service.UserSettingOperations;
 import com.zincoid.nullbot.api.util.JsonUtils;
+import com.zincoid.nullbot.core.module.rule.CmdDisableService;
 import com.zincoid.nullbot.core.module.rule.GroupKeywordService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
 import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
@@ -42,11 +43,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -117,6 +120,9 @@ class DatabaseContractTests {
                         "limit_enabled", "limit_scope", "limit_capacity", "limit_refill", "limit_interval",
                         "ai_prompt", "ai_effort", "ai_injection_guard_enabled", "ai_episodic_memory_enabled",
                         "ai_semantic_memory_enabled", "ai_auto_chat_enabled", "ai_auto_chat_frequency");
+        assertThat(columns).filteredOn(column -> column.table().equals("cmd_disable"))
+                .extracting(Column::name)
+                .containsExactly("id", "chat_type", "target_id", "user_id", "cmd", "expires_at");
 
         var widths = columns.stream()
                 .filter(column -> column.length() > 0)
@@ -125,7 +131,7 @@ class DatabaseContractTests {
         assertThat(widths).containsOnlyKeys(64, 128, 255, 256, 1000);
         assertThat(widths.get(64)).containsExactlyInAnyOrder(
                 "user_identity.id", "user_setting.user_id", "group_identity.id", "group_setting.group_id",
-                "group_keyword.group_id", "cmd_disable.chat_id", "cmd_disable.user_id", "file.user_id",
+                "group_keyword.group_id", "cmd_disable.target_id", "cmd_disable.user_id", "file.user_id",
                 "message.id", "message.chat_id", "message.user_id", "memory.chat_id",
                 "attachment.message_id", "attachment.user_id",
                 "quote.user_id", "cmd_usage.target_id", "cmd_usage.user_id", "ai_usage.target_id", "ai_usage.user_id");
@@ -269,6 +275,59 @@ class DatabaseContractTests {
             assertThat(keywords.listAll(group)).hasSize(1);
         } finally {
             database.update("DELETE FROM group_keyword WHERE group_id = ?", group);
+        }
+    }
+
+    @Test
+    @Transactional
+    void disableRulesStoreTheTargetAndEnforceTheFullKey(@Autowired CmdDisableService rules) {
+        rules.addGroup("001", "*", "Echo", null);
+        rules.addGroup("001", "001", "Echo", null);
+        rules.addPrivate("001", "Echo", null);
+        var users = database.queryForList("""
+                SELECT user_id FROM cmd_disable WHERE target_id = '001' AND cmd = 'Echo'
+                ORDER BY chat_type, id
+                """, String.class);
+        assertThat(users).containsExactly("*", "001", "001");
+        assertThatThrownBy(() -> database.update("""
+                INSERT INTO cmd_disable (chat_type, target_id, user_id, cmd)
+                VALUES (0, '001', '*', 'Echo')
+                """)).isInstanceOf(DataAccessException.class);
+    }
+
+    @Test
+    void concurrentDisableWritesKeepOnePermanentRule(
+            @Autowired CmdDisableService rules, @Autowired DbProperties db,
+            @Autowired TransactionTemplate transactions) throws Exception {
+        String group = "disable-concurrency";
+        var start = new CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var temporary = pool.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                return rules.addGroup(group, "*", "Echo", Duration.ofMinutes(5));
+            });
+            var permanent = pool.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                return rules.addGroup(group, "*", "Echo", null);
+            });
+            var stored = permanent.get(10, TimeUnit.SECONDS);
+            assertThat(temporary.get(10, TimeUnit.SECONDS).getId()).isEqualTo(stored.getId());
+            assertThat(stored.getExpiresAt()).isNull();
+            assertThat(rules.listGroup(group)).containsExactly(stored);
+
+            if (db.getType() == DbProperties.DbType.MYSQL) {
+                // 可重复读事务先取得缺行快照，再尝试修改另一事务刚提交的永久规则。
+                transactions.executeWithoutResult(_ -> {
+                    assertThat(rules.findGroup(group, "member", "Echo")).isNull();
+                    var member = CompletableFuture.supplyAsync(
+                            () -> rules.addGroup(group, "member", "Echo", null), pool)
+                            .orTimeout(10, TimeUnit.SECONDS).join();
+                    assertThat(rules.addGroup(group, "member", "Echo", Duration.ofMinutes(1)))
+                            .isEqualTo(member);
+                });
+            }
+        } finally {
+            database.update("DELETE FROM cmd_disable WHERE chat_type = 0 AND target_id = ?", group);
         }
     }
 

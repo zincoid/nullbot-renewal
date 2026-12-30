@@ -32,6 +32,10 @@ function element(id) {
 }
 
 function api(path, options) {
+    if (path.endsWith('/cmd-disables') && options?.method === 'POST') {
+        requests.push({path, body: JSON.parse(options.body)});
+        return;
+    }
     if (path.endsWith('/keywords')) {
         if (!options) return [{id: 1, keyword: 'hi', cmd: 'Echo', args: [], enabled: true}];
         const request = Promise.withResolvers();
@@ -105,6 +109,28 @@ for (const type of ['user', 'group']) {
         });
 
         if (type === 'group') {
+            test('only the whole-group option can submit a wildcard disable rule', async () => {
+                open('A').resolve(settings('A'));
+                await setImmediate();
+                const count = requests.length;
+                element('gcd-cmd').value = 'Echo';
+                element('gcd-target').value = 'user';
+                element('gcd-user').value = ' * ';
+                await element('gcd-add').onclick();
+                assert.equal(requests.length, count);
+                assert.equal(element('gcd-status').textContent, 'cmdDisable.userWildcard');
+
+                element('gcd-target').value = '*';
+                element('gcd-target').onchange();
+                assert.equal(element('gcd-status').textContent, '');
+                await element('gcd-add').onclick();
+                assert.deepEqual(requests.at(-1), {
+                    path: '/groups/A/cmd-disables',
+                    body: {userId: '*', cmd: 'Echo', duration: ''}
+                });
+                dialog().close();
+            });
+
             test('keyword conflicts are localized and cleared when editing a rule', async () => {
                 open('A').resolve(settings('A'));
                 await setImmediate();

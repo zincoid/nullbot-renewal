@@ -36,6 +36,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -43,6 +44,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -115,8 +117,7 @@ class CmdDispatcherTests {
         verify(client).sendGroupMsg("echo-room", MsgContent.of("hello world"));
 
         users.updatePermissions("sender", Access.NORMAL, true, false);
-        dispatcher.dispatch(client, new PrivateMsgEvent(
-                "bot", "sender", "id", "Sender", MsgContent.of("#eChO ping"), false));
+        dispatchPrivate("#eChO ping");
         verify(client).sendPrivateMsg("sender", MsgContent.of("ping"));
         LocalDate today = LocalDate.now();
         assertThat(usage.stats(today, today, 10).cmds()).containsExactly(new CmdUsageService.Rank("Echo", 2));
@@ -128,8 +129,7 @@ class CmdDispatcherTests {
         users.register("sender", "Sender");
         users.updatePermissions("sender", Access.NORMAL, true, false);
         long before = usage.total("sender");
-        dispatcher.dispatch(client, new PrivateMsgEvent(
-                "bot", "sender", "id", "Sender", MsgContent.of("#Echo -H"), false));
+        dispatchPrivate("#Echo -H");
 
         verify(client).sendPrivateMsg("sender", MsgContent.of("⚠️ 私聊中无法查看帮助"));
         assertThat(usage.total("sender")).isEqualTo(before);
@@ -204,18 +204,60 @@ class CmdDispatcherTests {
     }
 
     @Test
-    void aPermanentDisableUsesTheSameStateInTheConfirmationAndNotice(@Autowired UserService users) {
+    void disableConfirmationAndNoticeRespectTheStoredPermanentRule(@Autowired UserService users) {
         String group = "disabled-room";
         enableCommands(group, Access.NORMAL);
         users.register("sender", "Sender");
         users.updatePermissions("sender", Access.MANAGER, null, null);
         dispatchGroup(group, "#Echo --ban");
-        verify(client).sendGroupMsg(group, MsgContent.of("✅ 已禁用 Echo（整群，永久）"));
+        dispatchGroup(group, "#回响 -B --temp=30m");
+        verify(client, times(2)).sendGroupMsg(group, MsgContent.of("✅ 已禁用 Echo（整群，永久）"));
         dispatchGroup(group, "#Echo blocked");
         verify(client).sendGroupMsg(group, MsgContent.of("🚫 该指令在本群已被禁用（永久）"));
         dispatchGroup(group, "#Echo --unban");
         dispatchGroup(group, "#Echo allowed");
         verify(client).sendGroupMsg(group, MsgContent.of("allowed"));
+    }
+
+    @Test
+    void disableMemberTakesPriorityUntilRemovedOrExpired(
+            @Autowired UserService users, @Autowired CmdDisableService rules) {
+        String group = "member-rules";
+        enableCommands(group, Access.NORMAL);
+        users.register("sender", "Sender");
+        users.updatePermissions("sender", Access.MANAGER, null, null);
+        dispatchGroup(group, "#回响 -B");
+        dispatchGroup(group, "#eChO -B --user=sender");
+        dispatchGroup(group, "#Echo first");
+        dispatchGroup(group, "#回响 -U --user=sender");
+        dispatchGroup(group, "#Echo second");
+        rules.addGroup(group, "sender", "Echo", Duration.ZERO);
+        dispatchGroup(group, "#回响 third");
+        dispatchGroup(group, "#回响 -U");
+        dispatchGroup(group, "#Echo fourth");
+
+        var replies = inOrder(client);
+        replies.verify(client).sendGroupMsg(group, MsgContent.of("🚫 你已被禁止使用该指令（永久）"));
+        replies.verify(client).sendGroupMsg(group, MsgContent.of("✅ 已启用 Echo（用户 sender）"));
+        replies.verify(client, times(2)).sendGroupMsg(group, MsgContent.of("🚫 该指令在本群已被禁用（永久）"));
+        replies.verify(client).sendGroupMsg(group, MsgContent.of("fourth"));
+    }
+
+    @Test
+    void disablePrivateCommandsUseTheCanonicalNameAndRejectWildcards(
+            @Autowired UserService users, @Autowired CmdDisableService rules) {
+        users.register("sender", "Sender");
+        users.updatePermissions("sender", Access.ADMIN, true, false);
+        dispatchPrivate("#回响 -B --user=*");
+        verify(client).sendPrivateMsg("sender", MsgContent.of("⚠️ 警告：私聊用户 ID 不能为 *"));
+        dispatchPrivate("#回响 -B --user=sender");
+        assertThat(rules.listPrivate("sender")).singleElement()
+                .satisfies(rule -> assertThat(rule.getCmd()).isEqualTo("Echo"));
+        dispatchPrivate("#Echo blocked");
+        verify(client).sendPrivateMsg("sender", MsgContent.of("🚫 你已被禁止使用该指令（永久）"));
+        dispatchPrivate("#eChO -U --user=sender");
+        dispatchPrivate("#Echo allowed");
+        verify(client).sendPrivateMsg("sender", MsgContent.of("allowed"));
     }
 
     @Test
@@ -247,8 +289,7 @@ class CmdDispatcherTests {
             dispatchGroup("empty-room", "#EmptyTest");
             verify(client).sendGroupMsg("empty-room", MsgContent.of("⚠️ 警告：指令不支持群消息事件"));
             users.updatePermissions("sender", Access.NORMAL, true, false);
-            dispatcher.dispatch(client, new PrivateMsgEvent(
-                    "bot", "sender", "id", "Sender", MsgContent.of("#EmptyTest"), false));
+            dispatchPrivate("#EmptyTest");
             verify(client).sendPrivateMsg("sender", MsgContent.of("⚠️ 警告：指令不支持私聊消息事件"));
         } finally {
             registry.unregister(List.of(command));
@@ -312,6 +353,11 @@ class CmdDispatcherTests {
         when(client.getGroupInfo(groupId)).thenReturn(new GroupInfo(groupId, "Room"));
         dispatcher.dispatch(client, new GroupMsgEvent("bot", groupId, "sender", "id", "Sender",
                 MsgContent.of(message), false));
+    }
+
+    private void dispatchPrivate(String message) {
+        dispatcher.dispatch(client, new PrivateMsgEvent(
+                "bot", "sender", "id", "Sender", MsgContent.of(message), false));
     }
 
     @CmdMapping({"RestrictedTest", NAME_128})

@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 指令禁用规则：按会话类型区分群聊与私聊。
- * <p>Command disable rule: distinguishes group chats from private chats by chat type.</p>
+ * 会话内对整群或单个用户生效的指令禁用规则。
+ * <p>Restricts a command for a whole group or a single user in a chat.</p>
  */
 @Data
 @AllArgsConstructor
@@ -25,7 +25,7 @@ public class CmdDisable {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
     private ChatType chatType;
-    private String chatId;
+    private String targetId;
     private String userId;
     private String cmd;
     private LocalDateTime expiresAt;

@@ -70,15 +70,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS `uk_group_keyword` ON `group_keyword` (`group_
 
 -- 指令禁用规则
 CREATE TABLE IF NOT EXISTS `cmd_disable` (
-    `id`            INTEGER         PRIMARY KEY AUTOINCREMENT,
+    `id`            INTEGER         NOT NULL PRIMARY KEY AUTOINCREMENT,
     `chat_type`     TINYINT         NOT NULL,              -- 0 为群聊，1 为私聊
-    `chat_id`       VARCHAR(64)     NOT NULL,              -- 群号或私聊用户 ID
+    `target_id`     VARCHAR(64)     NOT NULL,              -- 群号或私聊用户 ID
     `user_id`       VARCHAR(64)     NOT NULL,              -- 目标用户 ID，'*' 表示全群
     `cmd`           VARCHAR(128)    NOT NULL,
-    `expires_at`    DATETIME        DEFAULT NULL           -- NULL 表示永久生效
+    `expires_at`    DATETIME        NULL                   -- NULL 表示永久生效
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_cmd_disable`
-    ON `cmd_disable` (`chat_type`, `chat_id`, `cmd`, `user_id`);
+    ON `cmd_disable` (`chat_type`, `target_id`, `cmd`, `user_id`);
 
 -- 文件
 CREATE TABLE IF NOT EXISTS `file` (

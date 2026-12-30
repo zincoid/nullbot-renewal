@@ -19,8 +19,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 禁用管理处理器：处理 {@code -B} / {@code -U} 管理请求。
- * <p>Disable management handler: handles {@code -B} / {@code -U} requests.</p>
+ * 按指令主名处理禁用和解除请求。
+ * <p>Applies and removes restrictions using the canonical command name.</p>
  */
 @Slf4j
 @Order(3)
@@ -91,6 +91,7 @@ public class DisableRuleUpdateHandler implements CmdHandler {
             return new Target(true, e.groupId(), userId);
         }
         if (user == null) throw ctx.warn(Text.DISABLE_MISSING_USER);
+        if (CmdDisableService.WHOLE_GROUP.equals(user)) throw ctx.warn(Text.DISABLE_PRIVATE_WILDCARD);
         return new Target(false, "", user);
     }
 

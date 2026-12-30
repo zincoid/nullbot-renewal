@@ -112,6 +112,7 @@ public enum Text implements LocalizedText {
 
     DISABLE_MISSING_USER("私聊中必须指定 --user", "Private chat requires --user"),
     DISABLE_EMPTY_USER("用户 ID 不能为空", "User ID must not be blank"),
+    DISABLE_PRIVATE_WILDCARD("私聊用户 ID 不能为 *", "Private chat user ID cannot be *"),
     DISABLE_MULTIPLE_TARGETS("只能指定一个目标用户", "Only one target user is allowed"),
     DISABLE_CONFLICT("不能同时使用 -B 和 -U", "Use either -B or -U, not both"),
     DISABLE_UNEXPECTED_ARG("不支持的参数：%s", "Unsupported argument: %s"),

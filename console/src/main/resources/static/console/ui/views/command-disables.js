@@ -14,6 +14,7 @@ function renderExpiry(rule) {
 
 function updateGroupTarget() {
     const specific = $('gcd-target').value === 'user';
+    setStatus($('gcd-status'), '');
     $('gcd-user').hidden = !specific;
     if (specific) {
         $('gcd-user').focus();
@@ -108,6 +109,10 @@ function createCommandPanel(scope) {
         const userId = specific ? $('gcd-user').value.trim() : '*';
         if (!userId) {
             setStatus(field('status'), t('cmdDisable.userRequired'), 'error');
+            return;
+        }
+        if (specific && userId === '*') {
+            setStatus(field('status'), t('cmdDisable.userWildcard'), 'error');
             return;
         }
         const cmd = field('cmd').value.trim();
