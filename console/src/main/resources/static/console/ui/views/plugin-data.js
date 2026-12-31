@@ -62,6 +62,10 @@ function resetPluginData() {
     setStatus($('plugin-config-status'), '');
 }
 
+function isCurrent(generation, jar) {
+    return pluginDataState.generation === generation && pluginDataState.jar === jar;
+}
+
 async function loadPluginData() {
     const jar = pluginDataState.jar;
     const path = pluginDataState.path;
@@ -80,26 +84,19 @@ async function loadPluginData() {
         const query = params.toString();
         const data = await api('/plugins/' + encodeURIComponent(jar) + '/data'
             + (query ? '?' + query : ''));
-        if (pluginDataState.generation !== generation
-                || pluginDataState.jar !== jar || pluginDataState.path !== path) {
-            return;
-        }
+        if (!isCurrent(generation, jar) || pluginDataState.path !== path) return;
         pluginDataState.entries = data && Array.isArray(data.entries) ? data.entries : [];
         pluginDataState.selection.clear();
         renderPluginData();
     } catch (e) {
-        if (pluginDataState.generation !== generation
-                || pluginDataState.jar !== jar || pluginDataState.path !== path) {
-            return;
-        }
+        if (!isCurrent(generation, jar) || pluginDataState.path !== path) return;
         pluginDataState.entries = [];
         pluginDataState.selection.clear();
         pluginDataState.error = e.message;
         renderPluginData();
         toast(t('plugins.dataLoadFailed', {msg: e.message}), 'error');
     } finally {
-        if (pluginDataState.generation === generation
-                && pluginDataState.jar === jar && pluginDataState.path === path) {
+        if (isCurrent(generation, jar) && pluginDataState.path === path) {
             pluginDataState.busy = false;
             updatePluginDataToolbar();
         }
@@ -140,7 +137,7 @@ async function loadPluginConfig(force = false) {
     setStatus($('plugin-config-status'), t('plugins.configLoading'));
     try {
         const view = await api('/plugins/' + encodeURIComponent(jar) + '/config');
-        if (pluginDataState.generation !== generation || pluginDataState.jar !== jar) return;
+        if (!isCurrent(generation, jar)) return;
         $('plugin-config-content').value = view && typeof view.content === 'string'
             ? view.content
             : '';
@@ -150,12 +147,12 @@ async function loadPluginConfig(force = false) {
             ? ''
             : t('plugins.configMissing'));
     } catch (e) {
-        if (pluginDataState.generation !== generation || pluginDataState.jar !== jar) return;
+        if (!isCurrent(generation, jar)) return;
         pluginDataState.configLoaded = false;
         setStatus($('plugin-config-status'),
             t('plugins.configLoadFailed', {msg: e.message}), 'error');
     } finally {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             pluginDataState.configBusy = false;
             updatePluginConfigToolbar();
         }
@@ -186,7 +183,7 @@ async function savePluginConfig(reload) {
             method: 'PUT',
             body: JSON.stringify({content})
         });
-        if (pluginDataState.generation !== generation || pluginDataState.jar !== jar) return;
+        if (!isCurrent(generation, jar)) return;
         $('plugin-config-content').value = view && typeof view.content === 'string'
             ? view.content
             : content;
@@ -199,21 +196,21 @@ async function savePluginConfig(reload) {
         setStatus($('plugin-config-status'), t('plugins.configReloading'));
         try {
             await api('/plugins/' + encodeURIComponent(jar) + '/reload', {method: 'POST'});
-            if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+            if (isCurrent(generation, jar)) {
                 setStatus($('plugin-config-status'), t('plugins.configSavedReloaded'), 'ok');
             }
         } catch (e) {
-            if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+            if (isCurrent(generation, jar)) {
                 setStatus($('plugin-config-status'),
                     t('plugins.configSavedReloadFailed', {msg: e.message}), 'error');
             }
         }
     } catch (e) {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             setStatus($('plugin-config-status'), e.message, 'error');
         }
     } finally {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             pluginDataState.configBusy = false;
             updatePluginConfigToolbar();
         }
@@ -368,17 +365,17 @@ async function createPluginDataFolder(event) {
             method: 'POST',
             body: JSON.stringify({path: pluginDataState.path, name})
         });
-        if (pluginDataState.generation !== generation || pluginDataState.jar !== jar) return;
+        if (!isCurrent(generation, jar)) return;
         $('plugin-data-folder-form').hidden = true;
         $('plugin-data-folder-name').value = '';
         toast(t('plugins.dataFolderCreated', {name}), 'ok');
         await loadPluginData();
     } catch (e) {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             setStatus($('plugin-data-status'), e.message, 'error');
         }
     } finally {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             pluginDataState.busy = false;
             updatePluginDataToolbar();
         }
@@ -428,20 +425,20 @@ async function uploadPluginData() {
         const ok = items.filter(item => item.ok).length;
         const fail = items.length - ok;
         toast(t('plugins.dataUploadDone', {ok, fail}), fail ? 'error' : 'ok');
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             await loadPluginData();
             if (fail) {
                 setStatus($('plugin-data-status'), pluginDataErrorSummary(items), 'error');
             }
         }
     } catch (e) {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             setStatus($('plugin-data-status'), e.message, 'error');
         }
         toast(t('plugins.dataUploadDone', {ok: 0, fail: files.length}), 'error');
     } finally {
         input.value = '';
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             pluginDataState.busy = false;
             updatePluginDataToolbar();
         }
@@ -465,7 +462,7 @@ async function deletePluginDataSelection() {
         const ok = items.filter(item => item.ok).length;
         const fail = items.length - ok;
         toast(t('plugins.dataDeleteDone', {ok, fail}), fail ? 'error' : 'ok');
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             pluginDataState.selection.clear();
             await loadPluginData();
             if (fail) {
@@ -473,12 +470,12 @@ async function deletePluginDataSelection() {
             }
         }
     } catch (e) {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             setStatus($('plugin-data-status'), e.message, 'error');
         }
         toast(t('plugins.dataDeleteDone', {ok: 0, fail: names.length}), 'error');
     } finally {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             pluginDataState.busy = false;
             updatePluginDataToolbar();
         }
@@ -498,7 +495,7 @@ async function deletePluginDataEntry(entry) {
             method: 'POST',
             body: JSON.stringify({path, names: [entry.name]})
         });
-        if (pluginDataState.generation !== generation || pluginDataState.jar !== jar) return;
+        if (!isCurrent(generation, jar)) return;
         const item = result && Array.isArray(result.items) ? result.items[0] : null;
         if (!item || !item.ok) {
             const message = item && item.error
@@ -511,11 +508,11 @@ async function deletePluginDataEntry(entry) {
         toast(t('plugins.dataDeleted', {name: entry.name}), 'ok');
         await loadPluginData();
     } catch (e) {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             toast(t('plugins.dataDeleteFailed', {msg: e.message}), 'error');
         }
     } finally {
-        if (pluginDataState.generation === generation && pluginDataState.jar === jar) {
+        if (isCurrent(generation, jar)) {
             pluginDataState.busy = false;
             updatePluginDataToolbar();
         }

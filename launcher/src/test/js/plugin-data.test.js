@@ -85,3 +85,23 @@ test('reopening the dialog discards old inputs, close events and config response
     dialog.onclose();
     assert.equal(element('plugin-config-content').value, '');
 });
+
+test('reopening the same jar ignores a late config response during refresh', async () => {
+    const dialog = element('plugin-data-dialog');
+    dialog.open = false;
+    dialog.onclose();
+    page.openPluginData(plugin);
+
+    requests[1].resolve({exists: true, content: 'current'});
+    await setImmediate();
+    const refresh = element('plugin-config-refresh').onclick();
+    requests[0].resolve({exists: true, content: 'old'});
+    await setImmediate();
+
+    assert.equal(element('plugin-config-content').value, 'current');
+    assert.equal(element('plugin-config-refresh').disabled, true);
+    requests[2].resolve({exists: true, content: 'refreshed'});
+    await refresh;
+    assert.equal(element('plugin-config-content').value, 'refreshed');
+    assert.equal(element('plugin-config-refresh').disabled, false);
+});
