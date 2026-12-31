@@ -152,21 +152,6 @@ public class MessageService {
         }
     }
 
-    // ════ Window ══════════════════
-
-    /**
-     * 读取消息保留窗口大小，拒绝非正数。
-     * <p>Reads the configured retention window and rejects nonpositive sizes.</p>
-     *
-     * @return the number of messages to retain
-     * @throws BotException if the configured value is invalid
-     */
-    public int windowSize() {
-        int size = configService.getInt(ConfigKey.MESSAGE_HISTORY_MAX_LENGTH);
-        if (size <= 0) throw BotException.invalid("Malformed value: " + size);
-        return size;
-    }
-
     /**
      * 返回会话最近的消息，按时间正序。
      * <p>Returns the newest messages of the chat in chronological order.</p>
@@ -373,6 +358,12 @@ public class MessageService {
                 return blocked;
             }
         }
+    }
+
+    private int windowSize() {
+        int size = configService.getInt(ConfigKey.MESSAGE_HISTORY_MAX_LENGTH);
+        if (size <= 0) throw BotException.invalid("Malformed value: " + size);
+        return size;
     }
 
     private static LambdaQueryWrapper<Message> inChat(String chatId) {
