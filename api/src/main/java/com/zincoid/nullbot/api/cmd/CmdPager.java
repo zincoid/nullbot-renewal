@@ -10,10 +10,10 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * 指令分页器：发送分页内容并等待用户输入翻页、选择或结束。
- * <p>Command pager: sends pages and waits for user input to navigate, select, or end.</p>
+ * 按页展示条目，发起人可翻页、按整个列表的序号选择条目或结束。
+ * <p>Displays pages and accepts selections by item number across the full list.</p>
  *
- * @param <T> the item type
+ * @param <T> item type
  */
 public final class CmdPager<T> {
 
@@ -49,14 +49,14 @@ public final class CmdPager<T> {
     }
 
     /**
-     * 创建指令分页器构建器。
-     * <p>Creates a command pager builder.</p>
+     * 创建分页构建器，默认从末页开始。
+     * <p>Creates a pager builder that starts on the last page by default.</p>
      *
-     * @param title    the page title
-     * @param values   the values to page through
-     * @param renderer the list item renderer
-     * @param <T>      the item type
-     * @return the builder
+     * @param title    page title
+     * @param values   nonempty list in display order
+     * @param renderer formats one item without its number
+     * @param <T>      item type
+     * @return a new builder
      */
     public static <T> Builder<T> builder(
             String title, List<T> values, Function<? super T, String> renderer) {
@@ -64,10 +64,12 @@ public final class CmdPager<T> {
     }
 
     /**
-     * 在当前会话中显示初始页并等待用户操作，直到结束或超时。
-     * <p>Shows the initial page and waits for user actions until the session ends or times out.</p>
+     * 显示当前页，等待发起人翻页、选择条目或结束。超时或取消时退出。
+     * <p>Waits in the original chat for {@code Up}, {@code Down}, {@code End} or an item number.
+     * The session ends on timeout or cancellation.</p>
      *
-     * @param ctx the command context
+     * @param ctx command context identifying the chat and caller
+     * @throws BotException if the input wait conflicts with another, fails or is interrupted
      */
     public void start(CmdContext ctx) {
         if (!replaceable && ctx.isInputting(InputMode.PS)) {
@@ -140,10 +142,10 @@ public final class CmdPager<T> {
     }
 
     /**
-     * 指令分页器构建器。
-     * <p>Builder of a command pager.</p>
+     * 配置分页显示和选择行为。校验在 {@link #build()} 时执行。
+     * <p>Configures pagination and selection. {@link #build()} validates the settings.</p>
      *
-     * @param <T> the item type
+     * @param <T> item type
      */
     public static final class Builder<T> {
 
@@ -165,10 +167,10 @@ public final class CmdPager<T> {
         }
 
         /**
-         * 选择有效条目后执行回调。
-         * <p>Runs a callback when the user selects a valid item.</p>
+         * 选中有效条目时执行回调。序号从 1 开始，跨页连续编号。
+         * <p>Invokes the callback for a valid one-based selection across all pages.</p>
          *
-         * @param action callback receiving the selected item
+         * @param action callback for the selected item, or {@code null} to clear it
          * @return this builder
          */
         public Builder<T> action(Consumer<? super T> action) {
@@ -177,10 +179,10 @@ public final class CmdPager<T> {
         }
 
         /**
-         * 设置每页条数，默认为 10。
-         * <p>Sets the number of items per page, defaulting to 10.</p>
+         * 设置每页条数，默认 10 项。
+         * <p>Sets the page size, defaulting to 10 items.</p>
          *
-         * @param size positive page size
+         * @param size positive number of items per page
          * @return this builder
          */
         public Builder<T> size(int size) {
@@ -189,10 +191,10 @@ public final class CmdPager<T> {
         }
 
         /**
-         * 设置初始页，默认从末页开始。
-         * <p>Sets the first page to show, defaulting to the last page.</p>
+         * 设置初始页，默认从末页开始。超出范围的页码取最近的有效页。
+         * <p>Clamps the starting page to the valid range. Defaults to the last page.</p>
          *
-         * @param initialPage one-based page number clamped to the available range
+         * @param initialPage one-based page number
          * @return this builder
          */
         public Builder<T> initialPage(int initialPage) {
@@ -201,8 +203,8 @@ public final class CmdPager<T> {
         }
 
         /**
-         * 设置每次等待输入的超时时间，默认为 30 秒。
-         * <p>Sets the per-reply timeout, defaulting to 30 seconds.</p>
+         * 设置每次等待输入的超时时间，默认 30 秒。
+         * <p>Sets the timeout for each reply, defaulting to 30 seconds.</p>
          *
          * @param timeout positive timeout in seconds
          * @return this builder
@@ -213,10 +215,10 @@ public final class CmdPager<T> {
         }
 
         /**
-         * 指定选中条目后是否继续等待操作。
-         * <p>Controls whether a selection ends the session.</p>
+         * 设置是否允许连续选择，默认选中一个有效条目后结束。
+         * <p>Controls whether input continues after a valid selection. The default is to stop.</p>
          *
-         * @param continuous true to keep accepting input after selection
+         * @param continuous {@code true} to keep accepting input after each selection
          * @return this builder
          */
         public Builder<T> continuous(boolean continuous) {
@@ -225,10 +227,10 @@ public final class CmdPager<T> {
         }
 
         /**
-         * 允许后续等待替换当前分页会话。
-         * <p>Controls whether a later wait may replace the active pager.</p>
+         * 允许同一用户在本会话中的后续个人等待替换当前等待，默认关闭。
+         * <p>Allows a later {@link InputMode#PS} wait to replace this one. Off by default.</p>
          *
-         * @param replaceable true to allow replacement
+         * @param replaceable {@code true} to allow replacement in the same chat for the same user
          * @return this builder
          */
         public Builder<T> coverable(boolean replaceable) {
@@ -237,10 +239,12 @@ public final class CmdPager<T> {
         }
 
         /**
-         * 构建指令分页器。
-         * <p>Builds the command pager.</p>
+         * 校验参数并创建分页器。
+         * <p>Validates the settings and builds the pager.</p>
          *
-         * @return the command pager
+         * @return a new pager positioned at the initial page
+         * @throws BotException if the title, list or renderer is null, the list is empty,
+         *         or the page size or timeout is not positive
          */
         public CmdPager<T> build() {
             if (title == null) throw BotException.invalid("Missing key: title");

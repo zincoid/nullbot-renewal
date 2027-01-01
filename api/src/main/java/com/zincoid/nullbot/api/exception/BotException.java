@@ -1,8 +1,8 @@
 package com.zincoid.nullbot.api.exception;
 
 /**
- * 宿主与插件共享的运行时异常，通过 {@link Kind} 区分故障类型。
- * <p>Runtime exception shared by the host and plugins, classified by {@link Kind}.</p>
+ * 宿主与插件共享的运行时异常，通过 {@link Kind} 分类。异常说明可能直接展示给用户。
+ * <p>Runtime exception shared by the host and plugins. Users may see the message.</p>
  */
 public final class BotException extends RuntimeException {
 
@@ -14,33 +14,33 @@ public final class BotException extends RuntimeException {
     }
 
     /**
-     * 返回异常语义分类。
-     * <p>Returns the semantic kind of this exception.</p>
+     * 返回异常分类。
+     * <p>Returns the failure category.</p>
      *
-     * @return the error kind
+     * @return the assigned {@link Kind}
      */
     public Kind kind() {
         return kind;
     }
 
     /**
-     * 构造「参数或输入非法」异常。
-     * <p>Builds an invalid-input exception.</p>
+     * 构造「输入无效」异常。
+     * <p>Creates an exception for invalid input.</p>
      *
-     * @param message the error message
-     * @return the exception
+     * @param message why the input is invalid
+     * @return a new {@link Kind#INVALID} exception
      */
     public static BotException invalid(String message) {
         return new BotException(Kind.INVALID, message, null);
     }
 
     /**
-     * 构造带原因的「参数或输入非法」异常。
-     * <p>Builds an invalid-input exception with a cause.</p>
+     * 构造「输入无效」异常并保留原因。
+     * <p>Preserves the cause of an input validation failure.</p>
      *
-     * @param message the error message
-     * @param cause   the cause
-     * @return the exception
+     * @param message why the input is invalid
+     * @param cause   the original failure
+     * @return a new {@link Kind#INVALID} exception
      */
     public static BotException invalid(String message, Throwable cause) {
         return new BotException(Kind.INVALID, message, cause);
@@ -48,22 +48,22 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「资源不存在」异常。
-     * <p>Builds a not-found exception.</p>
+     * <p>Creates an exception for a missing resource.</p>
      *
-     * @param message the error message
-     * @return the exception
+     * @param message which resource was not found
+     * @return a new {@link Kind#NOT_FOUND} exception
      */
     public static BotException notFound(String message) {
         return new BotException(Kind.NOT_FOUND, message, null);
     }
 
     /**
-     * 构造带原因的「资源不存在」异常。
-     * <p>Builds a not-found exception with a cause.</p>
+     * 构造「资源不存在」异常并保留原因。
+     * <p>Preserves the cause of a failed resource lookup.</p>
      *
-     * @param message the error message
-     * @param cause   the cause
-     * @return the exception
+     * @param message which resource was not found
+     * @param cause   the original failure
+     * @return a new {@link Kind#NOT_FOUND} exception
      */
     public static BotException notFound(String message, Throwable cause) {
         return new BotException(Kind.NOT_FOUND, message, cause);
@@ -71,22 +71,22 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「状态或唯一性冲突」异常。
-     * <p>Builds a state or uniqueness conflict exception.</p>
+     * <p>Creates an exception for a state or uniqueness conflict.</p>
      *
-     * @param message the error message
-     * @return the exception
+     * @param message what caused the conflict
+     * @return a new {@link Kind#CONFLICT} exception
      */
     public static BotException conflict(String message) {
         return new BotException(Kind.CONFLICT, message, null);
     }
 
     /**
-     * 构造带原因的「状态或唯一性冲突」异常。
-     * <p>Builds a state or uniqueness conflict exception with a cause.</p>
+     * 构造「状态或唯一性冲突」异常并保留原因。
+     * <p>Preserves the cause of a state or uniqueness conflict.</p>
      *
-     * @param message the error message
-     * @param cause   the cause
-     * @return the exception
+     * @param message what caused the conflict
+     * @param cause   the original failure
+     * @return a new {@link Kind#CONFLICT} exception
      */
     public static BotException conflict(String message, Throwable cause) {
         return new BotException(Kind.CONFLICT, message, cause);
@@ -94,45 +94,45 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「依赖或服务不可用」异常。
-     * <p>Builds a service-unavailable exception.</p>
+     * <p>Creates an exception for an unavailable service or dependency.</p>
      *
-     * @param message the error message
-     * @return the exception
+     * @param message which service or dependency is unavailable
+     * @return a new {@link Kind#UNAVAILABLE} exception
      */
     public static BotException unavailable(String message) {
         return new BotException(Kind.UNAVAILABLE, message, null);
     }
 
     /**
-     * 构造带原因的「依赖或服务不可用」异常。
-     * <p>Builds a service-unavailable exception with a cause.</p>
+     * 构造「依赖或服务不可用」异常并保留原因。
+     * <p>Preserves the cause of service or dependency unavailability.</p>
      *
-     * @param message the error message
-     * @param cause   the cause
-     * @return the exception
+     * @param message which service or dependency is unavailable
+     * @param cause   the original failure
+     * @return a new {@link Kind#UNAVAILABLE} exception
      */
     public static BotException unavailable(String message, Throwable cause) {
         return new BotException(Kind.UNAVAILABLE, message, cause);
     }
 
     /**
-     * 构造「外部依赖调用失败」异常。
-     * <p>Builds an external-dependency failure exception.</p>
+     * 构造「外部调用失败」异常。
+     * <p>Creates an exception for a failed external call.</p>
      *
-     * @param message the error message
-     * @return the exception
+     * @param message which external call failed
+     * @return a new {@link Kind#EXTERNAL} exception
      */
     public static BotException external(String message) {
         return new BotException(Kind.EXTERNAL, message, null);
     }
 
     /**
-     * 构造带原因的「外部依赖调用失败」异常。
-     * <p>Builds an external-dependency failure exception with a cause.</p>
+     * 构造「外部调用失败」异常并保留原因。
+     * <p>Preserves the cause of a failed external call.</p>
      *
-     * @param message the error message
-     * @param cause   the cause
-     * @return the exception
+     * @param message which external call failed
+     * @param cause   the original failure
+     * @return a new {@link Kind#EXTERNAL} exception
      */
     public static BotException external(String message, Throwable cause) {
         return new BotException(Kind.EXTERNAL, message, cause);
@@ -140,37 +140,67 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「内部故障」异常。
-     * <p>Builds an internal-failure exception.</p>
+     * <p>Creates an exception for an internal failure.</p>
      *
-     * @param message the error message
-     * @return the exception
+     * @param message description of the internal failure
+     * @return a new {@link Kind#INTERNAL} exception
      */
     public static BotException internal(String message) {
         return new BotException(Kind.INTERNAL, message, null);
     }
 
     /**
-     * 构造带原因的「内部故障」异常。
-     * <p>Builds an internal-failure exception with a cause.</p>
+     * 构造「内部故障」异常并保留原因。
+     * <p>Preserves the cause of an internal failure.</p>
      *
-     * @param message the error message
-     * @param cause   the cause
-     * @return the exception
+     * @param message description of the internal failure
+     * @param cause   the original failure
+     * @return a new {@link Kind#INTERNAL} exception
      */
     public static BotException internal(String message, Throwable cause) {
         return new BotException(Kind.INTERNAL, message, cause);
     }
 
     /**
-     * 异常语义分类。
-     * <p>Semantic classification of a failure.</p>
+     * 异常分类。
+     * <p>Failure categories for {@link BotException}.</p>
      */
     public enum Kind {
+
+        /**
+         * 参数或输入不符合要求。
+         * <p>An argument or input is invalid.</p>
+         */
         INVALID,
+
+        /**
+         * 请求的资源不存在。
+         * <p>The requested resource does not exist.</p>
+         */
         NOT_FOUND,
+
+        /**
+         * 操作与当前状态或唯一性约束冲突。
+         * <p>The operation conflicts with the current state or a uniqueness constraint.</p>
+         */
         CONFLICT,
+
+        /**
+         * 所需的服务或依赖不可用。
+         * <p>A required service or dependency is unavailable.</p>
+         */
         UNAVAILABLE,
+
+        /**
+         * 调用外部依赖时发生错误。
+         * <p>A call to an external dependency failed.</p>
+         */
         EXTERNAL,
+
+        /**
+         * 宿主或插件内部发生故障。
+         * <p>The host or a plugin failed internally.</p>
+         */
         INTERNAL
     }
 }

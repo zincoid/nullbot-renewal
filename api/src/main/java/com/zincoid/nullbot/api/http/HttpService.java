@@ -13,8 +13,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 同步 HTTP 服务。普通请求返回响应状态，打开流和下载文件要求 2xx 响应。
- * <p>Synchronous HTTP requests return the status code. Streams and downloads require a 2xx response.</p>
+ * 同步 HTTP 服务。普通请求保留状态码，打开流和下载文件要求 2xx 响应。
+ * <p>GET, POST and upload return the status code. Streams and downloads require 2xx.</p>
  */
 public interface HttpService {
 
@@ -22,74 +22,79 @@ public interface HttpService {
      * 发送 GET 请求。
      * <p>Sends a GET request.</p>
      *
-     * @param url     the request URL
-     * @param options the request options
-     * @return the response
-     * @throws BotException if the request fails or the body exceeds the configured limit
+     * @param url     HTTP or HTTPS URL
+     * @param options request options, or {@code null} for defaults
+     * @return the response, including non-2xx status codes
+     * @throws BotException if the request fails or the response body exceeds the byte limit
      */
     Response get(String url, Options options);
 
     /**
      * 发送带字节请求体的 POST 请求。
-     * <p>Sends a POST request with a byte body.</p>
+     * <p>Sends a POST request with a byte array as its body.</p>
      *
-     * @param url         the request URL
-     * @param body        the request body
-     * @param contentType the content type, null or blank for application/octet-stream
-     * @param options     the request options
-     * @return the response
-     * @throws BotException if the request fails or the body exceeds the configured limit
+     * @param url         HTTP or HTTPS URL
+     * @param body        request bytes, or {@code null} for an empty body
+     * @param contentType media type, null or blank for {@code application/octet-stream}
+     * @param options     request options, or {@code null} for defaults
+     * @return the response, including non-2xx status codes
+     * @throws BotException if the request fails or the response body exceeds the byte limit
      */
     Response post(String url, byte[] body, String contentType, Options options);
 
     /**
-     * 以 multipart/form-data 上传单个文件字段。
-     * <p>Uploads a single file field as multipart/form-data.</p>
+     * 以 {@code multipart/form-data} 上传单个文件。
+     * <p>Uploads one file as {@code multipart/form-data}.</p>
      *
-     * @param url       the request URL
-     * @param fieldName the form field name
-     * @param filename  the uploaded filename
-     * @param content   the file content
-     * @param options   the request options
-     * @return the response
-     * @throws BotException if the request fails or the body exceeds the configured limit
+     * @param url       HTTP or HTTPS URL
+     * @param fieldName nonblank form field name
+     * @param filename  filename sent to the server, defaulting to {@code file} if null or blank
+     * @param content   file bytes, or {@code null} for an empty file
+     * @param options   request options, or {@code null} for defaults
+     * @return the response, including non-2xx status codes
+     * @throws BotException if the field name is null or blank, the request fails,
+     *         or the response body exceeds the byte limit
      */
     Response upload(String url, String fieldName, String filename, byte[] content, Options options);
 
     /**
-     * 打开响应流，调用方负责关闭。
-     * <p>Opens the response stream. The caller closes it.</p>
+     * 打开 2xx 响应的正文流，调用方负责关闭。
+     * <p>Opens the body of a 2xx response. The caller must close the stream.</p>
      *
-     * @param url the source URL
-     * @return the open response body
+     * @param url HTTP or HTTPS URL
+     * @return the open response stream
      * @throws BotException if the request fails or the status is outside 2xx
      */
     InputStream open(String url);
 
     /**
-     * 下载到同目录临时文件，成功后替换目标文件。自动创建缺失的父目录。
-     * <p>Creates missing directories and replaces the target only after the download succeeds.</p>
+     * 创建缺失的父目录，先写入同目录临时文件，下载成功后替换目标文件。
+     * <p>Creates missing parent directories and replaces the target after a successful download.</p>
      *
-     * @param url    the source URL
-     * @param target the destination file
-     * @return the target path
-     * @throws BotException if the download fails or the status is outside 2xx
+     * @param url    HTTP or HTTPS URL
+     * @param target destination file
+     * @return the supplied target path
+     * @throws BotException if the status is outside 2xx or the download or file write fails
      */
     Path download(String url, Path target);
 
     /**
-     * HTTP 响应。
-     * <p>An HTTP response.</p>
+     * 包含状态码、原始字节和内容类型的 HTTP 响应。
+     * <p>An HTTP response with its status, raw body and content type.</p>
      *
-     * @param status      the HTTP status code
-     * @param body        the response body
-     * @param contentType the content type header, never null
+     * @param status      HTTP status code
+     * @param body        response bytes, empty if absent
+     * @param contentType {@code Content-Type} header, empty if absent
      */
     record Response(int status, byte[] body, String contentType) {
 
         /**
-         * 创建响应，空值归一化为空数组或空字符串。
-         * <p>Creates a response, normalizing nulls to an empty array or string.</p>
+         * 将 {@code null} 响应体和内容类型分别转为空字节数组和空字符串。
+         * <p>Normalizes a missing body or content type to an empty value.</p>
+         *
+         * @param status      HTTP status code
+         * @param body        response bytes, or {@code null} for an empty array
+         * @param contentType media type, or {@code null} for an empty string
          */
         public Response {
             body = body == null ? new byte[0] : body;
@@ -97,10 +102,10 @@ public interface HttpService {
         }
 
         /**
-         * 是否返回 2xx。
-         * <p>Whether the status is 2xx.</p>
+         * 检查请求是否成功。
+         * <p>Checks the HTTP status for success.</p>
          *
-         * @return true for a 2xx status
+         * @return true for status codes 200 through 299
          */
         public boolean ok() {
             return status / 100 == 2;
@@ -118,8 +123,8 @@ public interface HttpService {
     }
 
     /**
-     * GET、POST 与文件上传的不可变选项，从 {@link #defaults()} 开始配置。
-     * <p>Immutable GET, POST and upload options built from {@link #defaults()}.</p>
+     * GET、POST 和上传请求的不可变选项。用 {@link #defaults()} 获取初始值。
+     * <p>Immutable options for GET, POST and upload requests. Start with {@link #defaults()}.</p>
      */
     final class Options {
 
@@ -161,70 +166,70 @@ public interface HttpService {
         }
 
         /**
-         * 返回默认选项。
-         * <p>Returns the default options.</p>
+         * 默认连接超时 10 秒，请求超时 20 秒，响应体上限 8 MiB，不重试。
+         * <p>Uses 10 s to connect, 20 s per request, an 8 MiB response limit and no retries.</p>
          *
-         * @return the default options
+         * @return shared defaults with no custom headers or explicit proxy
          */
         public static Options defaults() {
             return DEFAULTS;
         }
 
         /**
-         * 返回请求头。
-         * <p>Returns the request headers.</p>
+         * 返回自定义请求头。
+         * <p>Returns the configured request headers.</p>
          *
-         * @return the immutable request headers
+         * @return an immutable map, empty by default
          */
         public Map<String, String> headers() {
             return headers;
         }
 
         /**
-         * 返回连接超时。
-         * <p>Returns the connect timeout.</p>
+         * 返回建立连接的超时时间。
+         * <p>Returns the timeout for establishing a connection.</p>
          *
-         * @return the connect timeout
+         * @return the connection timeout, 10 seconds by default
          */
         public Duration connectTimeout() {
             return connectTimeout;
         }
 
         /**
-         * 返回请求超时。
-         * <p>Returns the request timeout.</p>
+         * 返回单次请求的超时时间。
+         * <p>Returns the timeout for each request attempt.</p>
          *
-         * @return the request timeout
+         * @return the request timeout, 20 seconds by default
          */
         public Duration requestTimeout() {
             return requestTimeout;
         }
 
         /**
-         * 返回重试次数。
-         * <p>Returns the retry count.</p>
+         * 返回 I/O 失败后的最大重试次数，不含首次请求。
+         * <p>Returns the retry limit after I/O failures, excluding the initial attempt.</p>
          *
-         * @return the retry count
+         * @return the retry count from 0 to 5, defaulting to 0
          */
         public int retries() {
             return retries;
         }
 
         /**
-         * 返回响应体上限。
-         * <p>Returns the response body limit.</p>
+         * 返回响应体的字节上限。
+         * <p>Returns the response body limit in bytes.</p>
          *
-         * @return the maximum response body bytes
+         * @return the maximum byte count, 8 MiB by default
          */
         public int maxBytes() {
             return maxBytes;
         }
 
         /**
-         * 返回代理地址。
-         * <p>Returns the proxy address.</p>
+         * 返回代理地址，IPv6 主机用方括号包裹。
+         * <p>Formats the proxy address with brackets around IPv6 hosts.</p>
          *
-         * @return the proxy address, blank when unused
+         * @return {@code host:port}, or an empty string if no proxy is configured
          */
         public String proxy() {
             if (proxy == null) return "";
@@ -236,33 +241,35 @@ public interface HttpService {
         }
 
         /**
-         * 返回已解析的代理主机和端口，配置时不查询 DNS。
-         * <p>Returns the proxy endpoint without resolving its host via DNS.</p>
+         * 返回代理主机和端口，配置时不查询 DNS。
+         * <p>Returns the proxy endpoint without a DNS lookup.</p>
          *
-         * @return the unresolved address, or null if no proxy is configured
+         * @return the unresolved address, or {@code null} if no proxy is configured
          */
         public InetSocketAddress proxyAddress() {
             return proxy;
         }
 
         /**
-         * 返回添加或替换一个请求头后的选项。
-         * <p>Returns options with one header added or replaced.</p>
+         * 添加请求头，已有同名项时替换其值。
+         * <p>Adds or replaces a request header.</p>
          *
-         * @param name  the header name
-         * @param value the header value
-         * @return the new options
+         * @param name  nonblank header name
+         * @param value non-null header value
+         * @return new options with this header
+         * @throws BotException if the name is missing or blank, or the value is null
          */
         public Options withHeader(String name, String value) {
             return withHeaders(Collections.singletonMap(name, value));
         }
 
         /**
-         * 返回合并请求头后的选项。
-         * <p>Returns options with the headers merged.</p>
+         * 合并请求头，覆盖同名项。
+         * <p>Merges headers, replacing entries with the same name.</p>
          *
-         * @param values the headers to merge
-         * @return the new options
+         * @param values headers to merge, or {@code null} for no changes
+         * @return the merged options, or this instance if the map is null or empty
+         * @throws BotException if a name is missing or blank, or a value is null
          */
         public Options withHeaders(Map<String, String> values) {
             if (values == null || values.isEmpty()) return this;
@@ -276,55 +283,60 @@ public interface HttpService {
         }
 
         /**
-         * 返回使用指定连接超时的选项。
-         * <p>Returns options with the given connect timeout.</p>
+         * 设置连接超时。
+         * <p>Sets the connection timeout.</p>
          *
-         * @param timeout the connect timeout
-         * @return the new options
+         * @param timeout positive connection timeout
+         * @return new options with this timeout
+         * @throws BotException if the timeout is null, zero or negative
          */
         public Options withConnectTimeout(Duration timeout) {
             return new Options(headers, timeout, requestTimeout, retries, maxBytes, proxy);
         }
 
         /**
-         * 返回使用指定请求超时的选项。
-         * <p>Returns options with the given request timeout.</p>
+         * 设置单次请求超时。
+         * <p>Sets the per-request timeout.</p>
          *
-         * @param timeout the request timeout
-         * @return the new options
+         * @param timeout positive request timeout
+         * @return new options with this timeout
+         * @throws BotException if the timeout is null, zero or negative
          */
         public Options withRequestTimeout(Duration timeout) {
             return new Options(headers, connectTimeout, timeout, retries, maxBytes, proxy);
         }
 
         /**
-         * 返回使用指定重试次数的选项。
-         * <p>Returns options with the given retry count.</p>
+         * 设置 I/O 失败后的重试次数。HTTP 状态码本身不会触发重试。
+         * <p>Sets the I/O retry limit. HTTP status codes alone do not trigger retries.</p>
          *
-         * @param retries the retry count
-         * @return the new options
+         * @param retries additional attempts from 0 to 5, defaulting to 0
+         * @return new options with this retry limit
+         * @throws BotException if the count is outside 0–5
          */
         public Options withRetries(int retries) {
             return new Options(headers, connectTimeout, requestTimeout, retries, maxBytes, proxy);
         }
 
         /**
-         * 返回使用指定响应体上限的选项。
-         * <p>Returns options with the given response body limit.</p>
+         * 限制响应体大小，超限时请求失败。
+         * <p>Sets the response body limit in bytes. Oversized responses fail the request.</p>
          *
-         * @param maxBytes the maximum response body bytes
-         * @return the new options
+         * @param maxBytes positive byte limit below {@link Integer#MAX_VALUE}
+         * @return new options with this byte limit
+         * @throws BotException if the limit is not positive or equals {@link Integer#MAX_VALUE}
          */
         public Options withMaxBytes(int maxBytes) {
             return new Options(headers, connectTimeout, requestTimeout, retries, maxBytes, proxy);
         }
 
         /**
-         * 设置 HTTP 代理，可使用主机名、IPv4 或 IPv6 地址。空白地址清除代理。
-         * <p>Sets an HTTP proxy by hostname, IPv4 or IPv6 address. A blank address clears the proxy.</p>
+         * 设置 HTTP 代理，支持主机名、IPv4 和 IPv6。空值或空白字符串清除代理。
+         * <p>Sets a proxy by hostname, IPv4 or IPv6. Null or blank input clears the proxy.</p>
          *
-         * @param proxy the host and port, optionally prefixed with http:// or https://
-         * @return the new options
+         * @param proxy {@code host:port} with optional {@code http://} or {@code https://} prefix
+         * @return new options with the proxy set or cleared
+         * @throws BotException if the host is invalid or the port is missing or outside 1–65535
          */
         public Options withProxy(String proxy) {
             return new Options(headers, connectTimeout, requestTimeout, retries, maxBytes, parseProxy(proxy));
