@@ -67,7 +67,7 @@ public class ChatActions {
      * <p>Recalls a message.</p>
      *
      * @param turn      the turn data
-     * @param messageId platform message id
+     * @param messageId the platform message id
      * @return the tool result
      */
     ToolResult recall(ChatTurn turn, String messageId) {
@@ -86,8 +86,8 @@ public class ChatActions {
      * <p>Mutes or unmutes a member of the current group.</p>
      *
      * @param turn    the turn data
-     * @param userId  target platform user id
-     * @param minutes duration in minutes, 0 to unmute
+     * @param userId  the target user's platform id
+     * @param minutes the mute duration in minutes, or zero to unmute
      * @return the tool result
      */
     ToolResult mute(ChatTurn turn, String userId, int minutes) {

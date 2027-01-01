@@ -86,7 +86,7 @@ public class MessageController {
      * 返回指定会话保留的消息，按时间正序。
      * <p>Returns the retained messages of a chat in chronological order.</p>
      *
-     * @param chatId composite chat id
+     * @param chatId the composite chat id
      * @return the message views
      */
     @GetMapping
@@ -104,7 +104,7 @@ public class MessageController {
      * 清空指定会话的历史与聊天附件。
      * <p>Clears the history and chat attachments of the given chat.</p>
      *
-     * @param chatId composite chat id
+     * @param chatId the composite chat id
      * @return an empty response
      */
     @DeleteMapping
@@ -135,8 +135,8 @@ public class MessageController {
      * 返回指定消息的附件元数据，不读取磁盘内容。
      * <p>Returns the attachment metadata of a message without reading stored content.</p>
      *
-     * @param recordId internal message id
-     * @param chatId   composite chat id
+     * @param recordId the internal message id
+     * @param chatId   the composite chat id
      * @return the attachment views
      */
     @GetMapping("/{recordId}/attachments")
@@ -151,9 +151,9 @@ public class MessageController {
      * 以内联方式读取指定消息的附件内容。
      * <p>Reads the stored content of a message attachment inline.</p>
      *
-     * @param recordId     internal message id
-     * @param attachmentId attachment record id
-     * @param chatId       composite chat id
+     * @param recordId     the internal message id
+     * @param attachmentId the attachment record id
+     * @param chatId       the composite chat id
      * @return the inline attachment content
      */
     @GetMapping("/{recordId}/attachments/{attachmentId}/content")

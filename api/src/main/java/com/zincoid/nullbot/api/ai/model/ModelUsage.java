@@ -4,8 +4,8 @@ package com.zincoid.nullbot.api.ai.model;
  * 模型用量：输入与输出 token 数。
  * <p>Model usage: input and output token counts.</p>
  *
- * @param inputTokens  input token count, nullable when the provider omits it
- * @param outputTokens output token count, nullable when the provider omits it
+ * @param inputTokens  the input token count, nullable when the provider omits it
+ * @param outputTokens the output token count, nullable when the provider omits it
  */
 public record ModelUsage(Integer inputTokens, Integer outputTokens) {
 

@@ -27,7 +27,7 @@ class PluginDataPaths {
 
     /**
      * 根据插件加载器记录的 ID 定位数据目录，首次访问时创建。
-     * <p>Finds the data directory by plugin ID and creates it on first access.</p>
+     * <p>Finds the data directory by plugin id and creates it on first access.</p>
      *
      * @param jar the plugin jar filename
      * @return the real path of the data root

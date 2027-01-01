@@ -28,8 +28,8 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
      *
      * @param time         the statistics date
      * @param chatType     the chat type
-     * @param targetId     raw group or user platform id
-     * @param userId       triggering platform user id
+     * @param targetId     the raw platform id of the group or user
+     * @param userId       the platform id of the user who triggered the call
      * @param source       the invocation source
      * @param inputTokens  the input token count, nullable
      * @param outputTokens the output token count, nullable
@@ -47,8 +47,8 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
      * 汇总区间用量，计算活跃用户数时排除记忆压缩（{@link AiSource#COMPACT}）。
      * <p>Summarizes usage in the date range, excluding memory compaction from the active user count.</p>
      *
-     * @param start inclusive start date
-     * @param end   inclusive end date
+     * @param start the inclusive start date
+     * @param end   the inclusive end date
      * @return the summary row
      */
     @Select("""
@@ -80,8 +80,8 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
      * 按天汇总指定日期范围内的 AI 调用与 token。
      * <p>Summarizes AI invocations and tokens per day in the date range.</p>
      *
-     * @param start inclusive start date
-     * @param end   inclusive end date
+     * @param start the inclusive start date
+     * @param end   the inclusive end date
      * @return the daily rows, oldest first
      */
     @Select("""
@@ -100,8 +100,8 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
      * 汇总指定日期范围内的调用来源。
      * <p>Summarizes invocation sources in the date range.</p>
      *
-     * @param start inclusive start date
-     * @param end   inclusive end date
+     * @param start the inclusive start date
+     * @param end   the inclusive end date
      * @return the source rows
      */
     @Select("""
@@ -120,9 +120,9 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
      * 汇总指定日期范围内使用最多的群。
      * <p>Summarizes the most active groups in the date range.</p>
      *
-     * @param start inclusive start date
-     * @param end   inclusive end date
-     * @param limit maximum number of rows
+     * @param start the inclusive start date
+     * @param end   the inclusive end date
+     * @param limit the maximum number of rows
      * @return the group ranking rows
      */
     @Select("""
@@ -145,9 +145,9 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
      * 按用户汇总区间用量，排除记忆压缩。
      * <p>Ranks users by usage in the date range, excluding memory compaction.</p>
      *
-     * @param start inclusive start date
-     * @param end   inclusive end date
-     * @param limit maximum number of rows
+     * @param start the inclusive start date
+     * @param end   the inclusive end date
+     * @param limit the maximum number of rows
      * @return the user ranking rows
      */
     @Select("""

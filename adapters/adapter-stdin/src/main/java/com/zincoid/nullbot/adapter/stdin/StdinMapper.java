@@ -18,7 +18,7 @@ public final class StdinMapper {
      * 依次拼接消息段，用可读标记表示媒体、引用和表情。
      * <p>Joins segments with readable markers for media, replies and faces.</p>
      *
-     * @param content outbound message
+     * @param content the outbound message
      * @return the terminal representation
      */
     public static String toStdin(MsgContent content) {
@@ -40,7 +40,7 @@ public final class StdinMapper {
      * 将终端输入作为纯文本，不反向解析输出标记。
      * <p>Treats terminal input as plain text without interpreting display markers.</p>
      *
-     * @param text input text
+     * @param text the input text
      * @return a text message
      */
     public static MsgContent fromStdin(String text) {

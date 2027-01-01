@@ -45,7 +45,7 @@ public class CmdDisableController {
      * 列出群内生效的禁用规则。
      * <p>Lists the active disable rules of a group.</p>
      *
-     * @param groupId platform group id
+     * @param groupId the platform group id
      * @return the active rules
      */
     @GetMapping("/groups/{groupId}/cmd-disables")
@@ -57,7 +57,7 @@ public class CmdDisableController {
      * 添加或更新群内禁用规则。
      * <p>Adds or updates a group disable rule.</p>
      *
-     * @param groupId platform group id
+     * @param groupId the platform group id
      * @param body    the new rule, with {@code userId = *} for the whole group
      * @return the stored rule
      */
@@ -74,9 +74,9 @@ public class CmdDisableController {
      * 解除一条群内禁用规则。
      * <p>Removes a group disable rule.</p>
      *
-     * @param groupId platform group id
+     * @param groupId the platform group id
      * @param cmd     the canonical command name
-     * @param userId  the target user id, {@code *} for the whole group
+     * @param userId  the target user id, or {@code *} for the whole group
      * @return an empty response
      */
     @DeleteMapping("/groups/{groupId}/cmd-disables/{cmd}")
@@ -97,7 +97,7 @@ public class CmdDisableController {
      * 列出用户私聊中生效的禁用规则。
      * <p>Lists the active disable rules of a private chat.</p>
      *
-     * @param userId platform user id
+     * @param userId the platform user id
      * @return the active rules
      */
     @GetMapping("/users/{userId}/cmd-disables")
@@ -109,7 +109,7 @@ public class CmdDisableController {
      * 添加或更新私聊禁用规则。
      * <p>Adds or updates a private disable rule.</p>
      *
-     * @param userId platform user id
+     * @param userId the platform user id
      * @param body   the new rule
      * @return the stored rule
      */
@@ -126,7 +126,7 @@ public class CmdDisableController {
      * 解除一条私聊禁用规则。
      * <p>Removes a private disable rule.</p>
      *
-     * @param userId platform user id
+     * @param userId the platform user id
      * @param cmd    the canonical command name
      * @return an empty response
      */

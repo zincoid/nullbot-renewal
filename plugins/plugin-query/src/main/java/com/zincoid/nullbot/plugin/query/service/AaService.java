@@ -37,7 +37,7 @@ public class AaService {
      * <p>Returns the top N models for the given metric.</p>
      *
      * @param metric the metric
-     * @param limit  maximum number of rows
+     * @param limit  the maximum number of rows
      * @return the sorted models
      */
     public List<AaModel> top(AaMetric metric, int limit) {

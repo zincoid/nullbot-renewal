@@ -47,8 +47,8 @@ final class HttpSupport {
      * 返回共享的 HTTP 客户端，按代理、连接超时与 HTTP 版本复用。
      * <p>Returns a shared HTTP client, reused by proxy, connect timeout, and HTTP version.</p>
      *
-     * @param proxy          proxy address, null for none
-     * @param connectTimeout connect timeout
+     * @param proxy          the proxy address, or null for no proxy
+     * @param connectTimeout the connection timeout
      * @param http11         whether to force HTTP/1.1
      * @return the HTTP client
      */

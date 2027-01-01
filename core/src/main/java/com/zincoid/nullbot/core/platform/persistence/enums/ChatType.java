@@ -33,7 +33,7 @@ public enum ChatType {
      * 按持久化数值查找会话类型。
      * <p>Resolves the chat type from its persisted value.</p>
      *
-     * @param value stored numeric code
+     * @param value the stored numeric code
      * @return the matching constant, or null for a missing or unknown code
      */
     @JsonCreator

@@ -22,8 +22,8 @@ public interface HttpService {
      * 发送 GET 请求。
      * <p>Sends a GET request.</p>
      *
-     * @param url     HTTP or HTTPS URL
-     * @param options request options, or {@code null} for defaults
+     * @param url     the HTTP or HTTPS URL
+     * @param options the request options, or {@code null} for defaults
      * @return the response, including non-2xx status codes
      * @throws BotException if the request fails or the response body exceeds the byte limit
      */
@@ -33,10 +33,10 @@ public interface HttpService {
      * 发送带字节请求体的 POST 请求。
      * <p>Sends a POST request with a byte array as its body.</p>
      *
-     * @param url         HTTP or HTTPS URL
-     * @param body        request bytes, or {@code null} for an empty body
-     * @param contentType media type, null or blank for {@code application/octet-stream}
-     * @param options     request options, or {@code null} for defaults
+     * @param url         the HTTP or HTTPS URL
+     * @param body        the request bytes, or {@code null} for an empty body
+     * @param contentType the media type (null or blank selects {@code application/octet-stream})
+     * @param options     the request options, or {@code null} for defaults
      * @return the response, including non-2xx status codes
      * @throws BotException if the request fails or the response body exceeds the byte limit
      */
@@ -46,11 +46,11 @@ public interface HttpService {
      * 以 {@code multipart/form-data} 上传单个文件。
      * <p>Uploads one file as {@code multipart/form-data}.</p>
      *
-     * @param url       HTTP or HTTPS URL
-     * @param fieldName nonblank form field name
-     * @param filename  filename sent to the server, defaulting to {@code file} if null or blank
-     * @param content   file bytes, or {@code null} for an empty file
-     * @param options   request options, or {@code null} for defaults
+     * @param url       the HTTP or HTTPS URL
+     * @param fieldName a nonblank form field name
+     * @param filename  the filename sent to the server, defaulting to {@code file} if null or blank
+     * @param content   the file bytes, or {@code null} for an empty file
+     * @param options   the request options, or {@code null} for defaults
      * @return the response, including non-2xx status codes
      * @throws BotException if the field name is null or blank, the request fails,
      *         or the response body exceeds the byte limit
@@ -61,7 +61,7 @@ public interface HttpService {
      * 打开 2xx 响应的正文流，调用方负责关闭。
      * <p>Opens the body of a 2xx response. The caller must close the stream.</p>
      *
-     * @param url HTTP or HTTPS URL
+     * @param url the HTTP or HTTPS URL
      * @return the open response stream
      * @throws BotException if the request fails or the status is outside 2xx
      */
@@ -71,8 +71,8 @@ public interface HttpService {
      * 创建缺失的父目录，先写入同目录临时文件，下载成功后替换目标文件。
      * <p>Creates missing parent directories and replaces the target after a successful download.</p>
      *
-     * @param url    HTTP or HTTPS URL
-     * @param target destination file
+     * @param url    the HTTP or HTTPS URL
+     * @param target the destination file
      * @return the supplied target path
      * @throws BotException if the status is outside 2xx or the download or file write fails
      */
@@ -82,9 +82,9 @@ public interface HttpService {
      * 包含状态码、原始字节和内容类型的 HTTP 响应。
      * <p>An HTTP response with its status, raw body and content type.</p>
      *
-     * @param status      HTTP status code
-     * @param body        response bytes, empty if absent
-     * @param contentType {@code Content-Type} header, empty if absent
+     * @param status      the HTTP status code
+     * @param body        the response bytes, empty if absent
+     * @param contentType the {@code Content-Type} header, empty if absent
      */
     record Response(int status, byte[] body, String contentType) {
 
@@ -92,9 +92,9 @@ public interface HttpService {
          * 将 {@code null} 响应体和内容类型分别转为空字节数组和空字符串。
          * <p>Normalizes a missing body or content type to an empty value.</p>
          *
-         * @param status      HTTP status code
-         * @param body        response bytes, or {@code null} for an empty array
-         * @param contentType media type, or {@code null} for an empty string
+         * @param status      the HTTP status code
+         * @param body        the response bytes, or {@code null} for an empty array
+         * @param contentType the media type, or {@code null} for an empty string
          */
         public Response {
             body = body == null ? new byte[0] : body;
@@ -169,7 +169,7 @@ public interface HttpService {
          * 默认连接超时 10 秒，请求超时 20 秒，响应体上限 8 MiB，不重试。
          * <p>Uses 10 s to connect, 20 s per request, an 8 MiB response limit and no retries.</p>
          *
-         * @return shared defaults with no custom headers or explicit proxy
+         * @return the shared defaults with no custom headers or explicit proxy
          */
         public static Options defaults() {
             return DEFAULTS;
@@ -229,7 +229,7 @@ public interface HttpService {
          * 返回代理地址，IPv6 主机用方括号包裹。
          * <p>Formats the proxy address with brackets around IPv6 hosts.</p>
          *
-         * @return {@code host:port}, or an empty string if no proxy is configured
+         * @return the proxy as {@code host:port}, or an empty string if no proxy is configured
          */
         public String proxy() {
             if (proxy == null) return "";
@@ -254,9 +254,9 @@ public interface HttpService {
          * 添加请求头，已有同名项时替换其值。
          * <p>Adds or replaces a request header.</p>
          *
-         * @param name  nonblank header name
-         * @param value non-null header value
-         * @return new options with this header
+         * @param name  a nonblank header name
+         * @param value a non-null header value
+         * @return a new set of options with this header
          * @throws BotException if the name is missing or blank, or the value is null
          */
         public Options withHeader(String name, String value) {
@@ -267,7 +267,7 @@ public interface HttpService {
          * 合并请求头，覆盖同名项。
          * <p>Merges headers, replacing entries with the same name.</p>
          *
-         * @param values headers to merge, or {@code null} for no changes
+         * @param values the headers to merge, or {@code null} for no changes
          * @return the merged options, or this instance if the map is null or empty
          * @throws BotException if a name is missing or blank, or a value is null
          */
@@ -286,8 +286,8 @@ public interface HttpService {
          * 设置连接超时。
          * <p>Sets the connection timeout.</p>
          *
-         * @param timeout positive connection timeout
-         * @return new options with this timeout
+         * @param timeout the connection timeout, which must be positive
+         * @return a new set of options with this timeout
          * @throws BotException if the timeout is null, zero or negative
          */
         public Options withConnectTimeout(Duration timeout) {
@@ -298,8 +298,8 @@ public interface HttpService {
          * 设置单次请求超时。
          * <p>Sets the per-request timeout.</p>
          *
-         * @param timeout positive request timeout
-         * @return new options with this timeout
+         * @param timeout the request timeout, which must be positive
+         * @return a new set of options with this timeout
          * @throws BotException if the timeout is null, zero or negative
          */
         public Options withRequestTimeout(Duration timeout) {
@@ -310,8 +310,8 @@ public interface HttpService {
          * 设置 I/O 失败后的重试次数。HTTP 状态码本身不会触发重试。
          * <p>Sets the I/O retry limit. HTTP status codes alone do not trigger retries.</p>
          *
-         * @param retries additional attempts from 0 to 5, defaulting to 0
-         * @return new options with this retry limit
+         * @param retries the number of additional attempts, from 0 to 5 (default 0)
+         * @return a new set of options with this retry limit
          * @throws BotException if the count is outside 0–5
          */
         public Options withRetries(int retries) {
@@ -322,8 +322,8 @@ public interface HttpService {
          * 限制响应体大小，超限时请求失败。
          * <p>Sets the response body limit in bytes. Oversized responses fail the request.</p>
          *
-         * @param maxBytes positive byte limit below {@link Integer#MAX_VALUE}
-         * @return new options with this byte limit
+         * @param maxBytes a positive byte limit below {@link Integer#MAX_VALUE}
+         * @return a new set of options with this byte limit
          * @throws BotException if the limit is not positive or equals {@link Integer#MAX_VALUE}
          */
         public Options withMaxBytes(int maxBytes) {
@@ -334,8 +334,8 @@ public interface HttpService {
          * 设置 HTTP 代理，支持主机名、IPv4 和 IPv6。空值或空白字符串清除代理。
          * <p>Sets a proxy by hostname, IPv4 or IPv6. Null or blank input clears the proxy.</p>
          *
-         * @param proxy {@code host:port} with optional {@code http://} or {@code https://} prefix
-         * @return new options with the proxy set or cleared
+         * @param proxy the proxy as {@code host:port}, optionally prefixed by {@code http://} or {@code https://}
+         * @return a new set of options with the proxy set or cleared
          * @throws BotException if the host is invalid or the port is missing or outside 1–65535
          */
         public Options withProxy(String proxy) {

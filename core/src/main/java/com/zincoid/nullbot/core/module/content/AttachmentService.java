@@ -64,9 +64,9 @@ public class AttachmentService {
 
     /**
      * 按附件 ID 升序返回消息关联的本地文件 URI。
-     * <p>Returns local file URIs for a message in ascending attachment ID order.</p>
+     * <p>Returns local file URIs for a message in ascending attachment id order.</p>
      *
-     * @param messageId source message identifier
+     * @param messageId the source message id
      * @return the ordered file URIs
      */
     public List<String> urisByMessageId(Long messageId) {
@@ -80,8 +80,8 @@ public class AttachmentService {
      * 按消息统计附件数量，结果只包含有附件的消息。
      * <p>Counts attachments for each requested message that has at least one.</p>
      *
-     * @param messageIds message identifiers to include
-     * @return attachment counts keyed by message ID
+     * @param messageIds the message ids to include
+     * @return the attachment counts keyed by message id
      */
     public Map<Long, Long> countByMessageIds(Collection<Long> messageIds) {
         if (messageIds == null || messageIds.isEmpty()) return Map.of();
@@ -96,7 +96,7 @@ public class AttachmentService {
      * 批量删除指定消息的附件及其磁盘文件。
      * <p>Deletes the attachments of the given messages and their stored files in a batch.</p>
      *
-     * @param messageIds owning message ids
+     * @param messageIds the ids of the messages that own the attachments
      */
     void deleteByMessageIds(Collection<Long> messageIds) {
         if (messageIds == null || messageIds.isEmpty()) return;

@@ -6,14 +6,14 @@ import java.time.LocalDateTime;
  * 收藏文件的元数据，存储名由宿主生成。
  * <p>Metadata for a collected file with a host-generated storage name.</p>
  *
- * @param id          file ID
- * @param userId      source user's platform ID, or null for console uploads
- * @param original    editable display name
- * @param stored      filename in the host's storage directory
- * @param description optional description
- * @param size        file size in bytes
- * @param type        business type
- * @param createdAt   time of collection
+ * @param id          the file id
+ * @param userId      the source user's platform id, or null for console uploads
+ * @param original    the editable display name
+ * @param stored      the filename in the host's storage directory
+ * @param description the optional description
+ * @param size        the file size in bytes
+ * @param type        the business type
+ * @param createdAt   the time of collection
  */
 public record FileInfo(
         Long id, String userId, String original, String stored,

@@ -38,7 +38,7 @@ public enum Effort {
      * 按持久化或 JSON 数值查找枚举项。
      * <p>Looks up a stored or serialized numeric value.</p>
      *
-     * @param value numeric code
+     * @param value the numeric code
      * @return the matching constant, or null for an unknown or missing code
      */
     @JsonCreator
@@ -54,7 +54,7 @@ public enum Effort {
      * 忽略首尾空白和大小写匹配标签。
      * <p>Matches a trimmed label without regard to case.</p>
      *
-     * @param label display label
+     * @param label the display label
      * @return the matching constant, or null if there is no match
      */
     public static Effort fromLabel(String label) {

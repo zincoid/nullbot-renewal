@@ -29,9 +29,9 @@ public class QuoteController {
      * 分页查询语录。
      * <p>Pages quotes.</p>
      *
-     * @param keyword keyword matched against text, nickname, or user id
-     * @param page    one-based page number
-     * @param size    page size
+     * @param keyword the keyword to match against the text, nickname, or user id
+     * @param page    the one-based page number
+     * @param size    the page size
      * @return the quote page
      */
     @GetMapping
@@ -46,7 +46,7 @@ public class QuoteController {
      * 删除语录。
      * <p>Deletes a quote.</p>
      *
-     * @param id quote id
+     * @param id the quote id
      * @return an empty response
      */
     @DeleteMapping("/{id}")

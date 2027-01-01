@@ -120,8 +120,8 @@ public class HistoryMiddleware implements Middleware {
      * <p>Renders a mention segment, falling back to the id when the nickname lookup fails.</p>
      *
      * @param client the outbound port
-     * @param selfId the bot's platform user id
-     * @param userId the mentioned platform user id
+     * @param selfId the bot account id
+     * @param userId the mentioned user's platform id
      * @return the rendered mention
      */
     private String atText(BotClient client, String selfId, String userId) {

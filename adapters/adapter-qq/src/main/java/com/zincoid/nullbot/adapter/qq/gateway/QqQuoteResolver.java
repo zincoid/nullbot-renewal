@@ -37,7 +37,7 @@ public class QqQuoteResolver {
      * @param messageType the event message type
      * @param currentId   the current platform message id
      * @param target      the target conversation
-     * @param selfId      the bot id
+     * @param selfId      the bot account id
      * @return the quoted message, or null when the event has no quote
      */
     public QqQuote resolve(

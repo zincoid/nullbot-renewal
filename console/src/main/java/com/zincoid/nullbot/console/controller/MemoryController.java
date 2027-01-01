@@ -65,7 +65,7 @@ public class MemoryController {
      * 返回指定会话的情景摘要与长期事实。
      * <p>Returns the episodic summary and long-term facts of the given chat.</p>
      *
-     * @param chatId composite chat id
+     * @param chatId the composite chat id
      * @return the memory detail
      */
     @GetMapping
@@ -81,7 +81,7 @@ public class MemoryController {
      * 清空指定会话的情景摘要。
      * <p>Clears the episodic summary of the given chat.</p>
      *
-     * @param chatId composite chat id
+     * @param chatId the composite chat id
      * @return an empty response
      */
     @DeleteMapping("/episodic")
@@ -94,7 +94,7 @@ public class MemoryController {
      * 清空指定会话的全部长期事实。
      * <p>Clears every long-term fact of the given chat.</p>
      *
-     * @param chatId composite chat id
+     * @param chatId the composite chat id
      * @return an empty response
      */
     @DeleteMapping("/semantic")
@@ -108,7 +108,7 @@ public class MemoryController {
      * <p>Deletes one long-term fact of the given chat.</p>
      *
      * @param id     the memory id
-     * @param chatId composite chat id
+     * @param chatId the composite chat id
      * @return an empty response
      */
     @DeleteMapping("/semantic/{id}")

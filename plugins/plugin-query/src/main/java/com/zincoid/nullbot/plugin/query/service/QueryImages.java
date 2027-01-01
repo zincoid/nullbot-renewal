@@ -21,7 +21,7 @@ final class QueryImages {
      * 读取图片字节。
      * <p>Reads the image bytes.</p>
      *
-     * @param source image source
+     * @param source the image source
      * @param http   the HTTP adapter
      * @return the image bytes
      */

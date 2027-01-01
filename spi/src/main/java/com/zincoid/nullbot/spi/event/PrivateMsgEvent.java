@@ -6,7 +6,7 @@ import com.zincoid.nullbot.spi.model.MsgContent;
  * 私聊消息事件。
  * <p>Private chat message event.</p>
  *
- * @param selfId    the bot's id
+ * @param selfId    the bot account id
  * @param userId    the sender's id
  * @param messageId the message id
  * @param nickname  the sender's nickname

@@ -30,10 +30,10 @@ public record ModelRequest(
      * 构造带工具定义的模型请求。
      * <p>Creates a request with optional tools.</p>
      *
-     * @param messages  conversation in model order
-     * @param tools     available definitions, or null to disable tools
-     * @param effort    optional reasoning effort
-     * @param maxTokens output token limit
+     * @param messages  the messages in model order
+     * @param tools     the available tool definitions, or null to disable tools
+     * @param effort    the reasoning effort, if specified
+     * @param maxTokens the output token limit
      * @return the model request
      */
     public static ModelRequest of(
@@ -45,9 +45,9 @@ public record ModelRequest(
      * 构造不带工具的模型请求。
      * <p>Creates a request without tools.</p>
      *
-     * @param messages  conversation in model order
-     * @param effort    optional reasoning effort
-     * @param maxTokens output token limit
+     * @param messages  the messages in model order
+     * @param effort    the reasoning effort, if specified
+     * @param maxTokens the output token limit
      * @return the model request
      */
     public static ModelRequest of(List<AiMsg> messages, Effort effort, int maxTokens) {

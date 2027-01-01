@@ -45,9 +45,9 @@ public class GroupRateLimiter {
      * 尝试消费一个功能令牌。
      * <p>Tries to consume one function token.</p>
      *
-     * @param groupId  group platform id
-     * @param userId   operator platform user id
-     * @param function function name, such as a command name or AI chat
+     * @param groupId  the platform group id
+     * @param userId   the operator's platform id
+     * @param function the function name, such as a command name or AI chat
      * @return true when rate limiting is disabled for the group or the call is allowed
      */
     public boolean tryConsume(String groupId, String userId, String function) {
@@ -73,7 +73,7 @@ public class GroupRateLimiter {
      * 清除该群缓存的令牌桶与防抖时间。
      * <p>Clears the cached buckets and the spam timestamp of the group.</p>
      *
-     * @param groupId group platform id
+     * @param groupId the platform group id
      */
     public void reset(String groupId) {
         groups.remove(groupId);

@@ -124,10 +124,10 @@ public class SaveCmd implements Cmd {
      * 单类媒体的保存规则。
      * <p>Save rule for one kind of media.</p>
      *
-     * @param segment   segment type
-     * @param type      collection business type
-     * @param savedOne  text when a single file is saved
-     * @param savedMany text when several files are saved
+     * @param segment   the segment type
+     * @param type      the business type of the collected file
+     * @param savedOne  the text to display when one file is saved
+     * @param savedMany the text to display when multiple files are saved
      */
     private record MediaRule(
             Class<? extends MsgSegment.Media> segment,

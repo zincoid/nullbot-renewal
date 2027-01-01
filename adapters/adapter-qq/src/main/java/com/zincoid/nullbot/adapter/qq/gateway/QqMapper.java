@@ -37,7 +37,7 @@ public final class QqMapper {
      * <p>Maps a group @-bot message.</p>
      *
      * @param data    the group message data
-     * @param selfId  the bot id
+     * @param selfId  the bot account id
      * @param shortId the internal short message id
      * @param replyId the quoted message id, nullable
      * @return the group message event, or null when the event is empty
@@ -53,7 +53,7 @@ public final class QqMapper {
      * <p>Maps a full group message.</p>
      *
      * @param data    the group message data
-     * @param selfId  the bot id
+     * @param selfId  the bot account id
      * @param shortId the internal short message id
      * @param replyId the quoted message id, nullable
      * @return the group message event, or null when the event is empty
@@ -71,7 +71,7 @@ public final class QqMapper {
      * <p>Maps a C2C private message.</p>
      *
      * @param data    the C2C message data
-     * @param selfId  the bot id
+     * @param selfId  the bot account id
      * @param shortId the internal short message id
      * @param replyId the quoted message id, nullable
      * @return the private message event, or null when the event is empty
@@ -102,7 +102,7 @@ public final class QqMapper {
      *
      * @param text        the text content
      * @param attachments the attachments
-     * @param selfId      the bot id
+     * @param selfId      the bot account id
      * @return the quoted message content
      */
     static MsgContent quotedContent(String text, List<QqModels.Attachment> attachments, String selfId) {

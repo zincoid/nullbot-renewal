@@ -31,7 +31,7 @@ public class DataSourceConfiguration {
      * 验证数据库连接，初始化失败时关闭连接池。
      * <p>Verifies connectivity and closes the pool on initialization failure.</p>
      *
-     * @param properties database selection and connection settings
+     * @param properties the database selection and connection settings
      * @return the initialized connection pool
      * @throws BotException if required settings are missing or initialization fails
      */

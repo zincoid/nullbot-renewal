@@ -12,7 +12,7 @@ public class SpiException extends RuntimeException {
      * 使用默认分类 {@link Kind#FAILURE} 创建异常。
      * <p>Creates a protocol call failure without a cause.</p>
      *
-     * @param message description of the failed call
+     * @param message a description of the failed call
      */
     public SpiException(String message) {
         this(Kind.FAILURE, message, null);
@@ -22,7 +22,7 @@ public class SpiException extends RuntimeException {
      * 使用默认分类 {@link Kind#FAILURE} 创建异常并保留原因。
      * <p>Creates a protocol call failure with the supplied cause.</p>
      *
-     * @param message description of the failed call
+     * @param message a description of the failed call
      * @param cause   the original failure, or {@code null} if unknown
      */
     public SpiException(String message, Throwable cause) {
@@ -34,7 +34,7 @@ public class SpiException extends RuntimeException {
      * <p>Lets factories and adapter subclasses specify the failure category.</p>
      *
      * @param kind    the category returned by {@link #kind()}
-     * @param message description of the failure
+     * @param message a description of the failure
      * @param cause   the original failure, or {@code null} if unknown
      */
     protected SpiException(Kind kind, String message, Throwable cause) {
@@ -56,7 +56,7 @@ public class SpiException extends RuntimeException {
      * 构造「操作不受支持」异常，说明中包含操作名。
      * <p>Identifies the operation the adapter does not support.</p>
      *
-     * @param operation operation name such as {@code sendGroupMsg}
+     * @param operation the operation name, such as {@code sendGroupMsg}
      * @return a new {@link Kind#UNSUPPORTED} exception
      */
     public static SpiException unsupported(String operation) {
@@ -90,7 +90,7 @@ public class SpiException extends RuntimeException {
      * 构造「协议调用失败」异常。
      * <p>Creates an exception for a failed protocol call.</p>
      *
-     * @param message description of the failed call
+     * @param message a description of the failed call
      * @return a new {@link Kind#FAILURE} exception
      */
     public static SpiException failure(String message) {
@@ -101,7 +101,7 @@ public class SpiException extends RuntimeException {
      * 构造「协议调用失败」异常并保留原因。
      * <p>Preserves the cause of a failed protocol call.</p>
      *
-     * @param message description of the failed call
+     * @param message a description of the failed call
      * @param cause   the original failure, or {@code null} if unknown
      * @return a new {@link Kind#FAILURE} exception
      */

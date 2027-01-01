@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
  * <p>Console view of a stored file.</p>
  *
  * @param id          the record id
- * @param userId      source platform user ID, or null for console uploads
+ * @param userId      the source user's platform id, or null for console uploads
  * @param original    the editable display name
  * @param description the file description
  * @param size        the file size in bytes

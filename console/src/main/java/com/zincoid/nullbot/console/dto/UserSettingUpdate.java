@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
  *
  * @param privateAiPrompt                the private-chat AI prompt, blank clears it
  * @param privateAiEffort                the AI reasoning effort
- * @param privateAiInjectionGuardEnabled whether anti prompt injection is enabled
+ * @param privateAiInjectionGuardEnabled whether prompt injection protection is enabled
  * @param privateAiEpisodicMemoryEnabled whether episodic memory is enabled
  * @param privateAiSemanticMemoryEnabled whether semantic memory is enabled
  */

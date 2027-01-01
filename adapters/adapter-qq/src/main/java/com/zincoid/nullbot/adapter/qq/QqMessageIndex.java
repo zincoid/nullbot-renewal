@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * 在有界缓存中关联消息 ID、场景索引和会话，用于去重、引用和撤回。
- * <p>Links message IDs, scene indexes and chats in a bounded cache for deduplication, quotes and recalls.</p>
+ * <p>Links message ids, scene indexes and chats in a bounded cache for deduplication, quotes and recalls.</p>
  */
 @Component
 public class QqMessageIndex {

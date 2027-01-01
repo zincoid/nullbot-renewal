@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
  * <p>Console view of a command-disable rule.</p>
  *
  * @param id        the rule id
- * @param userId    the target user id; {@code *} for a whole group, the chat user for private rules
+ * @param userId    the target user id ({@code *} for the whole group, the chat user's id for private rules)
  * @param cmd       the canonical command name
  * @param expiresAt the expiry time, or null for a permanent rule
  */

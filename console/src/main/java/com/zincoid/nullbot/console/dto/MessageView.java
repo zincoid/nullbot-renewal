@@ -13,11 +13,11 @@ import java.time.LocalDateTime;
  * @param id              the platform message id
  * @param recordId        the internal message id as a decimal string for attachment requests
  * @param chatId          the composite chat id
- * @param userId          the sender platform user id
+ * @param userId          the sender's platform id
  * @param role            the role label
- * @param nickname        the sender nickname
+ * @param nickname        the sender's nickname
  * @param content         the text content
- * @param reasoning       the assistant reasoning content, nullable
+ * @param reasoning       the assistant's reasoning, nullable
  * @param createdAt       the creation time
  * @param attachmentCount the attachment count
  */

@@ -48,7 +48,7 @@ public class CmdUsageController {
      * 查询最近若干天的用量汇总。
      * <p>Returns the usage summary of the last several days.</p>
      *
-     * @param days number of days, 1..90
+     * @param days the number of days, from 1 to 90
      * @return the usage summary
      */
     @GetMapping

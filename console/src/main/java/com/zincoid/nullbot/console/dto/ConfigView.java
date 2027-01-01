@@ -10,7 +10,7 @@ import java.util.Objects;
  * 展示配置的有效值、默认值及是否包含敏感信息。
  * <p>Exposes the effective value, default and sensitivity of a setting.</p>
  *
- * @param key          the config key
+ * @param key          the configuration key
  * @param value        the effective value
  * @param defaultValue the default value
  * @param description  the description

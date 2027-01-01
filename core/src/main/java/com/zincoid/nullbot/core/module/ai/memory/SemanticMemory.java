@@ -26,7 +26,7 @@ public class SemanticMemory {
      * 将最近的语义记忆合并为上下文，读取失败时返回空列表。
      * <p>Combines recent semantic memories into context and returns an empty list if loading fails.</p>
      *
-     * @param chatId chat identifier
+     * @param chatId the composite chat id
      * @return the context packet, if available
      */
     public List<ContextPacket> context(String chatId) {

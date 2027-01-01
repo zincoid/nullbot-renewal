@@ -6,15 +6,15 @@ import java.time.LocalDate;
  * 归一化后的 AA 模型数据。
  * <p>Normalized AA model data.</p>
  *
- * @param name         model name
- * @param creator      model creator
- * @param releaseDate  release date, nullable
- * @param intelligence intelligence index, nullable
- * @param coding       coding index, nullable
- * @param costPerTask  cost per intelligence index task, nullable
- * @param inputPrice   input price per 1M tokens, nullable
- * @param outputPrice  output price per 1M tokens, nullable
- * @param outputSpeed  median output tokens per second, nullable
+ * @param name         the model name
+ * @param creator      the model creator
+ * @param releaseDate  the release date, nullable
+ * @param intelligence the intelligence index, nullable
+ * @param coding       the coding index, nullable
+ * @param costPerTask  the cost per intelligence index task, nullable
+ * @param inputPrice   the input price per 1M tokens, nullable
+ * @param outputPrice  the output price per 1M tokens, nullable
+ * @param outputSpeed  the median number of output tokens per second, nullable
  */
 public record AaModel(
         String name,

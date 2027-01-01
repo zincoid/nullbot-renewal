@@ -43,7 +43,7 @@ public class QqClient implements BotClient {
      * @param api         the API client
      * @param index       the message index
      * @param properties  the adapter properties
-     * @param selfId      the bot id
+     * @param selfId      the bot account id
      * @param eventTarget the inbound event target, nullable for the lifecycle client
      * @param media       the media sender
      */

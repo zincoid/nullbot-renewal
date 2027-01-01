@@ -24,7 +24,7 @@ public final class ShiroMapper {
      * 按原顺序转换出站消息的全部消息段。
      * <p>Converts outbound segments in their original order.</p>
      *
-     * @param content outbound message
+     * @param content the outbound message
      * @return the Shiro segments
      * @throws SpiException if the message contains a raw segment
      */
@@ -36,7 +36,7 @@ public final class ShiroMapper {
      * 将一个可发送的消息段编码为 Shiro 格式。
      * <p>Encodes a sendable segment in Shiro format.</p>
      *
-     * @param segment outbound segment
+     * @param segment the outbound segment
      * @return the encoded segment
      * @throws SpiException if the segment is raw
      */
@@ -65,7 +65,7 @@ public final class ShiroMapper {
      * 按接收顺序组装入站消息。
      * <p>Assembles inbound segments in the order received.</p>
      *
-     * @param messages Shiro segments
+     * @param messages the Shiro segments
      * @return the SPI message content
      */
     public static MsgContent fromShiro(List<ArrayMsg> messages) {
@@ -76,7 +76,7 @@ public final class ShiroMapper {
      * 解析单个入站消息段，遇到未知类型或缺失字段时保留原始段。
      * <p>Decodes one segment and falls back to raw data for unknown types or missing fields.</p>
      *
-     * @param msg inbound Shiro segment
+     * @param msg the inbound Shiro segment
      * @return the decoded or raw segment
      */
     public static MsgSegment fromShiro(ArrayMsg msg) {

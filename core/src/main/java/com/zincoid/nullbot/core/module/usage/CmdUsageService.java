@@ -27,10 +27,10 @@ public class CmdUsageService {
      * 增加一次指令使用计数。
      * <p>Increases the command usage count by one.</p>
      *
-     * @param chatType chat type
-     * @param targetId raw group or user platform id
-     * @param userId   operator platform user id
-     * @param cmd      command name
+     * @param chatType the chat type
+     * @param targetId the raw platform id of the group or user
+     * @param userId   the operator's platform id
+     * @param cmd      the command name
      */
     public void increase(ChatType chatType, String targetId, String userId, String cmd) {
         UsageValidation.requireCaller(chatType, targetId, userId);
@@ -65,9 +65,9 @@ public class CmdUsageService {
      * 汇总指定日期范围内的用量。
      * <p>Summarizes usage in the date range.</p>
      *
-     * @param start inclusive start date
-     * @param end   inclusive end date
-     * @param limit maximum size of each ranking
+     * @param start the inclusive start date
+     * @param end   the inclusive end date
+     * @param limit the maximum size of each ranking
      * @return the usage statistics
      */
     public Stats stats(LocalDate start, LocalDate end, int limit) {
@@ -125,13 +125,13 @@ public class CmdUsageService {
      * 用量统计结果。
      * <p>Usage statistics result.</p>
      *
-     * @param total     total usage count
-     * @param users     distinct active users
-     * @param groups    distinct active groups, excluding private chat
-     * @param daily     daily usage rows with data
-     * @param cmds      top commands
-     * @param topGroups top groups
-     * @param topUsers  top users
+     * @param total     the total usage count
+     * @param users     the number of distinct active users
+     * @param groups    the number of distinct active groups, excluding private chats
+     * @param daily     the daily usage rows for days with data
+     * @param cmds      the top commands
+     * @param topGroups the top groups
+     * @param topUsers  the top users
      */
     public record Stats(long total, long users, long groups, List<Daily> daily,
                         List<Rank> cmds, List<Rank> topGroups, List<Rank> topUsers) {

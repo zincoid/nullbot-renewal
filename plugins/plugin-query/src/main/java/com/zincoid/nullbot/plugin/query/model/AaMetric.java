@@ -28,7 +28,7 @@ public enum AaMetric {
      * 解析查询项，支持中文、英文和枚举名。
      * <p>Parses a metric from Chinese, English, or the enum name.</p>
      *
-     * @param raw user input
+     * @param raw the user input
      * @return the metric, or null when unknown
      */
     public static AaMetric from(String raw) {
@@ -47,7 +47,7 @@ public enum AaMetric {
      * 返回当前语言的查询项名称。
      * <p>Returns the metric label in the given language.</p>
      *
-     * @param language reply language
+     * @param language the reply language
      * @return the label
      */
     public String label(Language language) {

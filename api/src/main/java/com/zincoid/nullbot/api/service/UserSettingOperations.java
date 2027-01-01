@@ -13,9 +13,9 @@ public interface UserSettingOperations {
      * 读取用户设置，缺失时返回默认快照，不写入数据库。
      * <p>Returns the stored user settings or an unsaved snapshot of the defaults.</p>
      *
-     * @param userId platform user ID
+     * @param userId the platform user id
      * @return the current settings snapshot
-     * @throws BotException if the user ID is blank or exceeds 64 UTF-16 code units
+     * @throws BotException if the user id is blank or exceeds 64 UTF-16 code units
      */
     UserSettings get(String userId);
 
@@ -24,8 +24,8 @@ public interface UserSettingOperations {
      * <p>Updates non-null fields and creates a row only for a change from the defaults.
      * An empty string clears the prompt.</p>
      *
-     * @param changes the user ID and the fields to change
-     * @throws BotException if the settings are missing or the user ID is blank or exceeds 64 UTF-16 code units
+     * @param changes the user id and the fields to change
+     * @throws BotException if the settings are missing or the user id is blank or exceeds 64 UTF-16 code units
      */
     void update(UserSettings changes);
 }

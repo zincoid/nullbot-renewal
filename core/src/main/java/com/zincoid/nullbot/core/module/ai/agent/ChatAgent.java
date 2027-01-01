@@ -49,9 +49,9 @@ public class ChatAgent {
      * 读取会话记忆并执行工具轮次，达到上限后只请求最终回复。
      * <p>Loads chat memory and runs tool rounds, requesting only a final reply at the limit.</p>
      *
-     * @param options model and memory options
-     * @param host    tool host for the current chat
-     * @param context prompt and image packets
+     * @param options the model and memory options
+     * @param host    the tool host for the current chat
+     * @param context the prompt and image packets
      * @return the reply or confirmation that a tool already sent it
      */
     public ChatResult chat(ChatOptions options, ToolHost host, List<ContextPacket> context) {

@@ -42,7 +42,7 @@ public class PrtsService {
      * 获取并解析 PRTS 页面。
      * <p>Fetches and parses a PRTS page.</p>
      *
-     * @param keyword page title
+     * @param keyword the page title
      * @return the parsed page
      */
     public Document document(String keyword) {

@@ -22,10 +22,10 @@ public interface MessageMapper extends BaseMapper<Message> {
      * <p>Reads a bounded batch before the oldest retained message, using the id to break timestamp ties.</p>
      *
      * @param chatType the chat type
-     * @param targetId the raw group or private user id
+     * @param targetId the raw platform id of the group or user
      * @param offset   the zero-based offset of the last message to keep, newest first
      * @param limit    the maximum number of overflow rows
-     * @return excess message ids and statuses, oldest first
+     * @return the ids and statuses of excess messages, oldest first
      */
     @Select("""
             SELECT `id`, `status` FROM `message`

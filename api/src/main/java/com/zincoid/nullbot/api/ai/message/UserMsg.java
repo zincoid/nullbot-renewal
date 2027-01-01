@@ -6,7 +6,7 @@ import java.util.List;
  * 用户消息。
  * <p>User message.</p>
  *
- * @param name    the sender name, nullable
+ * @param name    the sender's name, nullable
  * @param content the message text
  * @param images  the image URLs, never null
  */

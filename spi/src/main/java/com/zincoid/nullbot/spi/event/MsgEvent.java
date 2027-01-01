@@ -14,7 +14,7 @@ public sealed interface MsgEvent extends BotEvent permits
      * 发送者 ID。
      * <p>The sender's id.</p>
      *
-     * @return the sender ID
+     * @return the sender's id
      */
     String userId();
 
@@ -22,7 +22,7 @@ public sealed interface MsgEvent extends BotEvent permits
      * 消息 ID。
      * <p>The message id.</p>
      *
-     * @return the message ID
+     * @return the message id
      */
     String messageId();
 
@@ -30,7 +30,7 @@ public sealed interface MsgEvent extends BotEvent permits
      * 发送者昵称。
      * <p>The sender's nickname.</p>
      *
-     * @return the sender display name
+     * @return the sender's nickname
      */
     String nickname();
 
@@ -38,7 +38,7 @@ public sealed interface MsgEvent extends BotEvent permits
      * 消息内容。
      * <p>The message content.</p>
      *
-     * @return the message segments
+     * @return the message content
      */
     MsgContent content();
 

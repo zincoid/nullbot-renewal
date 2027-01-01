@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * 按规则编号依次派发匹配的群关键词指令，保留原消息供后续处理。
- * <p>Dispatches matching group commands in rule ID order without consuming the message.</p>
+ * <p>Dispatches matching group commands in rule id order without consuming the message.</p>
  */
 @Slf4j
 @Order(2)

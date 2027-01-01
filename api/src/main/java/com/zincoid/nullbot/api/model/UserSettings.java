@@ -4,10 +4,10 @@ package com.zincoid.nullbot.api.model;
  * 用户设置快照，提交更新时仅写入非空字段。
  * <p>Immutable user settings. Only non-null fields are written on update.</p>
  *
- * @param userId                         platform user ID
- * @param privateAiPrompt                custom prompt, or an empty string to clear it
+ * @param userId                         the platform user id
+ * @param privateAiPrompt                the custom prompt, or an empty string to clear it
  * @param privateAiEffort                the AI reasoning effort
- * @param privateAiInjectionGuardEnabled whether anti prompt injection is enabled
+ * @param privateAiInjectionGuardEnabled whether prompt injection protection is enabled
  * @param privateAiEpisodicMemoryEnabled whether episodic memory is enabled
  * @param privateAiSemanticMemoryEnabled whether semantic memory is enabled
  */
@@ -22,9 +22,9 @@ public record UserSettings(
 
     /**
      * 创建仅包含用户 ID 的构建器，按需指定要修改的字段。
-     * <p>Starts a partial update with just the user ID.</p>
+     * <p>Starts a partial update with just the user id.</p>
      *
-     * @param userId platform user ID
+     * @param userId the platform user id
      * @return a new settings builder
      */
     public static Builder builder(String userId) {

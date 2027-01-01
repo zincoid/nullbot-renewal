@@ -30,7 +30,7 @@ public class CmdDisableService {
 
     /**
      * 整群规则的用户标识。
-     * <p>User ID reserved for group-wide rules.</p>
+     * <p>User id reserved for group-wide rules.</p>
      */
     public static final String WHOLE_GROUP = "*";
 
@@ -42,7 +42,7 @@ public class CmdDisableService {
      * 列出群聊中生效的规则，按指令名、整群优先、用户 ID 排序。
      * <p>Lists the active rules of a group, ordered by command name, whole-group first, then user id.</p>
      *
-     * @param groupId group id
+     * @param groupId the group id
      * @return the active rules
      */
     public List<CmdDisable> listGroup(String groupId) {
@@ -58,8 +58,8 @@ public class CmdDisableService {
      * 添加或更新群聊规则，永久规则优先。
      * <p>Adds or updates a group rule without shortening a permanent restriction.</p>
      *
-     * @param groupId  group id
-     * @param userId   user id, {@code *} for a whole group
+     * @param groupId  the group id
+     * @param userId   the target user id, or {@code *} for the whole group
      * @param cmd      the canonical command name
      * @param duration the disable duration, or null for a permanent rule
      * @return the stored rule
@@ -90,7 +90,7 @@ public class CmdDisableService {
      * 添加或更新私聊规则，永久规则优先。
      * <p>Adds or updates a private rule without shortening a permanent restriction.</p>
      *
-     * @param userId   user id
+     * @param userId   the user id
      * @param cmd      the canonical command name
      * @param duration the disable duration, or null for a permanent rule
      * @return the stored rule

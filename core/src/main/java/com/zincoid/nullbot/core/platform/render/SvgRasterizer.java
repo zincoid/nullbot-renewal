@@ -17,7 +17,7 @@ public class SvgRasterizer {
      * 将 SVG 文本渲染为 PNG 字节。
      * <p>Rasterizes an SVG document into PNG bytes.</p>
      *
-     * @param svg nonblank SVG source
+     * @param svg the nonblank SVG source
      * @return the encoded PNG image
      * @throws BotException if the input is blank or rendering fails
      */

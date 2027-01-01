@@ -26,8 +26,8 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
      *
      * @param time     the statistics date
      * @param chatType the chat type
-     * @param targetId raw group or user platform id
-     * @param userId   the operator platform user id
+     * @param targetId the raw platform id of the group or user
+     * @param userId   the operator's platform id
      * @param cmd      the command name
      */
     void increase(
@@ -67,8 +67,8 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
      * 汇总指定日期范围内的用量、活跃用户与活跃群。
      * <p>Summarizes usage, active users, and active groups in the date range.</p>
      *
-     * @param start inclusive start date
-     * @param end   inclusive end date
+     * @param start the inclusive start date
+     * @param end   the inclusive end date
      * @return the summary row
      */
     @Select("""
@@ -84,8 +84,8 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
      * 按天汇总指定日期范围内的用量。
      * <p>Summarizes usage per day in the date range.</p>
      *
-     * @param start inclusive start date
-     * @param end   inclusive end date
+     * @param start the inclusive start date
+     * @param end   the inclusive end date
      * @return the daily rows, oldest first
      */
     @Select("""
@@ -101,9 +101,9 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
      * 汇总指定日期范围内使用最多的指令。
      * <p>Summarizes the most used commands in the date range.</p>
      *
-     * @param start inclusive start date
-     * @param end   inclusive end date
-     * @param limit maximum number of rows
+     * @param start the inclusive start date
+     * @param end   the inclusive end date
+     * @param limit the maximum number of rows
      * @return the command ranking rows
      */
     @Select("""
@@ -122,9 +122,9 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
      * 汇总指定日期范围内使用最多的群。
      * <p>Summarizes the most active groups in the date range.</p>
      *
-     * @param start inclusive start date
-     * @param end   inclusive end date
-     * @param limit maximum number of rows
+     * @param start the inclusive start date
+     * @param end   the inclusive end date
+     * @param limit the maximum number of rows
      * @return the group ranking rows
      */
     @Select("""
@@ -144,9 +144,9 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
      * 汇总指定日期范围内使用最多的用户。
      * <p>Summarizes the most active users in the date range.</p>
      *
-     * @param start inclusive start date
-     * @param end   inclusive end date
-     * @param limit maximum number of rows
+     * @param start the inclusive start date
+     * @param end   the inclusive end date
+     * @param limit the maximum number of rows
      * @return the user ranking rows
      */
     @Select("""

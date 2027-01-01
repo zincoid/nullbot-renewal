@@ -27,11 +27,11 @@ public class BotNameResolver {
 
     /**
      * 优先使用缓存的昵称，平台查询失败时返回原始 ID。
-     * <p>Uses the cached nickname when possible and falls back to the ID on lookup failure.</p>
+     * <p>Uses the cached nickname when possible and falls back to the id on lookup failure.</p>
      *
-     * @param client outbound client
-     * @param userId platform user ID
-     * @return the nickname or the supplied ID
+     * @param client the outbound client
+     * @param userId the platform user id
+     * @return the nickname or the supplied id
      */
     public String userName(BotClient client, String userId) {
         return name(users, userId, USER_TTL_MILLIS,
@@ -40,11 +40,11 @@ public class BotNameResolver {
 
     /**
      * 优先使用缓存的群名，平台查询失败时返回原始 ID。
-     * <p>Uses the cached group name when possible and falls back to the ID on lookup failure.</p>
+     * <p>Uses the cached group name when possible and falls back to the id on lookup failure.</p>
      *
-     * @param client  outbound client
-     * @param groupId platform group ID
-     * @return the group name or the supplied ID
+     * @param client  the outbound client
+     * @param groupId the platform group id
+     * @return the group name or the supplied id
      */
     public String groupName(BotClient client, String groupId) {
         return name(groups, groupId, GROUP_TTL_MILLIS,

@@ -20,7 +20,7 @@ public interface LanguageResolver {
      * 解析群语言，未指定或选择自动时使用全局默认值。
      * <p>Uses the global default when the group language is unset or automatic.</p>
      *
-     * @param groupId platform group ID
+     * @param groupId the platform group id
      * @return the effective group language
      */
     Language group(String groupId);

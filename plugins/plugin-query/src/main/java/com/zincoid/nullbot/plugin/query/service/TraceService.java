@@ -30,8 +30,8 @@ public class TraceService {
      * 按图片搜索出处。
      * <p>Searches for the source of an image.</p>
      *
-     * @param imageSource image source
-     * @param count       maximum result count
+     * @param imageSource the image source
+     * @param count       the maximum result count
      * @return the matched results
      */
     public List<TraceResult> search(String imageSource, int count) {
@@ -107,12 +107,12 @@ public class TraceService {
      * 单条溯源结果。
      * <p>One trace result.</p>
      *
-     * @param similarity similarity percentage
-     * @param source     source index name
-     * @param title      work title
-     * @param author     author name
-     * @param url        source URL
-     * @param thumbnail  thumbnail URL
+     * @param similarity the similarity percentage
+     * @param source     the source index name
+     * @param title      the work title
+     * @param author     the author's name
+     * @param url        the source URL
+     * @param thumbnail  the thumbnail URL
      */
     public record TraceResult(
             String similarity,

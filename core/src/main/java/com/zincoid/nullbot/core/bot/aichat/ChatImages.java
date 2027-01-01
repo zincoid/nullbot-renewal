@@ -65,7 +65,7 @@ final class ChatImages {
      * <p>Extracts images from the message content and appends them as context packets.</p>
      *
      * @param content     the message content
-     * @param description image label
+     * @param description the image label
      * @param packets     the packets to append to
      */
     private void collect(MsgContent content, String description, List<ContextPacket> packets) {

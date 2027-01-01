@@ -51,7 +51,7 @@ public final class SvgTable {
      * @param rowSize     the data font size
      * @param headerColor the header fill color
      * @param rowColor    the default data fill color
-     * @param cellColors  per-row color overrides, nullable; blank entries fall back to rowColor
+     * @param cellColors  the per-row color overrides, or null. Blank entries use {@code rowColor}.
      * @return the positioned cells
      */
     public static List<SvgCell> build(double x, int headerY, int rowY, int rowGap,

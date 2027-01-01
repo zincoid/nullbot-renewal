@@ -68,9 +68,9 @@ public class ViewTool implements Tool {
      * 校验大小并把图片转成 data URI 返回。
      * <p>Checks the size and returns the image as a data URI.</p>
      *
-     * @param original original filename
-     * @param size     bytes size, nullable
-     * @param reader   reads the file bytes lazily, after the size check
+     * @param original the original filename
+     * @param size     the file size in bytes, or null if unknown
+     * @param reader   the supplier that reads the file bytes after the size check
      * @return the tool result with the image data URI
      */
     private static ToolResult attach(String original, Long size, Supplier<byte[]> reader) {

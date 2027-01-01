@@ -30,7 +30,7 @@ public class BotMessenger {
      * @param session   the account and outbound port for this reply
      * @param chatId    the composite chat id
      * @param message   the outbound message
-     * @param reasoning optional reasoning for the assistant history
+     * @param reasoning the optional reasoning text to store with the assistant's reply
      * @return the platform receipt and whether the message was recorded
      */
     public Delivery send(BotSessionHolder.Session session, String chatId, MsgContent message, String reasoning) {

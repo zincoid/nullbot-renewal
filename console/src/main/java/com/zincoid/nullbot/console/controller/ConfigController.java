@@ -53,7 +53,7 @@ public class ConfigController {
      * 查询单个配置项。
      * <p>Returns one configuration entry.</p>
      *
-     * @param key config key or enum name
+     * @param key the configuration key or enum name
      * @return the configuration entry
      */
     @GetMapping("/{key}")
@@ -67,7 +67,7 @@ public class ConfigController {
      * 更新配置项的值。
      * <p>Updates the value of a configuration entry.</p>
      *
-     * @param key  config key or enum name
+     * @param key  the configuration key or enum name
      * @param body the new value
      * @return the updated configuration entry
      */
@@ -82,7 +82,7 @@ public class ConfigController {
      * 恢复配置项的默认值。
      * <p>Restores the default value of a configuration entry.</p>
      *
-     * @param key config key or enum name
+     * @param key the configuration key or enum name
      * @return the restored configuration entry
      */
     @PostMapping("/{key}/reset")

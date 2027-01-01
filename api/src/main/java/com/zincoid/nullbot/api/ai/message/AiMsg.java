@@ -40,7 +40,7 @@ public sealed interface AiMsg permits
      * 创建带名称与图片的用户消息。
      * <p>Creates a user message with a name and images.</p>
      *
-     * @param name    the sender name, nullable
+     * @param name    the sender's name, nullable
      * @param content the message text
      * @param images  the image URLs, nullable
      * @return the user message

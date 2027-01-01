@@ -47,8 +47,8 @@ public interface ToolHost {
      * 禁言或解除禁言当前群的成员。
      * <p>Mutes or unmutes a member of the current group.</p>
      *
-     * @param userId  target platform user id
-     * @param minutes duration in minutes, 0 to unmute
+     * @param userId  the target user's platform id
+     * @param minutes the mute duration in minutes, or zero to unmute
      * @return the tool result
      */
     ToolResult mute(String userId, int minutes);
@@ -57,7 +57,7 @@ public interface ToolHost {
      * 撤回一条消息。
      * <p>Recalls a message.</p>
      *
-     * @param messageId platform message id
+     * @param messageId the platform message id
      * @return the tool result
      */
     ToolResult recall(String messageId);

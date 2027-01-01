@@ -113,7 +113,7 @@ final class PluginStateStore {
      * <p>Sets and persists the disabled state of a jar.</p>
      *
      * @param jarName the plugin jar filename
-     * @param value   true to disable
+     * @param value   whether to disable the plugin
      */
     synchronized void setDisabled(String jarName, boolean value) {
         load();

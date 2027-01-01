@@ -4,21 +4,21 @@ package com.zincoid.nullbot.api.model;
  * 群设置快照，提交更新时仅写入非空字段。
  * <p>Immutable group settings. Only non-null fields are written on update.</p>
  *
- * @param groupId                 platform group ID
+ * @param groupId                 the platform group id
  * @param language                the reply language
  * @param joinNoticeEnabled       whether join notices are enabled
  * @param leaveNoticeEnabled      whether leave notices are enabled
  * @param antiRecallEnabled       whether anti-recall is enabled
  * @param limitEnabled            whether rate limiting is enabled
  * @param limitScope              the rate limit scope
- * @param limitCapacity           positive rate limit capacity
- * @param limitRefill             positive rate limit refill amount
- * @param limitInterval           refill interval in minutes, from 1 to {@link #MAX_LIMIT_INTERVAL_MINUTES}
- * @param aiPrompt                custom prompt, or an empty string to clear it
+ * @param limitCapacity           the rate limit capacity, which must be positive
+ * @param limitRefill             the rate limit refill amount, which must be positive
+ * @param limitInterval           the refill interval in minutes, from 1 to {@link #MAX_LIMIT_INTERVAL_MINUTES}
+ * @param aiPrompt                the custom prompt, or an empty string to clear it
  * @param aiEffort                the AI reasoning effort
  * @param aiAutoChatEnabled       whether AI replies to ordinary group messages automatically
  * @param aiChatFrequency         the auto-chat probability per message, 0..1
- * @param aiInjectionGuardEnabled whether anti prompt injection is enabled
+ * @param aiInjectionGuardEnabled whether prompt injection protection is enabled
  * @param aiEpisodicMemoryEnabled whether episodic memory is enabled
  * @param aiSemanticMemoryEnabled whether semantic memory is enabled
  */
@@ -50,9 +50,9 @@ public record GroupSettings(
 
     /**
      * 创建仅包含群 ID 的构建器，按需指定要修改的字段。
-     * <p>Starts a partial update with just the group ID.</p>
+     * <p>Starts a partial update with just the group id.</p>
      *
-     * @param groupId platform group ID
+     * @param groupId the platform group id
      * @return a new settings builder
      */
     public static Builder builder(String groupId) {

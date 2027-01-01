@@ -23,8 +23,8 @@ public record PageView<T>(List<T> items, long total, long page, long size) {
      * 转换当前页的条目，保留总数与分页参数。
      * <p>Maps the items while retaining the count and pagination parameters.</p>
      *
-     * @param mapper item conversion
-     * @param <R>    result item type
+     * @param mapper the function that converts each item
+     * @param <R>    the result item type
      * @return a page of converted items
      */
     public <R> PageView<R> map(Function<? super T, R> mapper) {

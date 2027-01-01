@@ -31,10 +31,10 @@ public class ChatNameService {
 
     /**
      * 优先使用本地名称，缺失时查询平台，仍不可用时显示 ID。
-     * <p>Prefers stored names, then platform names, falling back to IDs.</p>
+     * <p>Prefers stored names, then platform names, falling back to ids.</p>
      *
-     * @param chatIds composite chat IDs
-     * @return display names keyed by composite chat ID
+     * @param chatIds the composite chat ids
+     * @return the display names keyed by composite chat id
      */
     public Map<String, String> resolve(List<String> chatIds) {
         if (chatIds.isEmpty()) return Map.of();
@@ -57,8 +57,8 @@ public class ChatNameService {
      * 批量查询本地群名。
      * <p>Looks up stored group names without contacting the platform.</p>
      *
-     * @param ids raw group IDs
-     * @return non-null names keyed by group ID
+     * @param ids the raw group ids
+     * @return the non-null names keyed by group id
      */
     public Map<String, String> groupNames(List<String> ids) {
         if (ids.isEmpty()) return Map.of();
@@ -75,8 +75,8 @@ public class ChatNameService {
      * 批量查询本地用户名。
      * <p>Looks up stored user names without contacting the platform.</p>
      *
-     * @param ids raw user IDs
-     * @return non-null names keyed by user ID
+     * @param ids the raw user ids
+     * @return the non-null names keyed by user id
      */
     public Map<String, String> userNames(List<String> ids) {
         if (ids.isEmpty()) return Map.of();

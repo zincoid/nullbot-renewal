@@ -23,8 +23,8 @@ public final class ChatIds {
      * 构造群聊的会话标识。
      * <p>Builds the chat identifier of a group chat.</p>
      *
-     * @param groupId platform group id, must not be blank
-     * @return composite identifier, e.g. {@code g:100}
+     * @param groupId the platform group id, which must not be blank
+     * @return the composite chat id, e.g. {@code g:100}
      */
     public static String ofGroup(String groupId) {
         return "g:" + groupId;
@@ -34,8 +34,8 @@ public final class ChatIds {
      * 构造私聊的会话标识。
      * <p>Builds the chat identifier of a private chat.</p>
      *
-     * @param userId platform user id, must not be blank
-     * @return composite identifier, e.g. {@code p:2}
+     * @param userId the platform user id, which must not be blank
+     * @return the composite chat id, e.g. {@code p:2}
      */
     public static String ofPrivate(String userId) {
         return "p:" + userId;
@@ -45,7 +45,7 @@ public final class ChatIds {
      * 解析会话标识的类型。
      * <p>Parses the type of a chat identifier.</p>
      *
-     * @param chatId composite identifier, nullable
+     * @param chatId the composite chat id, or null
      * @return the chat type, or null when the identifier is unrecognized
      */
     public static ChatType type(String chatId) {
@@ -66,7 +66,7 @@ public final class ChatIds {
      * 去掉会话标识的类型前缀。
      * <p>Strips the type prefix from a chat identifier.</p>
      *
-     * @param chatId composite identifier, nullable
+     * @param chatId the composite chat id, or null
      * @return the raw platform id, or null when the identifier is unrecognized
      */
     public static String rawId(String chatId) {

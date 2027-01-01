@@ -142,7 +142,7 @@ public final class BotException extends RuntimeException {
      * 构造「内部故障」异常。
      * <p>Creates an exception for an internal failure.</p>
      *
-     * @param message description of the internal failure
+     * @param message a description of the internal failure
      * @return a new {@link Kind#INTERNAL} exception
      */
     public static BotException internal(String message) {
@@ -153,7 +153,7 @@ public final class BotException extends RuntimeException {
      * 构造「内部故障」异常并保留原因。
      * <p>Preserves the cause of an internal failure.</p>
      *
-     * @param message description of the internal failure
+     * @param message a description of the internal failure
      * @param cause   the original failure
      * @return a new {@link Kind#INTERNAL} exception
      */

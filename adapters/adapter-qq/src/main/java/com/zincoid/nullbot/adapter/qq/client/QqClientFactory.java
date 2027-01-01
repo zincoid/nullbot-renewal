@@ -41,7 +41,7 @@ public class QqClientFactory {
      * 创建出站客户端。
      * <p>Creates an outbound client.</p>
      *
-     * @param selfId      the bot id
+     * @param selfId      the bot account id
      * @param eventTarget the inbound event target, nullable for the lifecycle client
      * @return the client
      */

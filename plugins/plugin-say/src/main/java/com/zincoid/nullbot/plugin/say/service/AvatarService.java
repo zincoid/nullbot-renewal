@@ -25,7 +25,7 @@ public final class AvatarService {
      * <p>Resolves the author and downloads an avatar to embed in the card.</p>
      *
      * @param client the bot client for the current event
-     * @param userId the quote author
+     * @param userId the quote author's id
      * @return the image data URI, or an empty string if unavailable
      */
     public String dataUri(BotClient client, String userId) {

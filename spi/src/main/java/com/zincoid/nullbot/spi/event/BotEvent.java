@@ -13,9 +13,9 @@ public sealed interface BotEvent permits
 
     /**
      * 机器人 ID。
-     * <p>The bot's id.</p>
+     * <p>The bot account id.</p>
      *
-     * @return the bot account ID
+     * @return the bot account id
      */
     String selfId();
 

@@ -50,7 +50,7 @@ public class AiUsageController {
      * 查询最近若干天的 AI 用量汇总。
      * <p>Returns the AI usage summary of the last several days.</p>
      *
-     * @param days number of days, 1..90
+     * @param days the number of days, from 1 to 90
      * @return the AI usage summary
      */
     @GetMapping

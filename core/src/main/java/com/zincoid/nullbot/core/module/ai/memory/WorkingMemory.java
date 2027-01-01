@@ -24,8 +24,8 @@ public class WorkingMemory {
      * 在会话锁内读取未压缩消息，并将其中的未读消息标为已读。
      * <p>Reads uncompacted messages under the chat lock and marks unread messages as read.</p>
      *
-     * @param chatId chat identifier
-     * @return model messages in chronological order
+     * @param chatId the composite chat id
+     * @return the model messages in chronological order
      */
     public List<AiMsg> read(String chatId) {
         return messageService.callLocked(chatId, () -> {
@@ -39,8 +39,8 @@ public class WorkingMemory {
     }
 
     /**
-     * 把消息记录转换为模型消息：助手消息保留 reasoning，用户消息附带 id 与昵称。
-     * <p>Preserves assistant reasoning and labels user messages with their ID and nickname.</p>
+     * 把消息记录转换为模型消息：助手消息保留 reasoning，用户消息附带 ID 与昵称。
+     * <p>Preserves assistant reasoning and labels user messages with their id and nickname.</p>
      *
      * @param message the message record
      * @return the model message

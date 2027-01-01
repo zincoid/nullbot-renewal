@@ -41,7 +41,7 @@ public class MemoryService {
      * 读取会话的情景摘要。
      * <p>Reads the episodic summary of the chat.</p>
      *
-     * @param chatId chat identifier
+     * @param chatId the composite chat id
      * @return the summary, or null when absent
      */
     public EpisodicSummary getEpisodic(String chatId) {
@@ -58,7 +58,7 @@ public class MemoryService {
      * 读取最近的语义记忆。
      * <p>Reads the latest semantic memories.</p>
      *
-     * @param chatId chat identifier
+     * @param chatId the composite chat id
      * @param limit  the maximum number of records
      * @return the memories, newest first
      */
@@ -70,7 +70,7 @@ public class MemoryService {
      * 读取会话的语义记忆，最多返回 500 条，供控制台管理页使用。
      * <p>Reads the semantic memories of the chat, returning at most 500 records for the console page.</p>
      *
-     * @param chatId chat identifier
+     * @param chatId the composite chat id
      * @return the memories, newest first
      */
     public List<SemanticFact> listSemantic(String chatId) {
@@ -81,7 +81,7 @@ public class MemoryService {
      * 在语义记忆中按关键词搜索。
      * <p>Searches semantic memories by keyword.</p>
      *
-     * @param chatId  chat identifier
+     * @param chatId  the composite chat id
      * @param keyword the keyword
      * @param limit   the maximum number of records
      * @return the matching memories, newest first
@@ -94,7 +94,7 @@ public class MemoryService {
      * 写入一条语义记忆，相同内容已存在时返回已有记录。
      * <p>Adds one semantic memory, returning the existing record when the same content is already present.</p>
      *
-     * @param chatId  chat identifier
+     * @param chatId  the composite chat id
      * @param content the memory content
      * @return the stored memory
      */
@@ -151,7 +151,7 @@ public class MemoryService {
      * 删除一条语义记忆，不会删除情景摘要。
      * <p>Deletes one semantic memory; episodic summaries are never deleted.</p>
      *
-     * @param chatId chat identifier
+     * @param chatId the composite chat id
      * @param id     the memory id
      * @return true when the memory was deleted
      */
@@ -167,7 +167,7 @@ public class MemoryService {
      * 按最近更新时间倒序列出有记忆的会话。
      * <p>Lists chats with memories by most recent update first.</p>
      *
-     * @return memory counts and the latest update for each chat
+     * @return the memory counts and latest update time for each chat
      */
     public List<ChatSummary> chats() {
         return summaries.chats().stream()

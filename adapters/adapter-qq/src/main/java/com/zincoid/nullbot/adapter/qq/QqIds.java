@@ -7,7 +7,7 @@ import java.util.Base64;
 
 /**
  * 用平台消息 ID 的 SHA-256 摘要生成稳定的短 ID，适配数据库的 64 字符限制。
- * <p>Derives a stable ID from the platform ID using SHA-256 to fit the 64-character database limit.</p>
+ * <p>Derives a stable id from the platform id using SHA-256 to fit the 64-character database limit.</p>
  */
 public final class QqIds {
 

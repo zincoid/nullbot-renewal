@@ -14,7 +14,7 @@ import com.zincoid.nullbot.spi.port.BotClient;
  *
  * @param session  the account and outbound port
  * @param chatType the chat type
- * @param targetId group or user platform id
+ * @param targetId the platform id of the group or user
  * @param chatId   the composite chat id
  * @param event    the triggering event
  * @param source   the trigger source

@@ -13,7 +13,7 @@ import java.util.function.Function;
  * 按页展示条目，发起人可翻页、按整个列表的序号选择条目或结束。
  * <p>Displays pages and accepts selections by item number across the full list.</p>
  *
- * @param <T> item type
+ * @param <T> the item type
  */
 public final class CmdPager<T> {
 
@@ -52,10 +52,10 @@ public final class CmdPager<T> {
      * 创建分页构建器，默认从末页开始。
      * <p>Creates a pager builder that starts on the last page by default.</p>
      *
-     * @param title    page title
-     * @param values   nonempty list in display order
-     * @param renderer formats one item without its number
-     * @param <T>      item type
+     * @param title    the page title
+     * @param values   the nonempty list of items in display order
+     * @param renderer the function that formats each item without its number
+     * @param <T>      the item type
      * @return a new builder
      */
     public static <T> Builder<T> builder(
@@ -68,7 +68,7 @@ public final class CmdPager<T> {
      * <p>Waits in the original chat for {@code Up}, {@code Down}, {@code End} or an item number.
      * The session ends on timeout or cancellation.</p>
      *
-     * @param ctx command context identifying the chat and caller
+     * @param ctx the command context identifying the chat and caller
      * @throws BotException if the input wait conflicts with another, fails or is interrupted
      */
     public void start(CmdContext ctx) {
@@ -145,7 +145,7 @@ public final class CmdPager<T> {
      * 配置分页显示和选择行为。校验在 {@link #build()} 时执行。
      * <p>Configures pagination and selection. {@link #build()} validates the settings.</p>
      *
-     * @param <T> item type
+     * @param <T> the item type
      */
     public static final class Builder<T> {
 
@@ -170,7 +170,7 @@ public final class CmdPager<T> {
          * 选中有效条目时执行回调。序号从 1 开始，跨页连续编号。
          * <p>Invokes the callback for a valid one-based selection across all pages.</p>
          *
-         * @param action callback for the selected item, or {@code null} to clear it
+         * @param action the callback for the selected item, or {@code null} to clear it
          * @return this builder
          */
         public Builder<T> action(Consumer<? super T> action) {
@@ -182,7 +182,7 @@ public final class CmdPager<T> {
          * 设置每页条数，默认 10 项。
          * <p>Sets the page size, defaulting to 10 items.</p>
          *
-         * @param size positive number of items per page
+         * @param size the number of items per page, which must be positive
          * @return this builder
          */
         public Builder<T> size(int size) {
@@ -194,7 +194,7 @@ public final class CmdPager<T> {
          * 设置初始页，默认从末页开始。超出范围的页码取最近的有效页。
          * <p>Clamps the starting page to the valid range. Defaults to the last page.</p>
          *
-         * @param initialPage one-based page number
+         * @param initialPage the one-based page number
          * @return this builder
          */
         public Builder<T> initialPage(int initialPage) {
@@ -206,7 +206,7 @@ public final class CmdPager<T> {
          * 设置每次等待输入的超时时间，默认 30 秒。
          * <p>Sets the timeout for each reply, defaulting to 30 seconds.</p>
          *
-         * @param timeout positive timeout in seconds
+         * @param timeout the timeout in seconds, which must be positive
          * @return this builder
          */
         public Builder<T> timeout(long timeout) {
@@ -218,7 +218,7 @@ public final class CmdPager<T> {
          * 设置是否允许连续选择，默认选中一个有效条目后结束。
          * <p>Controls whether input continues after a valid selection. The default is to stop.</p>
          *
-         * @param continuous {@code true} to keep accepting input after each selection
+         * @param continuous whether to keep accepting input after each selection
          * @return this builder
          */
         public Builder<T> continuous(boolean continuous) {
@@ -230,7 +230,7 @@ public final class CmdPager<T> {
          * 允许同一用户在本会话中的后续个人等待替换当前等待，默认关闭。
          * <p>Allows a later {@link InputMode#PS} wait to replace this one. Off by default.</p>
          *
-         * @param replaceable {@code true} to allow replacement in the same chat for the same user
+         * @param replaceable whether a later wait for this user in the same chat may replace this one
          * @return this builder
          */
         public Builder<T> coverable(boolean replaceable) {

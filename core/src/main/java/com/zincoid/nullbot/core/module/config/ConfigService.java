@@ -34,7 +34,7 @@ public class ConfigService implements ConfigOperations {
      * 按键索引已存储的配置，不补入缺失的默认项。
      * <p>Indexes stored settings by key without adding defaults for absent rows.</p>
      *
-     * @return stored entries keyed by configuration name
+     * @return the stored entries keyed by configuration name
      */
     public Map<String, Config> storedEntries() {
         return configMapper.selectList(null).stream()

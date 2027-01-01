@@ -9,8 +9,8 @@ import java.util.List;
  *
  * @param days         the number of days in the range
  * @param total        the total usage count
- * @param activeUsers  the distinct active users
- * @param activeGroups the distinct active groups, excluding private chat
+ * @param activeUsers  the number of distinct active users
+ * @param activeGroups the number of distinct active groups, excluding private chats
  * @param daily        the daily usage series, zero-filled
  * @param cmds         the top commands
  * @param groups       the top groups

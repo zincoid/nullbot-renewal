@@ -55,7 +55,7 @@ public sealed interface MsgSegment permits
      * <p>Image segment.</p>
      *
      * @param url  the image url
-     * @param file original filename, nullable
+     * @param file the original filename, nullable
      */
     record Image(String url, String file) implements Media {
 
@@ -73,7 +73,7 @@ public sealed interface MsgSegment permits
      * <p>Video segment.</p>
      *
      * @param url  the video url
-     * @param file original filename, nullable
+     * @param file the original filename, nullable
      */
     record Video(String url, String file) implements Media {
 
@@ -91,7 +91,7 @@ public sealed interface MsgSegment permits
      * <p>Voice segment.</p>
      *
      * @param url  the voice url
-     * @param file original filename, nullable
+     * @param file the original filename, nullable
      */
     record Voice(String url, String file) implements Media {
 
@@ -108,7 +108,7 @@ public sealed interface MsgSegment permits
      * 提及段。
      * <p>Mention segment.</p>
      *
-     * @param userId mentioned user's id
+     * @param userId the mentioned user's id
      */
     record At(String userId) implements MsgSegment {
 

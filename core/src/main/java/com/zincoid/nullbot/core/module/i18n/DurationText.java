@@ -18,9 +18,9 @@ public final class DurationText {
      * 根据实际到期时间显示永久禁用或剩余时长。
      * <p>Formats a permanent restriction or its remaining duration.</p>
      *
-     * @param language  reply language
-     * @param expiresAt expiration time, or null for a permanent restriction
-     * @return localized status
+     * @param language  the reply language
+     * @param expiresAt the expiration time, or null for a permanent restriction
+     * @return the localized status
      */
     public static String disableState(Language language, LocalDateTime expiresAt) {
         if (expiresAt == null) return Text.DISABLE_PERMANENT.of(language);

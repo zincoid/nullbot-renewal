@@ -11,8 +11,8 @@ import java.util.List;
  * @param total        the total AI turn count
  * @param inputTokens  the total input token count
  * @param outputTokens the total output token count
- * @param activeUsers  the distinct active users
- * @param activeGroups the distinct active groups, excluding private chat
+ * @param activeUsers  the number of distinct active users
+ * @param activeGroups the number of distinct active groups, excluding private chats
  * @param daily        the daily usage series, zero-filled
  * @param triggers     the trigger source ranking
  * @param groups       the top groups

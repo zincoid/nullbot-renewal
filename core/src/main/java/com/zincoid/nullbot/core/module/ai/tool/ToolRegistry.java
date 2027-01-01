@@ -61,7 +61,7 @@ public class ToolRegistry {
      * 按声明顺序注册工具，定义无效或重名时整批拒绝。
      * <p>Registers tools in declaration order and rejects the batch on invalid or duplicate definitions.</p>
      *
-     * @param tools tools to register
+     * @param tools the tools to register
      * @return the registered names in declaration order
      * @throws BotException if a definition is invalid or a name conflicts
      */

@@ -60,7 +60,7 @@ public class FileService implements FileOperations {
 
     /**
      * 保存没有平台用户来源的控制台上传。
-     * <p>Stores a console upload without a platform user ID.</p>
+     * <p>Stores a console upload without a platform user id.</p>
      */
     public FileInfo upload(BizType type, String original, InputStream input, String description) {
         return saveStream(null, type, original, input, description);
@@ -148,8 +148,8 @@ public class FileService implements FileOperations {
      * 按 ID 删除文件，可限定收藏类型。类型不匹配时保留记录和文件。
      * <p>Deletes a file only when it matches the optional collection type.</p>
      *
-     * @param id       file id
-     * @param expected required collection type, or null for any type
+     * @param id       the file id
+     * @param expected the expected collection type, or null for any type
      */
     public void delete(Long id, BizType expected) {
         File file = fileMapper.selectById(id);

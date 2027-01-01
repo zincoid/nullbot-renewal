@@ -422,7 +422,7 @@ public final class QqModels {
      * 机器人资料。
      * <p>Bot profile.</p>
      *
-     * @param id       the bot id
+     * @param id       the bot account id
      * @param username the bot username
      * @param avatar   the bot avatar url
      */
@@ -442,7 +442,7 @@ public final class QqModels {
      * 单个群成员禁言操作。
      * <p>One group member mute operation.</p>
      *
-     * @param op           add, update, or del
+     * @param op           the operation (add, update, or del)
      * @param memberOpenid the member openid
      * @param muteExpireAt the mute expiry in RFC3339
      */

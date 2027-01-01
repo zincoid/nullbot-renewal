@@ -63,8 +63,8 @@ public class NoticeMiddleware implements Middleware {
      * <p>Sends a member notice in the group language.</p>
      *
      * @param client  the outbound port
-     * @param groupId platform group id
-     * @param userId  platform user id
+     * @param groupId the platform group id
+     * @param userId  the platform user id
      * @param text    the notice template
      */
     private void notice(BotClient client, String groupId, String userId, Text text) {

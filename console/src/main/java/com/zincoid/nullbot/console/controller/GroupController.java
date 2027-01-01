@@ -33,9 +33,9 @@ public class GroupController {
      * 分页查询群。
      * <p>Pages groups.</p>
      *
-     * @param keyword keyword matched against id or name
-     * @param page    one-based page number
-     * @param size    page size
+     * @param keyword the keyword to match against the id or name
+     * @param page    the one-based page number
+     * @param size    the page size
      * @return the group page
      */
     @GetMapping
@@ -50,7 +50,7 @@ public class GroupController {
      * 修改群权限。
      * <p>Updates the group permissions.</p>
      *
-     * @param id   platform group id
+     * @param id   the platform group id
      * @param body the new group permissions
      * @return the updated group
      */
@@ -64,7 +64,7 @@ public class GroupController {
      * 移除群登记及其权限和封禁，保留设置、规则、历史和用量。
      * <p>Removes the group registration, permissions and bans. Settings, rules, history and usage are retained.</p>
      *
-     * @param id platform group id
+     * @param id the platform group id
      * @return an empty response
      */
     @DeleteMapping("/{id}")

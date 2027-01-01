@@ -24,8 +24,8 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
      * 为工具创建参数定义。
      * <p>Starts a JSON schema for the tool.</p>
      *
-     * @param name        tool name
-     * @param description purpose presented to the model
+     * @param name        the tool name
+     * @param description the description shown to the model
      * @return a new builder
      */
     public static Builder builder(String name, String description) {
@@ -47,8 +47,8 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
          * 指定工具名和用途。
          * <p>Sets the tool name and description.</p>
          *
-         * @param name        tool name
-         * @param description purpose presented to the model
+         * @param name        the tool name
+         * @param description the description shown to the model
          */
         public Builder(String name, String description) {
             this.name = name;
@@ -59,8 +59,8 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
          * 声明可选字符串参数。
          * <p>Declares an optional string parameter.</p>
          *
-         * @param name        property name
-         * @param description purpose presented to the model
+         * @param name        the property name
+         * @param description the description shown to the model
          * @return this builder
          */
         public Builder addString(String name, String description) {
@@ -71,9 +71,9 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
          * 声明字符串参数。
          * <p>Declares a string parameter.</p>
          *
-         * @param name        property name
-         * @param description purpose presented to the model
-         * @param required    true to require this property
+         * @param name        the property name
+         * @param description the description shown to the model
+         * @param required    whether the property is required
          * @return this builder
          */
         public Builder addString(String name, String description, boolean required) {
@@ -88,8 +88,8 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
          * 声明可选整数参数。
          * <p>Declares an optional integer parameter.</p>
          *
-         * @param name        property name
-         * @param description purpose presented to the model
+         * @param name        the property name
+         * @param description the description shown to the model
          * @return this builder
          */
         public Builder addInteger(String name, String description) {
@@ -100,9 +100,9 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
          * 声明整数参数。
          * <p>Declares an integer parameter.</p>
          *
-         * @param name        property name
-         * @param description purpose presented to the model
-         * @param required    true to require this property
+         * @param name        the property name
+         * @param description the description shown to the model
+         * @param required    whether the property is required
          * @return this builder
          */
         public Builder addInteger(String name, String description, boolean required) {
@@ -117,8 +117,8 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
          * 声明可选布尔参数。
          * <p>Declares an optional boolean parameter.</p>
          *
-         * @param name        property name
-         * @param description purpose presented to the model
+         * @param name        the property name
+         * @param description the description shown to the model
          * @return this builder
          */
         public Builder addBoolean(String name, String description) {
@@ -129,9 +129,9 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
          * 声明布尔参数。
          * <p>Declares a boolean parameter.</p>
          *
-         * @param name        property name
-         * @param description purpose presented to the model
-         * @param required    true to require this property
+         * @param name        the property name
+         * @param description the description shown to the model
+         * @param required    whether the property is required
          * @return this builder
          */
         public Builder addBoolean(String name, String description, boolean required) {
@@ -146,9 +146,9 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
          * 声明可选枚举参数。
          * <p>Declares an optional enumerated string parameter.</p>
          *
-         * @param name        property name
-         * @param description purpose presented to the model
-         * @param values      allowed strings, sorted in the generated schema
+         * @param name        the property name
+         * @param description the description shown to the model
+         * @param values      the allowed strings, sorted in the generated schema
          * @return this builder
          */
         public Builder addEnum(String name, String description, Set<String> values) {
@@ -159,10 +159,10 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
          * 声明枚举参数。
          * <p>Declares an enumerated string parameter.</p>
          *
-         * @param name        property name
-         * @param description purpose presented to the model
-         * @param values      allowed strings, sorted in the generated schema
-         * @param required    true to require this property
+         * @param name        the property name
+         * @param description the description shown to the model
+         * @param values      the allowed strings, sorted in the generated schema
+         * @param required    whether the property is required
          * @return this builder
          */
         public Builder addEnum(String name, String description, Set<String> values, boolean required) {

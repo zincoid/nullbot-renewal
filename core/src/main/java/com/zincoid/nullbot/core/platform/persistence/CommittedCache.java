@@ -19,8 +19,8 @@ public final class CommittedCache<K, V> {
      * 在事务内直接加载数据，事务外按键复用已提交的快照。
      * <p>Bypasses the cache in a transaction and shares committed snapshots otherwise.</p>
      *
-     * @param key    snapshot key
-     * @param loader reads the value visible to the caller
+     * @param key    the snapshot key
+     * @param loader the function that loads the value visible to the caller
      * @return the visible value, or null if the loader finds none
      */
     public V get(K key, Function<K, V> loader) {
@@ -44,7 +44,7 @@ public final class CommittedCache<K, V> {
      * 启用事务同步时在提交后移除快照，否则立即移除。
      * <p>Evicts after commit when transaction synchronization is active, or immediately otherwise.</p>
      *
-     * @param key snapshot key
+     * @param key the snapshot key
      */
     public void invalidate(K key) {
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {

@@ -8,18 +8,18 @@ import java.time.Duration;
  * 读取 GD 插件的网络、缓存与评分配置。
  * <p>Reads network, cache and scoring settings for the GD plugin.</p>
  *
- * @param userAgent       HTTP user agent
- * @param gddlBase        GDDL API base URL
- * @param gddlAvatarBase  GDDL avatar CDN base URL
- * @param thumbnailBase   thumbnail service base URL
- * @param connectTimeout  HTTP connect timeout
- * @param requestTimeout  HTTP request timeout
- * @param retries         HTTP retry count after the first attempt
- * @param proxy           optional HTTP proxy, host:port
- * @param cacheTtl        cache lifetime for GDDL data and thumbnails
- * @param tierCacheTtl    cache lifetime for rated GDDL levels
- * @param unratedCacheTtl cache lifetime for unrated or missing GDDL levels
- * @param tierExponent    exponent applied to the GDDL tier in the B20 formula
+ * @param userAgent       the HTTP user agent
+ * @param gddlBase        the GDDL API base URL
+ * @param gddlAvatarBase  the GDDL avatar CDN base URL
+ * @param thumbnailBase   the thumbnail service base URL
+ * @param connectTimeout  the HTTP connection timeout
+ * @param requestTimeout  the HTTP request timeout
+ * @param retries         the number of HTTP retries after the first attempt
+ * @param proxy           the optional HTTP proxy in host:port format
+ * @param cacheTtl        the cache lifetime for GDDL data and thumbnails
+ * @param tierCacheTtl    the cache lifetime for rated GDDL levels
+ * @param unratedCacheTtl the cache lifetime for unrated or missing GDDL levels
+ * @param tierExponent    the exponent applied to the GDDL tier in the B20 formula
  */
 public record GdConfig(
         String userAgent,

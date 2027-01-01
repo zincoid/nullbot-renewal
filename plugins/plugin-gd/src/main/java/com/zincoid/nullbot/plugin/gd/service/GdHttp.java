@@ -65,9 +65,9 @@ public final class GdHttp {
      * 发送表单时省略 User-Agent，避免请求被几何冲刺服务器拒绝。
      * <p>Omits the User-Agent header on form posts because the Geometry Dash server rejects it.</p>
      *
-     * @param url      request URL
-     * @param form     form fields
-     * @param maxBytes maximum response body size in bytes
+     * @param url      the request URL
+     * @param form     the form fields
+     * @param maxBytes the maximum response body size in bytes
      * @return the HTTP response
      */
     HttpService.Response postForm(String url, Map<String, String> form, int maxBytes) {

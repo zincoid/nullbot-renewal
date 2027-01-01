@@ -63,7 +63,7 @@ public class MessageService {
 
     /**
      * 协议只能按平台消息号撤回，历史中必须能唯一定位到当前会话。
-     * <p>Allows an ID-only recall only when the retained history identifies this chat unambiguously.</p>
+     * <p>Allows an id-only recall only when the retained history identifies this chat unambiguously.</p>
      */
     public boolean canRecall(String chatId, String externalId) {
         List<Message> matches = messageMapper.selectList(Wrappers.lambdaQuery(Message.class)
@@ -78,7 +78,7 @@ public class MessageService {
      * 在会话锁内执行一段有返回值的组合操作，同一会话的操作互斥，异常原样抛出。
      * <p>Runs an operation under the chat lock and propagates its exceptions.</p>
      *
-     * @param chatId chat identifier
+     * @param chatId the composite chat id
      * @param action the operation to run
      * @param <T>    the result type
      * @return the result of the operation
@@ -129,9 +129,9 @@ public class MessageService {
      * 在锁外下载附件，仅在原消息仍属于该会话和发送者时保存。
      * <p>Downloads outside the chat lock and attaches the file only if the message still has the same owner.</p>
      *
-     * @param message  recorded message
-     * @param url      media source URL
-     * @param original original filename, nullable
+     * @param message  the recorded message
+     * @param url      the media source URL
+     * @param original the original filename, nullable
      */
     public void attach(Message message, String url, String original) {
         String chatId = ChatIds.of(message.getChatType(), message.getTargetId());
@@ -156,7 +156,7 @@ public class MessageService {
      * 返回会话最近的消息，按时间正序。
      * <p>Returns the newest messages of the chat in chronological order.</p>
      *
-     * @param chatId chat identifier
+     * @param chatId the composite chat id
      * @return the chat window, oldest first
      */
     public List<Message> window(String chatId) {
@@ -174,7 +174,7 @@ public class MessageService {
      * 按时间顺序读取已读且未压缩的消息。
      * <p>Reads all messages marked as read and awaiting compaction.</p>
      *
-     * @param chatId chat identifier
+     * @param chatId the composite chat id
      * @return the matching messages in chronological order
      */
     public List<Message> getRead(String chatId) {
@@ -185,8 +185,8 @@ public class MessageService {
      * 从最早的已读消息开始读取待压缩批次。
      * <p>Reads a bounded batch of messages awaiting compaction, oldest first.</p>
      *
-     * @param chatId chat identifier
-     * @param limit  maximum batch size, with nonpositive values yielding an empty batch
+     * @param chatId the composite chat id
+     * @param limit  the maximum batch size, with nonpositive values yielding an empty batch
      * @return the matching messages in chronological order
      */
     public List<Message> getRead(String chatId, int limit) {
@@ -202,7 +202,7 @@ public class MessageService {
      * 返回会话中尚未压缩的消息，按时间正序。
      * <p>Returns the uncompacted messages of the chat in chronological order.</p>
      *
-     * @param chatId chat identifier
+     * @param chatId the composite chat id
      * @return the uncompacted messages, oldest first
      */
     public List<Message> getUncompacted(String chatId) {
@@ -216,7 +216,7 @@ public class MessageService {
      * 只将未读消息标为已读，保留已经压缩的状态。
      * <p>Marks unread messages as read while preserving the state of compacted messages.</p>
      *
-     * @param ids message identifiers
+     * @param ids the message ids
      */
     public void markRead(Collection<Long> ids) {
         updateStatus(ids, MessageStatus.UNREAD, MessageStatus.READ);
@@ -237,7 +237,7 @@ public class MessageService {
      * 按最后消息时间倒序列出有历史消息的会话。
      * <p>Lists chats in descending order of their latest retained message time.</p>
      *
-     * @return message counts and last message times by chat
+     * @return the message count and last message time for each chat
      */
     public List<ChatSummary> chats() {
         return messageMapper.chats().stream()
@@ -251,7 +251,7 @@ public class MessageService {
     // ════ Remove ══════════════════
 
     /**
-     * 按 id 删除指定消息及其聊天附件。
+     * 按 ID 删除指定消息及其聊天附件。
      * <p>Deletes the given messages and their chat attachments by id.</p>
      *
      * @param ids the message ids
@@ -272,7 +272,7 @@ public class MessageService {
      * 在会话锁内分批删除消息及其附件。
      * <p>Deletes messages and attachments in batches under the chat lock.</p>
      *
-     * @param chatId chat identifier
+     * @param chatId the composite chat id
      * @return the number of messages removed
      */
     public int clear(String chatId) {
@@ -338,7 +338,7 @@ public class MessageService {
      * 从最旧消息开始裁剪，开启情景记忆时在第一条已读消息处停止。
      * <p>Trims oldest messages first, stopping at the first read message when episodic memory is enabled.</p>
      *
-     * @param chatId chat identifier
+     * @param chatId the composite chat id
      * @return true when trimming stopped at an uncompacted read message
      */
     private boolean trimMessages(String chatId) {

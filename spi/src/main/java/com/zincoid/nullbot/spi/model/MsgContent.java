@@ -28,7 +28,7 @@ public record MsgContent(List<MsgSegment> segments) {
      * 创建仅含一个文本段的消息。
      * <p>Creates a message containing a single text segment.</p>
      *
-     * @param text message text
+     * @param text the message text
      * @return the text message
      */
     public static MsgContent of(String text) {
@@ -39,7 +39,7 @@ public record MsgContent(List<MsgSegment> segments) {
      * 按给定顺序复制消息段。
      * <p>Copies message segments in the supplied order.</p>
      *
-     * @param segments ordered message segments
+     * @param segments the ordered message segments
      * @return an immutable message
      */
     public static MsgContent of(MsgSegment... segments) {
@@ -50,7 +50,7 @@ public record MsgContent(List<MsgSegment> segments) {
      * 按给定顺序复制消息段。
      * <p>Copies message segments in the supplied order.</p>
      *
-     * @param segments ordered message segments
+     * @param segments the ordered message segments
      * @return an immutable message
      */
     public static MsgContent of(List<MsgSegment> segments) {
@@ -246,7 +246,7 @@ public record MsgContent(List<MsgSegment> segments) {
          * 追加提及段。
          * <p>Appends a mention segment.</p>
          *
-         * @param userId mentioned user's id
+         * @param userId the mentioned user's id
          * @return true if the message mentions the bot
          */
         public Builder at(String userId) {

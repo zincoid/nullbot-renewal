@@ -144,7 +144,7 @@ public class DisableRuleUpdateHandler implements CmdHandler {
      *
      * @param groupRule whether the target is a group rule
      * @param groupId   the group id, empty for private rules
-     * @param userId    the user id, {@code *} for a whole group
+     * @param userId    the target user id, or {@code *} for the whole group
      */
     private record Target(boolean groupRule, String groupId, String userId) {
     }

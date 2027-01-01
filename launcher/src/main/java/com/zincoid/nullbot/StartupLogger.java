@@ -33,12 +33,6 @@ public class StartupLogger implements ApplicationRunner {
         this.builds = builds;
     }
 
-    /**
-     * 输出构建版本。
-     * <p>Logs the build version.</p>
-     *
-     * @param args application arguments
-     */
     @Override
     public void run(@NonNull ApplicationArguments args) {
         BANNER.lines().forEach(log::info);

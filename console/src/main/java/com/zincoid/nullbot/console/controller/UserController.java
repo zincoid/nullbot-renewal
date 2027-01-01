@@ -41,9 +41,9 @@ public class UserController {
      * 分页查询用户。
      * <p>Pages users.</p>
      *
-     * @param keyword keyword matched against id or name
-     * @param page    one-based page number
-     * @param size    page size
+     * @param keyword the keyword to match against the id or name
+     * @param page    the one-based page number
+     * @param size    the page size
      * @return the user page
      */
     @GetMapping
@@ -58,7 +58,7 @@ public class UserController {
      * 修改用户权限。
      * <p>Updates the user permissions.</p>
      *
-     * @param id   platform user id
+     * @param id   the platform user id
      * @param body the new user permissions
      * @return the updated user
      */
@@ -72,7 +72,7 @@ public class UserController {
      * 移除用户登记及其权限和封禁，保留设置、规则、历史和用量。
      * <p>Removes the user registration, permissions and bans. Settings, rules, history and usage are retained.</p>
      *
-     * @param id platform user id
+     * @param id the platform user id
      * @return an empty response
      */
     @DeleteMapping("/{id}")
@@ -87,7 +87,7 @@ public class UserController {
      * 读取用户设置，缺失时返回默认值。
      * <p>Returns the stored user settings or the defaults without creating a row.</p>
      *
-     * @param id platform user id
+     * @param id the platform user id
      * @return the user settings
      */
     @GetMapping("/{id}/setting")
@@ -100,7 +100,7 @@ public class UserController {
      * 全量更新私聊 AI 设置，省略提示词或传入 null 时清空提示词。
      * <p>Replaces the private AI settings, clearing the prompt when omitted or null.</p>
      *
-     * @param id   platform user id
+     * @param id   the platform user id
      * @param body the new private AI settings
      * @return the updated user settings
      */

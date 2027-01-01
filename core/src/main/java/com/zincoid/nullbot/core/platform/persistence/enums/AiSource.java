@@ -37,7 +37,7 @@ public enum AiSource {
      * 按持久化数值查找AI 调用来源。
      * <p>Resolves the AI invocation source from its persisted value.</p>
      *
-     * @param value stored numeric code
+     * @param value the stored numeric code
      * @return the matching constant, or null for a missing or unknown code
      */
     @JsonCreator

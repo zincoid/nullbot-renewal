@@ -23,7 +23,7 @@ import com.zincoid.nullbot.api.model.LimitScope;
  * @param aiEffort                the AI reasoning effort
  * @param aiAutoChatEnabled       whether AI replies to ordinary group messages automatically
  * @param aiChatFrequency         the auto-chat probability per message, 0..1
- * @param aiInjectionGuardEnabled whether anti prompt injection is enabled
+ * @param aiInjectionGuardEnabled whether prompt injection protection is enabled
  * @param aiEpisodicMemoryEnabled whether episodic memory is enabled
  * @param aiSemanticMemoryEnabled whether semantic memory is enabled
  */

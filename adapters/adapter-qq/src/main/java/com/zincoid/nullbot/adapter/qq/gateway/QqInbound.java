@@ -41,7 +41,7 @@ public class QqInbound {
      * <p>Handles a group message.</p>
      *
      * @param node    the event data
-     * @param selfId  the bot id
+     * @param selfId  the bot account id
      * @param atEvent whether the event is a dedicated @-bot event
      */
     public void handleGroup(JsonNode node, String selfId, boolean atEvent) {
@@ -68,7 +68,7 @@ public class QqInbound {
      * <p>Handles a C2C private message.</p>
      *
      * @param node   the event data
-     * @param selfId the bot id
+     * @param selfId the bot account id
      */
     public void handleC2c(JsonNode node, String selfId) {
         if (QqText.isBlank(selfId)) return;
@@ -95,7 +95,7 @@ public class QqInbound {
      * <p>Handles a group member join event.</p>
      *
      * @param node   the event data
-     * @param selfId the bot id
+     * @param selfId the bot account id
      */
     public void handleMemberAdd(JsonNode node, String selfId) {
         QqModels.GroupMember data = member(node, selfId);
@@ -110,7 +110,7 @@ public class QqInbound {
      * <p>Handles a group member leave event.</p>
      *
      * @param node   the event data
-     * @param selfId the bot id
+     * @param selfId the bot account id
      */
     public void handleMemberRemove(JsonNode node, String selfId) {
         QqModels.GroupMember data = member(node, selfId);

@@ -20,7 +20,7 @@ public interface CmdDisableMapper extends BaseMapper<CmdDisable> {
      * <p>Reads back the stored rule by its business key in the transaction that wrote it.</p>
      *
      * @param rule the requested restriction
-     * @return the stored rule, including its original ID on renewal
+     * @return the stored rule, including its original id on renewal
      */
     CmdDisable selectStored(CmdDisable rule);
 }

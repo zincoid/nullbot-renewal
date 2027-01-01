@@ -42,8 +42,8 @@ public final class CmdArgs {
      * 解析指令参数，默认使用中文提示。
      * <p>Parses arguments with Chinese error messages.</p>
      *
-     * @param params raw argument tokens
-     * @return parsed arguments with the cursor at the start
+     * @param params the raw argument tokens
+     * @return the parsed arguments with the cursor at the start
      */
     public static CmdArgs of(List<String> params) {
         return of(params, Language.ZH);
@@ -53,9 +53,9 @@ public final class CmdArgs {
      * 无值标志按 {@code true} 处理，同名选项取最后一次的值。
      * <p>Bare flags mean {@code true}. The last value for each option name wins.</p>
      *
-     * @param params   tokens such as {@code --name=value}, {@code -n=v} or positional text
-     * @param language language for argument errors, defaulting to Chinese
-     * @return parsed arguments with the cursor at the start
+     * @param params   the tokens, such as {@code --name=value}, {@code -n=v} or positional text
+     * @param language the language for argument errors, defaulting to Chinese
+     * @return the parsed arguments with the cursor at the start
      */
     public static CmdArgs of(List<String> params, Language language) {
         if (params.isEmpty()) return new CmdArgs(List.of(), Map.of(), List.of(), language);
@@ -73,7 +73,7 @@ public final class CmdArgs {
      * 按映射顺序替换原始参数中的占位符，重新解析后从头读取。
      * <p>Expands placeholders in map order and reparses the raw tokens with a fresh cursor.</p>
      *
-     * @param variables replacement text keyed by placeholder name without braces
+     * @param variables the replacement text keyed by placeholder name without braces
      * @return a new argument list in the same language
      */
     public CmdArgs resolve(Map<String, String> variables) {
@@ -131,8 +131,8 @@ public final class CmdArgs {
      * 检查长名称或别名对应的选项是否存在。
      * <p>Checks for an option by long name or alias.</p>
      *
-     * @param name  long option name
-     * @param alias single-letter alias, or {@code null}
+     * @param name  the long option name
+     * @param alias the single-letter alias, or {@code null} if absent
      * @return true if either form is present
      * @throws BotException if the option declaration is invalid
      */
@@ -154,8 +154,8 @@ public final class CmdArgs {
      * 读取字符串选项，长名称优先。
      * <p>Reads a string option, preferring the long name over the alias.</p>
      *
-     * @param name  long option name
-     * @param alias single-letter alias, or {@code null}
+     * @param name  the long option name
+     * @param alias the single-letter alias, or {@code null} if absent
      * @return the option value
      * @throws BotException if the option declaration is invalid
      * @throws CmdException if the option is absent
@@ -170,9 +170,9 @@ public final class CmdArgs {
      * 读取字符串选项，长名称优先，缺失时返回默认值。
      * <p>Reads a string option by name or alias, defaulting only if absent.</p>
      *
-     * @param name         long option name
-     * @param alias        single-letter alias, or {@code null}
-     * @param defaultValue fallback when absent
+     * @param name         the long option name
+     * @param alias        the single-letter alias, or {@code null} if absent
+     * @param defaultValue the fallback value if the option is absent
      * @return the option value or the default
      * @throws BotException if the option declaration is invalid
      */
@@ -191,8 +191,8 @@ public final class CmdArgs {
      * 读取整数选项，长名称优先。
      * <p>Reads the option as an integer, preferring the long name over the alias.</p>
      *
-     * @param name  long option name
-     * @param alias single-letter alias, or {@code null}
+     * @param name  the long option name
+     * @param alias the single-letter alias, or {@code null} if absent
      * @return the parsed integer
      * @throws BotException if the option declaration is invalid
      * @throws CmdException if the option is absent or malformed
@@ -205,9 +205,9 @@ public final class CmdArgs {
      * 读取整数选项，长名称优先，仅在缺失时返回默认值。
      * <p>Reads an integer option by name or alias, defaulting only if absent.</p>
      *
-     * @param name         long option name
-     * @param alias        single-letter alias, or {@code null}
-     * @param defaultValue fallback when absent
+     * @param name         the long option name
+     * @param alias        the single-letter alias, or {@code null} if absent
+     * @param defaultValue the fallback value if the option is absent
      * @return the parsed integer or the default
      * @throws BotException if the option declaration is invalid
      * @throws CmdException if the value is not a valid integer
@@ -221,8 +221,8 @@ public final class CmdArgs {
      * 读取长整数选项，长名称优先。
      * <p>Reads the option as a {@code long}, preferring the long name over the alias.</p>
      *
-     * @param name  long option name
-     * @param alias single-letter alias, or {@code null}
+     * @param name  the long option name
+     * @param alias the single-letter alias, or {@code null} if absent
      * @return the parsed {@code long}
      * @throws BotException if the option declaration is invalid
      * @throws CmdException if the option is absent or malformed
@@ -235,9 +235,9 @@ public final class CmdArgs {
      * 读取长整数选项，长名称优先，仅在缺失时返回默认值。
      * <p>Reads a {@code long} option by name or alias, defaulting only if absent.</p>
      *
-     * @param name         long option name
-     * @param alias        single-letter alias, or {@code null}
-     * @param defaultValue fallback when absent
+     * @param name         the long option name
+     * @param alias        the single-letter alias, or {@code null} if absent
+     * @param defaultValue the fallback value if the option is absent
      * @return the parsed {@code long} or the default
      * @throws BotException if the option declaration is invalid
      * @throws CmdException if the value is not a valid {@code long}
@@ -251,8 +251,8 @@ public final class CmdArgs {
      * 读取浮点数选项，长名称优先。
      * <p>Reads the option as a {@code double}, preferring the long name over the alias.</p>
      *
-     * @param name  long option name
-     * @param alias single-letter alias, or {@code null}
+     * @param name  the long option name
+     * @param alias the single-letter alias, or {@code null} if absent
      * @return the parsed {@code double}
      * @throws BotException if the option declaration is invalid
      * @throws CmdException if the option is absent or malformed
@@ -265,9 +265,9 @@ public final class CmdArgs {
      * 读取浮点数选项，长名称优先，仅在缺失时返回默认值。
      * <p>Reads a {@code double} option by name or alias, defaulting only if absent.</p>
      *
-     * @param name         long option name
-     * @param alias        single-letter alias, or {@code null}
-     * @param defaultValue fallback when absent
+     * @param name         the long option name
+     * @param alias        the single-letter alias, or {@code null} if absent
+     * @param defaultValue the fallback value if the option is absent
      * @return the parsed {@code double} or the default
      * @throws BotException if the option declaration is invalid
      * @throws CmdException if the value is not a valid {@code double}
@@ -337,7 +337,7 @@ public final class CmdArgs {
      * 读取并消耗下一个位置参数，无剩余参数时返回默认值。
      * <p>Consumes the next positional argument or returns the default if none remain.</p>
      *
-     * @param defaultValue fallback when no arguments remain
+     * @param defaultValue the fallback value if no arguments remain
      * @return the next argument or the default
      */
     public String next(String defaultValue) {
@@ -360,7 +360,7 @@ public final class CmdArgs {
      * 消耗下一个位置参数并解析为整数，仅在无剩余参数时返回默认值。
      * <p>Consumes the next argument as an integer, defaulting only if none remain.</p>
      *
-     * @param defaultValue fallback when no arguments remain
+     * @param defaultValue the fallback value if no arguments remain
      * @return the parsed integer or the default
      * @throws CmdException if the consumed argument is malformed
      */
@@ -383,7 +383,7 @@ public final class CmdArgs {
      * 消耗下一个位置参数并解析为长整数，仅在无剩余参数时返回默认值。
      * <p>Consumes the next argument as a {@code long}, defaulting only if none remain.</p>
      *
-     * @param defaultValue fallback when no arguments remain
+     * @param defaultValue the fallback value if no arguments remain
      * @return the parsed {@code long} or the default
      * @throws CmdException if the consumed argument is malformed
      */
@@ -406,7 +406,7 @@ public final class CmdArgs {
      * 消耗下一个位置参数并解析为浮点数，仅在无剩余参数时返回默认值。
      * <p>Consumes the next argument as a {@code double}, defaulting only if none remain.</p>
      *
-     * @param defaultValue fallback when no arguments remain
+     * @param defaultValue the fallback value if no arguments remain
      * @return the parsed {@code double} or the default
      * @throws CmdException if the consumed argument is malformed
      */
@@ -434,7 +434,7 @@ public final class CmdArgs {
      * 用空格连接并消耗剩余位置参数，无剩余参数时返回默认值。
      * <p>Consumes the remaining arguments or returns the default if none remain.</p>
      *
-     * @param defaultValue fallback when no arguments remain
+     * @param defaultValue the fallback value if no arguments remain
      * @return the space-separated remainder or the default
      */
     public String rest(String defaultValue) {
@@ -448,7 +448,7 @@ public final class CmdArgs {
      * 从指定索引起用空格连接位置参数，保留游标。
      * <p>Returns the space-separated text from the given index without moving the cursor.</p>
      *
-     * @param index nonnegative, zero-based positional index
+     * @param index the zero-based positional index, which must be nonnegative
      * @return the space-separated suffix
      * @throws CmdException if {@code index >= size()}
      */
@@ -461,8 +461,8 @@ public final class CmdArgs {
      * 从指定索引起用空格连接位置参数，缺失时返回默认值，保留游标。
      * <p>Reads from the given index to the end without moving the cursor.</p>
      *
-     * @param index        nonnegative, zero-based positional index
-     * @param defaultValue fallback if {@code index >= size()}
+     * @param index        the zero-based positional index, which must be nonnegative
+     * @param defaultValue the fallback value if {@code index >= size()}
      * @return the space-separated suffix or the default
      */
     public String rest(int index, String defaultValue) {
@@ -476,7 +476,7 @@ public final class CmdArgs {
      * 按索引读取位置参数，保留游标。
      * <p>Reads a positional argument by index without moving the cursor.</p>
      *
-     * @param index nonnegative, zero-based positional index
+     * @param index the zero-based positional index, which must be nonnegative
      * @return the argument at the given index
      * @throws CmdException if {@code index >= size()}
      */
@@ -489,8 +489,8 @@ public final class CmdArgs {
      * 按索引读取位置参数，缺失时返回默认值，保留游标。
      * <p>Reads a positional argument by index without moving the cursor.</p>
      *
-     * @param index        nonnegative, zero-based positional index
-     * @param defaultValue fallback if {@code index >= size()}
+     * @param index        the zero-based positional index, which must be nonnegative
+     * @param defaultValue the fallback value if {@code index >= size()}
      * @return the argument at the given index or the default
      */
     public String get(int index, String defaultValue) {
@@ -501,7 +501,7 @@ public final class CmdArgs {
      * 按索引读取整数，保留游标。
      * <p>Reads an integer by index without moving the cursor.</p>
      *
-     * @param index nonnegative, zero-based positional index
+     * @param index the zero-based positional index, which must be nonnegative
      * @return the parsed integer
      * @throws CmdException if {@code index >= size()} or the value is malformed
      */
@@ -513,8 +513,8 @@ public final class CmdArgs {
      * 按索引读取整数，缺失时返回默认值，保留游标。
      * <p>Reads an integer by index without moving the cursor.</p>
      *
-     * @param index        nonnegative, zero-based positional index
-     * @param defaultValue fallback if {@code index >= size()}
+     * @param index        the zero-based positional index, which must be nonnegative
+     * @param defaultValue the fallback value if {@code index >= size()}
      * @return the parsed integer or the default
      * @throws CmdException if the value is not a valid integer
      */
@@ -526,7 +526,7 @@ public final class CmdArgs {
      * 按索引读取长整数，保留游标。
      * <p>Reads a {@code long} by index without moving the cursor.</p>
      *
-     * @param index nonnegative, zero-based positional index
+     * @param index the zero-based positional index, which must be nonnegative
      * @return the parsed {@code long}
      * @throws CmdException if {@code index >= size()} or the value is malformed
      */
@@ -538,8 +538,8 @@ public final class CmdArgs {
      * 按索引读取长整数，缺失时返回默认值，保留游标。
      * <p>Reads a {@code long} by index without moving the cursor.</p>
      *
-     * @param index        nonnegative, zero-based positional index
-     * @param defaultValue fallback if {@code index >= size()}
+     * @param index        the zero-based positional index, which must be nonnegative
+     * @param defaultValue the fallback value if {@code index >= size()}
      * @return the parsed {@code long} or the default
      * @throws CmdException if the value is not a valid {@code long}
      */
@@ -551,7 +551,7 @@ public final class CmdArgs {
      * 按索引读取浮点数，保留游标。
      * <p>Reads a {@code double} by index without moving the cursor.</p>
      *
-     * @param index nonnegative, zero-based positional index
+     * @param index the zero-based positional index, which must be nonnegative
      * @return the parsed {@code double}
      * @throws CmdException if {@code index >= size()} or the value is malformed
      */
@@ -563,8 +563,8 @@ public final class CmdArgs {
      * 按索引读取浮点数，缺失时返回默认值，保留游标。
      * <p>Reads a {@code double} by index without moving the cursor.</p>
      *
-     * @param index        nonnegative, zero-based positional index
-     * @param defaultValue fallback if {@code index >= size()}
+     * @param index        the zero-based positional index, which must be nonnegative
+     * @param defaultValue the fallback value if {@code index >= size()}
      * @return the parsed {@code double} or the default
      * @throws CmdException if the value is not a valid {@code double}
      */

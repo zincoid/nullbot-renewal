@@ -31,7 +31,7 @@ public class ConsoleConfiguration implements WebMvcConfigurer {
      * 读取配置的令牌；缺失时生成一次性令牌。
      * <p>Reads the configured token, generating an ephemeral one when absent.</p>
      *
-     * @param properties console properties
+     * @param properties the console properties
      */
     public ConsoleConfiguration(ConsoleProperties properties) {
         String configured = properties.getToken();
@@ -44,7 +44,7 @@ public class ConsoleConfiguration implements WebMvcConfigurer {
      * 把令牌拦截器挂到 {@code /console/**}，页面静态资源除外。
      * <p>Attaches the token interceptor to {@code /console/**}, except the page assets.</p>
      *
-     * @param registry interceptor registry
+     * @param registry the interceptor registry
      */
     @Override
     public void addInterceptors(@NonNull InterceptorRegistry registry) {
@@ -57,7 +57,7 @@ public class ConsoleConfiguration implements WebMvcConfigurer {
      * 控制台静态资源使用协商缓存，更新后无需强制刷新。
      * <p>Serves console static resources with revalidation, so updates need no hard refresh.</p>
      *
-     * @param registry resource handler registry
+     * @param registry the resource handler registry
      */
     @Override
     public void addResourceHandlers(@NonNull ResourceHandlerRegistry registry) {
@@ -70,7 +70,7 @@ public class ConsoleConfiguration implements WebMvcConfigurer {
      * 把控制台页面入口重定向到静态首页。
      * <p>Redirects the console page entry to the static index.</p>
      *
-     * @param registry view controller registry
+     * @param registry the view controller registry
      */
     @Override
     public void addViewControllers(@NonNull ViewControllerRegistry registry) {

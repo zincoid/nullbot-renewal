@@ -36,7 +36,7 @@ public enum Access {
      * 按持久化或 JSON 数值查找枚举项。
      * <p>Looks up a stored or serialized numeric value.</p>
      *
-     * @param value numeric code
+     * @param value the numeric code
      * @return the matching constant, or null for an unknown or missing code
      */
     @JsonCreator
