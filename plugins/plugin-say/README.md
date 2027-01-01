@@ -16,6 +16,6 @@
 
 ## 数据与资源
 
-引用纯文本消息发送 `#Save` 保存语录。可用 `#Get quot 8` 取回原文、`#Quote` 随机发送一条语录。删除使用 `#Delete quot 8`，最低权限为 `MANAGER`。
+引用纯文本消息发送 `#Save` 保存语录。卡片正文最多显示 7 行，超出部分用省略号代替。用 `#Get quot 8` 查看带署名的完整语录，`#Quote` 随机发送一条。删除使用 `#Delete quot 8`，最低权限为 `MANAGER`。
 
 插件直接使用宿主语录库，无需单独配置。作者头像无法获取时会省略。卡片使用 Noto Serif CJK SC 字体，遵循[随附的 OFL](src/main/resources/fonts/NotoSerifCJKsc-OFL.txt)。

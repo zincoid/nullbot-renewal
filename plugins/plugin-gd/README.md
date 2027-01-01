@@ -15,7 +15,7 @@
 | 搜索选项 | 可用值 |
 | --- | --- |
 | `--diff`、`-d` | `easy`、`normal`、`hard`、`harder`、`insane`、`demon` |
-| `--demon` | `easy`、`medium`、`hard`、`insane`、`extreme`，自动按恶魔难度搜索 |
+| `--demon` | `easy`、`medium`、`hard`、`insane`、`extreme`，自动按恶魔难度搜索，不能与 `--diff` 中的其他难度合用 |
 | `--length`、`-l` | `tiny`、`short`、`medium`、`long`、`xl`、`platformer` |
 | `--filter` | `star`、`no-star`、`featured`、`original`、`two-player`、`coins`、`epic`、`custom-song` |
 | `--page`、`-p` | 从 `1` 开始的页码，默认 `1` |
@@ -39,7 +39,7 @@
 ### B20 如何计算
 
 - `#GD b20` 基于自己登记的进度。未取得评级的关卡会跳过并提示数量。登记本地进度不会向 GDDL 提交成绩。
-- `#GDDL b20` 基于从 GDDL 获取的 `beaten` 和 `beating` 提交记录。
+- `#GDDL b20` 从 GDDL 的 `beaten` 和 `beating` 提交中筛选有评级的关卡。同一关卡只保留最高进度。
 - 单关分数为 `rt = rating^E × (进度 / 100)^1.5`。`rating` 使用原始小数评级，`E` 默认 `1.5`。卡片中的 `25(25.33)` 同时展示取整与原始评级。
 - 两种查询均取最高 20 项的平均分，不足 20 项按实际数量计算。默认展示前 5 项，追加 `--all` 或 `-a` 最多展示 20 项，例如 `#GDDL b20 --all`。
 
@@ -49,7 +49,7 @@
 
 | 配置键 | 默认值 | 作用 |
 | --- | --- | --- |
-| `http.proxy` | 空 | GDDL 和缩略图请求的 HTTP 代理，格式为 `host:port`，不支持认证 |
+| `http.proxy` | 空 | GDDL、头像、缩略图和歌曲信息请求使用的代理，格式为 `host:port`，不支持认证 |
 | `http.connect-timeout` | `8` | 连接超时，范围 1–120 |
 | `http.request-timeout` | `15` | 请求超时，范围 1–300 |
 | `http.retries` | `1` | 首次请求后的重试次数，范围 0–5 |
@@ -61,6 +61,8 @@
 | `gddl.api-base` | `https://gdladder.com/api` | GDDL API 基址 |
 | `gddl.avatar-base` | `https://cdn.gdladder.com/avatars/` | GDDL 头像地址前缀 |
 | `thumbnail.base` | `https://levelthumbs.prevter.me/thumbnail/` | 社区缩略图地址前缀 |
+
+上述 `http.*` 配置不影响 JDash 发出的关卡搜索和基础信息请求。
 
 ## 数据与资源
 

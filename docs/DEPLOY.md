@@ -46,7 +46,7 @@ QQ 和 stdin 使用相应的 JAR 文件名。**相对路径从进程的工作目
 
 ## 部署配置
 
-Spring Boot 默认使用 `prod`。在工作目录创建 `application-prod.yaml`，只写需要覆盖的项。基础配置见 [application.yaml](../launcher/src/main/resources/application.yaml)，可从[部署模板](../application.yaml.template)起步。以下示例用环境变量传入自定义令牌。
+NullBot 的默认 Spring Profile 为 `prod`。在工作目录创建 `application-prod.yaml`，只写需要覆盖的项。基础配置见 [application.yaml](../launcher/src/main/resources/application.yaml)，可从[部署模板](../application.yaml.template)起步。以下示例用环境变量传入自定义令牌。
 
 ```yaml
 server:
@@ -98,7 +98,7 @@ nullbot:
 | `ai_chat_max_tokens` | `1024` | 单次对话请求的最大输出词元数 |
 | `ai_chat_max_tool_calls` | `5` | 单次对话的最大工具调用轮数，`0` 表示不提供工具 |
 | `ai_compact_output_max_tokens` | `2048` | 情景摘要的最大输出词元数 |
-| `ai_compact_input_max_length` | `4096` | 每次压缩纳入的新消息字符数上限 |
+| `ai_compact_input_max_length` | `4096` | 每批新消息的长度预算，按 UTF-16 代码单元计算，含署名和换行，不含旧摘要。即使第一条消息超出预算，也会将它纳入本批 |
 | `ai_default_prompt` | `You are a helpful assistant.` | 默认系统提示词 |
 
 AI 需要同时填写地址、密钥和模型名。群与用户各自的功能开关、记忆设置及群限速见「角色」页。开启群指令后，群和操作者均达到 `MANAGER` 即可使用 `#Setting` 管理群设置。启用模型前，确认聊天内容、附件与工具结果可以发送给所选服务商。
@@ -192,9 +192,11 @@ nullbot:
 | `nullbot.qq.shard-count` | `1` | 分片总数 |
 | `nullbot.qq.text-limit` | `1800` | 文本和 Markdown 分段的 Unicode 码点数，最低按 `100` 处理 |
 
-网关以 `4013` 或 `4014` 拒绝订阅时，适配器会尝试去掉群成员事件位重连。默认订阅在此情况下变为 `33554432`。检查日志中的 `QQ bot online` 及实际事件权限。
+网关以 `4013` 或 `4014` 拒绝订阅时，适配器会尝试去掉群成员事件位重连。默认订阅在此情况下变为 `33554432`。请核对实际事件权限。
 
-群和用户使用平台 openid。消息以主动消息发送，不携带 `msg_id`。群内提及使用 Markdown，C2C 只显示文本。成员查询、历史记录、通知、媒体格式与大小受平台限制，发送链接前检查域名白名单。
+QQ 适配器默认只记录 `WARN` 及以上级别的日志。要查看 `QQ bot online` 上线提示，可在启动命令末尾加上 `--logging.level.com.zincoid.nullbot.adapter.qq=INFO`。
+
+群和用户使用平台 openid。消息以主动消息发送，不携带 `msg_id`。群内提及优先使用 Markdown，首段发送失败时回退到纯文本。C2C 提及只显示文本。成员查询、历史记录、通知、媒体格式与大小受平台限制，发送链接前检查域名白名单。
 
 ### stdin
 

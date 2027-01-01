@@ -163,7 +163,11 @@ public class HelloPlugin implements Plugin {
 | `args.optInt("count", "c", 1)` | 得到 `3`，未提供时使用默认值 `1` |
 | `args.hasOpt("image", "i")` | 得到 `true` |
 
-长选项名至少两个字符，短选项为单个字母。带值时用 `=` 连接，裸标志的值为 `"true"`，同名选项以后一次为准。`--count 3` 会把 `3` 当成位置参数。关键词规则还可通过 `{userId}` 和 `{groupId}` 引用当前用户与群。
+长选项名至少两个字符，不能以 `-` 开头。短选项为单个字母。选项名区分大小写，同名选项取最后一次的值，长名优先于短名。带值时用 `=` 连接，裸标志的值为 `"true"`。写成 `--count 3` 时，`3` 会被当成位置参数。
+
+数值参数仅在缺失时使用指定的默认值，格式错误会抛出 `CmdException`。`getInt(0)` 读取第一个位置参数，不移动游标。`nextInt()` 先取走下一个参数，解析失败也不会回退。
+
+关键词规则的参数可用 `{userId}` 和 `{groupId}` 引用当前用户与群。
 
 ### 文案与异常
 
@@ -183,11 +187,11 @@ public class HelloPlugin implements Plugin {
 
 同一模式和范围默认只能有一个等待。第四个参数 `replaceable` 为 `true` 时，允许后续请求替换本次等待。用 `ctx.isInputting(mode)` 查询，`ctx.cancelInput(mode)` 结束。多种模式可能同时匹配一条消息，尽量缩小正则范围。群组模式要求群事件。
 
-分页列表可复用 [CmdPager](../api/src/main/java/com/zincoid/nullbot/api/cmd/CmdPager.java)。默认每页 10 项，每次等候 30 秒。发起人可输入 `Up`、`Down`、`End` 或序号。
+分页列表可复用 [CmdPager](../api/src/main/java/com/zincoid/nullbot/api/cmd/CmdPager.java)。默认从末页开始，每页 10 项，每次等候 30 秒。要从首页开始，可在构建时调用 `initialPage(1)`。发起人可输入 `Up`、`Down` 翻页，输入 `End` 退出，或按序号选择。序号从 1 开始，跨页连续编号。
 
 ## 模型与工具
 
-**指令调用模型**　[QuizCmd](../plugins/plugin-game/src/main/java/com/zincoid/nullbot/plugin/game/cmd/QuizCmd.java) 通过 `context.model()` 取得 [Model](../api/src/main/java/com/zincoid/nullbot/api/ai/model/Model.java)，用 `ModelRequest.of(messages, effort, maxTokens)` 构造请求并调用 `invoke`。先在[运行时配置](DEPLOY.md#运行时配置)中填齐服务地址、密钥和模型名。`ModelResponse` 提供 `content()`、`reasoning()`、`usage()` 和 `toolCalls()`。直接调用模型时，由调用方处理结果及工具请求。
+**指令调用模型**　[GamePlugin](../plugins/plugin-game/src/main/java/com/zincoid/nullbot/plugin/game/GamePlugin.java) 在 `start` 中把 `context.model()` 返回的 [Model](../api/src/main/java/com/zincoid/nullbot/api/ai/model/Model.java) 传给 [QuizCmd](../plugins/plugin-game/src/main/java/com/zincoid/nullbot/plugin/game/cmd/QuizCmd.java)。指令用 `ModelRequest.of(messages, effort, maxTokens)` 构造请求并调用 `invoke`。先在[运行时配置](DEPLOY.md#运行时配置)中填齐服务地址、密钥和模型名。`ModelResponse` 提供 `content()`、`reasoning()`、`usage()` 和 `toolCalls()`。直接调用模型时，由调用方处理结果及工具请求。
 
 **模型调用插件**　实现 [Tool](../api/src/main/java/com/zincoid/nullbot/api/ai/tool/Tool.java)，在 `definition()` 中声明名称、用途和参数，在 `run(ToolHost, String)` 中解析并校验 JSON。工具名匹配 `[A-Za-z0-9_-]{1,64}`。通过 `Plugin.tools()` 返回实例，工具与指令可以同名。
 
@@ -210,7 +214,9 @@ public class HelloPlugin implements Plugin {
 
 检查 `Response.ok()` 和 `status()` 后再解析 `text()` 或 `body()`，按需检查 `contentType()`。HTTP 错误状态码不会自动触发 I/O 重试。上传或其他有副作用的操作需考虑重复请求的影响。
 
-读取网络流用 `open(url)`，在 try-with-resources 中关闭返回的流。保存到自有目录可用 `download(url, target)`。处理用户提供的 URL 和文件名时限制可访问的来源、目标路径和大小。需要纳入宿主收藏管理时，使用 [FileOperations](../api/src/main/java/com/zincoid/nullbot/api/service/FileOperations.java) 的 `saveFromUrl`、`save`、`find`、`search` 和 `read` 等方法。
+`open(url)` 和 `download(url, target)` 只接受 2xx 响应，均不使用 `Options`，默认的 8 MiB 上限对它们无效。用 try-with-resources 关闭 `open` 返回的流。处理用户提供的 URL 和文件名时，限制访问来源、目标路径和下载大小。
+
+需要纳入宿主收藏管理时，使用 [FileOperations](../api/src/main/java/com/zincoid/nullbot/api/service/FileOperations.java) 的 `saveFromUrl`、`save`、`find`、`search` 和 `read` 等方法。
 
 插件收藏文件时必须提供来源用户 ID。控制台上传的文件在 `FileInfo.userId()` 中返回 `null`。展示名和描述各限 256 个 UTF-16 代码单元，展示名在修正扩展名后校验。修改展示名不会改动磁盘文件名。
 
@@ -234,7 +240,7 @@ public class HelloPlugin implements Plugin {
 
 ## 打包与调试
 
-回到仓库根目录。只改示例插件时，可单独构建并查看服务描述文件。以下 PowerShell 命令适用于当前项目版本。
+回到仓库根目录。只改示例插件时，可单独构建，并用 `jar tf` 检查入口类和服务描述文件是否已打包。以下 PowerShell 命令适用于当前项目版本。
 
 ```powershell
 .\mvnw.cmd -pl plugins/plugin-hello -am package

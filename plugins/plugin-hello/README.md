@@ -18,7 +18,7 @@
 
 | 配置键 | 默认值 | 作用 |
 | --- | --- | --- |
-| `hello.data` | `hello-plugin-test` | 文字问候中展示的数据，群成员可见 |
+| `hello.data` | `hello-plugin-test` | 文字问候中展示的数据，群成员可见。配置文件缺少此键时显示 `hello-plugin-default` |
 
 ## AI 工具
 
@@ -28,4 +28,4 @@
 
 在控制台「角色」页打开「群设置」，将语言设为 `en` 并保存。发送 `#Hello -i`，英文标题使用插件自带的 **Anton**。将语言切换为 `zh` 后再次发送，中文标题使用宿主提供的 JetBrains Maple Mono NF。
 
-宿主加载插件时会自动注册 [fonts/](src/main/resources/fonts/) 下的 `Anton-Regular.ttf`。[卡片模板](src/main/resources/templates/hello.jte) 通过 `font-family="Anton"` 使用字体族名。字体来自 [Google Fonts](https://github.com/google/fonts/tree/main/ofl/anton)，随包附带 [SIL OFL 1.1 许可](src/main/resources/fonts/Anton-OFL.txt)。
+宿主加载插件时会自动注册 [fonts/](src/main/resources/fonts/) 下的 `Anton-Regular.ttf`。[卡片模板](src/main/resources/templates/hello.jte) 根据 `english` 参数将标题的 `font-family` 设为 `Anton` 或 `JetBrains Maple Mono`。字体来自 [Google Fonts](https://github.com/google/fonts/tree/main/ofl/anton)，随包附带 [SIL OFL 1.1 许可](src/main/resources/fonts/Anton-OFL.txt)。
