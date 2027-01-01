@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * 会话 AI 设置解析服务：将群设置和私聊设置转换为一次对话使用的 AI 配置快照。
- * <p>Chat AI setting resolver: produces a consistent AI option snapshot from group or private settings.</p>
+ * <p>Chat AI setting resolver: produces a consistent AI option snapshot from group or private settings.
  */
 @Service
 @RequiredArgsConstructor
@@ -21,7 +21,7 @@ public class ChatAiSettingsResolver {
 
     /**
      * 读取会话的 AI 设置，未知会话默认关闭记忆。
-     * <p>Reads the chat's AI settings with memory disabled for unknown chats.</p>
+     * <p>Reads the chat's AI settings with memory disabled for unknown chats.
      *
      * @param chatId the composite chat id
      * @return the settings snapshot
@@ -49,7 +49,7 @@ public class ChatAiSettingsResolver {
 
     /**
      * 会话级 AI 设置。
-     * <p>Chat-specific AI settings.</p>
+     * <p>Chat-specific AI settings.
      *
      * @param prompt         the custom prompt, if any
      * @param effort         the requested reasoning effort

@@ -4,7 +4,7 @@ import com.zincoid.nullbot.spi.model.MsgContent;
 
 /**
  * 群聊消息事件。
- * <p>Group chat message event.</p>
+ * <p>Group chat message event.
  *
  * @param selfId    the bot account id
  * @param groupId   the group id

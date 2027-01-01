@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 
 /**
  * 配置指令：查看或修改机器人配置。
- * <p>Config command: views or updates bot configuration.</p>
+ * <p>Config command: views or updates bot configuration.
  */
 @CmdMapping({"Config", "配置"})
 @Component

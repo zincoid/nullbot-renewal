@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 控制台消息视图。
- * <p>Console view of a retained message.</p>
+ * <p>Console view of a retained message.
  *
  * @param id              the platform message id
  * @param recordId        the internal message id as a decimal string for attachment requests
@@ -37,7 +37,7 @@ public record MessageView(
 
     /**
      * 由消息记录构建视图。
-     * <p>Builds the view from a message record.</p>
+     * <p>Builds the view from a message record.
      *
      * @param message         the message record
      * @param attachmentCount the attachment count

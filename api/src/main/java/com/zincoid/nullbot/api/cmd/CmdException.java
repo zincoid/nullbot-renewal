@@ -2,7 +2,7 @@ package com.zincoid.nullbot.api.cmd;
 
 /**
  * 指令流程控制信号：向用户发送提示或告警后中止指令，不采集调用栈。
- * <p>Command flow-control signal: informs or warns the user and aborts the command without capturing a stack trace.</p>
+ * <p>Command flow-control signal: informs or warns the user and aborts the command without capturing a stack trace.
  */
 public final class CmdException extends RuntimeException {
 
@@ -15,7 +15,7 @@ public final class CmdException extends RuntimeException {
 
     /**
      * 返回指令提示级别。
-     * <p>Returns the kind of this command signal.</p>
+     * <p>Returns the kind of this command signal.
      *
      * @return the signal kind
      */
@@ -25,7 +25,7 @@ public final class CmdException extends RuntimeException {
 
     /**
      * 构造「提示并中止」信号。
-     * <p>Builds an informational abort signal.</p>
+     * <p>Builds an informational abort signal.
      *
      * @param message the user-visible message
      * @return the command signal
@@ -36,7 +36,7 @@ public final class CmdException extends RuntimeException {
 
     /**
      * 构造「告警并中止」信号。
-     * <p>Builds a warning abort signal.</p>
+     * <p>Builds a warning abort signal.
      *
      * @param message the user-visible warning
      * @return the command signal
@@ -47,7 +47,7 @@ public final class CmdException extends RuntimeException {
 
     /**
      * 指令提示级别。
-     * <p>Severity kind of a command flow-control signal.</p>
+     * <p>Severity kind of a command flow-control signal.
      */
     public enum Kind {
         INFO,

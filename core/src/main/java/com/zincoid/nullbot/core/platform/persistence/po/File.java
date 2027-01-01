@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 记录收藏来源、可编辑的展示名与宿主生成的磁盘名。
- * <p>Stores the collection source, editable display name and host-generated filename.</p>
+ * <p>Stores the collection source, editable display name and host-generated filename.
  */
 @Data
 @AllArgsConstructor

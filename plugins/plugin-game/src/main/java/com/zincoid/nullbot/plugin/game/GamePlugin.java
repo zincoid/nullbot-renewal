@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 游戏插件：Wife、Guess 与 Quiz 共用一个插件数据目录。
- * <p>Game plugin: Wife, Guess, and Quiz share one plugin data directory.</p>
+ * <p>Game plugin: Wife, Guess, and Quiz share one plugin data directory.
  */
 @Slf4j
 public class GamePlugin implements Plugin {

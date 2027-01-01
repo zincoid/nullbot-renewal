@@ -5,7 +5,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * 定时发送心跳以维持控制台日志的 SSE 连接。
- * <p>Enables scheduled heartbeats for the console log stream.</p>
+ * <p>Enables scheduled heartbeats for the console log stream.
  */
 @Configuration
 @EnableScheduling

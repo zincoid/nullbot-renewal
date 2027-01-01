@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 模型对话中的系统、用户、助手或工具消息。
- * <p>A system, user, assistant, or tool message in a model conversation.</p>
+ * <p>A system, user, assistant, or tool message in a model conversation.
  */
 public sealed interface AiMsg permits
         SystemMsg,
@@ -16,7 +16,7 @@ public sealed interface AiMsg permits
 
     /**
      * 创建系统消息。
-     * <p>Creates a system message.</p>
+     * <p>Creates a system message.
      *
      * @param content the system prompt
      * @return the system message
@@ -27,7 +27,7 @@ public sealed interface AiMsg permits
 
     /**
      * 创建用户消息。
-     * <p>Creates a user message.</p>
+     * <p>Creates a user message.
      *
      * @param content the message text
      * @return the user message
@@ -38,7 +38,7 @@ public sealed interface AiMsg permits
 
     /**
      * 创建带名称与图片的用户消息。
-     * <p>Creates a user message with a name and images.</p>
+     * <p>Creates a user message with a name and images.
      *
      * @param name    the sender's name, nullable
      * @param content the message text
@@ -51,7 +51,7 @@ public sealed interface AiMsg permits
 
     /**
      * 创建助手文本消息。
-     * <p>Creates an assistant message with text content.</p>
+     * <p>Creates an assistant message with text content.
      *
      * @param content the message text
      * @return the assistant message
@@ -62,7 +62,7 @@ public sealed interface AiMsg permits
 
     /**
      * 创建助手工具调用消息。
-     * <p>Creates an assistant message with tool calls.</p>
+     * <p>Creates an assistant message with tool calls.
      *
      * @param toolCalls the tool calls
      * @return the assistant message
@@ -73,7 +73,7 @@ public sealed interface AiMsg permits
 
     /**
      * 创建工具结果消息。
-     * <p>Creates a tool result message.</p>
+     * <p>Creates a tool result message.
      *
      * @param toolCallId the tool call identifier
      * @param content    the tool result text

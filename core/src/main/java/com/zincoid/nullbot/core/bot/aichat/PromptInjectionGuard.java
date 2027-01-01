@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * 通过独立的模型调用检查输入中的提示词注入。
- * <p>Checks user input for prompt injection in an isolated model call.</p>
+ * <p>Checks user input for prompt injection in an isolated model call.
  */
 @Slf4j
 @Component
@@ -33,7 +33,7 @@ public class PromptInjectionGuard {
 
     /**
      * 判断输入是否命中提示词注入；检测失败时放行。
-     * <p>Checks whether the input hits prompt injection, allowing it through when detection fails.</p>
+     * <p>Checks whether the input hits prompt injection, allowing it through when detection fails.
      *
      * @param text the user input
      * @return true when the input is considered an injection

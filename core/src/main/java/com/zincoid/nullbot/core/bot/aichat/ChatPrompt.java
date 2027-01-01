@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 聊天上下文：把系统提示词与触发说明组装为上下文信息包。
- * <p>Chat context: assembles the system prompt and trigger note into context packets.</p>
+ * <p>Chat context: assembles the system prompt and trigger note into context packets.
  */
 final class ChatPrompt {
 
@@ -68,7 +68,7 @@ final class ChatPrompt {
 
     /**
      * 组装本次对话的提示词信息包。
-     * <p>Builds the prompt packets of the conversation.</p>
+     * <p>Builds the prompt packets of the conversation.
      *
      * @param event         the triggering event
      * @param source        the trigger source
@@ -87,7 +87,7 @@ final class ChatPrompt {
 
     /**
      * 选择提示词基底：会话自带提示词优先，否则使用全局配置。
-     * <p>Selects the prompt base: the per-chat prompt wins, otherwise the global configuration.</p>
+     * <p>Selects the prompt base: the per-chat prompt wins, otherwise the global configuration.
      *
      * @param prompt        the per-chat prompt, nullable
      * @param defaultPrompt the global default prompt, nullable
@@ -100,7 +100,7 @@ final class ChatPrompt {
 
     /**
      * 构建触发说明。
-     * <p>Builds the trigger note.</p>
+     * <p>Builds the trigger note.
      *
      * @param event  the triggering event
      * @param source the trigger source

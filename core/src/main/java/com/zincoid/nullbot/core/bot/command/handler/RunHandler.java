@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 末端处理器：执行命令。
- * <p>Terminal handler: executes the command.</p>
+ * <p>Terminal handler: executes the command.
  */
 @Order(Ordered.LOWEST_PRECEDENCE)
 @Component

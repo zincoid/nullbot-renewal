@@ -10,7 +10,7 @@ public interface SemanticFactMapper extends BaseMapper<SemanticFact> {
 
     /**
      * 插入冲突后读取已保存的事实，避免 MySQL 可重复读沿用冲突前的快照。
-     * <p>Reads the winning insert even when the transaction holds an older MySQL snapshot.</p>
+     * <p>Reads the winning insert even when the transaction holds an older MySQL snapshot.
      */
     @Select("""
             <script>

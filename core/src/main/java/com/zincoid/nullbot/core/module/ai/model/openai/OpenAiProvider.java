@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * OpenAI 兼容提供方：从数据库配置读取当前生效的地址、密钥与模型。
- * <p>OpenAI-compatible provider: reads the active URL, key, and model from the database configuration.</p>
+ * <p>OpenAI-compatible provider: reads the active URL, key, and model from the database configuration.
  */
 @Component
 @RequiredArgsConstructor
@@ -18,7 +18,7 @@ public class OpenAiProvider {
 
     /**
      * 读取当前提供方配置。
-     * <p>Reads the current provider configuration.</p>
+     * <p>Reads the current provider configuration.
      *
      * @return the provider configuration
      */
@@ -38,7 +38,7 @@ public class OpenAiProvider {
 
     /**
      * 提供方配置。
-     * <p>Provider configuration.</p>
+     * <p>Provider configuration.
      *
      * @param apiUrl the OpenAI-compatible base URL
      * @param apiKey the bearer token

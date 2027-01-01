@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 用 JTE 和 SVG 渲染关卡列表、详情及 B20 卡片。
- * <p>Renders level lists, details and B20 cards with JTE and SVG.</p>
+ * <p>Renders level lists, details and B20 cards with JTE and SVG.
  */
 @Slf4j
 public final class GdImagePresenter implements GdPresenter {
@@ -47,7 +47,7 @@ public final class GdImagePresenter implements GdPresenter {
 
     /**
      * 创建图片呈现器。
-     * <p>Creates the image presenter.</p>
+     * <p>Creates the image presenter.
      *
      * @param renderer the plugin renderer
      * @param fallback the text presenter used when rendering fails
@@ -347,7 +347,7 @@ public final class GdImagePresenter implements GdPresenter {
 
     /**
      * 关卡统计卡片。
-     * <p>A level stat card.</p>
+     * <p>A level stat card.
      *
      * @param x     the x coordinate
      * @param y     the y coordinate
@@ -360,7 +360,7 @@ public final class GdImagePresenter implements GdPresenter {
 
     /**
      * GDDL 面板数据。
-     * <p>GDDL panel data.</p>
+     * <p>GDDL panel data.
      *
      * @param tier      the tier value, or an em dash when unrated
      * @param label     the tier label
@@ -375,7 +375,7 @@ public final class GdImagePresenter implements GdPresenter {
 
     /**
      * GDDL 评分行的一个文本片段。
-     * <p>A text segment on the GDDL rating line.</p>
+     * <p>A text segment on the GDDL rating line.
      *
      * @param text   the escaped text
      * @param x      the x coordinate

@@ -19,10 +19,6 @@ import java.util.jar.Manifest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * 按打包时的类路径运行插件检查器，确保入口只能从待检 JAR 加载。
- * <p>Runs the packaging check with only the API and SPI on the classpath.</p>
- */
 class PluginJarCheckTests {
 
     @TempDir

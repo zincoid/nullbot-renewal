@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * 按群管理关键词规则，所有操作均限定在指定群内。
- * <p>Scopes keyword lookups and changes to the specified group.</p>
+ * <p>Scopes keyword lookups and changes to the specified group.
  */
 @Slf4j
 @Service
@@ -31,7 +31,7 @@ public class GroupKeywordService {
 
     /**
      * 读取群内启用的关键词规则。
-     * <p>Returns the enabled keyword rules of the group.</p>
+     * <p>Returns the enabled keyword rules of the group.
      *
      * @param groupId the platform group id
      * @return the enabled rules, oldest first
@@ -42,7 +42,7 @@ public class GroupKeywordService {
 
     /**
      * 读取群内全部关键词规则。
-     * <p>Returns all keyword rules of the group.</p>
+     * <p>Returns all keyword rules of the group.
      *
      * @param groupId the platform group id
      * @return all rules, oldest first

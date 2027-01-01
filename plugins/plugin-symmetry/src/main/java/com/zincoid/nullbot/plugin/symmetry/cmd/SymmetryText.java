@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Symmetry 插件文案：中文与英文成对保存。
- * <p>Symmetry plugin texts: Chinese and English stored in pairs.</p>
+ * <p>Symmetry plugin texts: Chinese and English stored in pairs.
  */
 @Getter
 @RequiredArgsConstructor

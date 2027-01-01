@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 控制台插件视图。
- * <p>Console view of a plugin.</p>
+ * <p>Console view of a plugin.
  *
  * @param jar        the plugin jar filename
  * @param id         the plugin id from the loaded instance or persisted mapping, null when unknown
@@ -35,7 +35,7 @@ public record PluginView(
 
     /**
      * 从插件状态构建控制台视图。
-     * <p>Builds the console view from a plugin status.</p>
+     * <p>Builds the console view from a plugin status.
      *
      * @param status the plugin status
      * @return the console view

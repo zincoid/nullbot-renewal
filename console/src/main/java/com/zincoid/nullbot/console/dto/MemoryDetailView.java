@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 控制台单个会话的记忆详情。
- * <p>Console memory detail of one chat.</p>
+ * <p>Console memory detail of one chat.
  *
  * @param chatId   the composite chat id
  * @param episodic the episodic summary, null when absent

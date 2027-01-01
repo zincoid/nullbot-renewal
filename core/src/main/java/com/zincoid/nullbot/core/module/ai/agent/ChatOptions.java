@@ -5,7 +5,7 @@ import com.zincoid.nullbot.api.model.Effort;
 
 /**
  * 单次对话的调用参数：推理强度、输出上限、工具轮数上限与记忆开关。
- * <p>Per-conversation invocation options: reasoning effort, output limit, tool round limit, and memory switches.</p>
+ * <p>Per-conversation invocation options: reasoning effort, output limit, tool round limit, and memory switches.
  *
  * @param effort                the reasoning effort
  * @param maxTokens             the maximum number of output tokens

@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * SB6657 插件文案：中文与英文成对保存。
- * <p>SB6657 plugin texts: Chinese and English stored in pairs.</p>
+ * <p>SB6657 plugin texts: Chinese and English stored in pairs.
  */
 @Getter
 @RequiredArgsConstructor

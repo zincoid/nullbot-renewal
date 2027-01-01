@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 指令请求解析结果（尚未绑定指令）。
- * <p>Parsed command request before the command is resolved.</p>
+ * <p>Parsed command request before the command is resolved.
  *
  * @param name   the command name
  * @param params the raw command parameters

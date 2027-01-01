@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 禁用拦截处理器：在执行前拦截被禁用的指令。
- * <p>Disable handler: blocks disabled commands before execution.</p>
+ * <p>Disable handler: blocks disabled commands before execution.
  */
 @Slf4j
 @Order(4)

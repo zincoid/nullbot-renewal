@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * 管理群身份、权限和群聊开关。
- * <p>Manages group identities, permissions and group chat preferences.</p>
+ * <p>Manages group identities, permissions and group chat preferences.
  */
 @Slf4j
 @Service

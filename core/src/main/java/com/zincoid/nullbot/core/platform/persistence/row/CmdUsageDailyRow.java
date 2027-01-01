@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 /**
  * 每日用量查询行。
- * <p>Daily usage query row.</p>
+ * <p>Daily usage query row.
  */
 @Data
 public class CmdUsageDailyRow {

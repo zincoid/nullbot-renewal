@@ -7,7 +7,7 @@ import lombok.Getter;
 
 /**
  * 会话类型：群聊或私聊。
- * <p>Chat type: group chat or private chat.</p>
+ * <p>Chat type: group chat or private chat.
  */
 @Getter
 public enum ChatType {
@@ -31,7 +31,7 @@ public enum ChatType {
 
     /**
      * 按持久化数值查找会话类型。
-     * <p>Resolves the chat type from its persisted value.</p>
+     * <p>Resolves the chat type from its persisted value.
      *
      * @param value the stored numeric code
      * @return the matching constant, or null for a missing or unknown code

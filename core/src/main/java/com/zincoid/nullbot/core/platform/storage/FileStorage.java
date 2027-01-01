@@ -24,7 +24,7 @@ import static org.springframework.transaction.support.TransactionSynchronization
 
 /**
  * 按存储名在同一目录读写文件，并随事务结果清理磁盘文件。
- * <p>Stores files in a single directory and coordinates cleanup with transaction completion.</p>
+ * <p>Stores files in a single directory and coordinates cleanup with transaction completion.
  */
 @Slf4j
 @Component
@@ -37,7 +37,7 @@ public class FileStorage {
 
     /**
      * 根据文件头推断扩展名并写入磁盘，事务回滚时清理新文件。
-     * <p>Infers the extension, stores the stream and removes the file on rollback.</p>
+     * <p>Infers the extension, stores the stream and removes the file on rollback.
      *
      * @param original the original filename, which may be null or blank
      * @param in       the source stream, not closed by this method
@@ -76,7 +76,7 @@ public class FileStorage {
 
     /**
      * 保存下载内容并关闭响应流，关闭失败时一并清理新文件。
-     * <p>Stores a download and removes it if closing the response stream fails.</p>
+     * <p>Stores a download and removes it if closing the response stream fails.
      *
      * @param original the original filename
      * @param in       the response stream owned by the downloader
@@ -99,7 +99,7 @@ public class FileStorage {
 
     /**
      * 读取已存储文件的字节内容。
-     * <p>Reads the stored bytes of a file.</p>
+     * <p>Reads the stored bytes of a file.
      *
      * @param stored the stored filename
      * @return the stored bytes
@@ -111,7 +111,7 @@ public class FileStorage {
 
     /**
      * 返回已存储文件的路径。
-     * <p>Returns the path of a stored file.</p>
+     * <p>Returns the path of a stored file.
      *
      * @param stored the stored filename
      * @return the stored file path
@@ -126,7 +126,7 @@ public class FileStorage {
 
     /**
      * 返回已存储文件的本地 file URI。
-     * <p>Returns the local file URI of a stored file.</p>
+     * <p>Returns the local file URI of a stored file.
      *
      * @param stored the stored filename
      * @return the file URI
@@ -139,7 +139,7 @@ public class FileStorage {
 
     /**
      * 删除已存储的文件（若存在）。
-     * <p>Removes the stored file when present.</p>
+     * <p>Removes the stored file when present.
      *
      * @param stored the stored filename
      * @throws IOException when the file cannot be removed
@@ -150,7 +150,7 @@ public class FileStorage {
 
     /**
      * 静默删除已存储的文件，失败时仅记录告警日志。
-     * <p>Deletes the stored file quietly, logging a warning on failure.</p>
+     * <p>Deletes the stored file quietly, logging a warning on failure.
      *
      * @param stored the stored filename
      */
@@ -164,7 +164,7 @@ public class FileStorage {
 
     /**
      * 删除记录的事务提交后再清理文件，无事务时立即清理。
-     * <p>Deletes the file after commit, or immediately outside a transaction.</p>
+     * <p>Deletes the file after commit, or immediately outside a transaction.
      *
      * @param stored the stored filename
      */
@@ -233,7 +233,7 @@ public class FileStorage {
 
     /**
      * 记录存储名、修正后的原始文件名和实际写入字节数。
-     * <p>Captures the stored name, corrected filename and byte count.</p>
+     * <p>Captures the stored name, corrected filename and byte count.
      *
      * @param stored   the stored filename
      * @param original the extension-corrected original filename

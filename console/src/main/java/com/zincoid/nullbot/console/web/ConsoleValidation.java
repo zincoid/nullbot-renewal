@@ -6,7 +6,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 控制台请求参数的通用校验。
- * <p>Common validation for console request parameters.</p>
+ * <p>Common validation for console request parameters.
  */
 public final class ConsoleValidation {
 
@@ -15,7 +15,7 @@ public final class ConsoleValidation {
 
     /**
      * 去掉首尾空白并校验长度，空串返回 null。
-     * <p>Trims the value and checks its length, returning null for a blank value.</p>
+     * <p>Trims the value and checks its length, returning null for a blank value.
      *
      * @param raw   the raw value, nullable
      * @param max   the maximum length
@@ -31,7 +31,7 @@ public final class ConsoleValidation {
 
     /**
      * 校验必填文本并返回去空白后的值。
-     * <p>Validates a required text and returns its trimmed value.</p>
+     * <p>Validates a required text and returns its trimmed value.
      *
      * @param raw   the raw value, nullable
      * @param max   the maximum length
@@ -46,7 +46,7 @@ public final class ConsoleValidation {
 
     /**
      * 校验插件 JAR 文件名。
-     * <p>Validates a plugin jar filename.</p>
+     * <p>Validates a plugin jar filename.
      *
      * @param jar the plugin jar filename, nullable
      * @return the same filename
@@ -58,7 +58,7 @@ public final class ConsoleValidation {
 
     /**
      * 校验上传文件存在且非空。
-     * <p>Validates that an uploaded file is present and non-empty.</p>
+     * <p>Validates that an uploaded file is present and non-empty.
      *
      * @param file the uploaded file, nullable
      * @return the same file

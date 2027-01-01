@@ -63,10 +63,6 @@ import javax.sql.DataSource;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * 核对两个数据库的实际表结构和 Mapper 读写行为。
- * <p>Checks the installed schema and mapper behavior on SQLite and MySQL.</p>
- */
 @SpringBootTest
 @ActiveProfiles("test")
 class DatabaseContractTests {

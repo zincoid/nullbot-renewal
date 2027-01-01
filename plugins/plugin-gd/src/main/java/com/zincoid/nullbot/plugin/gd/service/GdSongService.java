@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * GD 歌曲服务：按 Newgrounds 音频 ID 查询几何冲刺自定义歌曲。
- * <p>GD song service: queries Geometry Dash custom songs by Newgrounds audio id.</p>
+ * <p>GD song service: queries Geometry Dash custom songs by Newgrounds audio id.
  */
 public final class GdSongService {
 
@@ -24,7 +24,7 @@ public final class GdSongService {
 
     /**
      * 创建歌曲服务。
-     * <p>Creates the song service.</p>
+     * <p>Creates the song service.
      *
      * @param http the GD HTTP adapter
      */
@@ -34,7 +34,7 @@ public final class GdSongService {
 
     /**
      * 按歌曲 ID 查询。
-     * <p>Queries a song by id.</p>
+     * <p>Queries a song by id.
      *
      * @param id the Newgrounds audio id
      * @return the song, or null when not found
@@ -73,7 +73,7 @@ public final class GdSongService {
 
     /**
      * 歌曲信息。
-     * <p>Song information.</p>
+     * <p>Song information.
      *
      * @param id     the song id
      * @param name   the song name

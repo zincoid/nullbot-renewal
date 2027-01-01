@@ -26,7 +26,7 @@ import java.util.List;
 
 /**
  * 通用保存指令：按被引用消息的内容自动选择视频、图片、音频或语录保存。
- * <p>Generic save command: picks video, image, audio, or quote saving based on the replied message.</p>
+ * <p>Generic save command: picks video, image, audio, or quote saving based on the replied message.
  */
 @Slf4j
 @CmdMapping({"Save", "保存"})
@@ -36,7 +36,7 @@ public class SaveCmd implements Cmd {
 
     /**
      * 媒体识别规则，按优先级排列：视频 > 图片 > 音频。
-     * <p>Media detection rules in priority order: video, image, audio.</p>
+     * <p>Media detection rules in priority order: video, image, audio.
      */
     private static final List<MediaRule> MEDIA_RULES = List.of(
             new MediaRule(MsgSegment.Video.class, BizType.VIDEO,
@@ -122,7 +122,7 @@ public class SaveCmd implements Cmd {
 
     /**
      * 单类媒体的保存规则。
-     * <p>Save rule for one kind of media.</p>
+     * <p>Save rule for one kind of media.
      *
      * @param segment   the segment type
      * @param type      the business type of the collected file

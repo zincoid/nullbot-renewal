@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 搜索结果视图：标题、页码、关卡摘要与选择等待时间。
- * <p>Search result view: title, page, level summaries, and the selection wait time.</p>
+ * <p>Search result view: title, page, level summaries, and the selection wait time.
  *
  * @param query       the search keyword
  * @param page        the one-based page number
@@ -15,7 +15,7 @@ public record SearchView(String query, int page, List<LevelSummary> levels, long
 
     /**
      * 列表中的单条关卡摘要。
-     * <p>A single level summary in the list.</p>
+     * <p>A single level summary in the list.
      *
      * @param id         the level id
      * @param name       the level name

@@ -10,7 +10,7 @@ import com.zincoid.nullbot.spi.port.BotClient;
 
 /**
  * 关联本轮对话的账号、会话、事件与触发来源。
- * <p>Identifies the bot session, chat, event and trigger for one conversation turn.</p>
+ * <p>Identifies the bot session, chat, event and trigger for one conversation turn.
  *
  * @param session  the account and outbound port
  * @param chatType the chat type
@@ -25,7 +25,7 @@ record ChatTurn(
 
     /**
      * 由触发事件与来源构建单轮数据。
-     * <p>Builds the turn data from the triggering event and source.</p>
+     * <p>Builds the turn data from the triggering event and source.
      *
      * @param client the outbound port
      * @param event  the triggering event

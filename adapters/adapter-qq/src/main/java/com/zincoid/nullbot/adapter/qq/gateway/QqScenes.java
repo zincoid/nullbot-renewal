@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 /**
  * QQ 消息场景索引读取。
- * <p>Reads QQ message scene indexes.</p>
+ * <p>Reads QQ message scene indexes.
  */
 final class QqScenes {
 
@@ -13,7 +13,7 @@ final class QqScenes {
 
     /**
      * 返回被引用消息索引。
-     * <p>Returns the quoted message index.</p>
+     * <p>Returns the quoted message index.
      *
      * @param scene the message scene
      * @return the quoted message index, or null when absent
@@ -24,7 +24,7 @@ final class QqScenes {
 
     /**
      * 返回当前消息索引。
-     * <p>Returns the current message index.</p>
+     * <p>Returns the current message index.
      *
      * @param scene the message scene
      * @return the current message index, or null when absent

@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 模型请求：消息列表、工具定义、推理强度与输出上限。
- * <p>Model request: messages, tool definitions, reasoning effort, and output limit.</p>
+ * <p>Model request: messages, tool definitions, reasoning effort, and output limit.
  *
  * @param messages  the messages of the request
  * @param tools     the tool definitions, empty when no tools are provided
@@ -28,7 +28,7 @@ public record ModelRequest(
 
     /**
      * 构造带工具定义的模型请求。
-     * <p>Creates a request with optional tools.</p>
+     * <p>Creates a request with optional tools.
      *
      * @param messages  the messages in model order
      * @param tools     the available tool definitions, or null to disable tools
@@ -43,7 +43,7 @@ public record ModelRequest(
 
     /**
      * 构造不带工具的模型请求。
-     * <p>Creates a request without tools.</p>
+     * <p>Creates a request without tools.
      *
      * @param messages  the messages in model order
      * @param effort    the reasoning effort, if specified

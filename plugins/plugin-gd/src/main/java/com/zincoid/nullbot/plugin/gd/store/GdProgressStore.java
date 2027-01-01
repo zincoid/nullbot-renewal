@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * 将玩家进度和评级缓存保存在插件目录下的 SQLite 数据库中。
- * <p>Stores player progress and cached ratings in the plugin's SQLite database.</p>
+ * <p>Stores player progress and cached ratings in the plugin's SQLite database.
  */
 @Slf4j
 public final class GdProgressStore implements AutoCloseable {
@@ -76,7 +76,7 @@ public final class GdProgressStore implements AutoCloseable {
 
     /**
      * 打开插件数据目录中的 {@code gd.db}，不存在时自动建表。
-     * <p>Opens {@code gd.db} in the plugin data directory and creates its schema when absent.</p>
+     * <p>Opens {@code gd.db} in the plugin data directory and creates its schema when absent.
      *
      * @param dataDir the plugin data directory
      * @return the opened store
@@ -108,7 +108,7 @@ public final class GdProgressStore implements AutoCloseable {
 
     /**
      * 用户是否已注册。
-     * <p>Whether the user is registered.</p>
+     * <p>Whether the user is registered.
      *
      * @param userId the platform user id
      * @return true when registered
@@ -128,7 +128,7 @@ public final class GdProgressStore implements AutoCloseable {
 
     /**
      * 注册用户，已注册时返回 false。
-     * <p>Registers a user and returns false when already registered.</p>
+     * <p>Registers a user and returns false when already registered.
      *
      * @param userId the platform user id
      * @return true when a new row was inserted
@@ -152,7 +152,7 @@ public final class GdProgressStore implements AutoCloseable {
 
     /**
      * 注销用户并删除其全部进度。
-     * <p>Unregisters a user and deletes all of their progress.</p>
+     * <p>Unregisters a user and deletes all of their progress.
      *
      * @param userId the platform user id
      * @return the number of deleted progress rows
@@ -186,7 +186,7 @@ public final class GdProgressStore implements AutoCloseable {
 
     /**
      * 新增或覆盖一条进度记录，并刷新用户的更新时间。
-     * <p>Inserts or replaces a progress record and refreshes the user timestamp.</p>
+     * <p>Inserts or replaces a progress record and refreshes the user timestamp.
      *
      * @param userId    the platform user id
      * @param levelId   the GD level id
@@ -232,7 +232,7 @@ public final class GdProgressStore implements AutoCloseable {
 
     /**
      * 删除一条进度记录，并刷新用户的更新时间。
-     * <p>Deletes a progress record and refreshes the user timestamp.</p>
+     * <p>Deletes a progress record and refreshes the user timestamp.
      *
      * @param userId  the platform user id
      * @param levelId the GD level id
@@ -265,7 +265,7 @@ public final class GdProgressStore implements AutoCloseable {
 
     /**
      * 返回用户的全部进度记录。
-     * <p>Returns all progress records of a user.</p>
+     * <p>Returns all progress records of a user.
      *
      * @param userId the platform user id
      * @return the progress records
@@ -300,7 +300,7 @@ public final class GdProgressStore implements AutoCloseable {
 
     /**
      * 返回用户的进度记录数量。
-     * <p>Returns the number of progress records of a user.</p>
+     * <p>Returns the number of progress records of a user.
      *
      * @param userId the platform user id
      * @return the record count
@@ -322,7 +322,7 @@ public final class GdProgressStore implements AutoCloseable {
 
     /**
      * 读取指定关卡的 GDDL 评级缓存。
-     * <p>Reads the GDDL rating cache for the given levels.</p>
+     * <p>Reads the GDDL rating cache for the given levels.
      *
      * @param levelIds the level ids
      * @return the cached entries by level id
@@ -359,7 +359,7 @@ public final class GdProgressStore implements AutoCloseable {
 
     /**
      * 批量写入 GDDL 评级缓存。
-     * <p>Writes the GDDL rating cache in one batch.</p>
+     * <p>Writes the GDDL rating cache in one batch.
      *
      * @param ratings the cached ratings
      */
@@ -398,7 +398,7 @@ public final class GdProgressStore implements AutoCloseable {
 
     /**
      * 关闭数据库连接。
-     * <p>Closes the database connection.</p>
+     * <p>Closes the database connection.
      */
     @Override
     public synchronized void close() {

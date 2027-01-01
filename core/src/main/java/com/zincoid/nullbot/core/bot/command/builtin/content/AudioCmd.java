@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 随机音频指令：从音频收藏中随机发送一个。
- * <p>Random audio command: sends a random audio from the collection.</p>
+ * <p>Random audio command: sends a random audio from the collection.
  */
 @CmdMapping({"Audio", "aud", "音频"})
 @Component

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 维护当前唯一在线的机器人账号及其出站客户端。
- * <p>Tracks the single online bot account and its outbound client.</p>
+ * <p>Tracks the single online bot account and its outbound client.
  */
 @Slf4j
 @Component
@@ -18,7 +18,7 @@ public class BotSessionHolder implements BotLifecycle {
 
     /**
      * 记录账号上线；已有在线账号时拒绝新的账号。
-     * <p>Logs an account coming online and rejects another account while one is online.</p>
+     * <p>Logs an account coming online and rejects another account while one is online.
      *
      * @param selfId the bot account id
      * @param client the outbound port for this account
@@ -32,7 +32,7 @@ public class BotSessionHolder implements BotLifecycle {
 
     /**
      * 记录账号下线并清空在线账号。
-     * <p>Logs an account going offline and clears the online account.</p>
+     * <p>Logs an account going offline and clears the online account.
      *
      * @param selfId the bot account id
      */
@@ -52,7 +52,7 @@ public class BotSessionHolder implements BotLifecycle {
 
     /**
      * 一次读取账号与出站端口，避免切换账号时混用两次查询的结果。
-     * <p>Reads the account and outbound port together across login transitions.</p>
+     * <p>Reads the account and outbound port together across login transitions.
      *
      * @return the current session, or null when offline
      */

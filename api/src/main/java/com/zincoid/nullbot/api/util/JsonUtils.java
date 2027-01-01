@@ -6,7 +6,7 @@ import com.zincoid.nullbot.api.exception.BotException;
 
 /**
  * JSON 解析工具。
- * <p>JSON parsing helper.</p>
+ * <p>JSON parsing helper.
  */
 public final class JsonUtils {
 
@@ -18,7 +18,7 @@ public final class JsonUtils {
 
     /**
      * 将 JSON 解析为指定类型。
-     * <p>Parses JSON into the given type.</p>
+     * <p>Parses JSON into the given type.
      *
      * @param json the raw JSON text
      * @param type the target type

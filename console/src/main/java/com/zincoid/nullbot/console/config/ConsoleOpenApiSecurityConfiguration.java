@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * 控制台接口的 OpenAPI 安全方案。
- * <p>OpenAPI security scheme of the console API.</p>
+ * <p>OpenAPI security scheme of the console API.
  */
 @Configuration
 @SecurityScheme(

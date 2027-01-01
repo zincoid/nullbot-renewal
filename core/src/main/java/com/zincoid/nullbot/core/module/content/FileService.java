@@ -27,7 +27,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 管理用户文件及其存储记录。
- * <p>Manages user files and their storage records.</p>
+ * <p>Manages user files and their storage records.
  */
 @Slf4j
 @Service
@@ -60,7 +60,7 @@ public class FileService implements FileOperations {
 
     /**
      * 保存没有平台用户来源的控制台上传。
-     * <p>Stores a console upload without a platform user id.</p>
+     * <p>Stores a console upload without a platform user id.
      */
     public FileInfo upload(BizType type, String original, InputStream input, String description) {
         return saveStream(null, type, original, input, description);
@@ -146,7 +146,7 @@ public class FileService implements FileOperations {
 
     /**
      * 按 ID 删除文件，可限定收藏类型。类型不匹配时保留记录和文件。
-     * <p>Deletes a file only when it matches the optional collection type.</p>
+     * <p>Deletes a file only when it matches the optional collection type.
      *
      * @param id       the file id
      * @param expected the expected collection type, or null for any type

@@ -2,7 +2,7 @@ package com.zincoid.nullbot.api.render.layout;
 
 /**
  * SVG 文本行：文本、行前间距、字号与颜色。
- * <p>SVG text line: text, gap before the line, font size, and color.</p>
+ * <p>SVG text line: text, gap before the line, font size, and color.
  *
  * @param text      the text content
  * @param gapBefore the gap before this line, in SVG units

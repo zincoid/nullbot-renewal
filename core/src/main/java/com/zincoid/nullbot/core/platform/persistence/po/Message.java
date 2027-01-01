@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 保存会话消息的角色、内容、推理文本及压缩状态。
- * <p>Stores the role, content, reasoning and compaction state of a chat message.</p>
+ * <p>Stores the role, content, reasoning and compaction state of a chat message.
  */
 @Data
 @AllArgsConstructor

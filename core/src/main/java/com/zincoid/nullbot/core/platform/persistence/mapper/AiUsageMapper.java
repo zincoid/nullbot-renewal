@@ -17,14 +17,14 @@ import java.util.List;
 
 /**
  * 按天累加 AI 调用和用量，支持按来源、用户和会话统计。
- * <p>Accumulates daily AI usage and aggregates it by source, user and chat.</p>
+ * <p>Accumulates daily AI usage and aggregates it by source, user and chat.
  */
 @Mapper
 public interface AiUsageMapper extends BaseMapper<AiUsage> {
 
     /**
      * 增加一次 AI 调用的计数与 token，同一天同会话同用户同来源累加。
-     * <p>Increases the AI invocation count and tokens for the same day, chat, user, and source.</p>
+     * <p>Increases the AI invocation count and tokens for the same day, chat, user, and source.
      *
      * @param time         the statistics date
      * @param chatType     the chat type
@@ -45,7 +45,7 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
 
     /**
      * 汇总区间用量，计算活跃用户数时排除记忆压缩（{@link AiSource#COMPACT}）。
-     * <p>Summarizes usage in the date range, excluding memory compaction from the active user count.</p>
+     * <p>Summarizes usage in the date range, excluding memory compaction from the active user count.
      *
      * @param start the inclusive start date
      * @param end   the inclusive end date
@@ -64,7 +64,7 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
 
     /**
      * 汇总全量 AI 用量。
-     * <p>Summarizes the all-time AI usage.</p>
+     * <p>Summarizes the all-time AI usage.
      *
      * @return the all-time summary row
      */
@@ -78,7 +78,7 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
 
     /**
      * 按天汇总指定日期范围内的 AI 调用与 token。
-     * <p>Summarizes AI invocations and tokens per day in the date range.</p>
+     * <p>Summarizes AI invocations and tokens per day in the date range.
      *
      * @param start the inclusive start date
      * @param end   the inclusive end date
@@ -98,7 +98,7 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
 
     /**
      * 汇总指定日期范围内的调用来源。
-     * <p>Summarizes invocation sources in the date range.</p>
+     * <p>Summarizes invocation sources in the date range.
      *
      * @param start the inclusive start date
      * @param end   the inclusive end date
@@ -118,7 +118,7 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
 
     /**
      * 汇总指定日期范围内使用最多的群。
-     * <p>Summarizes the most active groups in the date range.</p>
+     * <p>Summarizes the most active groups in the date range.
      *
      * @param start the inclusive start date
      * @param end   the inclusive end date
@@ -143,7 +143,7 @@ public interface AiUsageMapper extends BaseMapper<AiUsage> {
 
     /**
      * 按用户汇总区间用量，排除记忆压缩。
-     * <p>Ranks users by usage in the date range, excluding memory compaction.</p>
+     * <p>Ranks users by usage in the date range, excluding memory compaction.
      *
      * @param start the inclusive start date
      * @param end   the inclusive end date

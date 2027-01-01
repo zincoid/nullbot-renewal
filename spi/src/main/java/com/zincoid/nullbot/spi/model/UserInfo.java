@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi.model;
 
 /**
  * 用户信息。
- * <p>User info.</p>
+ * <p>User info.
  *
  * @param userId   the user id
  * @param nickname the display nickname

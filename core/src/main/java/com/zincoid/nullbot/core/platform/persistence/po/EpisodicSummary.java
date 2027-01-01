@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 保存一个会话的滚动摘要。
- * <p>Stores the rolling summary for a chat.</p>
+ * <p>Stores the rolling summary for a chat.
  */
 @Data
 @AllArgsConstructor

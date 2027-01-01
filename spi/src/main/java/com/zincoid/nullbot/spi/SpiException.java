@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi;
 
 /**
  * 协议层异常，通过 {@link Kind} 分类。异常说明可能直接展示给用户。
- * <p>Protocol exception classified by {@link Kind}. Users may see the message.</p>
+ * <p>Protocol exception classified by {@link Kind}. Users may see the message.
  */
 public class SpiException extends RuntimeException {
 
@@ -10,7 +10,7 @@ public class SpiException extends RuntimeException {
 
     /**
      * 使用默认分类 {@link Kind#FAILURE} 创建异常。
-     * <p>Creates a protocol call failure without a cause.</p>
+     * <p>Creates a protocol call failure without a cause.
      *
      * @param message a description of the failed call
      */
@@ -20,7 +20,7 @@ public class SpiException extends RuntimeException {
 
     /**
      * 使用默认分类 {@link Kind#FAILURE} 创建异常并保留原因。
-     * <p>Creates a protocol call failure with the supplied cause.</p>
+     * <p>Creates a protocol call failure with the supplied cause.
      *
      * @param message a description of the failed call
      * @param cause   the original failure, or {@code null} if unknown
@@ -31,7 +31,7 @@ public class SpiException extends RuntimeException {
 
     /**
      * 供工厂方法和适配器子类指定异常分类。
-     * <p>Lets factories and adapter subclasses specify the failure category.</p>
+     * <p>Lets factories and adapter subclasses specify the failure category.
      *
      * @param kind    the category returned by {@link #kind()}
      * @param message a description of the failure
@@ -44,7 +44,7 @@ public class SpiException extends RuntimeException {
 
     /**
      * 返回异常分类。
-     * <p>Returns the failure category.</p>
+     * <p>Returns the failure category.
      *
      * @return the assigned {@link Kind}
      */
@@ -54,7 +54,7 @@ public class SpiException extends RuntimeException {
 
     /**
      * 构造「操作不受支持」异常，说明中包含操作名。
-     * <p>Identifies the operation the adapter does not support.</p>
+     * <p>Identifies the operation the adapter does not support.
      *
      * @param operation the operation name, such as {@code sendGroupMsg}
      * @return a new {@link Kind#UNSUPPORTED} exception
@@ -65,7 +65,7 @@ public class SpiException extends RuntimeException {
 
     /**
      * 构造「参数无效」异常。
-     * <p>Creates an exception for an invalid argument.</p>
+     * <p>Creates an exception for an invalid argument.
      *
      * @param message why the argument is invalid
      * @return a new {@link Kind#INVALID} exception
@@ -76,7 +76,7 @@ public class SpiException extends RuntimeException {
 
     /**
      * 构造「参数无效」异常并保留原因。
-     * <p>Preserves the cause of an argument validation failure.</p>
+     * <p>Preserves the cause of an argument validation failure.
      *
      * @param message why the argument is invalid
      * @param cause   the original failure, or {@code null} if unknown
@@ -88,7 +88,7 @@ public class SpiException extends RuntimeException {
 
     /**
      * 构造「协议调用失败」异常。
-     * <p>Creates an exception for a failed protocol call.</p>
+     * <p>Creates an exception for a failed protocol call.
      *
      * @param message a description of the failed call
      * @return a new {@link Kind#FAILURE} exception
@@ -99,7 +99,7 @@ public class SpiException extends RuntimeException {
 
     /**
      * 构造「协议调用失败」异常并保留原因。
-     * <p>Preserves the cause of a failed protocol call.</p>
+     * <p>Preserves the cause of a failed protocol call.
      *
      * @param message a description of the failed call
      * @param cause   the original failure, or {@code null} if unknown
@@ -111,25 +111,25 @@ public class SpiException extends RuntimeException {
 
     /**
      * 异常分类。
-     * <p>Failure categories for {@link SpiException}.</p>
+     * <p>Failure categories for {@link SpiException}.
      */
     public enum Kind {
 
         /**
          * 当前适配器不支持该操作。
-         * <p>The adapter does not support the requested operation.</p>
+         * <p>The adapter does not support the requested operation.
          */
         UNSUPPORTED,
 
         /**
          * 参数缺失或无效。
-         * <p>An argument is missing or invalid.</p>
+         * <p>An argument is missing or invalid.
          */
         INVALID,
 
         /**
          * 协议调用失败，两个公开构造器默认使用此分类。
-         * <p>A protocol call failed. Both public constructors use this category by default.</p>
+         * <p>A protocol call failed. Both public constructors use this category by default.
          */
         FAILURE
     }

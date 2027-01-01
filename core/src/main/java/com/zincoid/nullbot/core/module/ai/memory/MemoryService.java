@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * 维护会话的情景摘要和长期事实。
- * <p>Stores episodic summaries and semantic facts for each chat.</p>
+ * <p>Stores episodic summaries and semantic facts for each chat.
  */
 @Slf4j
 @Service
@@ -39,7 +39,7 @@ public class MemoryService {
 
     /**
      * 读取会话的情景摘要。
-     * <p>Reads the episodic summary of the chat.</p>
+     * <p>Reads the episodic summary of the chat.
      *
      * @param chatId the composite chat id
      * @return the summary, or null when absent
@@ -56,7 +56,7 @@ public class MemoryService {
 
     /**
      * 读取最近的语义记忆。
-     * <p>Reads the latest semantic memories.</p>
+     * <p>Reads the latest semantic memories.
      *
      * @param chatId the composite chat id
      * @param limit  the maximum number of records
@@ -68,7 +68,7 @@ public class MemoryService {
 
     /**
      * 读取会话的语义记忆，最多返回 500 条，供控制台管理页使用。
-     * <p>Reads the semantic memories of the chat, returning at most 500 records for the console page.</p>
+     * <p>Reads the semantic memories of the chat, returning at most 500 records for the console page.
      *
      * @param chatId the composite chat id
      * @return the memories, newest first
@@ -79,7 +79,7 @@ public class MemoryService {
 
     /**
      * 在语义记忆中按关键词搜索。
-     * <p>Searches semantic memories by keyword.</p>
+     * <p>Searches semantic memories by keyword.
      *
      * @param chatId  the composite chat id
      * @param keyword the keyword
@@ -92,7 +92,7 @@ public class MemoryService {
 
     /**
      * 写入一条语义记忆，相同内容已存在时返回已有记录。
-     * <p>Adds one semantic memory, returning the existing record when the same content is already present.</p>
+     * <p>Adds one semantic memory, returning the existing record when the same content is already present.
      *
      * @param chatId  the composite chat id
      * @param content the memory content
@@ -124,7 +124,7 @@ public class MemoryService {
 
     /**
      * 在原记录上纠正事实，内容相同时保留更新时间。
-     * <p>Corrects one fact in place and preserves its timestamp when the content is unchanged.</p>
+     * <p>Corrects one fact in place and preserves its timestamp when the content is unchanged.
      *
      * @return false if the chat has no fact with this id
      */
@@ -149,7 +149,7 @@ public class MemoryService {
 
     /**
      * 删除一条语义记忆，不会删除情景摘要。
-     * <p>Deletes one semantic memory; episodic summaries are never deleted.</p>
+     * <p>Deletes one semantic memory; episodic summaries are never deleted.
      *
      * @param chatId the composite chat id
      * @param id     the memory id
@@ -165,7 +165,7 @@ public class MemoryService {
 
     /**
      * 按最近更新时间倒序列出有记忆的会话。
-     * <p>Lists chats with memories by most recent update first.</p>
+     * <p>Lists chats with memories by most recent update first.
      *
      * @return the memory counts and latest update time for each chat
      */
@@ -181,7 +181,7 @@ public class MemoryService {
 
     /**
      * 在压缩事务中按生成前的快照写入，摘要已被清空或替换时放弃本次结果。
-     * <p>Writes against the original snapshot so stale compaction cannot restore a cleared summary.</p>
+     * <p>Writes against the original snapshot so stale compaction cannot restore a cleared summary.
      */
     boolean saveEpisodic(String chatId, EpisodicSummary previous, String content) {
         String targetId = ChatIds.requireTarget(chatId);
@@ -243,7 +243,7 @@ public class MemoryService {
 
     /**
      * 会话记忆摘要：会话标识、情景摘要数、长期事实数与最近更新时间。
-     * <p>Chat memory summary: chat identifier, episodic count, semantic count, and latest update time.</p>
+     * <p>Chat memory summary: chat identifier, episodic count, semantic count, and latest update time.
      *
      * @param chatId   the composite chat id
      * @param episodic the episodic record count

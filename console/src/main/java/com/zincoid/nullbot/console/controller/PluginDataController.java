@@ -28,7 +28,7 @@ import java.util.List;
 /**
  * 控制台插件数据接口：浏览、新建文件夹、上传、删除与下载插件数据文件。
  * <p>Console plugin data API: browses, creates folders, uploads, deletes,
- * and downloads plugin data files.</p>
+ * and downloads plugin data files.
  */
 @RestController
 @RequestMapping("/console/plugins/{jar}/data")
@@ -40,7 +40,7 @@ public class PluginDataController {
 
     /**
      * 列出插件数据目录。
-     * <p>Lists a plugin data directory.</p>
+     * <p>Lists a plugin data directory.
      *
      * @param jar  the plugin jar filename
      * @param path the directory path relative to the data root
@@ -55,7 +55,7 @@ public class PluginDataController {
 
     /**
      * 新建插件数据文件夹。
-     * <p>Creates a plugin data folder.</p>
+     * <p>Creates a plugin data folder.
      *
      * @param jar     the plugin jar filename
      * @param request the folder request
@@ -71,7 +71,7 @@ public class PluginDataController {
 
     /**
      * 批量上传插件数据文件，同名文件覆盖。
-     * <p>Uploads plugin data files in batch, overwriting files with the same name.</p>
+     * <p>Uploads plugin data files in batch, overwriting files with the same name.
      *
      * @param jar   the plugin jar filename
      * @param path  the target directory path relative to the data root
@@ -88,7 +88,7 @@ public class PluginDataController {
 
     /**
      * 批量删除插件数据条目，文件夹递归删除。
-     * <p>Deletes plugin data entries in batch, removing folders recursively.</p>
+     * <p>Deletes plugin data entries in batch, removing folders recursively.
      *
      * @param jar     the plugin jar filename
      * @param request the delete request
@@ -102,7 +102,7 @@ public class PluginDataController {
 
     /**
      * 下载插件数据文件。
-     * <p>Downloads a plugin data file.</p>
+     * <p>Downloads a plugin data file.
      *
      * @param jar  the plugin jar filename
      * @param path the file path relative to the data root

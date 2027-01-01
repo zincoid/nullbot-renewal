@@ -9,7 +9,7 @@ import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 
 /**
  * 机器人指令：群聊消息与私聊消息各一个 run 槽位。
- * <p>A bot command: one run slot each for group and private message events.</p>
+ * <p>A bot command: one run slot each for group and private message events.
  */
 public interface Cmd {
 
@@ -17,7 +17,7 @@ public interface Cmd {
 
     /**
      * 校验主名或别名，长度按 {@link String#length()} 计算。
-     * <p>Validates a command name or alias in UTF-16 code units.</p>
+     * <p>Validates a command name or alias in UTF-16 code units.
      *
      * @param name the name to validate
      * @return the original name
@@ -33,7 +33,7 @@ public interface Cmd {
 
     /**
      * 在群聊消息事件上执行指令。
-     * <p>Runs the command on a group message event.</p>
+     * <p>Runs the command on a group message event.
      *
      * @param ctx   the command context
      * @param event the triggering event
@@ -45,7 +45,7 @@ public interface Cmd {
 
     /**
      * 在私聊消息事件上执行指令。
-     * <p>Runs the command on a private message event.</p>
+     * <p>Runs the command on a private message event.
      *
      * @param ctx   the command context
      * @param event the triggering event
@@ -57,7 +57,7 @@ public interface Cmd {
 
     /**
      * 指令的规范名称，取第一个别名。
-     * <p>The canonical command name, taken from the first alias.</p>
+     * <p>The canonical command name, taken from the first alias.
      *
      * @return the command name
      */
@@ -70,7 +70,7 @@ public interface Cmd {
 
     /**
      * 展示给用户的帮助文本。
-     * <p>Help text shown to users.</p>
+     * <p>Help text shown to users.
      *
      * @param language the reply language
      * @return the localized help text
@@ -81,7 +81,7 @@ public interface Cmd {
 
     /**
      * 指令所需限权等级。
-     * <p>Required access level of the command.</p>
+     * <p>Required access level of the command.
      *
      * @return the required access level
      */

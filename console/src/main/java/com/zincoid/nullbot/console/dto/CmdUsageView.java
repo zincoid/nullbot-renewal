@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 控制台用量视图。
- * <p>Console view of usage statistics.</p>
+ * <p>Console view of usage statistics.
  *
  * @param days         the number of days in the range
  * @param total        the total usage count
@@ -29,7 +29,7 @@ public record CmdUsageView(
 
     /**
      * 单日用量。
-     * <p>Usage of a single day.</p>
+     * <p>Usage of a single day.
      *
      * @param date  the date
      * @param count the usage count
@@ -39,7 +39,7 @@ public record CmdUsageView(
 
     /**
      * 用量排行项。
-     * <p>Usage ranking entry.</p>
+     * <p>Usage ranking entry.
      *
      * @param key   the command name, group id, or user id
      * @param name  the display name

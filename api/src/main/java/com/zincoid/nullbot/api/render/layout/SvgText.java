@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 测量、截断、居中并转义 SVG 文本。
- * <p>Measures, truncates, centers and escapes SVG text.</p>
+ * <p>Measures, truncates, centers and escapes SVG text.
  */
 public final class SvgText {
 
@@ -23,7 +23,7 @@ public final class SvgText {
 
     /**
      * 测量文本宽度，使用默认渲染字体。
-     * <p>Measures text width with the default render font.</p>
+     * <p>Measures text width with the default render font.
      *
      * @param text the text content
      * @param size the font size
@@ -35,7 +35,7 @@ public final class SvgText {
 
     /**
      * 测量指定字体下的文本宽度。
-     * <p>Measures text width with the given font family.</p>
+     * <p>Measures text width with the given font family.
      *
      * @param text   the text content
      * @param family the font family
@@ -49,7 +49,7 @@ public final class SvgText {
 
     /**
      * 按宽度截断文本，使用默认渲染字体。
-     * <p>Truncates text to a width with the default render font.</p>
+     * <p>Truncates text to a width with the default render font.
      *
      * @param text     the text content
      * @param maxWidth the maximum width
@@ -62,7 +62,7 @@ public final class SvgText {
 
     /**
      * 按宽度截断文本。
-     * <p>Truncates text to a width.</p>
+     * <p>Truncates text to a width.
      *
      * @param text     the text content
      * @param maxWidth the maximum width
@@ -85,7 +85,7 @@ public final class SvgText {
 
     /**
      * 按行前间距排列文本，并使整块文本围绕指定 y 坐标垂直居中。
-     * <p>Lays out lines by their gaps and vertically centers the block around the given y coordinate.</p>
+     * <p>Lays out lines by their gaps and vertically centers the block around the given y coordinate.
      *
      * @param source  the lines
      * @param centerY the center y coordinate
@@ -111,7 +111,7 @@ public final class SvgText {
 
     /**
      * 按普通字符和 Emoji 拆分文本，为 Emoji 使用默认字体。
-     * <p>Splits text into runs using the default emoji font.</p>
+     * <p>Splits text into runs using the default emoji font.
      *
      * @param text       the text content
      * @param textFamily the font family for non-emoji runs
@@ -123,7 +123,7 @@ public final class SvgText {
 
     /**
      * 按普通字符和 Emoji 拆分文本，并为每段指定字体族。
-     * <p>Splits text into normal and emoji runs with explicit font families.</p>
+     * <p>Splits text into normal and emoji runs with explicit font families.
      *
      * @param text        the text content
      * @param textFamily  the font family for non-emoji runs
@@ -149,7 +149,7 @@ public final class SvgText {
 
     /**
      * 转义文本中的 XML 特殊字符。
-     * <p>Escapes XML special characters in text.</p>
+     * <p>Escapes XML special characters in text.
      *
      * @param value the text
      * @return the escaped text, or an empty string for null
@@ -182,7 +182,7 @@ public final class SvgText {
 
     /**
      * 一段带字体的文本。
-     * <p>A text segment with its font family.</p>
+     * <p>A text segment with its font family.
      *
      * @param text   the escaped text
      * @param family the font family

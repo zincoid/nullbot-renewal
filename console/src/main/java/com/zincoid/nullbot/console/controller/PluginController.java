@@ -28,7 +28,7 @@ import java.util.List;
 /**
  * 控制台插件接口：查询、启用、禁用、重载、重扫、上传与删除外部插件。
  * <p>Console plugin API: queries, enabling, disabling, reloading, rescanning,
- * uploading, and deleting external plugins.</p>
+ * uploading, and deleting external plugins.
  */
 @RestController
 @RequestMapping("/console/plugins")
@@ -40,7 +40,7 @@ public class PluginController {
 
     /**
      * 列出插件目录中的 JAR 与加载状态。
-     * <p>Lists the jars in the plugin directory and their load states.</p>
+     * <p>Lists the jars in the plugin directory and their load states.
      *
      * @return the global switch and plugin statuses
      */
@@ -54,7 +54,7 @@ public class PluginController {
 
     /**
      * 上传插件 JAR 并立即加载。
-     * <p>Uploads and immediately loads a plugin jar.</p>
+     * <p>Uploads and immediately loads a plugin jar.
      *
      * @param file the uploaded jar
      * @return the installed plugin status
@@ -74,7 +74,7 @@ public class PluginController {
 
     /**
      * 启用并加载插件。
-     * <p>Enables and loads a plugin.</p>
+     * <p>Enables and loads a plugin.
      *
      * @param jar the plugin jar filename
      * @return an empty response
@@ -87,7 +87,7 @@ public class PluginController {
 
     /**
      * 卸载并禁用插件。
-     * <p>Unloads and disables a plugin.</p>
+     * <p>Unloads and disables a plugin.
      *
      * @param jar the plugin jar filename
      * @return an empty response
@@ -100,7 +100,7 @@ public class PluginController {
 
     /**
      * 重载已加载的插件。
-     * <p>Reloads a loaded plugin.</p>
+     * <p>Reloads a loaded plugin.
      *
      * @param jar the plugin jar filename
      * @return an empty response
@@ -114,7 +114,7 @@ public class PluginController {
     /**
      * 重新扫描插件目录：加载新增、重载变更、卸载已删除的插件。
      * <p>Rescans the plugin directory: loads new jars, reloads changed jars,
-     * and unloads deleted jars.</p>
+     * and unloads deleted jars.
      *
      * @return an empty response
      */
@@ -126,7 +126,7 @@ public class PluginController {
 
     /**
      * 删除插件 JAR；已加载时先卸载，插件数据目录保留。
-     * <p>Deletes a plugin jar, unloading it first when loaded; the plugin data directory is kept.</p>
+     * <p>Deletes a plugin jar, unloading it first when loaded; the plugin data directory is kept.
      *
      * @param jar the plugin jar filename
      * @return an empty response

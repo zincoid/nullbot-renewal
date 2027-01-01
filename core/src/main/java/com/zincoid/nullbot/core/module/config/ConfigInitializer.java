@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 启动时为缺失的配置项写入默认值。
- * <p>Seeds missing configuration entries with their default values at startup.</p>
+ * <p>Seeds missing configuration entries with their default values at startup.
  */
 @Component
 @RequiredArgsConstructor

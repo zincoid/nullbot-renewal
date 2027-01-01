@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 控制台机器人账号接口：返回当前在线账号信息。
- * <p>Console bot account API: returns the current online account information.</p>
+ * <p>Console bot account API: returns the current online account information.
  */
 @Slf4j
 @RestController
@@ -25,7 +25,7 @@ public class BotController {
 
     /**
      * 查询当前在线账号信息。
-     * <p>Returns the current online account information.</p>
+     * <p>Returns the current online account information.
      *
      * @return the bot account view
      */

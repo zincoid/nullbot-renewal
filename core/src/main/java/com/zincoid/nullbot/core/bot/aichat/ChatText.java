@@ -4,7 +4,7 @@ import java.util.regex.Pattern;
 
 /**
  * 清理模型回显的媒体标记和代码块外的空行，保留普通换行。
- * <p>Removes echoed media markers and blank lines outside code fences while preserving single line breaks.</p>
+ * <p>Removes echoed media markers and blank lines outside code fences while preserving single line breaks.
  */
 public final class ChatText {
 
@@ -16,7 +16,7 @@ public final class ChatText {
 
     /**
      * 整理聊天文本：移除内部媒体注释与代码块外的连续空行。
-     * <p>Cleans the chat text: removes internal media notes and blank lines outside fenced code blocks.</p>
+     * <p>Cleans the chat text: removes internal media notes and blank lines outside fenced code blocks.
      *
      * @param text the raw text
      * @return the cleaned text

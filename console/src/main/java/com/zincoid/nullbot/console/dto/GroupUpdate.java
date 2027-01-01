@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 
 /**
  * 群权限更新请求。
- * <p>Request to update a group's permissions.</p>
+ * <p>Request to update a group's permissions.
  *
  * @param access        the new access level
  * @param cmdEnabled    whether commands are enabled, nullable to keep the current value

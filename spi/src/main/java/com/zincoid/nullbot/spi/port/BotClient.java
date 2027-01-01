@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 提供机器人出站操作，能力不受支持或调用失败时抛出 {@link SpiException}。
- * <p>Exposes outbound operations. Unsupported or failed calls throw {@link SpiException}.</p>
+ * <p>Exposes outbound operations. Unsupported or failed calls throw {@link SpiException}.
  */
 public interface BotClient {
 
@@ -18,7 +18,7 @@ public interface BotClient {
 
     /**
      * 发送群聊消息，返回消息 ID。
-     * <p>Sends a group message and returns the message id.</p>
+     * <p>Sends a group message and returns the message id.
      *
      * @param groupId the group id
      * @param content the message content
@@ -30,7 +30,7 @@ public interface BotClient {
 
     /**
      * 发送纯文本群聊消息，返回消息 ID。
-     * <p>Sends a plain-text group message and returns the message id.</p>
+     * <p>Sends a plain-text group message and returns the message id.
      *
      * @param groupId the group id
      * @param text    the plain text
@@ -42,7 +42,7 @@ public interface BotClient {
 
     /**
      * 发送私聊消息，返回消息 ID。
-     * <p>Sends a private message and returns the message id.</p>
+     * <p>Sends a private message and returns the message id.
      *
      * @param userId  the user id
      * @param content the message content
@@ -54,7 +54,7 @@ public interface BotClient {
 
     /**
      * 发送纯文本私聊消息，返回消息 ID。
-     * <p>Sends a plain-text private message and returns the message id.</p>
+     * <p>Sends a plain-text private message and returns the message id.
      *
      * @param userId the user id
      * @param text   the plain text
@@ -66,7 +66,7 @@ public interface BotClient {
 
     /**
      * 按 ID 获取消息。
-     * <p>Fetches a message by id.</p>
+     * <p>Fetches a message by id.
      *
      * @param messageId the message id
      * @return the message detail
@@ -77,7 +77,7 @@ public interface BotClient {
 
     /**
      * 撤回消息。
-     * <p>Recalls a message.</p>
+     * <p>Recalls a message.
      *
      * @param messageId the message id
      */
@@ -89,7 +89,7 @@ public interface BotClient {
 
     /**
      * 发送群文件。
-     * <p>Sends a file to a group.</p>
+     * <p>Sends a file to a group.
      *
      * @param groupId the group id
      * @param url     the file url
@@ -101,7 +101,7 @@ public interface BotClient {
 
     /**
      * 发送私聊文件。
-     * <p>Sends a file in a private chat.</p>
+     * <p>Sends a file in a private chat.
      *
      * @param userId the user id
      * @param url    the file url
@@ -115,7 +115,7 @@ public interface BotClient {
 
     /**
      * 群聊戳一戳用户。
-     * <p>Pokes a user in a group chat.</p>
+     * <p>Pokes a user in a group chat.
      *
      * @param groupId the group id
      * @param userId  the target user id
@@ -126,7 +126,7 @@ public interface BotClient {
 
     /**
      * 私聊戳一戳用户。
-     * <p>Pokes a user in a private chat.</p>
+     * <p>Pokes a user in a private chat.
      *
      * @param userId the target user id
      */
@@ -136,7 +136,7 @@ public interface BotClient {
 
     /**
      * 禁言群用户，0 解除禁言。
-     * <p>Mutes a group user; zero lifts the mute.</p>
+     * <p>Mutes a group user; zero lifts the mute.
      *
      * @param groupId the group id
      * @param userId  the target user id
@@ -150,7 +150,7 @@ public interface BotClient {
 
     /**
      * 获取当前登录账号信息。
-     * <p>Fetches the login account info.</p>
+     * <p>Fetches the login account info.
      *
      * @return the login user info
      */
@@ -160,7 +160,7 @@ public interface BotClient {
 
     /**
      * 按 ID 获取用户信息。
-     * <p>Fetches user info by id.</p>
+     * <p>Fetches user info by id.
      *
      * @param userId the user id
      * @return the user info
@@ -171,7 +171,7 @@ public interface BotClient {
 
     /**
      * 按 ID 获取群信息。
-     * <p>Fetches group info by id.</p>
+     * <p>Fetches group info by id.
      *
      * @param groupId the group id
      * @return the group info
@@ -182,7 +182,7 @@ public interface BotClient {
 
     /**
      * 获取群成员列表。
-     * <p>Fetches the group member list.</p>
+     * <p>Fetches the group member list.
      *
      * @param groupId the group id
      * @return the member list

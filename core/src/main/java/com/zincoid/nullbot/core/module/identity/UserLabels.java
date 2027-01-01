@@ -2,7 +2,7 @@ package com.zincoid.nullbot.core.module.identity;
 
 /**
  * 用户显示标签：把昵称与平台 ID 组装为 name(id)。
- * <p>User display label: joins a nickname and platform id as name(id).</p>
+ * <p>User display label: joins a nickname and platform id as name(id).
  */
 public final class UserLabels {
 
@@ -11,7 +11,7 @@ public final class UserLabels {
 
     /**
      * 组装用户显示标签，昵称为空时回退为 ID。
-     * <p>Builds the user display label, falling back to the id when the nickname is blank.</p>
+     * <p>Builds the user display label, falling back to the id when the nickname is blank.
      *
      * @param name the nickname, nullable
      * @param id   the platform user id

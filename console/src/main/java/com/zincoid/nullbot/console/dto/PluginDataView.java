@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 控制台插件数据目录视图。
- * <p>Console view of a plugin data directory.</p>
+ * <p>Console view of a plugin data directory.
  *
  * @param path    the path relative to the plugin data root, empty for the root
  * @param entries the directory entries
@@ -17,7 +17,7 @@ public record PluginDataView(String path, List<Entry> entries) {
 
     /**
      * 数据目录条目。
-     * <p>A plugin data directory entry.</p>
+     * <p>A plugin data directory entry.
      *
      * @param name     the entry name
      * @param type     the entry type, {@code dir} or {@code file}

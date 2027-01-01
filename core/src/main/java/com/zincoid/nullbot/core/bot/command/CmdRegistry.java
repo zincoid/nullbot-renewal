@@ -18,7 +18,7 @@ import java.util.Set;
 
 /**
  * 按指令名索引 {@link Cmd} 的注册表。
- * <p>Registry of {@link Cmd} beans indexed by command names.</p>
+ * <p>Registry of {@link Cmd} beans indexed by command names.
  */
 @Slf4j
 @Component
@@ -40,7 +40,7 @@ public class CmdRegistry {
 
     /**
      * 按名称查找指令。
-     * <p>Looks up a command by name.</p>
+     * <p>Looks up a command by name.
      *
      * @param name the command name
      * @return the command, or null when unknown
@@ -51,7 +51,7 @@ public class CmdRegistry {
 
     /**
      * 返回所有已注册指令的首个名称，按字母顺序排列。
-     * <p>Returns the first name of every registered command, sorted alphabetically.</p>
+     * <p>Returns the first name of every registered command, sorted alphabetically.
      *
      * @return the sorted command names
      */
@@ -67,7 +67,7 @@ public class CmdRegistry {
 
     /**
      * 原子注册一组指令，任一定义非法或名称冲突时整组不注册。
-     * <p>Registers a group of cmds atomically; rejects the whole group when any entry is invalid or conflicts.</p>
+     * <p>Registers a group of cmds atomically; rejects the whole group when any entry is invalid or conflicts.
      *
      * @param cmds the cmds to register
      */
@@ -94,7 +94,7 @@ public class CmdRegistry {
 
     /**
      * 按指令实例反注册其全部名称。
-     * <p>Unregisters every name mapped to the given command instances.</p>
+     * <p>Unregisters every name mapped to the given command instances.
      *
      * @param cmds the command instances to remove
      */

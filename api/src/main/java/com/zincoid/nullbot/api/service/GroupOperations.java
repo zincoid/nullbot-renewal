@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 查询与管理宿主保存的群记录及权限。
- * <p>Looks up and manages group records and permissions stored by the host.</p>
+ * <p>Looks up and manages group records and permissions stored by the host.
  */
 public interface GroupOperations {
 
@@ -18,7 +18,7 @@ public interface GroupOperations {
 
     /**
      * 按平台 ID 查找群记录。
-     * <p>Finds a group by platform id.</p>
+     * <p>Finds a group by platform id.
      *
      * @param id the platform group id
      * @return the group record, or null if absent
@@ -27,7 +27,7 @@ public interface GroupOperations {
 
     /**
      * 批量查询已有的群记录，忽略不存在的 ID。
-     * <p>Finds existing group records, skipping unknown ids.</p>
+     * <p>Finds existing group records, skipping unknown ids.
      *
      * @param ids the platform group ids
      * @return the matching records in no particular order
@@ -36,7 +36,7 @@ public interface GroupOperations {
 
     /**
      * 按关键词分页查询群。
-     * <p>Pages groups by keyword.</p>
+     * <p>Pages groups by keyword.
      *
      * @param keyword the optional keyword to match against the id or name
      * @param page    the one-based page number
@@ -49,7 +49,7 @@ public interface GroupOperations {
 
     /**
      * 新群登记为 NORMAL，群聊指令和 AI 默认关闭。重复登记仅刷新名称。
-     * <p>Registers a group at NORMAL with group commands and AI disabled. A repeat updates only the name.</p>
+     * <p>Registers a group at NORMAL with group commands and AI disabled. A repeat updates only the name.
      *
      * @param id   the platform group id, up to 64 UTF-16 code units
      * @param name the current group name, up to 256 UTF-16 code units
@@ -59,7 +59,7 @@ public interface GroupOperations {
 
     /**
      * 修改群名称。
-     * <p>Renames the group.</p>
+     * <p>Renames the group.
      *
      * @param id   the platform group id, up to 64 UTF-16 code units
      * @param name the new group name, up to 256 UTF-16 code units
@@ -69,7 +69,7 @@ public interface GroupOperations {
 
     /**
      * 移除群登记及其权限和封禁，保留设置、规则、历史和用量。
-     * <p>Removes the group registration, permissions and bans. Settings, rules, history and usage are retained.</p>
+     * <p>Removes the group registration, permissions and bans. Settings, rules, history and usage are retained.
      *
      * @param id the platform group id
      * @throws BotException if the record does not exist
@@ -80,7 +80,7 @@ public interface GroupOperations {
 
     /**
      * 返回群的限权等级。
-     * <p>Returns the access level of the group.</p>
+     * <p>Returns the access level of the group.
      *
      * @param id the platform group id
      * @return the access level
@@ -90,7 +90,7 @@ public interface GroupOperations {
 
     /**
      * 判断群是否已被封禁，群记录不存在时返回 false。
-     * <p>Checks for a ban, treating missing records as unbanned.</p>
+     * <p>Checks for a ban, treating missing records as unbanned.
      *
      * @param id the platform group id
      * @return true when the group is banned
@@ -99,7 +99,7 @@ public interface GroupOperations {
 
     /**
      * 判断群是否已开启指令，未登记时返回 false。
-     * <p>Returns whether group commands are enabled, or false if the group is unregistered.</p>
+     * <p>Returns whether group commands are enabled, or false if the group is unregistered.
      *
      * @param id the platform group id
      * @return true when commands are enabled
@@ -108,7 +108,7 @@ public interface GroupOperations {
 
     /**
      * 判断群是否已开启 AI 对话，未登记时返回 false。
-     * <p>Returns whether group AI chat is enabled, or false if the group is unregistered.</p>
+     * <p>Returns whether group AI chat is enabled, or false if the group is unregistered.
      *
      * @param id the platform group id
      * @return true when AI chat is enabled
@@ -117,7 +117,7 @@ public interface GroupOperations {
 
     /**
      * 更新群的限权等级和开关，保留未指定的开关状态。
-     * <p>Updates the group's access level and any supplied chat permissions.</p>
+     * <p>Updates the group's access level and any supplied chat permissions.
      *
      * @param id            the platform group id
      * @param access        the required access level

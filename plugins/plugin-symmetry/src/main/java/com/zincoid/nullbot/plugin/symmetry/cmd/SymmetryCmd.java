@@ -22,7 +22,7 @@ import java.util.Locale;
 
 /**
  * 对称指令：把图片的一半镜像到另一侧。
- * <p>Symmetry command: mirrors one half of an image onto the other side.</p>
+ * <p>Symmetry command: mirrors one half of an image onto the other side.
  */
 @Slf4j
 @CmdMapping({"Symmetry", "图像对称", "对称"})

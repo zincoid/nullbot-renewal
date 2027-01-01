@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 /**
  * 收藏文件的元数据，存储名由宿主生成。
- * <p>Metadata for a collected file with a host-generated storage name.</p>
+ * <p>Metadata for a collected file with a host-generated storage name.
  *
  * @param id          the file id
  * @param userId      the source user's platform id, or null for console uploads

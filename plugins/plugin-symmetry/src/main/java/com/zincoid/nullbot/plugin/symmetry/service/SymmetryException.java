@@ -2,7 +2,7 @@ package com.zincoid.nullbot.plugin.symmetry.service;
 
 /**
  * 对称插件的图片处理异常。
- * <p>Image processing exception of the symmetry plugin.</p>
+ * <p>Image processing exception of the symmetry plugin.
  */
 public class SymmetryException extends RuntimeException {
 

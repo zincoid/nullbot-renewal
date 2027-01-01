@@ -17,7 +17,7 @@ import java.util.Base64;
 
 /**
  * 解析 URL、本地文件和 Base64 媒体，补全文件名并处理上传限制与失败回退。
- * <p>Resolves media URLs, files and Base64 data and handles filenames, upload limits and fallbacks.</p>
+ * <p>Resolves media URLs, files and Base64 data and handles filenames, upload limits and fallbacks.
  */
 @Slf4j
 @Component
@@ -30,7 +30,7 @@ public class QqMedia {
 
     /**
      * 创建媒体发送器。
-     * <p>Creates the media sender.</p>
+     * <p>Creates the media sender.
      *
      * @param api  the API client
      * @param http the HTTP client
@@ -44,7 +44,7 @@ public class QqMedia {
 
     /**
      * 上传并直接发送一条媒体消息。
-     * <p>Uploads and sends one media message directly.</p>
+     * <p>Uploads and sends one media message directly.
      *
      * @param media  the media segment
      * @param target the target conversation
@@ -56,7 +56,7 @@ public class QqMedia {
 
     /**
      * 上传并发送一条媒体消息，可引用一条消息。
-     * <p>Uploads and sends one media message, optionally quoting another message.</p>
+     * <p>Uploads and sends one media message, optionally quoting another message.
      *
      * @param media     the media segment
      * @param target    the target conversation
@@ -89,7 +89,7 @@ public class QqMedia {
 
     /**
      * 上传并直接发送一个文件。
-     * <p>Uploads and sends one file directly.</p>
+     * <p>Uploads and sends one file directly.
      *
      * @param target the target conversation
      * @param url    the file url

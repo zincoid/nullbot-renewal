@@ -19,7 +19,7 @@ import java.util.Base64;
 
 /**
  * 注册控制台接口的令牌拦截器与页面入口。
- * <p>Registers the token interceptor and page entry of the console.</p>
+ * <p>Registers the token interceptor and page entry of the console.
  */
 @Slf4j
 @Configuration
@@ -29,7 +29,7 @@ public class ConsoleConfiguration implements WebMvcConfigurer {
 
     /**
      * 读取配置的令牌；缺失时生成一次性令牌。
-     * <p>Reads the configured token, generating an ephemeral one when absent.</p>
+     * <p>Reads the configured token, generating an ephemeral one when absent.
      *
      * @param properties the console properties
      */
@@ -42,7 +42,7 @@ public class ConsoleConfiguration implements WebMvcConfigurer {
 
     /**
      * 把令牌拦截器挂到 {@code /console/**}，页面静态资源除外。
-     * <p>Attaches the token interceptor to {@code /console/**}, except the page assets.</p>
+     * <p>Attaches the token interceptor to {@code /console/**}, except the page assets.
      *
      * @param registry the interceptor registry
      */
@@ -55,7 +55,7 @@ public class ConsoleConfiguration implements WebMvcConfigurer {
 
     /**
      * 控制台静态资源使用协商缓存，更新后无需强制刷新。
-     * <p>Serves console static resources with revalidation, so updates need no hard refresh.</p>
+     * <p>Serves console static resources with revalidation, so updates need no hard refresh.
      *
      * @param registry the resource handler registry
      */
@@ -68,7 +68,7 @@ public class ConsoleConfiguration implements WebMvcConfigurer {
 
     /**
      * 把控制台页面入口重定向到静态首页。
-     * <p>Redirects the console page entry to the static index.</p>
+     * <p>Redirects the console page entry to the static index.
      *
      * @param registry the view controller registry
      */
@@ -84,7 +84,7 @@ public class ConsoleConfiguration implements WebMvcConfigurer {
 
     /**
      * 启动完成后输出带令牌的控制台页面地址。
-     * <p>Logs the console page URL with the token after the web server starts.</p>
+     * <p>Logs the console page URL with the token after the web server starts.
      *
      * @param event the web server initialized event
      */
@@ -97,7 +97,7 @@ public class ConsoleConfiguration implements WebMvcConfigurer {
 
     /**
      * 生成 URL 安全的随机令牌。
-     * <p>Generates a URL-safe random token.</p>
+     * <p>Generates a URL-safe random token.
      *
      * @return the generated token
      */

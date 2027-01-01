@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 将已读消息合并到会话的滚动摘要。
- * <p>Merges read messages into the rolling chat summary.</p>
+ * <p>Merges read messages into the rolling chat summary.
  */
 @Slf4j
 @Component
@@ -59,7 +59,7 @@ public class EpisodicMemory {
 
     /**
      * 读取当前会话摘要，摘要缺失或读取失败时返回空列表。
-     * <p>Loads the current chat summary and returns an empty list if it is unavailable.</p>
+     * <p>Loads the current chat summary and returns an empty list if it is unavailable.
      *
      * @param chatId the composite chat id
      * @return the summary packet, if available
@@ -79,7 +79,7 @@ public class EpisodicMemory {
 
     /**
      * 压缩待处理的已读消息，优先压缩最老的一半。
-     * <p>Compacts pending read messages, preferring the oldest half.</p>
+     * <p>Compacts pending read messages, preferring the oldest half.
      *
      * @param chatId the composite chat id
      */
@@ -116,7 +116,7 @@ public class EpisodicMemory {
 
     /**
      * 记录一次情景压缩的模型用量。
-     * <p>Records the model usage of one episodic compaction.</p>
+     * <p>Records the model usage of one episodic compaction.
      *
      * @param chatId the composite chat id
      * @param usage  the token usage, nullable

@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 
 /**
  * 查询插件 HTTP 适配器：统一请求头、超时与错误映射。
- * <p>HTTP adapter for the query plugin: centralizes headers, timeouts, and error mapping.</p>
+ * <p>HTTP adapter for the query plugin: centralizes headers, timeouts, and error mapping.
  */
 public final class QueryHttp {
 
@@ -23,7 +23,7 @@ public final class QueryHttp {
 
     /**
      * 创建 HTTP 适配器。
-     * <p>Creates the HTTP adapter.</p>
+     * <p>Creates the HTTP adapter.
      *
      * @param http   the host HTTP service
      * @param config the plugin configuration
@@ -39,7 +39,7 @@ public final class QueryHttp {
 
     /**
      * 发送 JSON GET 请求。
-     * <p>Sends a JSON GET request.</p>
+     * <p>Sends a JSON GET request.
      *
      * @param url    the request URL
      * @param apiKey the optional x-api-key value
@@ -56,7 +56,7 @@ public final class QueryHttp {
 
     /**
      * 发送不带 API key 的 JSON GET 请求。
-     * <p>Sends a JSON GET request without an API key.</p>
+     * <p>Sends a JSON GET request without an API key.
      *
      * @param url the request URL
      * @return the response
@@ -67,7 +67,7 @@ public final class QueryHttp {
 
     /**
      * 下载字节内容，要求返回 200。
-     * <p>Downloads bytes and requires a 200 status.</p>
+     * <p>Downloads bytes and requires a 200 status.
      *
      * @param url the request URL
      * @return the response
@@ -81,7 +81,7 @@ public final class QueryHttp {
 
     /**
      * 以 multipart/form-data 上传一个文件字段。
-     * <p>Uploads one file field as multipart/form-data.</p>
+     * <p>Uploads one file field as multipart/form-data.
      *
      * @param url      the request URL
      * @param filename the uploaded filename

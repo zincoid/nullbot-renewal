@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 撤回中间件：按群设置重发被撤回的消息及其图片。
- * <p>Recall middleware: resends recalled group messages and their images according to the group settings.</p>
+ * <p>Recall middleware: resends recalled group messages and their images according to the group settings.
  */
 @Slf4j
 @Order(5)
@@ -35,7 +35,7 @@ public class RecallMiddleware implements Middleware {
 
     /**
      * 处理群撤回事件，需要时重发消息并消费事件。
-     * <p>Handles group recall events, resending the message when needed and consuming the event.</p>
+     * <p>Handles group recall events, resending the message when needed and consuming the event.
      *
      * @param client the outbound port
      * @param event  the inbound event
@@ -56,7 +56,7 @@ public class RecallMiddleware implements Middleware {
 
     /**
      * 从会话窗口取出被撤回的用户消息并重发文本与图片。
-     * <p>Finds the recalled user message in the chat window and resends its text and images.</p>
+     * <p>Finds the recalled user message in the chat window and resends its text and images.
      *
      * @param client the outbound port
      * @param event  the group recall event

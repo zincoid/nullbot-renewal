@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * QQ 官方机器人适配器配置。
- * <p>QQ official bot adapter configuration.</p>
+ * <p>QQ official bot adapter configuration.
  */
 @Getter
 @Setter
@@ -18,55 +18,55 @@ public class QqProperties {
 
     /**
      * 开放平台 AppID。
-     * <p>Open platform AppID.</p>
+     * <p>Open platform AppID.
      */
     private String appId;
 
     /**
      * 开放平台 AppSecret。
-     * <p>Open platform AppSecret.</p>
+     * <p>Open platform AppSecret.
      */
     private String appSecret;
 
     /**
      * OpenAPI 地址，空值时使用官方地址。
-     * <p>OpenAPI URL; the official URL is used when blank.</p>
+     * <p>OpenAPI URL; the official URL is used when blank.
      */
     private String apiUrl;
 
     /**
      * Access token 获取地址，空值时使用官方地址。
-     * <p>Access token endpoint; the official URL is used when blank.</p>
+     * <p>Access token endpoint; the official URL is used when blank.
      */
     private String tokenUrl;
 
     /**
      * 订阅的事件位掩码，默认群聊、C2C 与群成员事件。
-     * <p>Event intent bitmask; group, C2C, and group member events by default.</p>
+     * <p>Event intent bitmask; group, C2C, and group member events by default.
      */
     private int intents = (1 << 25) | (1 << 24);
 
     /**
      * 分片编号。
-     * <p>Shard id.</p>
+     * <p>Shard id.
      */
     private int shard = 0;
 
     /**
      * 分片总数。
-     * <p>Shard count.</p>
+     * <p>Shard count.
      */
     private int shardCount = 1;
 
     /**
      * 单条文本或 Markdown 的最大 Unicode code point 数。
-     * <p>Maximum Unicode code points per text or Markdown message.</p>
+     * <p>Maximum Unicode code points per text or Markdown message.
      */
     private int textLimit = 1800;
 
     /**
      * 是否已配置必要凭据。
-     * <p>Whether the required credentials are configured.</p>
+     * <p>Whether the required credentials are configured.
      *
      * @return true when AppID and AppSecret are present
      */
@@ -76,7 +76,7 @@ public class QqProperties {
 
     /**
      * 返回规范化后的 OpenAPI 地址。
-     * <p>Returns the normalized OpenAPI URL.</p>
+     * <p>Returns the normalized OpenAPI URL.
      *
      * @return the API URL
      */
@@ -86,7 +86,7 @@ public class QqProperties {
 
     /**
      * 返回规范化后的 token 地址。
-     * <p>Returns the normalized token endpoint.</p>
+     * <p>Returns the normalized token endpoint.
      *
      * @return the token endpoint
      */
@@ -96,7 +96,7 @@ public class QqProperties {
 
     /**
      * 返回有效分片总数。
-     * <p>Returns the effective shard count.</p>
+     * <p>Returns the effective shard count.
      *
      * @return the shard count
      */

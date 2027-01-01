@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 助手消息。
- * <p>Assistant message.</p>
+ * <p>Assistant message.
  *
  * @param content   the message text, nullable when only tool calls are present
  * @param toolCalls the tool calls, never null
@@ -21,7 +21,7 @@ public record AssistantMsg(String content, List<ToolCall> toolCalls, String reas
 
     /**
      * 复制并附加推理内容。
-     * <p>Returns a copy with the reasoning content attached.</p>
+     * <p>Returns a copy with the reasoning content attached.
      *
      * @param reasoning the reasoning content, nullable
      * @return the assistant message copy

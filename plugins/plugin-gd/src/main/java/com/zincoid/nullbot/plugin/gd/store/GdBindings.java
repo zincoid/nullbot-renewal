@@ -14,7 +14,7 @@ import java.util.Properties;
 
 /**
  * GDDL 用户绑定存储：保存在插件数据目录中。
- * <p>GDDL user binding storage persisted in the plugin data directory.</p>
+ * <p>GDDL user binding storage persisted in the plugin data directory.
  */
 @Slf4j
 public final class GdBindings {
@@ -32,7 +32,7 @@ public final class GdBindings {
 
     /**
      * 从插件数据目录加载绑定记录。
-     * <p>Loads bindings from the plugin data directory.</p>
+     * <p>Loads bindings from the plugin data directory.
      *
      * @param dataDir the plugin data directory
      * @return the binding store
@@ -51,7 +51,7 @@ public final class GdBindings {
 
     /**
      * 获取聊天用户绑定的 GDDL 用户。
-     * <p>Gets the GDDL user bound to the chat user.</p>
+     * <p>Gets the GDDL user bound to the chat user.
      *
      * @param userId the platform user id
      * @return the binding, or null when not bound
@@ -71,7 +71,7 @@ public final class GdBindings {
 
     /**
      * 绑定 GDDL 用户；已有绑定时返回原绑定，不覆盖。
-     * <p>Binds a GDDL user; when already bound, returns the existing binding without overwriting it.</p>
+     * <p>Binds a GDDL user; when already bound, returns the existing binding without overwriting it.
      *
      * @param userId the platform user id
      * @param gddlId the GDDL user id
@@ -100,7 +100,7 @@ public final class GdBindings {
 
     /**
      * 解绑并返回原绑定。
-     * <p>Unbinds and returns the previous binding.</p>
+     * <p>Unbinds and returns the previous binding.
      *
      * @param userId the platform user id
      * @return the previous binding, or null when not bound
@@ -134,7 +134,7 @@ public final class GdBindings {
 
     /**
      * 一条 GDDL 用户绑定。
-     * <p>A GDDL user binding.</p>
+     * <p>A GDDL user binding.
      *
      * @param id     the GDDL user id
      * @param name   the GDDL user name

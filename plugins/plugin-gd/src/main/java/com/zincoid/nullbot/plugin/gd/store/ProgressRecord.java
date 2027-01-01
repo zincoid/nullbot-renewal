@@ -2,7 +2,7 @@ package com.zincoid.nullbot.plugin.gd.store;
 
 /**
  * 一条本地进度记录。
- * <p>A local progress record.</p>
+ * <p>A local progress record.
  *
  * @param levelId   the GD level id
  * @param progress  the completion percentage

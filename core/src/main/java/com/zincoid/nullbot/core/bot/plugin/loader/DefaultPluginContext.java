@@ -18,7 +18,7 @@ import java.nio.file.Path;
 
 /**
  * {@link PluginContext} 的默认实现，按插件绑定独立数据目录。
- * <p>Default {@link PluginContext} implementation binding one data directory per plugin.</p>
+ * <p>Default {@link PluginContext} implementation binding one data directory per plugin.
  */
 record DefaultPluginContext(
         FileOperations files,

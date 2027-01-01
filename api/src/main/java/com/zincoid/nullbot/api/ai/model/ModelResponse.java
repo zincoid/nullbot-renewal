@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 模型响应：工具调用、正文、推理内容与 token 用量。
- * <p>Model response: tool calls, content, reasoning, and token usage.</p>
+ * <p>Model response: tool calls, content, reasoning, and token usage.
  *
  * @param toolCalls the tool calls, empty when the response has none
  * @param content   the text content, null when the response only calls tools
@@ -26,7 +26,7 @@ public record ModelResponse(
 
     /**
      * 构造不请求工具的文本回复。
-     * <p>Creates a text response with no tool calls.</p>
+     * <p>Creates a text response with no tool calls.
      *
      * @param content   the reply text
      * @param reasoning the reasoning text, if available
@@ -39,7 +39,7 @@ public record ModelResponse(
 
     /**
      * 构造工具调用请求，保留模型给出的顺序。
-     * <p>Preserves the order of tool calls requested by the model.</p>
+     * <p>Preserves the order of tool calls requested by the model.
      *
      * @param toolCalls the tool calls in execution order
      * @param reasoning the reasoning text, if available
@@ -52,7 +52,7 @@ public record ModelResponse(
 
     /**
      * 用指定的用量替换本轮统计，保留回复内容。
-     * <p>Copies this response with replacement token counts.</p>
+     * <p>Copies this response with replacement token counts.
      *
      * @param usage the replacement token counts, or null if unknown
      * @return the updated response

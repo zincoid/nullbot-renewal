@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 /**
  * 控制台 AI 用量接口：汇总 AI 对话、token 消耗与排行。
- * <p>Console AI usage API: summarizes AI turns, token consumption, and rankings.</p>
+ * <p>Console AI usage API: summarizes AI turns, token consumption, and rankings.
  */
 @RestController
 @RequestMapping("/console/ai-usage")
@@ -36,7 +36,7 @@ public class AiUsageController {
 
     /**
      * 查询全量 AI 用量。
-     * <p>Returns the all-time AI usage.</p>
+     * <p>Returns the all-time AI usage.
      *
      * @return the all-time AI usage total
      */
@@ -48,7 +48,7 @@ public class AiUsageController {
 
     /**
      * 查询最近若干天的 AI 用量汇总。
-     * <p>Returns the AI usage summary of the last several days.</p>
+     * <p>Returns the AI usage summary of the last several days.
      *
      * @param days the number of days, from 1 to 90
      * @return the AI usage summary

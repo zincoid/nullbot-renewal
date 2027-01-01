@@ -12,7 +12,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
  * 控制台日志接口：订阅实时日志流。
- * <p>Console log API: subscribes to the real-time log stream.</p>
+ * <p>Console log API: subscribes to the real-time log stream.
  */
 @RestController
 @RequestMapping("/console/logs")
@@ -24,7 +24,7 @@ public class LogController {
 
     /**
      * 订阅实时日志流。
-     * <p>Subscribes to the real-time log stream.</p>
+     * <p>Subscribes to the real-time log stream.
      *
      * @param response the HTTP response
      * @return the server-sent event stream

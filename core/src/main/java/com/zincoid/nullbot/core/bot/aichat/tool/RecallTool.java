@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 消息撤回工具：按消息 ID 撤回当前会话中的消息。
- * <p>Message recall tool: recalls a message in the current chat by message id.</p>
+ * <p>Message recall tool: recalls a message in the current chat by message id.
  */
 @Component
 public class RecallTool implements Tool {

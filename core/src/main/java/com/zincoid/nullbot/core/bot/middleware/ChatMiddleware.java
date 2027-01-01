@@ -29,7 +29,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 对话中间件：把群 @、私聊、戳一戳和自动聊天转为 AI 对话。
- * <p>Chat middleware: turns group mentions, private messages, pokes, and auto chat into AI conversations.</p>
+ * <p>Chat middleware: turns group mentions, private messages, pokes, and auto chat into AI conversations.
  */
 @Slf4j
 @Order(3)
@@ -50,7 +50,7 @@ public class ChatMiddleware implements Middleware {
 
     /**
      * 识别 AI 触发条件，命中时调用聊天流水线并消费事件。
-     * <p>Detects AI triggers, invokes the chat pipeline on a hit, and consumes the event.</p>
+     * <p>Detects AI triggers, invokes the chat pipeline on a hit, and consumes the event.
      *
      * @param client the outbound port
      * @param event  the inbound event
@@ -81,7 +81,7 @@ public class ChatMiddleware implements Middleware {
 
     /**
      * 判断事件对应的 AI 来源。
-     * <p>Resolves the AI source of the event.</p>
+     * <p>Resolves the AI source of the event.
      *
      * @param event the inbound event
      * @return the source, or null when the event is not an AI trigger
@@ -110,7 +110,7 @@ public class ChatMiddleware implements Middleware {
 
     /**
      * 选择回复语言：群事件使用群语言，私聊使用默认语言。
-     * <p>Selects the reply language: the group language for group events, the default language for private events.</p>
+     * <p>Selects the reply language: the group language for group events, the default language for private events.
      *
      * @param event the inbound event
      * @return the reply language
@@ -123,7 +123,7 @@ public class ChatMiddleware implements Middleware {
 
     /**
      * 判断当前会话是否允许 AI 对话。
-     * <p>Whether the chat allows an AI conversation.</p>
+     * <p>Whether the chat allows an AI conversation.
      *
      * @param event the triggering event
      * @return true when AI chat is allowed
@@ -145,7 +145,7 @@ public class ChatMiddleware implements Middleware {
 
     /**
      * 对群 AI 触发应用群功能限速。
-     * <p>Applies the group rate limit to AI triggers.</p>
+     * <p>Applies the group rate limit to AI triggers.
      *
      * @param client   the outbound port
      * @param event    the triggering event
@@ -162,7 +162,7 @@ public class ChatMiddleware implements Middleware {
 
     /**
      * 判断普通群消息是否触发自动聊天。
-     * <p>Whether an ordinary group message triggers an automatic chat.</p>
+     * <p>Whether an ordinary group message triggers an automatic chat.
      *
      * @param event the group message event
      * @return true when the message should trigger an automatic chat
@@ -176,7 +176,7 @@ public class ChatMiddleware implements Middleware {
 
     /**
      * 按事件类型发送消息。
-     * <p>Sends a message according to the event type.</p>
+     * <p>Sends a message according to the event type.
      *
      * @param client  the outbound port
      * @param event   the triggering event

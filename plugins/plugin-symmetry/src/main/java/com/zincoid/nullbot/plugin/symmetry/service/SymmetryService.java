@@ -20,7 +20,7 @@ import javax.imageio.ImageIO;
 
 /**
  * 读取来源图片并按指定方向生成对称 PNG。
- * <p>Loads source images and renders symmetric PNGs in the requested direction.</p>
+ * <p>Loads source images and renders symmetric PNGs in the requested direction.
  */
 @RequiredArgsConstructor
 public final class SymmetryService {
@@ -35,7 +35,7 @@ public final class SymmetryService {
 
     /**
      * 从内联数据、URL 或本地路径读取图片，保留指定的一半并镜像到另一侧。
-     * <p>Reads an inline image, URL, or local path and mirrors the selected half.</p>
+     * <p>Reads an inline image, URL, or local path and mirrors the selected half.
      *
      * @param source the image source
      * @param mode   the side to keep
@@ -148,7 +148,7 @@ public final class SymmetryService {
 
     /**
      * 原图中保留不变的一侧。
-     * <p>The side of the original image to preserve.</p>
+     * <p>The side of the original image to preserve.
      */
     public enum Mode {
         LEFT, RIGHT, TOP, BOTTOM

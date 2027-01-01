@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 查询 GDDL 关卡评级、玩家资料和提交记录，用于计算玩家 B20。
- * <p>Loads GDDL ratings, user profiles and submissions for B20 scoring.</p>
+ * <p>Loads GDDL ratings, user profiles and submissions for B20 scoring.
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -41,7 +41,7 @@ public final class GddlService {
 
     /**
      * 获取关卡的 GDDL 信息。
-     * <p>Fetches the GDDL information of a level.</p>
+     * <p>Fetches the GDDL information of a level.
      *
      * @param id the level id
      * @return the GDDL level, or null when not rated
@@ -52,7 +52,7 @@ public final class GddlService {
 
     /**
      * 获取关卡的 GDDL 信息，可选择刷新失败时是否回退旧缓存。
-     * <p>Fetches the GDDL information of a level, optionally falling back to stale data on failure.</p>
+     * <p>Fetches the GDDL information of a level, optionally falling back to stale data on failure.
      *
      * @param id            the level id
      * @param fallbackStale whether to return stale cached data on refresh failure
@@ -92,7 +92,7 @@ public final class GddlService {
 
     /**
      * 按用户名搜索 GDDL 用户。
-     * <p>Searches GDDL users by name.</p>
+     * <p>Searches GDDL users by name.
      *
      * @param name the user name
      * @return the matching users
@@ -117,7 +117,7 @@ public final class GddlService {
 
     /**
      * 按 ID 获取 GDDL 用户。
-     * <p>Fetches a GDDL user by id.</p>
+     * <p>Fetches a GDDL user by id.
      *
      * @param id the GDDL user id
      * @return the user, or null when not found
@@ -138,7 +138,7 @@ public final class GddlService {
 
     /**
      * 计算用户 B20：beaten 取按难度排序的前 25 条，beating 取最多 200 条。
-     * <p>Computes the user B20: the top 25 beaten by level rating and up to 200 beating records.</p>
+     * <p>Computes the user B20: the top 25 beaten by level rating and up to 200 beating records.
      *
      * @param userId   the GDDL user id
      * @param userName the GDDL user name
@@ -197,7 +197,7 @@ public final class GddlService {
 
     /**
      * 获取 GDDL 用户头像。
-     * <p>Fetches the GDDL user avatar.</p>
+     * <p>Fetches the GDDL user avatar.
      *
      * @param userId   the GDDL user id
      * @param avatarId the avatar uuid, nullable
@@ -237,7 +237,7 @@ public final class GddlService {
 
     /**
      * 获取用户的 GDDL 提交记录。
-     * <p>Fetches a page of GDDL submissions for a user.</p>
+     * <p>Fetches a page of GDDL submissions for a user.
      *
      * @param userId the GDDL user id
      * @param status the submission status: beaten or beating
@@ -293,7 +293,7 @@ public final class GddlService {
 
         /**
          * 返回 GDDL 记录的具体关卡时长。
-         * <p>Returns the exact level duration recorded by GDDL.</p>
+         * <p>Returns the exact level duration recorded by GDDL.
          *
          * @return the duration in seconds, or null when unavailable
          */

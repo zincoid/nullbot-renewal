@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * 群设置更新请求。
- * <p>Request to update group settings.</p>
+ * <p>Request to update group settings.
  *
  * @param language                the reply language
  * @param joinNoticeEnabled       whether join notices are enabled

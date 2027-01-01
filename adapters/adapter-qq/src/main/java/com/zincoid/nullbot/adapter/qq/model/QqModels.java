@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * QQ 官方机器人 API 数据结构。
- * <p>QQ official bot API data structures.</p>
+ * <p>QQ official bot API data structures.
  */
 public final class QqModels {
 
@@ -16,7 +16,7 @@ public final class QqModels {
 
     /**
      * Access token 请求。
-     * <p>Access token request.</p>
+     * <p>Access token request.
      *
      * @param appId        the open platform app id
      * @param clientSecret the open platform client secret
@@ -26,7 +26,7 @@ public final class QqModels {
 
     /**
      * WebSocket 网关响应。
-     * <p>WebSocket gateway response.</p>
+     * <p>WebSocket gateway response.
      *
      * @param url    the gateway url
      * @param shards the suggested shard count
@@ -36,7 +36,7 @@ public final class QqModels {
 
     /**
      * WebSocket 下行数据包。
-     * <p>WebSocket downstream payload.</p>
+     * <p>WebSocket downstream payload.
      *
      * @param op the opcode
      * @param s  the sequence number
@@ -55,7 +55,7 @@ public final class QqModels {
 
     /**
      * READY 事件数据。
-     * <p>READY event data.</p>
+     * <p>READY event data.
      *
      * @param sessionId the session id
      * @param user      the bot user
@@ -70,7 +70,7 @@ public final class QqModels {
 
     /**
      * 机器人用户。
-     * <p>Bot user.</p>
+     * <p>Bot user.
      *
      * @param id       the user id
      * @param username the username
@@ -82,7 +82,7 @@ public final class QqModels {
 
     /**
      * 消息发送者。
-     * <p>Message author.</p>
+     * <p>Message author.
      *
      * @param id           the user id
      * @param username     the username
@@ -105,7 +105,7 @@ public final class QqModels {
 
     /**
      * 被提及的用户。
-     * <p>Mentioned user.</p>
+     * <p>Mentioned user.
      *
      * @param id           the user id
      * @param username     the username
@@ -130,7 +130,7 @@ public final class QqModels {
 
     /**
      * 消息附件。
-     * <p>Message attachment.</p>
+     * <p>Message attachment.
      *
      * @param contentType the MIME type
      * @param filename    the original filename
@@ -153,7 +153,7 @@ public final class QqModels {
 
     /**
      * 群消息事件数据。
-     * <p>Group message event data.</p>
+     * <p>Group message event data.
      *
      * @param id           the message id
      * @param author       the sender
@@ -184,7 +184,7 @@ public final class QqModels {
 
     /**
      * C2C 私聊消息事件数据。
-     * <p>C2C message event data.</p>
+     * <p>C2C message event data.
      *
      * @param id           the message id
      * @param author       the sender
@@ -213,7 +213,7 @@ public final class QqModels {
 
     /**
      * 群成员加入或退出事件数据。
-     * <p>Group member add or remove event data.</p>
+     * <p>Group member add or remove event data.
      *
      * @param groupOpenid  the group openid
      * @param memberOpenid the member openid
@@ -230,7 +230,7 @@ public final class QqModels {
 
     /**
      * Markdown 消息内容。
-     * <p>Markdown message content.</p>
+     * <p>Markdown message content.
      *
      * @param content the markdown text
      */
@@ -239,7 +239,7 @@ public final class QqModels {
 
     /**
      * 引用回复的消息引用。
-     * <p>Message reference for a quoted reply.</p>
+     * <p>Message reference for a quoted reply.
      *
      * @param messageId the referenced message index
      */
@@ -248,7 +248,7 @@ public final class QqModels {
 
     /**
      * 富媒体消息内容。
-     * <p>Rich media message content.</p>
+     * <p>Rich media message content.
      *
      * @param fileInfo the uploaded file information
      */
@@ -257,7 +257,7 @@ public final class QqModels {
 
     /**
      * 发送消息请求。
-     * <p>Send message request.</p>
+     * <p>Send message request.
      *
      * @param msgType          the message type
      * @param content          the text content
@@ -274,7 +274,7 @@ public final class QqModels {
     ) {
         /**
          * 创建纯文本发送请求。
-         * <p>Creates a plain-text send request.</p>
+         * <p>Creates a plain-text send request.
          *
          * @param msgType the message type
          * @param content the text content
@@ -285,7 +285,7 @@ public final class QqModels {
 
         /**
          * 创建带 Markdown 的发送请求。
-         * <p>Creates a send request with Markdown content.</p>
+         * <p>Creates a send request with Markdown content.
          *
          * @param msgType  the message type
          * @param content  the text content
@@ -297,7 +297,7 @@ public final class QqModels {
 
         /**
          * 创建带引用的发送请求。
-         * <p>Creates a send request with a message reference.</p>
+         * <p>Creates a send request with a message reference.
          *
          * @param msgType          the message type
          * @param content          the text content
@@ -313,7 +313,7 @@ public final class QqModels {
 
     /**
      * 发送消息的扩展信息。
-     * <p>Extended information of a sent message.</p>
+     * <p>Extended information of a sent message.
      *
      * @param refIdx the reference index for later quotes
      */
@@ -322,7 +322,7 @@ public final class QqModels {
 
     /**
      * 发送消息响应。
-     * <p>Send message response.</p>
+     * <p>Send message response.
      *
      * @param id        the message id
      * @param timestamp the send timestamp
@@ -335,7 +335,7 @@ public final class QqModels {
 
     /**
      * 上传文件请求。
-     * <p>Upload file request.</p>
+     * <p>Upload file request.
      *
      * @param fileType   the media type
      * @param url        the source url
@@ -354,7 +354,7 @@ public final class QqModels {
 
     /**
      * 上传文件响应。
-     * <p>Upload file response.</p>
+     * <p>Upload file response.
      *
      * @param fileInfo the file info for sending
      * @param fileUuid the file uuid
@@ -371,7 +371,7 @@ public final class QqModels {
 
     /**
      * 群基本信息。
-     * <p>Group basic info.</p>
+     * <p>Group basic info.
      *
      * @param groupOpenid    the group openid
      * @param groupName      the group name
@@ -386,7 +386,7 @@ public final class QqModels {
 
     /**
      * 群成员列表响应。
-     * <p>Group member list response.</p>
+     * <p>Group member list response.
      *
      * @param members    the members
      * @param nextCursor the next page cursor
@@ -399,7 +399,7 @@ public final class QqModels {
 
     /**
      * 群成员。
-     * <p>Group member.</p>
+     * <p>Group member.
      *
      * @param memberOpenid the member openid
      * @param username     the username
@@ -420,7 +420,7 @@ public final class QqModels {
 
     /**
      * 机器人资料。
-     * <p>Bot profile.</p>
+     * <p>Bot profile.
      *
      * @param id       the bot account id
      * @param username the bot username
@@ -431,7 +431,7 @@ public final class QqModels {
 
     /**
      * 设置群成员禁言请求。
-     * <p>Set group member mute request.</p>
+     * <p>Set group member mute request.
      *
      * @param members the mute operations
      */
@@ -440,7 +440,7 @@ public final class QqModels {
 
     /**
      * 单个群成员禁言操作。
-     * <p>One group member mute operation.</p>
+     * <p>One group member mute operation.
      *
      * @param op           the operation (add, update, or del)
      * @param memberOpenid the member openid

@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * GD 插件 HTTP 适配器：绑定 GD 配置与宿主 HTTP 服务。
- * <p>HTTP adapter for the GD plugin binding GD configuration to the host HTTP service.</p>
+ * <p>HTTP adapter for the GD plugin binding GD configuration to the host HTTP service.
  */
 public final class GdHttp {
 
@@ -20,7 +20,7 @@ public final class GdHttp {
 
     /**
      * 创建 HTTP 适配器。
-     * <p>Creates the HTTP adapter.</p>
+     * <p>Creates the HTTP adapter.
      *
      * @param http   the host HTTP service
      * @param config the plugin configuration
@@ -42,7 +42,7 @@ public final class GdHttp {
 
     /**
      * 发送 GET 请求。
-     * <p>Sends a GET request.</p>
+     * <p>Sends a GET request.
      *
      * @param url      the request URL
      * @param accept   the accept header, nullable
@@ -63,7 +63,7 @@ public final class GdHttp {
 
     /**
      * 发送表单时省略 User-Agent，避免请求被几何冲刺服务器拒绝。
-     * <p>Omits the User-Agent header on form posts because the Geometry Dash server rejects it.</p>
+     * <p>Omits the User-Agent header on form posts because the Geometry Dash server rejects it.
      *
      * @param url      the request URL
      * @param form     the form fields

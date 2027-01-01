@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 查询用户、修改权限与私聊设置及移除登记。
- * <p>Lists users, updates permissions and private settings and removes registrations.</p>
+ * <p>Lists users, updates permissions and private settings and removes registrations.
  */
 @RestController
 @RequestMapping("/console/users")
@@ -39,7 +39,7 @@ public class UserController {
 
     /**
      * 分页查询用户。
-     * <p>Pages users.</p>
+     * <p>Pages users.
      *
      * @param keyword the keyword to match against the id or name
      * @param page    the one-based page number
@@ -56,7 +56,7 @@ public class UserController {
 
     /**
      * 修改用户权限。
-     * <p>Updates the user permissions.</p>
+     * <p>Updates the user permissions.
      *
      * @param id   the platform user id
      * @param body the new user permissions
@@ -70,7 +70,7 @@ public class UserController {
 
     /**
      * 移除用户登记及其权限和封禁，保留设置、规则、历史和用量。
-     * <p>Removes the user registration, permissions and bans. Settings, rules, history and usage are retained.</p>
+     * <p>Removes the user registration, permissions and bans. Settings, rules, history and usage are retained.
      *
      * @param id the platform user id
      * @return an empty response
@@ -85,7 +85,7 @@ public class UserController {
 
     /**
      * 读取用户设置，缺失时返回默认值。
-     * <p>Returns the stored user settings or the defaults without creating a row.</p>
+     * <p>Returns the stored user settings or the defaults without creating a row.
      *
      * @param id the platform user id
      * @return the user settings
@@ -98,7 +98,7 @@ public class UserController {
 
     /**
      * 全量更新私聊 AI 设置，省略提示词或传入 null 时清空提示词。
-     * <p>Replaces the private AI settings, clearing the prompt when omitted or null.</p>
+     * <p>Replaces the private AI settings, clearing the prompt when omitted or null.
      *
      * @param id   the platform user id
      * @param body the new private AI settings

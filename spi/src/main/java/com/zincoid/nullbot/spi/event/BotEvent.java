@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi.event;
 
 /**
  * 统一机器人事件模型。
- * <p>Unified bot event model.</p>
+ * <p>Unified bot event model.
  */
 public sealed interface BotEvent permits
         MsgEvent,
@@ -13,7 +13,7 @@ public sealed interface BotEvent permits
 
     /**
      * 机器人 ID。
-     * <p>The bot account id.</p>
+     * <p>The bot account id.
      *
      * @return the bot account id
      */
@@ -21,7 +21,7 @@ public sealed interface BotEvent permits
 
     /**
      * 事件关联用户 ID，具体语义由事件类型决定。
-     * <p>The user id associated with the event; its meaning depends on the event type.</p>
+     * <p>The user id associated with the event; its meaning depends on the event type.
      *
      * @return the user id
      */

@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 控制台日志流服务：维护 SSE 订阅并向浏览器广播日志事件。
- * <p>Console log stream service: keeps SSE subscriptions and broadcasts logging events to browsers.</p>
+ * <p>Console log stream service: keeps SSE subscriptions and broadcasts logging events to browsers.
  */
 @Slf4j
 @Service
@@ -29,7 +29,7 @@ public class LogStreamService {
 
     /**
      * 注册一个日志流订阅。
-     * <p>Registers a log stream subscription.</p>
+     * <p>Registers a log stream subscription.
      *
      * @return the subscribed emitter
      */
@@ -51,7 +51,7 @@ public class LogStreamService {
 
     /**
      * 关闭所有日志流，避免优雅停机等待长连接超时。
-     * <p>Closes all log streams so graceful shutdown does not wait for long-lived connections to time out.</p>
+     * <p>Closes all log streams so graceful shutdown does not wait for long-lived connections to time out.
      */
     @EventListener(ContextClosedEvent.class)
     @PreDestroy
@@ -72,7 +72,7 @@ public class LogStreamService {
 
     /**
      * 向所有订阅者广播一条日志事件。
-     * <p>Broadcasts a logging event to every subscriber.</p>
+     * <p>Broadcasts a logging event to every subscriber.
      *
      * @param event the logging event
      */
@@ -84,7 +84,7 @@ public class LogStreamService {
 
     /**
      * 定期发送 SSE 注释以保持连接。
-     * <p>Periodically sends an SSE comment to keep connections alive.</p>
+     * <p>Periodically sends an SSE comment to keep connections alive.
      */
     @Scheduled(fixedDelay = HEARTBEAT_DELAY)
     public void heartbeat() {

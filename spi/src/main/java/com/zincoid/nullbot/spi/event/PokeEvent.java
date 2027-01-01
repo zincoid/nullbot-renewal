@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi.event;
 
 /**
  * 戳一戳事件（群聊 / 私聊）。
- * <p>Poke event (group / private chat).</p>
+ * <p>Poke event (group / private chat).
  */
 public sealed interface PokeEvent extends BotEvent permits
         GroupPokeEvent,
@@ -10,7 +10,7 @@ public sealed interface PokeEvent extends BotEvent permits
 
     /**
      * 戳人者 ID。
-     * <p>The id of the user who sent the poke.</p>
+     * <p>The id of the user who sent the poke.
      *
      * @return the id of the user who sent the poke
      */
@@ -18,7 +18,7 @@ public sealed interface PokeEvent extends BotEvent permits
 
     /**
      * 被戳者 ID。
-     * <p>The poked user's id.</p>
+     * <p>The poked user's id.
      *
      * @return the poked user's id
      */

@@ -4,13 +4,13 @@ import java.util.Map;
 
 /**
  * 插件图片渲染器：支持原始 SVG 和插件预编译 JTE 模板。
- * <p>Plugin image renderer supporting raw SVG and precompiled plugin JTE templates.</p>
+ * <p>Plugin image renderer supporting raw SVG and precompiled plugin JTE templates.
  */
 public interface PluginRenderer {
 
     /**
      * 把 SVG 渲染为 PNG。
-     * <p>Renders SVG into PNG.</p>
+     * <p>Renders SVG into PNG.
      *
      * @param svg the SVG document
      * @return the PNG image bytes
@@ -19,7 +19,7 @@ public interface PluginRenderer {
 
     /**
      * 用插件预编译模板和参数渲染 PNG。
-     * <p>Renders PNG with a precompiled plugin template and parameters.</p>
+     * <p>Renders PNG with a precompiled plugin template and parameters.
      *
      * @param template the template name, for example {@code card.jte}
      * @param model    the template parameters keyed by parameter name, may be null
@@ -29,7 +29,7 @@ public interface PluginRenderer {
 
     /**
      * 注册 TTF/OTF 字体到 Java2D 全局环境。
-     * <p>Registers a TTF/OTF font with the global Java2D environment.</p>
+     * <p>Registers a TTF/OTF font with the global Java2D environment.
      *
      * @param font the font bytes
      * @return the result of Java2D font registration

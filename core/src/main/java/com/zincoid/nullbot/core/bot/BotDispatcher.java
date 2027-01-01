@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 过滤入站事件，依次运行中间件，并将未消费的消息交给指令分发器。
- * <p>Filters inbound events and forwards messages left unhandled by middleware to command dispatch.</p>
+ * <p>Filters inbound events and forwards messages left unhandled by middleware to command dispatch.
  */
 @Slf4j
 @Component
@@ -35,7 +35,7 @@ public class BotDispatcher implements BotServer {
 
     /**
      * 异步处理入站事件。
-     * <p>Handles an inbound event asynchronously.</p>
+     * <p>Handles an inbound event asynchronously.
      *
      * @param client the outbound port
      * @param event  the inbound event

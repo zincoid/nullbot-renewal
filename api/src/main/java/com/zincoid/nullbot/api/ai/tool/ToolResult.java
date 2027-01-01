@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 工具执行结果：文本、图片与错误标记。
- * <p>Tool result: text, images, and error flag.</p>
+ * <p>Tool result: text, images, and error flag.
  *
  * @param text   the result text
  * @param images the images to feed back to the model
@@ -14,7 +14,7 @@ public record ToolResult(String text, List<String> images, boolean error) {
 
     /**
      * 返回纯文本工具结果。
-     * <p>Reports successful execution with text only.</p>
+     * <p>Reports successful execution with text only.
      *
      * @param text the text for the model
      * @return a successful result
@@ -25,7 +25,7 @@ public record ToolResult(String text, List<String> images, boolean error) {
 
     /**
      * 返回文本和图像，缺失的图像列表视为空。
-     * <p>Returns text and optional images to the model.</p>
+     * <p>Returns text and optional images to the model.
      *
      * @param text   the result text
      * @param images the image inputs, or null for none
@@ -37,7 +37,7 @@ public record ToolResult(String text, List<String> images, boolean error) {
 
     /**
      * 将失败原因交给模型。
-     * <p>Reports a tool failure to the model.</p>
+     * <p>Reports a tool failure to the model.
      *
      * @param text the failure details
      * @return an error result without images

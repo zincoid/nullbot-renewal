@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi.model;
 
 /**
  * 群信息。
- * <p>Group info.</p>
+ * <p>Group info.
  *
  * @param groupId the group id
  * @param name    the display name

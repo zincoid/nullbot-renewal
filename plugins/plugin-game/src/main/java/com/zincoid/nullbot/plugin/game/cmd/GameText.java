@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Game 插件文案：中文与英文成对保存。
- * <p>Game plugin texts: Chinese and English stored in pairs.</p>
+ * <p>Game plugin texts: Chinese and English stored in pairs.
  */
 @Getter
 @RequiredArgsConstructor

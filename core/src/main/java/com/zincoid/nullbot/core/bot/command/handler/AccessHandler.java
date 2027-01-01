@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 权限处理器：在指令执行前校验群与用户的限权等级。
- * <p>Access handler: checks group and user access levels before command execution.</p>
+ * <p>Access handler: checks group and user access levels before command execution.
  */
 @Slf4j
 @Order(1)

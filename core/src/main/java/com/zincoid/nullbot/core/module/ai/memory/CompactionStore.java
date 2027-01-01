@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 在模型调用前后分别读取、校验并提交摘要，等待模型时不占用锁或数据库连接。
- * <p>Reads and commits summary batches without holding a lock or a connection during model inference.</p>
+ * <p>Reads and commits summary batches without holding a lock or a connection during model inference.
  */
 @Component
 @RequiredArgsConstructor
@@ -39,7 +39,7 @@ class CompactionStore {
 
     /**
      * 只有摘要和原始消息都未变化时才一起更新，避免过期结果恢复用户已清除的内容。
-     * <p>Updates the summary and message states together only if the source data is still current.</p>
+     * <p>Updates the summary and message states together only if the source data is still current.
      *
      * @param chatId   the composite chat id
      * @param previous the summary used to build the prompt, if any

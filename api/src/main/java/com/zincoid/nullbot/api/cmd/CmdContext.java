@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 指令执行上下文，提供当前会话的消息发送与输入等待。
- * <p>Command execution context for sending messages and waiting for replies in the current chat.</p>
+ * <p>Command execution context for sending messages and waiting for replies in the current chat.
  *
  * @param client      the outbound port
  * @param inputs      the input operations provided by the host
@@ -43,7 +43,7 @@ public record CmdContext(
 
     /**
      * 以纯文本发送到指令来源会话。
-     * <p>Sends plain text to the chat the command came from.</p>
+     * <p>Sends plain text to the chat the command came from.
      *
      * @param template the text template
      * @param args     the format arguments
@@ -54,7 +54,7 @@ public record CmdContext(
 
     /**
      * 以纯文本发送到指令来源会话。
-     * <p>Sends plain text to the chat the command came from.</p>
+     * <p>Sends plain text to the chat the command came from.
      *
      * @param text the message text
      */
@@ -64,7 +64,7 @@ public record CmdContext(
 
     /**
      * 以消息内容发送到指令来源会话。
-     * <p>Sends message content to the chat the command came from.</p>
+     * <p>Sends message content to the chat the command came from.
      *
      * @param content the message content
      */
@@ -80,7 +80,7 @@ public record CmdContext(
 
     /**
      * 在指令来源会话中等待匹配的回复。
-     * <p>Waits for matching replies in the chat the command came from.</p>
+     * <p>Waits for matching replies in the chat the command came from.
      *
      * @param mode    the wait mode
      * @param pattern the regular expression matching the entire message
@@ -93,7 +93,7 @@ public record CmdContext(
 
     /**
      * 在指令来源会话中等待回复，可允许后续等待覆盖本次等待。
-     * <p>Waits for replies in the current chat and optionally allows a later wait to replace this one.</p>
+     * <p>Waits for replies in the current chat and optionally allows a later wait to replace this one.
      *
      * @param mode        the wait mode
      * @param pattern     the regular expression matching the entire message
@@ -107,7 +107,7 @@ public record CmdContext(
 
     /**
      * 检查当前会话中指定模式的等待是否仍在进行。
-     * <p>Checks for a pending wait in the current chat.</p>
+     * <p>Checks for a pending wait in the current chat.
      *
      * @param mode the wait mode
      * @return true if a wait is pending
@@ -118,7 +118,7 @@ public record CmdContext(
 
     /**
      * 取消当前会话中指定模式的等待。
-     * <p>Cancels the matching wait in the current chat.</p>
+     * <p>Cancels the matching wait in the current chat.
      *
      * @param mode the wait mode
      */
@@ -130,7 +130,7 @@ public record CmdContext(
 
     /**
      * 按当前语言获取文案并填入参数。
-     * <p>Returns the localized text with the supplied arguments.</p>
+     * <p>Returns the localized text with the supplied arguments.
      *
      * @param template the text template
      * @param args     the format arguments
@@ -142,7 +142,7 @@ public record CmdContext(
 
     /**
      * 构造使用当前语言文案的告警异常。
-     * <p>Builds a warning exception with text in the current language.</p>
+     * <p>Builds a warning exception with text in the current language.
      *
      * @param template the text template
      * @param args     the format arguments
@@ -154,7 +154,7 @@ public record CmdContext(
 
     /**
      * 构造使用当前语言文案的提示异常。
-     * <p>Builds an info exception with text in the current language.</p>
+     * <p>Builds an info exception with text in the current language.
      *
      * @param template the text template
      * @param args     the format arguments

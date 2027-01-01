@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * 图片溯源服务：调用 SauceNAO 搜索接口。
- * <p>Image trace service: calls the SauceNAO search API.</p>
+ * <p>Image trace service: calls the SauceNAO search API.
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -28,7 +28,7 @@ public class TraceService {
 
     /**
      * 按图片搜索出处。
-     * <p>Searches for the source of an image.</p>
+     * <p>Searches for the source of an image.
      *
      * @param imageSource the image source
      * @param count       the maximum result count
@@ -105,7 +105,7 @@ public class TraceService {
 
     /**
      * 单条溯源结果。
-     * <p>One trace result.</p>
+     * <p>One trace result.
      *
      * @param similarity the similarity percentage
      * @param source     the source index name

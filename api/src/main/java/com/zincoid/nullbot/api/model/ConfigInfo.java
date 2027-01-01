@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 /**
  * 宿主配置的原始记录，未应用默认值。
- * <p>Stored host configuration before applying defaults.</p>
+ * <p>Stored host configuration before applying defaults.
  *
  * @param key         the configuration key
  * @param value       the stored value, or null when cleared

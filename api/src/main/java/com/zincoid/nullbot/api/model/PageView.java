@@ -5,7 +5,7 @@ import java.util.function.Function;
 
 /**
  * 分页查询的只读结果。
- * <p>Read-only page of query results.</p>
+ * <p>Read-only page of query results.
  *
  * @param items the page items
  * @param total the total item count
@@ -21,7 +21,7 @@ public record PageView<T>(List<T> items, long total, long page, long size) {
 
     /**
      * 转换当前页的条目，保留总数与分页参数。
-     * <p>Maps the items while retaining the count and pagination parameters.</p>
+     * <p>Maps the items while retaining the count and pagination parameters.
      *
      * @param mapper the function that converts each item
      * @param <R>    the result item type

@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 用户消息。
- * <p>User message.</p>
+ * <p>User message.
  *
  * @param name    the sender's name, nullable
  * @param content the message text

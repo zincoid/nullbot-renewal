@@ -2,7 +2,7 @@ package com.zincoid.nullbot.adapter.qq;
 
 /**
  * QQ 会话目标。
- * <p>QQ conversation target.</p>
+ * <p>QQ conversation target.
  *
  * @param group whether the target is a group
  * @param id    the group openid or user openid

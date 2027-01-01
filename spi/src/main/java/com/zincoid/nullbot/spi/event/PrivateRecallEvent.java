@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi.event;
 
 /**
  * 私聊消息撤回事件。
- * <p>Private chat message recall event.</p>
+ * <p>Private chat message recall event.
  *
  * @param selfId    the bot account id
  * @param userId    the id of the user who sent the recalled message

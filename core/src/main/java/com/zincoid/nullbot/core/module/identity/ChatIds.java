@@ -5,7 +5,7 @@ import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 
 /**
  * 在会话键与平台原始标识之间转换。
- * <p>Converts between chat keys and raw platform identifiers.</p>
+ * <p>Converts between chat keys and raw platform identifiers.
  */
 public final class ChatIds {
 
@@ -21,7 +21,7 @@ public final class ChatIds {
 
     /**
      * 构造群聊的会话标识。
-     * <p>Builds the chat identifier of a group chat.</p>
+     * <p>Builds the chat identifier of a group chat.
      *
      * @param groupId the platform group id, which must not be blank
      * @return the composite chat id, e.g. {@code g:100}
@@ -32,7 +32,7 @@ public final class ChatIds {
 
     /**
      * 构造私聊的会话标识。
-     * <p>Builds the chat identifier of a private chat.</p>
+     * <p>Builds the chat identifier of a private chat.
      *
      * @param userId the platform user id, which must not be blank
      * @return the composite chat id, e.g. {@code p:2}
@@ -43,7 +43,7 @@ public final class ChatIds {
 
     /**
      * 解析会话标识的类型。
-     * <p>Parses the type of a chat identifier.</p>
+     * <p>Parses the type of a chat identifier.
      *
      * @param chatId the composite chat id, or null
      * @return the chat type, or null when the identifier is unrecognized
@@ -64,7 +64,7 @@ public final class ChatIds {
 
     /**
      * 去掉会话标识的类型前缀。
-     * <p>Strips the type prefix from a chat identifier.</p>
+     * <p>Strips the type prefix from a chat identifier.
      *
      * @param chatId the composite chat id, or null
      * @return the raw platform id, or null when the identifier is unrecognized

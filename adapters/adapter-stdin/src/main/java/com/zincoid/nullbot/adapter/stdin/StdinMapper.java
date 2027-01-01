@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 
 /**
  * 在终端文本与 SPI 消息内容之间互转。
- * <p>Converts between terminal text and SPI message content.</p>
+ * <p>Converts between terminal text and SPI message content.
  */
 public final class StdinMapper {
 
@@ -16,7 +16,7 @@ public final class StdinMapper {
 
     /**
      * 依次拼接消息段，用可读标记表示媒体、引用和表情。
-     * <p>Joins segments with readable markers for media, replies and faces.</p>
+     * <p>Joins segments with readable markers for media, replies and faces.
      *
      * @param content the outbound message
      * @return the terminal representation
@@ -38,7 +38,7 @@ public final class StdinMapper {
 
     /**
      * 将终端输入作为纯文本，不反向解析输出标记。
-     * <p>Treats terminal input as plain text without interpreting display markers.</p>
+     * <p>Treats terminal input as plain text without interpreting display markers.
      *
      * @param text the input text
      * @return a text message

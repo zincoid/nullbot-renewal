@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 示例插件：注册 Hello 指令与测试工具。
- * <p>Sample plugin registering the Hello command and a test tool.</p>
+ * <p>Sample plugin registering the Hello command and a test tool.
  */
 public class HelloPlugin implements Plugin {
 

@@ -4,7 +4,7 @@ import com.zincoid.nullbot.spi.SpiException;
 
 /**
  * QQ 官方机器人调用异常。
- * <p>QQ official bot call exception.</p>
+ * <p>QQ official bot call exception.
  */
 public class QqException extends SpiException {
 
@@ -13,7 +13,7 @@ public class QqException extends SpiException {
 
     /**
      * 创建不带状态码的异常。
-     * <p>Creates an exception without a status or API code.</p>
+     * <p>Creates an exception without a status or API code.
      *
      * @param message the error message
      */
@@ -23,7 +23,7 @@ public class QqException extends SpiException {
 
     /**
      * 创建带原因的异常。
-     * <p>Creates an exception with a cause.</p>
+     * <p>Creates an exception with a cause.
      *
      * @param message the error message
      * @param cause   the cause
@@ -34,7 +34,7 @@ public class QqException extends SpiException {
 
     /**
      * 创建带 HTTP 状态与业务码的异常。
-     * <p>Creates an exception with an HTTP status and API code.</p>
+     * <p>Creates an exception with an HTTP status and API code.
      *
      * @param status  the HTTP status
      * @param code    the API error code
@@ -46,7 +46,7 @@ public class QqException extends SpiException {
 
     /**
      * 创建带完整信息的异常。
-     * <p>Creates an exception with full details.</p>
+     * <p>Creates an exception with full details.
      *
      * @param status  the HTTP status
      * @param code    the API error code
@@ -61,7 +61,7 @@ public class QqException extends SpiException {
 
     /**
      * HTTP 状态码，未知时为 0。
-     * <p>HTTP status code, or zero when unknown.</p>
+     * <p>HTTP status code, or zero when unknown.
      *
      * @return the HTTP status
      */
@@ -71,7 +71,7 @@ public class QqException extends SpiException {
 
     /**
      * 开放平台业务错误码，未知时为 0。
-     * <p>Open platform error code, or zero when unknown.</p>
+     * <p>Open platform error code, or zero when unknown.
      *
      * @return the API error code
      */

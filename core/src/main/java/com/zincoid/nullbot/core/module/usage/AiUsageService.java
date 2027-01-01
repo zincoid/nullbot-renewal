@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * AI 使用记录服务：按天累加 AI 调用的次数与 token。
- * <p>AI usage service: accumulates daily AI invocation counts and tokens.</p>
+ * <p>AI usage service: accumulates daily AI invocation counts and tokens.
  */
 @Service
 @RequiredArgsConstructor
@@ -28,7 +28,7 @@ public class AiUsageService {
 
     /**
      * 将一次带触发用户的 AI 调用累加到当天的统计。
-     * <p>Adds one AI invocation with a triggering user to the current day's statistics.</p>
+     * <p>Adds one AI invocation with a triggering user to the current day's statistics.
      *
      * @param chatType     the chat type
      * @param targetId     the raw platform id of the group or user
@@ -53,7 +53,7 @@ public class AiUsageService {
 
     /**
      * 将记忆压缩计入原会话，用 System 标记无触发用户的调用。
-     * <p>Records memory compaction under System in the original chat.</p>
+     * <p>Records memory compaction under System in the original chat.
      *
      * @param chatType     the chat type
      * @param targetId     the raw platform id of the group or user
@@ -73,7 +73,7 @@ public class AiUsageService {
 
     /**
      * 统计全量 AI 用量。
-     * <p>Counts the all-time AI usage.</p>
+     * <p>Counts the all-time AI usage.
      *
      * @return the all-time AI usage
      */
@@ -87,7 +87,7 @@ public class AiUsageService {
 
     /**
      * 汇总指定日期范围内的 AI 用量。
-     * <p>Summarizes AI usage in the date range.</p>
+     * <p>Summarizes AI usage in the date range.
      *
      * @param start the inclusive start date
      * @param end   the inclusive end date
@@ -156,7 +156,7 @@ public class AiUsageService {
 
     /**
      * 单日 AI 用量。
-     * <p>AI usage of a single day.</p>
+     * <p>AI usage of a single day.
      *
      * @param day          the date
      * @param count        the AI call count
@@ -168,7 +168,7 @@ public class AiUsageService {
 
     /**
      * AI 用量排行项。
-     * <p>AI usage ranking entry.</p>
+     * <p>AI usage ranking entry.
      *
      * @param key          the source label, group id, or user id
      * @param count        the AI call count
@@ -180,7 +180,7 @@ public class AiUsageService {
 
     /**
      * AI 用量统计结果。
-     * <p>AI usage statistics result.</p>
+     * <p>AI usage statistics result.
      *
      * @param total        the total AI call count
      * @param inputTokens  the total input token count
@@ -199,7 +199,7 @@ public class AiUsageService {
 
     /**
      * 全量 AI 用量。
-     * <p>All-time AI usage.</p>
+     * <p>All-time AI usage.
      *
      * @param count        the total AI call count
      * @param inputTokens  the total input token count

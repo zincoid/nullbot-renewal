@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 为入站事件和账号生命周期创建 QQ 出站客户端。
- * <p>Creates {@link QqClient} instances with event or lifecycle context.</p>
+ * <p>Creates {@link QqClient} instances with event or lifecycle context.
  */
 @Component
 public class QqClientFactory {
@@ -21,7 +21,7 @@ public class QqClientFactory {
 
     /**
      * 创建客户端工厂。
-     * <p>Creates the client factory.</p>
+     * <p>Creates the client factory.
      *
      * @param api        the API client
      * @param index      the message index
@@ -39,7 +39,7 @@ public class QqClientFactory {
 
     /**
      * 创建出站客户端。
-     * <p>Creates an outbound client.</p>
+     * <p>Creates an outbound client.
      *
      * @param selfId      the bot account id
      * @param eventTarget the inbound event target, nullable for the lifecycle client

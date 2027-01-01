@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * 通过 {@link QqHttpClient} 访问 QQ 网关、群资料、消息、媒体和管理接口。
- * <p>Uses {@link QqHttpClient} for QQ gateway discovery, group lookups, messaging, uploads and moderation.</p>
+ * <p>Uses {@link QqHttpClient} for QQ gateway discovery, group lookups, messaging, uploads and moderation.
  */
 @Slf4j
 @Component
@@ -46,7 +46,7 @@ public class QqApi {
 
     /**
      * 获取 WebSocket 网关地址。
-     * <p>Fetches the WebSocket gateway URL.</p>
+     * <p>Fetches the WebSocket gateway URL.
      *
      * @return the gateway URL
      */
@@ -61,7 +61,7 @@ public class QqApi {
 
     /**
      * 返回机器人资料，可能为 null。
-     * <p>Returns the bot profile, possibly null.</p>
+     * <p>Returns the bot profile, possibly null.
      *
      * @return the bot profile
      */
@@ -88,7 +88,7 @@ public class QqApi {
 
     /**
      * 缓存机器人资料。
-     * <p>Caches the bot profile.</p>
+     * <p>Caches the bot profile.
      *
      * @param info the bot profile
      */
@@ -100,7 +100,7 @@ public class QqApi {
 
     /**
      * 返回群名称，失败时回退为群 ID。
-     * <p>Returns the group name, falling back to the group id.</p>
+     * <p>Returns the group name, falling back to the group id.
      *
      * @param groupId the group openid
      * @return the group name or id
@@ -127,7 +127,7 @@ public class QqApi {
 
     /**
      * 返回群成员，失败或无权限时返回空列表。
-     * <p>Returns group members, or an empty list on failure or missing permission.</p>
+     * <p>Returns group members, or an empty list on failure or missing permission.
      *
      * @param groupId the group openid
      * @return the members
@@ -171,7 +171,7 @@ public class QqApi {
 
     /**
      * 发送文本消息。
-     * <p>Sends a text message.</p>
+     * <p>Sends a text message.
      *
      * @param target the target conversation
      * @param text   the text
@@ -183,7 +183,7 @@ public class QqApi {
 
     /**
      * 发送文本消息，可引用一条消息。
-     * <p>Sends a text message, optionally quoting another message.</p>
+     * <p>Sends a text message, optionally quoting another message.
      *
      * @param target    the target conversation
      * @param text      the text
@@ -196,7 +196,7 @@ public class QqApi {
 
     /**
      * 发送文本消息并返回完整响应。
-     * <p>Sends a text message and returns the full response.</p>
+     * <p>Sends a text message and returns the full response.
      *
      * @param target    the target conversation
      * @param text      the text
@@ -210,7 +210,7 @@ public class QqApi {
 
     /**
      * 发送 Markdown 消息，用于群聊提及用户。
-     * <p>Sends a Markdown message, used for group mentions.</p>
+     * <p>Sends a Markdown message, used for group mentions.
      *
      * @param target   the target conversation
      * @param markdown the markdown text
@@ -222,7 +222,7 @@ public class QqApi {
 
     /**
      * 发送 Markdown 消息，可引用一条消息。
-     * <p>Sends a Markdown message, optionally quoting another message.</p>
+     * <p>Sends a Markdown message, optionally quoting another message.
      *
      * @param target    the target conversation
      * @param markdown  the markdown text
@@ -235,7 +235,7 @@ public class QqApi {
 
     /**
      * 发送 Markdown 消息并返回完整响应。
-     * <p>Sends a Markdown message and returns the full response.</p>
+     * <p>Sends a Markdown message and returns the full response.
      *
      * @param target    the target conversation
      * @param markdown  the markdown text
@@ -252,7 +252,7 @@ public class QqApi {
 
     /**
      * 发送富媒体消息，可引用一条消息。
-     * <p>Sends a rich media message, optionally quoting another message.</p>
+     * <p>Sends a rich media message, optionally quoting another message.
      *
      * @param target    the target conversation
      * @param fileInfo  the uploaded file information
@@ -270,7 +270,7 @@ public class QqApi {
 
     /**
      * 上传富媒体，可能直接发送或仅返回文件信息。
-     * <p>Uploads rich media, either sending it directly or returning file information.</p>
+     * <p>Uploads rich media, either sending it directly or returning file information.
      *
      * @param target  the target conversation
      * @param request the upload request
@@ -288,7 +288,7 @@ public class QqApi {
 
     /**
      * 撤回消息。
-     * <p>Recalls a message.</p>
+     * <p>Recalls a message.
      *
      * @param target    the target conversation
      * @param messageId the platform message id
@@ -299,7 +299,7 @@ public class QqApi {
 
     /**
      * 设置群成员禁言，0 秒表示解除。
-     * <p>Mutes a group member; zero seconds unmutes.</p>
+     * <p>Mutes a group member; zero seconds unmutes.
      *
      * @param groupId      the group openid
      * @param memberOpenid the member openid

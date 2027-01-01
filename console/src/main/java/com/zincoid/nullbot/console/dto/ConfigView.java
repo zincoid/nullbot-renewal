@@ -8,7 +8,7 @@ import java.util.Objects;
 
 /**
  * 展示配置的有效值、默认值及是否包含敏感信息。
- * <p>Exposes the effective value, default and sensitivity of a setting.</p>
+ * <p>Exposes the effective value, default and sensitivity of a setting.
  *
  * @param key          the configuration key
  * @param value        the effective value
@@ -30,7 +30,7 @@ public record ConfigView(
 
     /**
      * 由配置字典与存储记录构建视图。
-     * <p>Builds the view from the config dictionary and the stored entry.</p>
+     * <p>Builds the view from the config dictionary and the stored entry.
      *
      * @param configKey the config dictionary entry
      * @param config    the stored entry, nullable

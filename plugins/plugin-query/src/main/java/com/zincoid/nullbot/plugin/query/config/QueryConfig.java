@@ -6,7 +6,7 @@ import java.time.Duration;
 
 /**
  * 查询插件配置：从插件 config.properties 读取。
- * <p>Query plugin configuration read from the plugin config.properties.</p>
+ * <p>Query plugin configuration read from the plugin config.properties.
  *
  * @param aaApiKey       the Artificial Analysis API key
  * @param sauceNaoApiKey the SauceNAO API key
@@ -26,7 +26,7 @@ public record QueryConfig(
 
     /**
      * 从原始配置构建查询插件配置。
-     * <p>Builds the query plugin configuration from raw config values.</p>
+     * <p>Builds the query plugin configuration from raw config values.
      *
      * @param properties the plugin config properties
      * @return the configuration

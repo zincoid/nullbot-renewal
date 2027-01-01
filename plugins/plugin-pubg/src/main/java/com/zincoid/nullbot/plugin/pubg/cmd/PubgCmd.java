@@ -15,7 +15,7 @@ import java.nio.file.Path;
 
 /**
  * PUBG 指令：按地图名称发送对应的资源地图。
- * <p>PUBG command: sends the resource map matching the given map name.</p>
+ * <p>PUBG command: sends the resource map matching the given map name.
  */
 @Slf4j
 @CmdMapping({"PUBG", "吃鸡地图"})

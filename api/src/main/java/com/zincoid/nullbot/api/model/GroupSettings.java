@@ -2,7 +2,7 @@ package com.zincoid.nullbot.api.model;
 
 /**
  * 群设置快照，提交更新时仅写入非空字段。
- * <p>Immutable group settings. Only non-null fields are written on update.</p>
+ * <p>Immutable group settings. Only non-null fields are written on update.
  *
  * @param groupId                 the platform group id
  * @param language                the reply language
@@ -44,13 +44,13 @@ public record GroupSettings(
 
     /**
      * 限流器用纳秒计时，间隔换算后必须能用 long 表示。
-     * <p>Largest whole-minute interval that fits in a signed 64-bit nanosecond count.</p>
+     * <p>Largest whole-minute interval that fits in a signed 64-bit nanosecond count.
      */
     public static final int MAX_LIMIT_INTERVAL_MINUTES = (int) (Long.MAX_VALUE / 60_000_000_000L);
 
     /**
      * 创建仅包含群 ID 的构建器，按需指定要修改的字段。
-     * <p>Starts a partial update with just the group id.</p>
+     * <p>Starts a partial update with just the group id.
      *
      * @param groupId the platform group id
      * @return a new settings builder
@@ -61,7 +61,7 @@ public record GroupSettings(
 
     /**
      * 按名称填写群设置，未指定的字段保持为 null。
-     * <p>Collects named group settings, leaving unspecified fields null.</p>
+     * <p>Collects named group settings, leaving unspecified fields null.
      */
     public static final class Builder {
 
@@ -169,7 +169,7 @@ public record GroupSettings(
 
         /**
          * 生成部分更新，未指定的字段仍为 null。
-         * <p>Builds a partial update with unspecified fields left null.</p>
+         * <p>Builds a partial update with unspecified fields left null.
          *
          * @return the settings update
          */

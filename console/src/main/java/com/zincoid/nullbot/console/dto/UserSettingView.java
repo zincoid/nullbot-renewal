@@ -5,7 +5,7 @@ import com.zincoid.nullbot.api.model.UserSettings;
 
 /**
  * 控制台用户设置视图。
- * <p>Console view of user settings.</p>
+ * <p>Console view of user settings.
  *
  * @param userId                         the platform user id
  * @param privateAiPrompt                the private-chat AI prompt
@@ -24,7 +24,7 @@ public record UserSettingView(
 
     /**
      * 由用户设置构建视图。
-     * <p>Builds the view from user settings.</p>
+     * <p>Builds the view from user settings.
      *
      * @param setting the user settings
      * @return the view

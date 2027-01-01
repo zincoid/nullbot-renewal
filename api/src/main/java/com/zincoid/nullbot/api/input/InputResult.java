@@ -2,7 +2,7 @@ package com.zincoid.nullbot.api.input;
 
 /**
  * 一次匹配到的输入：发送者与消息文本。
- * <p>A matched input: the sender and the message text.</p>
+ * <p>A matched input: the sender and the message text.
  *
  * @param userId  the sender's platform id
  * @param message the message text

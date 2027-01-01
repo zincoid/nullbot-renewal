@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * GDDL 与本地 B20 共用的排行视图。展示行数不影响评分样本数。
- * <p>Shared ranking view. The displayed rows do not change the scoring sample.</p>
+ * <p>Shared ranking view. The displayed rows do not change the scoring sample.
  *
  * @param local        whether the records come from local progress
  * @param userId       the GDDL or chat user id

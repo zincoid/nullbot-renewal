@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 查询配置的有效值，支持更新和恢复默认值。
- * <p>Lists effective settings and supports updates and resets to defaults.</p>
+ * <p>Lists effective settings and supports updates and resets to defaults.
  */
 @RestController
 @RequestMapping("/console/config")
@@ -37,7 +37,7 @@ public class ConfigController {
 
     /**
      * 列出所有配置项。
-     * <p>Lists all configuration entries.</p>
+     * <p>Lists all configuration entries.
      *
      * @return the configuration entries
      */
@@ -51,7 +51,7 @@ public class ConfigController {
 
     /**
      * 查询单个配置项。
-     * <p>Returns one configuration entry.</p>
+     * <p>Returns one configuration entry.
      *
      * @param key the configuration key or enum name
      * @return the configuration entry
@@ -65,7 +65,7 @@ public class ConfigController {
 
     /**
      * 更新配置项的值。
-     * <p>Updates the value of a configuration entry.</p>
+     * <p>Updates the value of a configuration entry.
      *
      * @param key  the configuration key or enum name
      * @param body the new value
@@ -80,7 +80,7 @@ public class ConfigController {
 
     /**
      * 恢复配置项的默认值。
-     * <p>Restores the default value of a configuration entry.</p>
+     * <p>Restores the default value of a configuration entry.
      *
      * @param key the configuration key or enum name
      * @return the restored configuration entry

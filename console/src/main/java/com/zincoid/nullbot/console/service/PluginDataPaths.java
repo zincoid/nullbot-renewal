@@ -15,7 +15,7 @@ import java.nio.file.Path;
 /**
  * 解析插件数据目录和控制台相对路径。检查真实路径时保留原始路径供列表和下载使用。
  * <p>Checks real paths against the plugin data root while preserving the requested paths
- * for directory listings and downloads.</p>
+ * for directory listings and downloads.
  */
 @Component
 @RequiredArgsConstructor
@@ -27,7 +27,7 @@ class PluginDataPaths {
 
     /**
      * 根据插件加载器记录的 ID 定位数据目录，首次访问时创建。
-     * <p>Finds the data directory by plugin id and creates it on first access.</p>
+     * <p>Finds the data directory by plugin id and creates it on first access.
      *
      * @param jar the plugin jar filename
      * @return the real path of the data root

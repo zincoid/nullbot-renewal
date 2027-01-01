@@ -12,7 +12,7 @@ import java.util.TreeSet;
 
 /**
  * 工具定义：名称、描述与 JSON Schema 参数。
- * <p>Tool definition: name, description, and JSON Schema parameters.</p>
+ * <p>Tool definition: name, description, and JSON Schema parameters.
  *
  * @param name        the tool name
  * @param description the tool description
@@ -22,7 +22,7 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
 
     /**
      * 为工具创建参数定义。
-     * <p>Starts a JSON schema for the tool.</p>
+     * <p>Starts a JSON schema for the tool.
      *
      * @param name        the tool name
      * @param description the description shown to the model
@@ -34,7 +34,7 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
 
     /**
      * 构建工具参数的 JSON Schema，未指定为必填的参数均可省略。
-     * <p>Builds a JSON schema with optional parameters by default.</p>
+     * <p>Builds a JSON schema with optional parameters by default.
      */
     public static class Builder {
 
@@ -45,7 +45,7 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
 
         /**
          * 指定工具名和用途。
-         * <p>Sets the tool name and description.</p>
+         * <p>Sets the tool name and description.
          *
          * @param name        the tool name
          * @param description the description shown to the model
@@ -57,7 +57,7 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
 
         /**
          * 声明可选字符串参数。
-         * <p>Declares an optional string parameter.</p>
+         * <p>Declares an optional string parameter.
          *
          * @param name        the property name
          * @param description the description shown to the model
@@ -69,7 +69,7 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
 
         /**
          * 声明字符串参数。
-         * <p>Declares a string parameter.</p>
+         * <p>Declares a string parameter.
          *
          * @param name        the property name
          * @param description the description shown to the model
@@ -86,7 +86,7 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
 
         /**
          * 声明可选整数参数。
-         * <p>Declares an optional integer parameter.</p>
+         * <p>Declares an optional integer parameter.
          *
          * @param name        the property name
          * @param description the description shown to the model
@@ -98,7 +98,7 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
 
         /**
          * 声明整数参数。
-         * <p>Declares an integer parameter.</p>
+         * <p>Declares an integer parameter.
          *
          * @param name        the property name
          * @param description the description shown to the model
@@ -115,7 +115,7 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
 
         /**
          * 声明可选布尔参数。
-         * <p>Declares an optional boolean parameter.</p>
+         * <p>Declares an optional boolean parameter.
          *
          * @param name        the property name
          * @param description the description shown to the model
@@ -127,7 +127,7 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
 
         /**
          * 声明布尔参数。
-         * <p>Declares a boolean parameter.</p>
+         * <p>Declares a boolean parameter.
          *
          * @param name        the property name
          * @param description the description shown to the model
@@ -144,7 +144,7 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
 
         /**
          * 声明可选枚举参数。
-         * <p>Declares an optional enumerated string parameter.</p>
+         * <p>Declares an optional enumerated string parameter.
          *
          * @param name        the property name
          * @param description the description shown to the model
@@ -157,7 +157,7 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
 
         /**
          * 声明枚举参数。
-         * <p>Declares an enumerated string parameter.</p>
+         * <p>Declares an enumerated string parameter.
          *
          * @param name        the property name
          * @param description the description shown to the model
@@ -175,7 +175,7 @@ public record ToolDefinition(String name, String description, ObjectNode paramet
 
         /**
          * 构建工具定义。
-         * <p>Builds the tool definition.</p>
+         * <p>Builds the tool definition.
          *
          * @return the tool definition
          */

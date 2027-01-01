@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 
 /**
  * 图片查看工具：按收藏文件 ID 或聊天附件 ID 读取图片并附给模型。
- * <p>Image tool: reads an image by collection file id or chat attachment id and attaches it to the model.</p>
+ * <p>Image tool: reads an image by collection file id or chat attachment id and attaches it to the model.
  */
 @Component
 @RequiredArgsConstructor
@@ -66,7 +66,7 @@ public class ViewTool implements Tool {
 
     /**
      * 校验大小并把图片转成 data URI 返回。
-     * <p>Checks the size and returns the image as a data URI.</p>
+     * <p>Checks the size and returns the image as a data URI.
      *
      * @param original the original filename
      * @param size     the file size in bytes, or null if unknown

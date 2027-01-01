@@ -27,7 +27,7 @@ import javax.imageio.ImageIO;
 
 /**
  * 按分类或角色随机抽取图片，截取局部供群成员抢答。
- * <p>Picks an image by category or character and shows the group a cropped clue.</p>
+ * <p>Picks an image by category or character and shows the group a cropped clue.
  */
 @Slf4j
 @CmdMapping({"Guess", "猜"})

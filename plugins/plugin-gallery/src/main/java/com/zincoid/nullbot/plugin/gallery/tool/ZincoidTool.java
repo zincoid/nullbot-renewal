@@ -15,7 +15,7 @@ import java.nio.file.Path;
 
 /**
  * 随机发送一张 Zincoid 图片到当前会话。
- * <p>Sends a random Zincoid photo to the current chat.</p>
+ * <p>Sends a random Zincoid photo to the current chat.
  */
 @RequiredArgsConstructor
 public class ZincoidTool implements Tool {

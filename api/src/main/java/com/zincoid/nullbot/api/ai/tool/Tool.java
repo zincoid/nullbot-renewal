@@ -2,13 +2,13 @@ package com.zincoid.nullbot.api.ai.tool;
 
 /**
  * 模型可调用的工具。
- * <p>A tool callable by the model.</p>
+ * <p>A tool callable by the model.
  */
 public interface Tool {
 
     /**
      * 工具定义。
-     * <p>Returns the tool definition.</p>
+     * <p>Returns the tool definition.
      *
      * @return the tool definition
      */
@@ -16,7 +16,7 @@ public interface Tool {
 
     /**
      * 执行工具。
-     * <p>Runs the tool.</p>
+     * <p>Runs the tool.
      *
      * @param host the tool host
      * @param json the raw JSON arguments

@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 每次指令执行独立持有处理器迭代器和参数游标。
- * <p>Each command invocation owns its handler iterator and argument cursor.</p>
+ * <p>Each command invocation owns its handler iterator and argument cursor.
  */
 public class CmdChain {
 
@@ -23,7 +23,7 @@ public class CmdChain {
 
     /**
      * 继续执行下一个处理器，处理器用尽后直接返回。
-     * <p>Runs the next handler if one remains.</p>
+     * <p>Runs the next handler if one remains.
      */
     public void next() {
         if (handlers.hasNext()) {

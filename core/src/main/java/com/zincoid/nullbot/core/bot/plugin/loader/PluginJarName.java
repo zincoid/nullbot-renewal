@@ -4,7 +4,7 @@ import java.util.regex.Pattern;
 
 /**
  * 插件 JAR 文件名校验。
- * <p>Validation of plugin jar filenames.</p>
+ * <p>Validation of plugin jar filenames.
  */
 public final class PluginJarName {
 
@@ -15,7 +15,7 @@ public final class PluginJarName {
 
     /**
      * 判断文件名是否为合法的插件 JAR 名称。
-     * <p>Checks whether the name is a valid plugin jar filename.</p>
+     * <p>Checks whether the name is a valid plugin jar filename.
      *
      * @param name the filename to check
      * @return true when the name is a valid plugin jar filename

@@ -11,7 +11,7 @@ import java.nio.file.StandardCopyOption;
 
 /**
  * 文件写入与移动工具，替换已有文件时优先使用原子移动。
- * <p>File writes and moves with atomic replacement where supported.</p>
+ * <p>File writes and moves with atomic replacement where supported.
  */
 public final class AtomicFiles {
 
@@ -20,7 +20,7 @@ public final class AtomicFiles {
 
     /**
      * 先写入同目录临时文件，写入成功后替换目标文件。自动创建缺失的父目录。
-     * <p>Creates missing parent directories and replaces the target only after the writer succeeds.</p>
+     * <p>Creates missing parent directories and replaces the target only after the writer succeeds.
      *
      * @param target the target file
      * @param writer the operation that writes the temporary file
@@ -48,7 +48,7 @@ public final class AtomicFiles {
 
     /**
      * 通过同目录临时文件写入输入流，调用方负责关闭输入流。
-     * <p>Copies through a sibling temporary file. The caller closes the input stream.</p>
+     * <p>Copies through a sibling temporary file. The caller closes the input stream.
      *
      * @param source the input stream
      * @param target the target file
@@ -62,7 +62,7 @@ public final class AtomicFiles {
 
     /**
      * 优先原子替换目标文件，文件系统不支持时回退为普通替换。
-     * <p>Replaces the target atomically when supported, falling back to a regular move.</p>
+     * <p>Replaces the target atomically when supported, falling back to a regular move.
      *
      * @param source the temporary file
      * @param target the target file
@@ -79,7 +79,7 @@ public final class AtomicFiles {
 
     /**
      * 移动临时文件，目标已存在时失败。存在性检查与移动不保证原子性。
-     * <p>Moves to a new target. The existence check and move may be separate operations.</p>
+     * <p>Moves to a new target. The existence check and move may be separate operations.
      *
      * @param source the temporary file
      * @param target the target file
@@ -109,7 +109,7 @@ public final class AtomicFiles {
 
         /**
          * 写入已创建的临时文件，返回前关闭写入流。
-         * <p>Writes to the supplied temporary file and closes any output streams before returning.</p>
+         * <p>Writes to the supplied temporary file and closes any output streams before returning.
          *
          * @param temp the temporary file in the target directory
          * @throws IOException when writing fails

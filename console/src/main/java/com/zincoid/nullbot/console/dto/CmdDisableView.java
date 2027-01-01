@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 /**
  * 控制台指令禁用规则视图。
- * <p>Console view of a command-disable rule.</p>
+ * <p>Console view of a command-disable rule.
  *
  * @param id        the rule id
  * @param userId    the target user id ({@code *} for the whole group, the chat user's id for private rules)
@@ -17,7 +17,7 @@ public record CmdDisableView(Long id, String userId, String cmd, LocalDateTime e
 
     /**
      * 由规则构建视图。
-     * <p>Builds the view from a rule.</p>
+     * <p>Builds the view from a rule.
      *
      * @param rule the command-disable rule
      * @return the view

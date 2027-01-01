@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * 管理群聊和私聊的指令禁用规则。
- * <p>Manages command restrictions in group and private chats.</p>
+ * <p>Manages command restrictions in group and private chats.
  */
 @Slf4j
 @Service
@@ -30,7 +30,7 @@ public class CmdDisableService {
 
     /**
      * 整群规则的用户标识。
-     * <p>User id reserved for group-wide rules.</p>
+     * <p>User id reserved for group-wide rules.
      */
     public static final String WHOLE_GROUP = "*";
 
@@ -40,7 +40,7 @@ public class CmdDisableService {
 
     /**
      * 列出群聊中生效的规则，按指令名、整群优先、用户 ID 排序。
-     * <p>Lists the active rules of a group, ordered by command name, whole-group first, then user id.</p>
+     * <p>Lists the active rules of a group, ordered by command name, whole-group first, then user id.
      *
      * @param groupId the group id
      * @return the active rules
@@ -56,7 +56,7 @@ public class CmdDisableService {
 
     /**
      * 添加或更新群聊规则，永久规则优先。
-     * <p>Adds or updates a group rule without shortening a permanent restriction.</p>
+     * <p>Adds or updates a group rule without shortening a permanent restriction.
      *
      * @param groupId  the group id
      * @param userId   the target user id, or {@code *} for the whole group
@@ -88,7 +88,7 @@ public class CmdDisableService {
 
     /**
      * 添加或更新私聊规则，永久规则优先。
-     * <p>Adds or updates a private rule without shortening a permanent restriction.</p>
+     * <p>Adds or updates a private rule without shortening a permanent restriction.
      *
      * @param userId   the user id
      * @param cmd      the canonical command name

@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * 将内置和插件提供的字体注册到 Java2D。
- * <p>Registers bundled and plugin fonts with Java2D.</p>
+ * <p>Registers bundled and plugin fonts with Java2D.
  */
 @Slf4j
 @Component
@@ -29,7 +29,7 @@ public class FontRegistry {
 
     /**
      * 启动时注册内置的等宽字体和表情字体。
-     * <p>Registers the bundled monospace and emoji fonts at startup.</p>
+     * <p>Registers the bundled monospace and emoji fonts at startup.
      */
     @PostConstruct
     public void register() {
@@ -39,7 +39,7 @@ public class FontRegistry {
 
     /**
      * 把 TTF/OTF 字体字节注册到 Java2D 全局环境。
-     * <p>Registers TTF/OTF font bytes with the global Java2D environment.</p>
+     * <p>Registers TTF/OTF font bytes with the global Java2D environment.
      *
      * @param font the font bytes
      * @return the result of Java2D font registration

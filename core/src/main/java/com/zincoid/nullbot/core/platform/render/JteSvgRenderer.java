@@ -20,7 +20,7 @@ import java.util.jar.JarFile;
 
 /**
  * 分别加载宿主与插件的 JTE 模板，共用 SVG 转 PNG 的渲染流程。
- * <p>Loads host and plugin JTE templates separately and shares SVG rasterization.</p>
+ * <p>Loads host and plugin JTE templates separately and shares SVG rasterization.
  */
 @Slf4j
 @Component
@@ -33,7 +33,7 @@ public class JteSvgRenderer implements PluginRenderer {
 
     /**
      * 创建宿主 JTE SVG 渲染器。
-     * <p>Creates the host JTE SVG renderer.</p>
+     * <p>Creates the host JTE SVG renderer.
      *
      * @param rasterizer the SVG rasterizer
      */
@@ -49,7 +49,7 @@ public class JteSvgRenderer implements PluginRenderer {
 
     /**
      * 为插件创建独立的 JTE 图片渲染器。
-     * <p>Creates an independent JTE image renderer for a plugin.</p>
+     * <p>Creates an independent JTE image renderer for a plugin.
      *
      * @param loader     the plugin classloader
      * @param jar        the plugin jar containing precompiled template classes
@@ -123,7 +123,7 @@ public class JteSvgRenderer implements PluginRenderer {
     /**
      * 插件模板类加载器：优先从插件 JAR 读取 JTE 生成类，避免与宿主同名模板冲突。
      * <p>Plugin template classloader: reads JTE generated classes from the plugin jar first,
-     * avoiding name clashes with host templates.</p>
+     * avoiding name clashes with host templates.
      */
     private static final class PluginTemplateClassLoader extends ClassLoader {
 

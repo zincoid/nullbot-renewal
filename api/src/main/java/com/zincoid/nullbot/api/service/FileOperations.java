@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 管理宿主收藏的文件，聊天附件单独存储。
- * <p>Manages the host's file collection separately from chat attachments.</p>
+ * <p>Manages the host's file collection separately from chat attachments.
  */
 public interface FileOperations {
 
@@ -19,7 +19,7 @@ public interface FileOperations {
 
     /**
      * 下载并收藏 URL 指向的文件。
-     * <p>Downloads and stores a file from a URL.</p>
+     * <p>Downloads and stores a file from a URL.
      *
      * @param userId   the required platform user id, up to 64 UTF-16 code units
      * @param type     the business type
@@ -32,7 +32,7 @@ public interface FileOperations {
 
     /**
      * 从输入流保存文件，调用方负责关闭输入流。
-     * <p>Stores the stream's contents. The caller retains ownership of the stream.</p>
+     * <p>Stores the stream's contents. The caller retains ownership of the stream.
      *
      * @param userId      the required platform user id, up to 64 UTF-16 code units
      * @param type        the business type
@@ -48,7 +48,7 @@ public interface FileOperations {
 
     /**
      * 按 ID 查找文件。
-     * <p>Finds a file by id.</p>
+     * <p>Finds a file by id.
      *
      * @param id the file id
      * @return the file metadata, or null if absent
@@ -57,7 +57,7 @@ public interface FileOperations {
 
     /**
      * 按类型搜索展示名或描述。
-     * <p>Searches descriptions and display names within a business type.</p>
+     * <p>Searches descriptions and display names within a business type.
      *
      * @param type    the business type
      * @param keyword the optional search term
@@ -69,7 +69,7 @@ public interface FileOperations {
 
     /**
      * 按文件 ID 降序分页查询。
-     * <p>Pages matching files by descending file id.</p>
+     * <p>Pages matching files by descending file id.
      *
      * @param type    the business type, or null for all types
      * @param keyword the optional search term for descriptions and display names
@@ -81,7 +81,7 @@ public interface FileOperations {
 
     /**
      * 随机选取指定类型的文件。
-     * <p>Picks a random file of the given type.</p>
+     * <p>Picks a random file of the given type.
      *
      * @param type the business type
      * @return a matching file, or null if none exist
@@ -93,7 +93,7 @@ public interface FileOperations {
 
     /**
      * 读取文件的全部字节。
-     * <p>Reads the entire stored file.</p>
+     * <p>Reads the entire stored file.
      *
      * @param file the metadata returned by the host
      * @return the file contents
@@ -103,7 +103,7 @@ public interface FileOperations {
 
     /**
      * 返回本地路径，供流式读取。
-     * <p>Returns the local path for streaming reads.</p>
+     * <p>Returns the local path for streaming reads.
      *
      * @param file the metadata returned by the host
      * @return the stored file path
@@ -112,7 +112,7 @@ public interface FileOperations {
 
     /**
      * 返回本地文件 URI。
-     * <p>Returns the local file URI.</p>
+     * <p>Returns the local file URI.
      *
      * @param file the metadata returned by the host
      * @return the file URI
@@ -123,7 +123,7 @@ public interface FileOperations {
 
     /**
      * 修改展示名和描述，保留磁盘名与文件内容。
-     * <p>Updates the display name and description without moving or rewriting the file.</p>
+     * <p>Updates the display name and description without moving or rewriting the file.
      *
      * @param id          the file id
      * @param original    the nonblank display name, up to 256 UTF-16 code units
@@ -135,7 +135,7 @@ public interface FileOperations {
 
     /**
      * 删除记录并尝试清理对应的磁盘文件。
-     * <p>Deletes the record and attempts to remove its stored file.</p>
+     * <p>Deletes the record and attempts to remove its stored file.
      *
      * @param id the file id
      * @throws BotException if the record is missing

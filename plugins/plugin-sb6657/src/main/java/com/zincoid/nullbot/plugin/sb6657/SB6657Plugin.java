@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * SB6657 插件：注册随机玩机器烂梗指令。
- * <p>SB6657 plugin registering the random 玩机器 meme command.</p>
+ * <p>SB6657 plugin registering the random 玩机器 meme command.
  */
 public class SB6657Plugin implements Plugin {
 

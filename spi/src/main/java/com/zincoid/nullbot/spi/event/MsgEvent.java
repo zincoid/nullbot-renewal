@@ -4,7 +4,7 @@ import com.zincoid.nullbot.spi.model.MsgContent;
 
 /**
  * 消息事件（群聊 / 私聊）。
- * <p>Message event (group / private chat).</p>
+ * <p>Message event (group / private chat).
  */
 public sealed interface MsgEvent extends BotEvent permits
         GroupMsgEvent,
@@ -12,7 +12,7 @@ public sealed interface MsgEvent extends BotEvent permits
 
     /**
      * 发送者 ID。
-     * <p>The sender's id.</p>
+     * <p>The sender's id.
      *
      * @return the sender's id
      */
@@ -20,7 +20,7 @@ public sealed interface MsgEvent extends BotEvent permits
 
     /**
      * 消息 ID。
-     * <p>The message id.</p>
+     * <p>The message id.
      *
      * @return the message id
      */
@@ -28,7 +28,7 @@ public sealed interface MsgEvent extends BotEvent permits
 
     /**
      * 发送者昵称。
-     * <p>The sender's nickname.</p>
+     * <p>The sender's nickname.
      *
      * @return the sender's nickname
      */
@@ -36,7 +36,7 @@ public sealed interface MsgEvent extends BotEvent permits
 
     /**
      * 消息内容。
-     * <p>The message content.</p>
+     * <p>The message content.
      *
      * @return the message content
      */
@@ -44,7 +44,7 @@ public sealed interface MsgEvent extends BotEvent permits
 
     /**
      * 是否 @ 了机器人。
-     * <p>Whether the bot is mentioned.</p>
+     * <p>Whether the bot is mentioned.
      *
      * @return true if the message mentions the bot
      */

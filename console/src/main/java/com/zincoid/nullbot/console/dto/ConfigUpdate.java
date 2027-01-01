@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotNull;
 
 /**
  * 控制台配置更新请求。
- * <p>Console request to update a configuration entry.</p>
+ * <p>Console request to update a configuration entry.
  *
  * @param value the new value
  */

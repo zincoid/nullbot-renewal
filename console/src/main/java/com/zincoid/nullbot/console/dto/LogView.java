@@ -9,7 +9,7 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * 控制台实时日志视图。
- * <p>Console view of a real-time log entry.</p>
+ * <p>Console view of a real-time log entry.
  *
  * @param timestamp  the formatted event time
  * @param level      the log level
@@ -32,7 +32,7 @@ public record LogView(
 
     /**
      * 从日志事件构建视图，异常时附带完整堆栈。
-     * <p>Builds a view from a logging event, including the full stack when a throwable is present.</p>
+     * <p>Builds a view from a logging event, including the full stack when a throwable is present.
      *
      * @param event the logging event
      * @return the log entry view

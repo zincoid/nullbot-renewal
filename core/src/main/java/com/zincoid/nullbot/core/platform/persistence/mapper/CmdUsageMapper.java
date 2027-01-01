@@ -15,14 +15,14 @@ import java.util.List;
 
 /**
  * 按天累加指令调用次数，支持按指令、用户和会话统计。
- * <p>Counts daily command invocations and aggregates them by command, user and chat.</p>
+ * <p>Counts daily command invocations and aggregates them by command, user and chat.
  */
 @Mapper
 public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
 
     /**
      * 增加一条使用计数，同日同会话同用户同指令累加。
-     * <p>Increases the usage count for the same day, chat, user, and command.</p>
+     * <p>Increases the usage count for the same day, chat, user, and command.
      *
      * @param time     the statistics date
      * @param chatType the chat type
@@ -39,7 +39,7 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
 
     /**
      * 统计指定用户的历史总用量。
-     * <p>Counts the all-time total usage of the given user.</p>
+     * <p>Counts the all-time total usage of the given user.
      *
      * @param userId the platform user id
      * @return the total usage count
@@ -53,7 +53,7 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
 
     /**
      * 统计全量指令用量。
-     * <p>Counts the all-time total usage.</p>
+     * <p>Counts the all-time total usage.
      *
      * @return the total usage count
      */
@@ -65,7 +65,7 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
 
     /**
      * 汇总指定日期范围内的用量、活跃用户与活跃群。
-     * <p>Summarizes usage, active users, and active groups in the date range.</p>
+     * <p>Summarizes usage, active users, and active groups in the date range.
      *
      * @param start the inclusive start date
      * @param end   the inclusive end date
@@ -82,7 +82,7 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
 
     /**
      * 按天汇总指定日期范围内的用量。
-     * <p>Summarizes usage per day in the date range.</p>
+     * <p>Summarizes usage per day in the date range.
      *
      * @param start the inclusive start date
      * @param end   the inclusive end date
@@ -99,7 +99,7 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
 
     /**
      * 汇总指定日期范围内使用最多的指令。
-     * <p>Summarizes the most used commands in the date range.</p>
+     * <p>Summarizes the most used commands in the date range.
      *
      * @param start the inclusive start date
      * @param end   the inclusive end date
@@ -120,7 +120,7 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
 
     /**
      * 汇总指定日期范围内使用最多的群。
-     * <p>Summarizes the most active groups in the date range.</p>
+     * <p>Summarizes the most active groups in the date range.
      *
      * @param start the inclusive start date
      * @param end   the inclusive end date
@@ -142,7 +142,7 @@ public interface CmdUsageMapper extends BaseMapper<CmdUsage> {
 
     /**
      * 汇总指定日期范围内使用最多的用户。
-     * <p>Summarizes the most active users in the date range.</p>
+     * <p>Summarizes the most active users in the date range.
      *
      * @param start the inclusive start date
      * @param end   the inclusive end date

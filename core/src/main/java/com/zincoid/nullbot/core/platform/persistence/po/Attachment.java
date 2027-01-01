@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 聊天附件记录：入站消息中落盘的媒体文件。
- * <p>Chat attachment record: a media file stored from an inbound message.</p>
+ * <p>Chat attachment record: a media file stored from an inbound message.
  */
 @Data
 @AllArgsConstructor

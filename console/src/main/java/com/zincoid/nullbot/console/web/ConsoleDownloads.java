@@ -13,7 +13,7 @@ import java.nio.file.Path;
 
 /**
  * 控制台附件下载响应工具。
- * <p>Console attachment download response utility.</p>
+ * <p>Console attachment download response utility.
  */
 public final class ConsoleDownloads {
 
@@ -22,7 +22,7 @@ public final class ConsoleDownloads {
 
     /**
      * 构建附件下载响应，保留 UTF-8 文件名与防嗅探头。
-     * <p>Builds an attachment response with a UTF-8 filename and nosniff header.</p>
+     * <p>Builds an attachment response with a UTF-8 filename and nosniff header.
      *
      * @param path      the file path
      * @param filename  the download filename, nullable
@@ -46,7 +46,7 @@ public final class ConsoleDownloads {
 
     /**
      * 构建内联内容响应，供控制台按需预览附件。
-     * <p>Builds an inline content response for on-demand console attachment previews.</p>
+     * <p>Builds an inline content response for on-demand console attachment previews.
      *
      * @param path        the file path
      * @param filename    the display filename, nullable

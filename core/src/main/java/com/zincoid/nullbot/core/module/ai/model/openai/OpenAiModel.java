@@ -14,7 +14,7 @@ import org.springframework.web.client.RestClientResponseException;
 
 /**
  * OpenAI 兼容模型实现：调用 {@code /chat/completions}。
- * <p>OpenAI-compatible model implementation: calls {@code /chat/completions}.</p>
+ * <p>OpenAI-compatible model implementation: calls {@code /chat/completions}.
  */
 @Slf4j
 @Component
@@ -50,7 +50,7 @@ public class OpenAiModel implements Model {
 
     /**
      * 构建共享的 HTTP 客户端。
-     * <p>Builds the shared HTTP client.</p>
+     * <p>Builds the shared HTTP client.
      *
      * @return the shared REST client
      */

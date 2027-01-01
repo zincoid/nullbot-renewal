@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 按指令主名处理禁用和解除请求。
- * <p>Applies and removes restrictions using the canonical command name.</p>
+ * <p>Applies and removes restrictions using the canonical command name.
  */
 @Slf4j
 @Order(3)
@@ -140,7 +140,7 @@ public class DisableRuleUpdateHandler implements CmdHandler {
 
     /**
      * 管理目标：群聊或私聊、群/用户 ID。
-     * <p>Management target: group or private chat, and group/user ids.</p>
+     * <p>Management target: group or private chat, and group/user ids.
      *
      * @param groupRule whether the target is a group rule
      * @param groupId   the group id, empty for private rules

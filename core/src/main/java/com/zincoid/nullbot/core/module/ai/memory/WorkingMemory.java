@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 读取会话中尚未压缩的消息，并标记为已读。
- * <p>Reads uncompacted messages and marks them as read.</p>
+ * <p>Reads uncompacted messages and marks them as read.
  */
 @Component
 @RequiredArgsConstructor
@@ -22,7 +22,7 @@ public class WorkingMemory {
 
     /**
      * 在会话锁内读取未压缩消息，并将其中的未读消息标为已读。
-     * <p>Reads uncompacted messages under the chat lock and marks unread messages as read.</p>
+     * <p>Reads uncompacted messages under the chat lock and marks unread messages as read.
      *
      * @param chatId the composite chat id
      * @return the model messages in chronological order
@@ -40,7 +40,7 @@ public class WorkingMemory {
 
     /**
      * 把消息记录转换为模型消息：助手消息保留 reasoning，用户消息附带 ID 与昵称。
-     * <p>Preserves assistant reasoning and labels user messages with their id and nickname.</p>
+     * <p>Preserves assistant reasoning and labels user messages with their id and nickname.
      *
      * @param message the message record
      * @return the model message

@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 将会话的近期事实整理为模型上下文。
- * <p>Formats recent facts as context for the model.</p>
+ * <p>Formats recent facts as context for the model.
  */
 @Slf4j
 @Component
@@ -24,7 +24,7 @@ public class SemanticMemory {
 
     /**
      * 将最近的语义记忆合并为上下文，读取失败时返回空列表。
-     * <p>Combines recent semantic memories into context and returns an empty list if loading fails.</p>
+     * <p>Combines recent semantic memories into context and returns an empty list if loading fails.
      *
      * @param chatId the composite chat id
      * @return the context packet, if available

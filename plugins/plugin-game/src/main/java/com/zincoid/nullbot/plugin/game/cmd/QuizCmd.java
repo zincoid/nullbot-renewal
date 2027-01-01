@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 问答指令：生成一道单选题，等待指定用户作答。
- * <p>Quiz command: generates a multiple-choice question and waits for the target user's answer.</p>
+ * <p>Quiz command: generates a multiple-choice question and waits for the target user's answer.
  */
 @Slf4j
 @CmdMapping({"Quiz", "问答"})

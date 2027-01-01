@@ -14,7 +14,7 @@ import java.security.MessageDigest;
 
 /**
  * 检查请求头中的控制台令牌，拒绝令牌缺失或不匹配的请求。
- * <p>Checks the console token header and rejects requests with a missing or invalid token.</p>
+ * <p>Checks the console token header and rejects requests with a missing or invalid token.
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -26,7 +26,7 @@ public class ConsoleAuthInterceptor implements HandlerInterceptor {
 
     /**
      * 校验请求头中的令牌。
-     * <p>Checks the token in the request header.</p>
+     * <p>Checks the token in the request header.
      *
      * @param request  the HTTP request
      * @param response the HTTP response

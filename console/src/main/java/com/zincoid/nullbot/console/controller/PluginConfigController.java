@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 通过控制台读取和保存插件数据目录中的 {@code config.properties}。
- * <p>Reads and saves a plugin's {@code config.properties} file through the console.</p>
+ * <p>Reads and saves a plugin's {@code config.properties} file through the console.
  */
 @RestController
 @RequestMapping("/console/plugins/{jar}/config")
@@ -27,7 +27,7 @@ public class PluginConfigController {
 
     /**
      * 读取插件配置文件。
-     * <p>Reads the plugin configuration file.</p>
+     * <p>Reads the plugin configuration file.
      *
      * @param jar the plugin jar filename
      * @return the config content and whether the file exists
@@ -39,7 +39,7 @@ public class PluginConfigController {
 
     /**
      * 保存插件配置文件。
-     * <p>Saves the plugin configuration file.</p>
+     * <p>Saves the plugin configuration file.
      *
      * @param jar     the plugin jar filename
      * @param request the config content

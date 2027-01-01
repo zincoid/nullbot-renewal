@@ -17,7 +17,7 @@ import static java.util.Objects.requireNonNullElse;
 
 /**
  * 读取用户设置并按需更新指定字段。
- * <p>Reads user settings and updates the supplied fields.</p>
+ * <p>Reads user settings and updates the supplied fields.
  */
 @Slf4j
 @Service

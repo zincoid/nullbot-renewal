@@ -6,7 +6,7 @@ import com.zincoid.nullbot.core.platform.persistence.enums.ChatType;
 
 /**
  * 校验用量归属，保留平台标识的原始值。
- * <p>Validates usage attribution without normalizing platform identifiers.</p>
+ * <p>Validates usage attribution without normalizing platform identifiers.
  */
 final class UsageValidation {
 

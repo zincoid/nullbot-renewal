@@ -10,7 +10,7 @@ import java.nio.file.Path;
 
 /**
  * 查询插件图片读取工具：支持 base64、data URI、HTTP 与本地文件。
- * <p>Query plugin image loading helper supporting base64, data URIs, HTTP, and local files.</p>
+ * <p>Query plugin image loading helper supporting base64, data URIs, HTTP, and local files.
  */
 final class QueryImages {
 
@@ -19,7 +19,7 @@ final class QueryImages {
 
     /**
      * 读取图片字节。
-     * <p>Reads the image bytes.</p>
+     * <p>Reads the image bytes.
      *
      * @param source the image source
      * @param http   the HTTP adapter

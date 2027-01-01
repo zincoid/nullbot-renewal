@@ -5,7 +5,7 @@ import java.time.Instant;
 
 /**
  * GD 缓存条目，带创建时间。
- * <p>GD cache entry with its creation time.</p>
+ * <p>GD cache entry with its creation time.
  *
  * @param value     the cached value
  * @param createdAt the creation time

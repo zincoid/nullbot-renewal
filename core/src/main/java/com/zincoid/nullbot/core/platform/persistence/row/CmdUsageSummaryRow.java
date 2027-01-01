@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 用量汇总查询行。
- * <p>Usage summary query row.</p>
+ * <p>Usage summary query row.
  */
 @Data
 public class CmdUsageSummaryRow {

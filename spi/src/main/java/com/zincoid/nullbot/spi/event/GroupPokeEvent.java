@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi.event;
 
 /**
  * 群聊戳一戳事件。
- * <p>Group chat poke event.</p>
+ * <p>Group chat poke event.
  *
  * @param selfId   the bot account id
  * @param groupId  the group id

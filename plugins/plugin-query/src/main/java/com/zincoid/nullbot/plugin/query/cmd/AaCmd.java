@@ -19,7 +19,7 @@ import java.util.Locale;
 
 /**
  * AA 指令：展示 Artificial Analysis 模型排行。
- * <p>AA command: shows Artificial Analysis model rankings.</p>
+ * <p>AA command: shows Artificial Analysis model rankings.
  */
 @Slf4j
 @CmdMapping({"AA", "模型查询"})

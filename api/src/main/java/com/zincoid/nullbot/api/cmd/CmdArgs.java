@@ -12,15 +12,15 @@ import java.util.Map;
 
 /**
  * 解析指令选项与位置参数。
- * <p>Parses command options and positional arguments.</p>
+ * <p>Parses command options and positional arguments.
  *
- * <p>长选项名至少两个字符，不能以短横线开头。长名称优先于别名，别名为单个字母或 {@code null}。</p>
+ * <p>长选项名至少两个字符，不能以短横线开头。长名称优先于别名，别名为单个字母或 {@code null}。
  * <p>Long names take precedence and require at least two characters without a leading dash.
- * An alias is a single letter or {@code null}.</p>
+ * An alias is a single letter or {@code null}.
  *
- * <p>索引从 0 开始且不能为负。按索引读取不移动游标，顺序读取即使数值解析失败也会消耗参数。</p>
+ * <p>索引从 0 开始且不能为负。按索引读取不移动游标，顺序读取即使数值解析失败也会消耗参数。
  * <p>Indexed reads use nonnegative, zero-based indices and preserve the cursor.
- * Sequential reads consume an argument even if numeric parsing fails.</p>
+ * Sequential reads consume an argument even if numeric parsing fails.
  */
 public final class CmdArgs {
 
@@ -40,7 +40,7 @@ public final class CmdArgs {
 
     /**
      * 解析指令参数，默认使用中文提示。
-     * <p>Parses arguments with Chinese error messages.</p>
+     * <p>Parses arguments with Chinese error messages.
      *
      * @param params the raw argument tokens
      * @return the parsed arguments with the cursor at the start
@@ -51,7 +51,7 @@ public final class CmdArgs {
 
     /**
      * 无值标志按 {@code true} 处理，同名选项取最后一次的值。
-     * <p>Bare flags mean {@code true}. The last value for each option name wins.</p>
+     * <p>Bare flags mean {@code true}. The last value for each option name wins.
      *
      * @param params   the tokens, such as {@code --name=value}, {@code -n=v} or positional text
      * @param language the language for argument errors, defaulting to Chinese
@@ -71,7 +71,7 @@ public final class CmdArgs {
 
     /**
      * 按映射顺序替换原始参数中的占位符，重新解析后从头读取。
-     * <p>Expands placeholders in map order and reparses the raw tokens with a fresh cursor.</p>
+     * <p>Expands placeholders in map order and reparses the raw tokens with a fresh cursor.
      *
      * @param variables the replacement text keyed by placeholder name without braces
      * @return a new argument list in the same language
@@ -87,7 +87,7 @@ public final class CmdArgs {
 
     /**
      * 保留选项和原始顺序。
-     * <p>Preserves the original order, including options.</p>
+     * <p>Preserves the original order, including options.
      *
      * @return all input tokens in an immutable list
      */
@@ -97,7 +97,7 @@ public final class CmdArgs {
 
     /**
      * 返回全部位置参数，包含已读取的部分。
-     * <p>Includes positional arguments already consumed by the cursor.</p>
+     * <p>Includes positional arguments already consumed by the cursor.
      *
      * @return the read-only positional arguments
      */
@@ -107,7 +107,7 @@ public final class CmdArgs {
 
     /**
      * 返回参数错误提示所用的语言，未指定时使用中文。
-     * <p>Returns the language used for argument errors.</p>
+     * <p>Returns the language used for argument errors.
      *
      * @return the supplied language, or {@link Language#ZH} if none was specified
      */
@@ -117,7 +117,7 @@ public final class CmdArgs {
 
     /**
      * 返回下一次顺序读取的位置。
-     * <p>Identifies the next positional argument.</p>
+     * <p>Identifies the next positional argument.
      *
      * @return the zero-based cursor, or the total size at the end
      */
@@ -129,7 +129,7 @@ public final class CmdArgs {
 
     /**
      * 检查长名称或别名对应的选项是否存在。
-     * <p>Checks for an option by long name or alias.</p>
+     * <p>Checks for an option by long name or alias.
      *
      * @param name  the long option name
      * @param alias the single-letter alias, or {@code null} if absent
@@ -142,7 +142,7 @@ public final class CmdArgs {
 
     /**
      * 返回去掉前导短横线的选项。
-     * <p>Lists parsed options without leading dashes.</p>
+     * <p>Lists parsed options without leading dashes.
      *
      * @return the read-only option map in insertion order
      */
@@ -152,7 +152,7 @@ public final class CmdArgs {
 
     /**
      * 读取字符串选项，长名称优先。
-     * <p>Reads a string option, preferring the long name over the alias.</p>
+     * <p>Reads a string option, preferring the long name over the alias.
      *
      * @param name  the long option name
      * @param alias the single-letter alias, or {@code null} if absent
@@ -168,7 +168,7 @@ public final class CmdArgs {
 
     /**
      * 读取字符串选项，长名称优先，缺失时返回默认值。
-     * <p>Reads a string option by name or alias, defaulting only if absent.</p>
+     * <p>Reads a string option by name or alias, defaulting only if absent.
      *
      * @param name         the long option name
      * @param alias        the single-letter alias, or {@code null} if absent
@@ -189,7 +189,7 @@ public final class CmdArgs {
 
     /**
      * 读取整数选项，长名称优先。
-     * <p>Reads the option as an integer, preferring the long name over the alias.</p>
+     * <p>Reads the option as an integer, preferring the long name over the alias.
      *
      * @param name  the long option name
      * @param alias the single-letter alias, or {@code null} if absent
@@ -203,7 +203,7 @@ public final class CmdArgs {
 
     /**
      * 读取整数选项，长名称优先，仅在缺失时返回默认值。
-     * <p>Reads an integer option by name or alias, defaulting only if absent.</p>
+     * <p>Reads an integer option by name or alias, defaulting only if absent.
      *
      * @param name         the long option name
      * @param alias        the single-letter alias, or {@code null} if absent
@@ -219,7 +219,7 @@ public final class CmdArgs {
 
     /**
      * 读取长整数选项，长名称优先。
-     * <p>Reads the option as a {@code long}, preferring the long name over the alias.</p>
+     * <p>Reads the option as a {@code long}, preferring the long name over the alias.
      *
      * @param name  the long option name
      * @param alias the single-letter alias, or {@code null} if absent
@@ -233,7 +233,7 @@ public final class CmdArgs {
 
     /**
      * 读取长整数选项，长名称优先，仅在缺失时返回默认值。
-     * <p>Reads a {@code long} option by name or alias, defaulting only if absent.</p>
+     * <p>Reads a {@code long} option by name or alias, defaulting only if absent.
      *
      * @param name         the long option name
      * @param alias        the single-letter alias, or {@code null} if absent
@@ -249,7 +249,7 @@ public final class CmdArgs {
 
     /**
      * 读取浮点数选项，长名称优先。
-     * <p>Reads the option as a {@code double}, preferring the long name over the alias.</p>
+     * <p>Reads the option as a {@code double}, preferring the long name over the alias.
      *
      * @param name  the long option name
      * @param alias the single-letter alias, or {@code null} if absent
@@ -263,7 +263,7 @@ public final class CmdArgs {
 
     /**
      * 读取浮点数选项，长名称优先，仅在缺失时返回默认值。
-     * <p>Reads a {@code double} option by name or alias, defaulting only if absent.</p>
+     * <p>Reads a {@code double} option by name or alias, defaulting only if absent.
      *
      * @param name         the long option name
      * @param alias        the single-letter alias, or {@code null} if absent
@@ -281,7 +281,7 @@ public final class CmdArgs {
 
     /**
      * 检查是否还可读取位置参数。
-     * <p>Checks for unread positional arguments.</p>
+     * <p>Checks for unread positional arguments.
      *
      * @return true if the next read can consume a token
      */
@@ -291,7 +291,7 @@ public final class CmdArgs {
 
     /**
      * 统计全部位置参数，包含已读取的部分。
-     * <p>Counts positional arguments, including those already consumed.</p>
+     * <p>Counts positional arguments, including those already consumed.
      *
      * @return the total positional count
      */
@@ -301,7 +301,7 @@ public final class CmdArgs {
 
     /**
      * 检查原始输入中是否没有位置参数。
-     * <p>Checks whether the input contained any positional arguments.</p>
+     * <p>Checks whether the input contained any positional arguments.
      *
      * @return true if the total positional count is zero
      */
@@ -311,7 +311,7 @@ public final class CmdArgs {
 
     /**
      * 预览下一个位置参数，保留游标。
-     * <p>Reads the next positional argument without advancing.</p>
+     * <p>Reads the next positional argument without advancing.
      *
      * @return the next token
      * @throws CmdException if the cursor is at the end
@@ -322,7 +322,7 @@ public final class CmdArgs {
 
     /**
      * 读取并消耗下一个位置参数。
-     * <p>Consumes the next positional argument.</p>
+     * <p>Consumes the next positional argument.
      *
      * @return the next argument
      * @throws CmdException if no arguments remain
@@ -335,7 +335,7 @@ public final class CmdArgs {
 
     /**
      * 读取并消耗下一个位置参数，无剩余参数时返回默认值。
-     * <p>Consumes the next positional argument or returns the default if none remain.</p>
+     * <p>Consumes the next positional argument or returns the default if none remain.
      *
      * @param defaultValue the fallback value if no arguments remain
      * @return the next argument or the default
@@ -347,7 +347,7 @@ public final class CmdArgs {
 
     /**
      * 消耗下一个位置参数并解析为整数。
-     * <p>Consumes the next argument before parsing it as an integer.</p>
+     * <p>Consumes the next argument before parsing it as an integer.
      *
      * @return the parsed integer
      * @throws CmdException if the argument is missing or malformed
@@ -358,7 +358,7 @@ public final class CmdArgs {
 
     /**
      * 消耗下一个位置参数并解析为整数，仅在无剩余参数时返回默认值。
-     * <p>Consumes the next argument as an integer, defaulting only if none remain.</p>
+     * <p>Consumes the next argument as an integer, defaulting only if none remain.
      *
      * @param defaultValue the fallback value if no arguments remain
      * @return the parsed integer or the default
@@ -370,7 +370,7 @@ public final class CmdArgs {
 
     /**
      * 消耗下一个位置参数并解析为长整数。
-     * <p>Consumes the next argument before parsing it as a {@code long}.</p>
+     * <p>Consumes the next argument before parsing it as a {@code long}.
      *
      * @return the parsed {@code long}
      * @throws CmdException if the argument is missing or malformed
@@ -381,7 +381,7 @@ public final class CmdArgs {
 
     /**
      * 消耗下一个位置参数并解析为长整数，仅在无剩余参数时返回默认值。
-     * <p>Consumes the next argument as a {@code long}, defaulting only if none remain.</p>
+     * <p>Consumes the next argument as a {@code long}, defaulting only if none remain.
      *
      * @param defaultValue the fallback value if no arguments remain
      * @return the parsed {@code long} or the default
@@ -393,7 +393,7 @@ public final class CmdArgs {
 
     /**
      * 消耗下一个位置参数并解析为浮点数。
-     * <p>Consumes the next argument before parsing it as a {@code double}.</p>
+     * <p>Consumes the next argument before parsing it as a {@code double}.
      *
      * @return the parsed {@code double}
      * @throws CmdException if the argument is missing or malformed
@@ -404,7 +404,7 @@ public final class CmdArgs {
 
     /**
      * 消耗下一个位置参数并解析为浮点数，仅在无剩余参数时返回默认值。
-     * <p>Consumes the next argument as a {@code double}, defaulting only if none remain.</p>
+     * <p>Consumes the next argument as a {@code double}, defaulting only if none remain.
      *
      * @param defaultValue the fallback value if no arguments remain
      * @return the parsed {@code double} or the default
@@ -418,7 +418,7 @@ public final class CmdArgs {
 
     /**
      * 用空格连接并消耗剩余位置参数。
-     * <p>Joins the remaining arguments with spaces and advances the cursor to the end.</p>
+     * <p>Joins the remaining arguments with spaces and advances the cursor to the end.
      *
      * @return the space-separated remainder
      * @throws CmdException if no arguments remain
@@ -432,7 +432,7 @@ public final class CmdArgs {
 
     /**
      * 用空格连接并消耗剩余位置参数，无剩余参数时返回默认值。
-     * <p>Consumes the remaining arguments or returns the default if none remain.</p>
+     * <p>Consumes the remaining arguments or returns the default if none remain.
      *
      * @param defaultValue the fallback value if no arguments remain
      * @return the space-separated remainder or the default
@@ -446,7 +446,7 @@ public final class CmdArgs {
 
     /**
      * 从指定索引起用空格连接位置参数，保留游标。
-     * <p>Returns the space-separated text from the given index without moving the cursor.</p>
+     * <p>Returns the space-separated text from the given index without moving the cursor.
      *
      * @param index the zero-based positional index, which must be nonnegative
      * @return the space-separated suffix
@@ -459,7 +459,7 @@ public final class CmdArgs {
 
     /**
      * 从指定索引起用空格连接位置参数，缺失时返回默认值，保留游标。
-     * <p>Reads from the given index to the end without moving the cursor.</p>
+     * <p>Reads from the given index to the end without moving the cursor.
      *
      * @param index        the zero-based positional index, which must be nonnegative
      * @param defaultValue the fallback value if {@code index >= size()}
@@ -474,7 +474,7 @@ public final class CmdArgs {
 
     /**
      * 按索引读取位置参数，保留游标。
-     * <p>Reads a positional argument by index without moving the cursor.</p>
+     * <p>Reads a positional argument by index without moving the cursor.
      *
      * @param index the zero-based positional index, which must be nonnegative
      * @return the argument at the given index
@@ -487,7 +487,7 @@ public final class CmdArgs {
 
     /**
      * 按索引读取位置参数，缺失时返回默认值，保留游标。
-     * <p>Reads a positional argument by index without moving the cursor.</p>
+     * <p>Reads a positional argument by index without moving the cursor.
      *
      * @param index        the zero-based positional index, which must be nonnegative
      * @param defaultValue the fallback value if {@code index >= size()}
@@ -499,7 +499,7 @@ public final class CmdArgs {
 
     /**
      * 按索引读取整数，保留游标。
-     * <p>Reads an integer by index without moving the cursor.</p>
+     * <p>Reads an integer by index without moving the cursor.
      *
      * @param index the zero-based positional index, which must be nonnegative
      * @return the parsed integer
@@ -511,7 +511,7 @@ public final class CmdArgs {
 
     /**
      * 按索引读取整数，缺失时返回默认值，保留游标。
-     * <p>Reads an integer by index without moving the cursor.</p>
+     * <p>Reads an integer by index without moving the cursor.
      *
      * @param index        the zero-based positional index, which must be nonnegative
      * @param defaultValue the fallback value if {@code index >= size()}
@@ -524,7 +524,7 @@ public final class CmdArgs {
 
     /**
      * 按索引读取长整数，保留游标。
-     * <p>Reads a {@code long} by index without moving the cursor.</p>
+     * <p>Reads a {@code long} by index without moving the cursor.
      *
      * @param index the zero-based positional index, which must be nonnegative
      * @return the parsed {@code long}
@@ -536,7 +536,7 @@ public final class CmdArgs {
 
     /**
      * 按索引读取长整数，缺失时返回默认值，保留游标。
-     * <p>Reads a {@code long} by index without moving the cursor.</p>
+     * <p>Reads a {@code long} by index without moving the cursor.
      *
      * @param index        the zero-based positional index, which must be nonnegative
      * @param defaultValue the fallback value if {@code index >= size()}
@@ -549,7 +549,7 @@ public final class CmdArgs {
 
     /**
      * 按索引读取浮点数，保留游标。
-     * <p>Reads a {@code double} by index without moving the cursor.</p>
+     * <p>Reads a {@code double} by index without moving the cursor.
      *
      * @param index the zero-based positional index, which must be nonnegative
      * @return the parsed {@code double}
@@ -561,7 +561,7 @@ public final class CmdArgs {
 
     /**
      * 按索引读取浮点数，缺失时返回默认值，保留游标。
-     * <p>Reads a {@code double} by index without moving the cursor.</p>
+     * <p>Reads a {@code double} by index without moving the cursor.
      *
      * @param index        the zero-based positional index, which must be nonnegative
      * @param defaultValue the fallback value if {@code index >= size()}

@@ -16,7 +16,7 @@ import java.nio.file.Path;
 
 /**
  * 插件可用的宿主服务白名单。
- * <p>Whitelist of host services available to a plugin.</p>
+ * <p>Whitelist of host services available to a plugin.
  */
 public interface PluginContext {
 
@@ -24,7 +24,7 @@ public interface PluginContext {
 
     /**
      * 插件启动时读取的配置快照，修改 config.properties 后需重载插件。
-     * <p>Snapshot taken at startup. Reload the plugin after editing config.properties.</p>
+     * <p>Snapshot taken at startup. Reload the plugin after editing config.properties.
      *
      * @return the plugin config snapshot
      */
@@ -32,7 +32,7 @@ public interface PluginContext {
 
     /**
      * 插件专用数据目录，由宿主创建。
-     * <p>Plugin-specific data directory, created by the host.</p>
+     * <p>Plugin-specific data directory, created by the host.
      *
      * @return the plugin data directory
      */
@@ -42,7 +42,7 @@ public interface PluginContext {
 
     /**
      * 用户记录服务。
-     * <p>User record service.</p>
+     * <p>User record service.
      *
      * @return the user service
      */
@@ -50,7 +50,7 @@ public interface PluginContext {
 
     /**
      * 群记录服务。
-     * <p>Group record service.</p>
+     * <p>Group record service.
      *
      * @return the group service
      */
@@ -58,7 +58,7 @@ public interface PluginContext {
 
     /**
      * 用户设置服务。
-     * <p>User setting service.</p>
+     * <p>User setting service.
      *
      * @return the user setting service
      */
@@ -66,7 +66,7 @@ public interface PluginContext {
 
     /**
      * 群设置服务。
-     * <p>Group setting service.</p>
+     * <p>Group setting service.
      *
      * @return the group setting service
      */
@@ -74,7 +74,7 @@ public interface PluginContext {
 
     /**
      * 回复语言服务。
-     * <p>Reply language service.</p>
+     * <p>Reply language service.
      *
      * @return the language service
      */
@@ -84,7 +84,7 @@ public interface PluginContext {
 
     /**
      * 语录服务。
-     * <p>Quote service.</p>
+     * <p>Quote service.
      *
      * @return the quote service
      */
@@ -92,7 +92,7 @@ public interface PluginContext {
 
     /**
      * 文件记录与磁盘存储服务。
-     * <p>File record and disk storage service.</p>
+     * <p>File record and disk storage service.
      *
      * @return the file service
      */
@@ -100,7 +100,7 @@ public interface PluginContext {
 
     /**
      * 配置存储服务。
-     * <p>Configuration store service.</p>
+     * <p>Configuration store service.
      *
      * @return the config service
      */
@@ -110,7 +110,7 @@ public interface PluginContext {
 
     /**
      * 模型调用端口。
-     * <p>Model invocation port.</p>
+     * <p>Model invocation port.
      *
      * @return the model
      */
@@ -118,7 +118,7 @@ public interface PluginContext {
 
     /**
      * 宿主 HTTP 服务。
-     * <p>Host HTTP service.</p>
+     * <p>Host HTTP service.
      *
      * @return the host HTTP service
      */
@@ -126,7 +126,7 @@ public interface PluginContext {
 
     /**
      * 插件图片渲染器，可渲染原始 SVG 或预编译 JTE 模板。
-     * <p>Plugin image renderer that renders raw SVG or precompiled JTE templates.</p>
+     * <p>Plugin image renderer that renders raw SVG or precompiled JTE templates.
      *
      * @return the plugin renderer
      */

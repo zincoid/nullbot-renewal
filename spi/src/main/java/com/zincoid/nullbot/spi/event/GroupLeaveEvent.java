@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi.event;
 
 /**
  * 退群事件（主动退群或被踢）。
- * <p>Group leave event (left voluntarily or kicked).</p>
+ * <p>Group leave event (left voluntarily or kicked).
  *
  * @param selfId     the bot account id
  * @param groupId    the group id

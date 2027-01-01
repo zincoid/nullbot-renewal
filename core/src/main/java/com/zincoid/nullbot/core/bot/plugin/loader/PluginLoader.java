@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
 /**
  * 外部插件加载器：扫描插件目录，校验并注册插件指令与 AI 工具，支持运行时启停、重载、目录重扫、上传与删除。
  * <p>External plugin loader: scans the plugin directory, validates and registers plugin commands and AI tools,
- * and supports runtime enable, disable, reload, directory rescan, install, and delete.</p>
+ * and supports runtime enable, disable, reload, directory rescan, install, and delete.
  */
 @Slf4j
 @Component
@@ -53,7 +53,7 @@ public class PluginLoader {
 
     /**
      * 创建插件加载器并固定插件目录。
-     * <p>Creates the plugin loader and resolves the plugin directory.</p>
+     * <p>Creates the plugin loader and resolves the plugin directory.
      *
      * @param cmdRegistry  the command registry
      * @param toolRegistry the AI tool registry
@@ -77,7 +77,7 @@ public class PluginLoader {
 
     /**
      * 在应用就绪后加载插件目录中的全部 JAR，跳过已禁用的 JAR。
-     * <p>Loads all jars in the plugin directory after the application is ready, skipping disabled jars.</p>
+     * <p>Loads all jars in the plugin directory after the application is ready, skipping disabled jars.
      */
     @EventListener(ApplicationReadyEvent.class)
     public synchronized void load() {
@@ -98,7 +98,7 @@ public class PluginLoader {
 
     /**
      * 列出已加载插件，按插件 ID 排序。
-     * <p>Lists the loaded plugins, sorted by plugin id.</p>
+     * <p>Lists the loaded plugins, sorted by plugin id.
      *
      * @return the loaded plugin statuses
      */
@@ -111,7 +111,7 @@ public class PluginLoader {
 
     /**
      * 列出插件目录中的 JAR 及其加载状态。
-     * <p>Lists the jars in the plugin directory and their load states.</p>
+     * <p>Lists the jars in the plugin directory and their load states.
      *
      * @return the plugin statuses sorted by jar name
      */
@@ -138,7 +138,7 @@ public class PluginLoader {
 
     /**
      * 返回插件数据目录，不创建目录。
-     * <p>Returns the plugin data directory without creating it.</p>
+     * <p>Returns the plugin data directory without creating it.
      *
      * @param jarName the plugin jar filename
      * @return the data directory, or empty when the plugin id is unknown
@@ -152,7 +152,7 @@ public class PluginLoader {
 
     /**
      * 是否允许加载插件，由 {@code bot.plugin.enabled} 控制。
-     * <p>Whether plugin loading is allowed, controlled by {@code bot.plugin.enabled}.</p>
+     * <p>Whether plugin loading is allowed, controlled by {@code bot.plugin.enabled}.
      *
      * @return true when plugin loading is enabled
      */
@@ -164,7 +164,7 @@ public class PluginLoader {
 
     /**
      * 启用并加载指定 JAR，已加载时仅清除禁用状态。
-     * <p>Enables and loads the given jar, clearing only the disabled state when already loaded.</p>
+     * <p>Enables and loads the given jar, clearing only the disabled state when already loaded.
      *
      * @param jarName the plugin jar filename
      */
@@ -182,7 +182,7 @@ public class PluginLoader {
 
     /**
      * 卸载并禁用指定 JAR，禁用状态写入插件目录的 {@code disabled.txt}。
-     * <p>Unloads and disables the given jar, persisting the state to {@code disabled.txt} in the plugin directory.</p>
+     * <p>Unloads and disables the given jar, persisting the state to {@code disabled.txt} in the plugin directory.
      *
      * @param jarName the plugin jar filename
      */
@@ -203,7 +203,7 @@ public class PluginLoader {
 
     /**
      * 重新加载已加载的插件 JAR。
-     * <p>Reloads a loaded plugin jar.</p>
+     * <p>Reloads a loaded plugin jar.
      *
      * @param jarName the plugin jar filename
      */
@@ -220,7 +220,7 @@ public class PluginLoader {
     /**
      * 重新扫描插件目录：加载新增、重载变更、卸载已删除的插件。
      * <p>Rescans the plugin directory: loads new jars, reloads changed jars,
-     * and unloads deleted jars.</p>
+     * and unloads deleted jars.
      */
     public synchronized void reloadAll() {
         requireEnabled();
@@ -231,7 +231,7 @@ public class PluginLoader {
     /**
      * 安装上传的插件 JAR，写入插件目录并立即加载；加载失败时保留 JAR。
      * <p>Installs an uploaded plugin jar, writes it to the plugin directory, and loads it immediately;
-     * the jar is kept when loading fails.</p>
+     * the jar is kept when loading fails.
      *
      * @param jarName the plugin jar filename
      * @param source  the uploaded jar content; the caller closes the stream
@@ -259,7 +259,7 @@ public class PluginLoader {
 
     /**
      * 删除插件源 JAR 并卸载运行中的副本，保留插件数据目录。
-     * <p>Deletes the source JAR and unloads its running copy, keeping the plugin data directory.</p>
+     * <p>Deletes the source JAR and unloads its running copy, keeping the plugin data directory.
      *
      * @param jarName the plugin jar filename
      * @return true when a plugin jar was deleted
@@ -285,7 +285,7 @@ public class PluginLoader {
 
     /**
      * 关闭时逆序停止插件并关闭各自的类加载器。
-     * <p>Stops plugins in reverse order and closes their classloaders on shutdown.</p>
+     * <p>Stops plugins in reverse order and closes their classloaders on shutdown.
      */
     @PreDestroy
     public synchronized void unload() {
@@ -374,7 +374,7 @@ public class PluginLoader {
 
     /**
      * 重新扫描目录并同步插件状态，调用方需持有当前加载器的监视器。
-     * <p>Rescans the directory and synchronizes plugin state; callers must hold the loader monitor.</p>
+     * <p>Rescans the directory and synchronizes plugin state; callers must hold the loader monitor.
      */
     private void rescan() {
         log.info("Plugin scanning...");

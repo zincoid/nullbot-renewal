@@ -24,7 +24,7 @@ import java.util.Map;
 
 /**
  * 控制台记忆接口：按会话浏览 AI 情景摘要与长期事实，并支持删除。
- * <p>Console memory API: browses AI episodic summaries and long-term facts by chat, and supports deletion.</p>
+ * <p>Console memory API: browses AI episodic summaries and long-term facts by chat, and supports deletion.
  */
 @RestController
 @RequestMapping("/console/memories")
@@ -37,7 +37,7 @@ public class MemoryController {
 
     /**
      * 列出有记忆的会话，按最近记忆更新时间倒序。
-     * <p>Lists chats that have memories, newest memory update first.</p>
+     * <p>Lists chats that have memories, newest memory update first.
      *
      * @return the memory chat views
      */
@@ -63,7 +63,7 @@ public class MemoryController {
 
     /**
      * 返回指定会话的情景摘要与长期事实。
-     * <p>Returns the episodic summary and long-term facts of the given chat.</p>
+     * <p>Returns the episodic summary and long-term facts of the given chat.
      *
      * @param chatId the composite chat id
      * @return the memory detail
@@ -79,7 +79,7 @@ public class MemoryController {
 
     /**
      * 清空指定会话的情景摘要。
-     * <p>Clears the episodic summary of the given chat.</p>
+     * <p>Clears the episodic summary of the given chat.
      *
      * @param chatId the composite chat id
      * @return an empty response
@@ -92,7 +92,7 @@ public class MemoryController {
 
     /**
      * 清空指定会话的全部长期事实。
-     * <p>Clears every long-term fact of the given chat.</p>
+     * <p>Clears every long-term fact of the given chat.
      *
      * @param chatId the composite chat id
      * @return an empty response
@@ -105,7 +105,7 @@ public class MemoryController {
 
     /**
      * 删除指定会话的一条长期事实。
-     * <p>Deletes one long-term fact of the given chat.</p>
+     * <p>Deletes one long-term fact of the given chat.
      *
      * @param id     the memory id
      * @param chatId the composite chat id

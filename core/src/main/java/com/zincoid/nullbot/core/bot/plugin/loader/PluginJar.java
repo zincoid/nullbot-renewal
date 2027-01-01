@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 
 /**
  * 每个插件独占一份临时副本和类加载器，运行期间也可以替换源 JAR。
- * <p>Owns the private copy and classloader of one plugin and tracks changes to its source JAR.</p>
+ * <p>Owns the private copy and classloader of one plugin and tracks changes to its source JAR.
  *
  * @param name   the source filename
  * @param stamp  the file attributes observed before copying

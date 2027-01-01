@@ -10,7 +10,7 @@ import java.io.IOException;
 /**
  * QQ 网关与 HTTP 接口共用的 JSON 编解码器。读取时忽略未知字段，写入时省略空值。
  * <p>Shares QQ JSON conventions across WebSocket and HTTP payloads.
- * Unknown fields are ignored on input and null values are omitted on output.</p>
+ * Unknown fields are ignored on input and null values are omitted on output.
  */
 public final class QqJson {
 
@@ -23,7 +23,7 @@ public final class QqJson {
 
     /**
      * 把对象序列化为 JSON。
-     * <p>Serializes an object to JSON.</p>
+     * <p>Serializes an object to JSON.
      *
      * @param value the object
      * @return the JSON text
@@ -38,7 +38,7 @@ public final class QqJson {
 
     /**
      * 把 JSON 文本读取为指定类型。
-     * <p>Reads JSON text as the given type.</p>
+     * <p>Reads JSON text as the given type.
      *
      * @param json the JSON text
      * @param type the target type
@@ -56,7 +56,7 @@ public final class QqJson {
 
     /**
      * 把 JSON 树读取为指定类型。
-     * <p>Reads a JSON tree as the given type.</p>
+     * <p>Reads a JSON tree as the given type.
      *
      * @param node the JSON tree
      * @param type the target type
@@ -74,7 +74,7 @@ public final class QqJson {
 
     /**
      * 读取原始响应树，由调用方结合 HTTP 状态和请求类型处理解析错误。
-     * <p>Reads a response tree so the caller can report errors with the HTTP request context.</p>
+     * <p>Reads a response tree so the caller can report errors with the HTTP request context.
      *
      * @param json the response body
      * @return the JSON tree

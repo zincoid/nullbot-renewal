@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 插件数据批量操作结果。
- * <p>Result of a batch plugin data operation.</p>
+ * <p>Result of a batch plugin data operation.
  *
  * @param items the per-item results
  */
@@ -16,7 +16,7 @@ public record PluginDataResult(List<Item> items) {
 
     /**
      * 单项操作结果。
-     * <p>A per-item operation result.</p>
+     * <p>A per-item operation result.
      *
      * @param name  the entry name
      * @param ok    whether the operation succeeded

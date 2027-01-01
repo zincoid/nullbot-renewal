@@ -14,7 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * SB6657 指令：从接口随机获取一条玩机器烂梗并发送。
- * <p>SB6657 command: fetches a random 玩机器 meme from the API and sends it.</p>
+ * <p>SB6657 command: fetches a random 玩机器 meme from the API and sends it.
  */
 @Slf4j
 @CmdMapping({"SB6657", "6657", "玩机器", "玩机器烂梗"})

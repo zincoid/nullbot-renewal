@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 对称插件：注册图片对称指令。
- * <p>Symmetry plugin registering the image symmetry command.</p>
+ * <p>Symmetry plugin registering the image symmetry command.
  */
 public class SymmetryPlugin implements Plugin {
 

@@ -2,7 +2,7 @@ package com.zincoid.nullbot.plugin.gd.model;
 
 /**
  * 关卡详情视图：游戏数据、GDDL 数据与缩略图。
- * <p>Level detail view: game data, GDDL data, and the thumbnail.</p>
+ * <p>Level detail view: game data, GDDL data, and the thumbnail.
  *
  * @param id            the level id
  * @param name          the level name
@@ -48,7 +48,7 @@ public record LevelView(
 
     /**
      * GD 服务端 object count 字段的 16 位上限。
-     * <p>The 16-bit cap of the GD server object-count field.</p>
+     * <p>The 16-bit cap of the GD server object-count field.
      */
     public static final int OBJECT_COUNT_CAP = 65_535;
 }

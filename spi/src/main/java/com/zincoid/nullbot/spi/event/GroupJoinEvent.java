@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi.event;
 
 /**
  * 入群事件。
- * <p>Group join event.</p>
+ * <p>Group join event.
  *
  * @param selfId     the bot account id
  * @param groupId    the group id

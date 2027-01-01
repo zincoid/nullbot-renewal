@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * 在 SPI 与 Shiro 消息段之间转换，无法解析的入站段保留原始内容。
- * <p>Converts between SPI and Shiro segments and preserves unrecognized inbound segments as raw data.</p>
+ * <p>Converts between SPI and Shiro segments and preserves unrecognized inbound segments as raw data.
  */
 @Slf4j
 public final class ShiroMapper {
@@ -22,7 +22,7 @@ public final class ShiroMapper {
 
     /**
      * 按原顺序转换出站消息的全部消息段。
-     * <p>Converts outbound segments in their original order.</p>
+     * <p>Converts outbound segments in their original order.
      *
      * @param content the outbound message
      * @return the Shiro segments
@@ -34,7 +34,7 @@ public final class ShiroMapper {
 
     /**
      * 将一个可发送的消息段编码为 Shiro 格式。
-     * <p>Encodes a sendable segment in Shiro format.</p>
+     * <p>Encodes a sendable segment in Shiro format.
      *
      * @param segment the outbound segment
      * @return the encoded segment
@@ -63,7 +63,7 @@ public final class ShiroMapper {
 
     /**
      * 按接收顺序组装入站消息。
-     * <p>Assembles inbound segments in the order received.</p>
+     * <p>Assembles inbound segments in the order received.
      *
      * @param messages the Shiro segments
      * @return the SPI message content
@@ -74,7 +74,7 @@ public final class ShiroMapper {
 
     /**
      * 解析单个入站消息段，遇到未知类型或缺失字段时保留原始段。
-     * <p>Decodes one segment and falls back to raw data for unknown types or missing fields.</p>
+     * <p>Decodes one segment and falls back to raw data for unknown types or missing fields.
      *
      * @param msg the inbound Shiro segment
      * @return the decoded or raw segment

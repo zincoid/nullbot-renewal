@@ -5,7 +5,7 @@ import lombok.Data;
 
 /**
  * AI 触发来源汇总查询行。
- * <p>AI trigger summary query row.</p>
+ * <p>AI trigger summary query row.
  */
 @Data
 public class AiUsageTriggerRow {

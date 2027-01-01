@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 通知中间件：按群设置发送入群欢迎与退群提示。
- * <p>Notice middleware: sends join welcomes and leave notices according to the group settings.</p>
+ * <p>Notice middleware: sends join welcomes and leave notices according to the group settings.
  */
 @Slf4j
 @Order(4)
@@ -30,7 +30,7 @@ public class NoticeMiddleware implements Middleware {
 
     /**
      * 处理入群与退群事件，发送通知后消费事件。
-     * <p>Handles join and leave events, sending notices and consuming the event.</p>
+     * <p>Handles join and leave events, sending notices and consuming the event.
      *
      * @param client the outbound port
      * @param event  the inbound event
@@ -60,7 +60,7 @@ public class NoticeMiddleware implements Middleware {
 
     /**
      * 按群语言发送成员通知。
-     * <p>Sends a member notice in the group language.</p>
+     * <p>Sends a member notice in the group language.
      *
      * @param client  the outbound port
      * @param groupId the platform group id

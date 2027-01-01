@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 
 /**
  * 用固定数量的锁串行化同一会话的操作，避免长期保留每个会话 ID。
- * <p>Serializes work per chat without retaining chat ids. Each instance has independent stripes.</p>
+ * <p>Serializes work per chat without retaining chat ids. Each instance has independent stripes.
  */
 public final class ChatLocks {
 
@@ -20,7 +20,7 @@ public final class ChatLocks {
 
     /**
      * 仅在当前实例的锁内执行。模型对话和历史存取各自持有一份，慢请求不会占用历史锁。
-     * <p>Runs under a local stripe. Model turns and history access use separate instances.</p>
+     * <p>Runs under a local stripe. Model turns and history access use separate instances.
      *
      * @param chatId the composite chat id
      * @param action the work to perform

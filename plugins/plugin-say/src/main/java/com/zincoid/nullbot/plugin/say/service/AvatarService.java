@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * 获取语录作者的头像，下载失败时仍可渲染纯文字卡片。
- * <p>Loads the quote author’s avatar, falling back to a text-only card on failure.</p>
+ * <p>Loads the quote author’s avatar, falling back to a text-only card on failure.
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -22,7 +22,7 @@ public final class AvatarService {
 
     /**
      * 查询作者并下载头像，供卡片模板内联显示。
-     * <p>Resolves the author and downloads an avatar to embed in the card.</p>
+     * <p>Resolves the author and downloads an avatar to embed in the card.
      *
      * @param client the bot client for the current event
      * @param userId the quote author's id

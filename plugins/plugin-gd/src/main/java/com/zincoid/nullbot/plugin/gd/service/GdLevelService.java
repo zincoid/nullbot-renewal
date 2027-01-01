@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 通过 JDash 搜索关卡、查询详情，并获取关卡缩略图。
- * <p>Searches levels and retrieves details through JDash, with separate thumbnail downloads.</p>
+ * <p>Searches levels and retrieves details through JDash, with separate thumbnail downloads.
  */
 @Slf4j
 public final class GdLevelService {
@@ -32,7 +32,7 @@ public final class GdLevelService {
 
     /**
      * 创建关卡数据服务。
-     * <p>Creates the level data service.</p>
+     * <p>Creates the level data service.
      *
      * @param config the plugin configuration
      * @param http   the shared HTTP helper
@@ -45,7 +45,7 @@ public final class GdLevelService {
 
     /**
      * 搜索关卡，最多返回 10 条。
-     * <p>Searches levels and returns at most 10 results.</p>
+     * <p>Searches levels and returns at most 10 results.
      *
      * @param query  the search keyword
      * @param filter the search filter
@@ -67,7 +67,7 @@ public final class GdLevelService {
 
     /**
      * 按 ID 获取关卡。
-     * <p>Fetches a level by id.</p>
+     * <p>Fetches a level by id.
      *
      * @param id the level id
      * @return the level, or null when not found
@@ -83,7 +83,7 @@ public final class GdLevelService {
 
     /**
      * 获取关卡缩略图。
-     * <p>Fetches the level thumbnail.</p>
+     * <p>Fetches the level thumbnail.
      *
      * @param levelId the level id
      * @return the image bytes, or null when unavailable

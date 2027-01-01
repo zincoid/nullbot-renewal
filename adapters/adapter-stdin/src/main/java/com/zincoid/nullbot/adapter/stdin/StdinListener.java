@@ -22,7 +22,7 @@ import java.io.InputStreamReader;
 
 /**
  * 将终端输入转换为 SPI 事件并交给 {@link BotServer}。
- * <p>Parses terminal input into SPI events for {@link BotServer}.</p>
+ * <p>Parses terminal input into SPI events for {@link BotServer}.
  */
 @Slf4j
 @Component

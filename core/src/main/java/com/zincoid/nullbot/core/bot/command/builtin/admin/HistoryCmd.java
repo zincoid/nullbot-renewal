@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 历史指令：查看当前会话的聊天历史，或用 -r/--reset、-c/--clear 清空历史。
- * <p>History command: views the current chat history, or clears it with -r/--reset or -c/--clear.</p>
+ * <p>History command: views the current chat history, or clears it with -r/--reset or -c/--clear.
  */
 @CmdMapping({"History", "聊天历史", "历史"})
 @Component

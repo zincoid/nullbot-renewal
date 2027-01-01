@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 
 /**
  * 管理语录、随机抽取和展示格式。
- * <p>Stores, samples and formats quotes.</p>
+ * <p>Stores, samples and formats quotes.
  */
 @Slf4j
 @Service

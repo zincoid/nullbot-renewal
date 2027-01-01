@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * OpenAI 兼容的 Chat Completions 响应体。
- * <p>OpenAI-compatible Chat Completions response body.</p>
+ * <p>OpenAI-compatible Chat Completions response body.
  *
  * @param choices the response choices
  * @param usage   the token usage, nullable when omitted by the provider
@@ -19,7 +19,7 @@ public record OpenAiResponse(List<Choice> choices, Usage usage) {
 
     /**
      * 从首个候选项提取最终文本或工具调用，并保留用量信息。
-     * <p>Extracts text or tool calls from the first choice and retains any reported token usage.</p>
+     * <p>Extracts text or tool calls from the first choice and retains any reported token usage.
      *
      * @return the mapped model response
      * @throws BotException if the message is missing or contains only reasoning

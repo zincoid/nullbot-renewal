@@ -2,7 +2,7 @@ package com.zincoid.nullbot.plugin.gd.store;
 
 /**
  * 缓存的 GDDL 关卡评级。
- * <p>A cached GDDL level rating.</p>
+ * <p>A cached GDDL level rating.
  *
  * @param levelId   the GD level id
  * @param rating    the raw GDDL rating, nullable when unrated

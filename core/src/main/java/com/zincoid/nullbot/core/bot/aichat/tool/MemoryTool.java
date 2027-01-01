@@ -14,7 +14,7 @@ import java.util.Set;
 
 /**
  * 让模型维护当前会话的长期事实。
- * <p>Manages long-term facts in the current chat.</p>
+ * <p>Manages long-term facts in the current chat.
  */
 @Component
 @RequiredArgsConstructor

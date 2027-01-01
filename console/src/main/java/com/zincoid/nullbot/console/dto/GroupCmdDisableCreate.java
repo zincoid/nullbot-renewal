@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * 群聊指令禁用规则创建请求。
- * <p>Request to create a group command-disable rule.</p>
+ * <p>Request to create a group command-disable rule.
  *
  * @param userId   the target user id, or {@code *} for the whole group
  * @param cmd      the command name

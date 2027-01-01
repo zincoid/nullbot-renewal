@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 撤回指令：撤回被引用的消息。
- * <p>Recall command: recalls the replied message.</p>
+ * <p>Recall command: recalls the replied message.
  */
 @Slf4j
 @CmdMapping({"Recall", "rc", "撤回"})

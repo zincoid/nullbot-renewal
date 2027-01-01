@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * 保存单个群的语言、事件通知、限流及 AI 配置。
- * <p>Stores a group's language, notifications, rate limits and AI settings.</p>
+ * <p>Stores a group's language, notifications, rate limits and AI settings.
  */
 @Data
 @AllArgsConstructor

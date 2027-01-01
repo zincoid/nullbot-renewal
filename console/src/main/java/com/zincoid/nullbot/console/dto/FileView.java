@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 /**
  * 控制台文件视图。
- * <p>Console view of a stored file.</p>
+ * <p>Console view of a stored file.
  *
  * @param id          the record id
  * @param userId      the source user's platform id, or null for console uploads
@@ -38,7 +38,7 @@ public record FileView(
 
     /**
      * 由文件记录构建视图。
-     * <p>Builds the view from a file record.</p>
+     * <p>Builds the view from a file record.
      *
      * @param file the file record
      * @return the view
@@ -57,7 +57,7 @@ public record FileView(
 
     /**
      * 推断文件的 MIME 类型，优先使用扩展名映射。
-     * <p>Infers the file MIME type, preferring the extension mapping.</p>
+     * <p>Infers the file MIME type, preferring the extension mapping.
      *
      * @param file the file record
      * @return the content type

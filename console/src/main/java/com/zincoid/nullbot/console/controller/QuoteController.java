@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 控制台语录接口：分页查询与删除。
- * <p>Console quote API: paged queries and deletion.</p>
+ * <p>Console quote API: paged queries and deletion.
  */
 @RestController
 @RequestMapping("/console/quotes")
@@ -27,7 +27,7 @@ public class QuoteController {
 
     /**
      * 分页查询语录。
-     * <p>Pages quotes.</p>
+     * <p>Pages quotes.
      *
      * @param keyword the keyword to match against the text, nickname, or user id
      * @param page    the one-based page number
@@ -44,7 +44,7 @@ public class QuoteController {
 
     /**
      * 删除语录。
-     * <p>Deletes a quote.</p>
+     * <p>Deletes a quote.
      *
      * @param id the quote id
      * @return an empty response

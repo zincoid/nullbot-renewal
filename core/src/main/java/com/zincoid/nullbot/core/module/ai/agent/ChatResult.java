@@ -6,7 +6,7 @@ import com.zincoid.nullbot.api.exception.BotException;
 
 /**
  * 单次对话的回复、累计用量和发送状态。
- * <p>Reply, cumulative usage and delivery status for a chat turn.</p>
+ * <p>Reply, cumulative usage and delivery status for a chat turn.
  *
  * @param content   the final content, null when the final message was already sent
  * @param reasoning the reasoning content, nullable

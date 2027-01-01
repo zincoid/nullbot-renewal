@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 /**
  * 消息会话汇总查询行。
- * <p>Message chat summary query row.</p>
+ * <p>Message chat summary query row.
  */
 @Data
 public class MessageChatRow {

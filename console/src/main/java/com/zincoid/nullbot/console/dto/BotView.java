@@ -2,7 +2,7 @@ package com.zincoid.nullbot.console.dto;
 
 /**
  * 控制台机器人账号视图。
- * <p>Console view of the bot account.</p>
+ * <p>Console view of the bot account.
  *
  * @param online   whether the bot is online
  * @param userId   the bot account id, null when offline

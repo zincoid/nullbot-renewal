@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * 查询插件：注册 AA、PRTS 与图片溯源指令。
- * <p>Query plugin registering the AA, PRTS, and image trace commands.</p>
+ * <p>Query plugin registering the AA, PRTS, and image trace commands.
  */
 @Slf4j
 public class QueryPlugin implements Plugin {

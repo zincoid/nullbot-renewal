@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 分发解析后的指令请求并运行处理器链。
- * <p>Dispatches parsed command requests and runs them through the handler chain.</p>
+ * <p>Dispatches parsed command requests and runs them through the handler chain.
  */
 @Slf4j
 @Component
@@ -43,7 +43,7 @@ public class CmdDispatcher {
 
     /**
      * 入站消息解析为指令时进行分发。
-     * <p>Dispatches an inbound message when it parses as a command.</p>
+     * <p>Dispatches an inbound message when it parses as a command.
      *
      * @param client the outbound port
      * @param event  the inbound message event
@@ -57,7 +57,7 @@ public class CmdDispatcher {
 
     /**
      * 按显式请求分发指令处理链，可选择是否执行权限校验。
-     * <p>Dispatches an explicit command request through the handler chain with optional access checks.</p>
+     * <p>Dispatches an explicit command request through the handler chain with optional access checks.
      *
      * @param client      the outbound port
      * @param event       the inbound message event

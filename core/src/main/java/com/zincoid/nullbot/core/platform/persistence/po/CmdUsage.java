@@ -13,7 +13,7 @@ import java.time.LocalDate;
 
 /**
  * 指令使用记录：按天汇总的会话与调用次数。
- * <p>Command usage record: daily aggregated chat and call count.</p>
+ * <p>Command usage record: daily aggregated chat and call count.
  */
 @Data
 @AllArgsConstructor

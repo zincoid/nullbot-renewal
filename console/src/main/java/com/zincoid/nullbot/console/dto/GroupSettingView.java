@@ -7,7 +7,7 @@ import com.zincoid.nullbot.api.model.LimitScope;
 
 /**
  * 控制台群设置视图。
- * <p>Console view of group settings.</p>
+ * <p>Console view of group settings.
  *
  * @param groupId                 the platform group id
  * @param language                the reply language
@@ -48,7 +48,7 @@ public record GroupSettingView(
 
     /**
      * 由群设置记录构建视图。
-     * <p>Builds the view from group settings.</p>
+     * <p>Builds the view from group settings.
      *
      * @param setting the group settings
      * @return the view

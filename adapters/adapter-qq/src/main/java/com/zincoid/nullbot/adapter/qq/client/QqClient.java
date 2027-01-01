@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * QQ 机器人出站端口。主动发送消息以避免平台自动提及用户，群聊中的显式提及使用 Markdown 标签。
- * <p>Sends active messages to avoid automatic mentions. Explicit group mentions use Markdown tags.</p>
+ * <p>Sends active messages to avoid automatic mentions. Explicit group mentions use Markdown tags.
  */
 @Slf4j
 public class QqClient implements BotClient {
@@ -38,7 +38,7 @@ public class QqClient implements BotClient {
 
     /**
      * 创建出站端口。
-     * <p>Creates the outbound port.</p>
+     * <p>Creates the outbound port.
      *
      * @param api         the API client
      * @param index       the message index
@@ -278,7 +278,7 @@ public class QqClient implements BotClient {
 
     /**
      * 待发送文本：同时维护纯文本与 Markdown 提及形式。
-     * <p>Pending text that keeps both plain-text and Markdown mention forms.</p>
+     * <p>Pending text that keeps both plain-text and Markdown mention forms.
      */
     private static final class RichText {
 

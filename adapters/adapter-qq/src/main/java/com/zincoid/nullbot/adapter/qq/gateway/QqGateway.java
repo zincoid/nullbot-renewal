@@ -34,7 +34,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 维护 QQ 网关连接与心跳，将入站事件交给 {@link QqInbound}。
- * <p>Maintains the QQ gateway session and heartbeat, forwarding events to {@link QqInbound}.</p>
+ * <p>Maintains the QQ gateway session and heartbeat, forwarding events to {@link QqInbound}.
  */
 @Slf4j
 @Component
@@ -74,7 +74,7 @@ public class QqGateway {
 
     /**
      * 配置了凭据时启动网关线程。
-     * <p>Starts the gateway thread when credentials are configured.</p>
+     * <p>Starts the gateway thread when credentials are configured.
      */
     @PostConstruct
     void start() {
@@ -93,7 +93,7 @@ public class QqGateway {
 
     /**
      * 停止网关并注销账号。
-     * <p>Stops the gateway and unregisters the account.</p>
+     * <p>Stops the gateway and unregisters the account.
      */
     @PreDestroy
     void stop() {

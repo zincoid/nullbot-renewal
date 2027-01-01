@@ -2,7 +2,7 @@ package com.zincoid.nullbot.api.ai.message;
 
 /**
  * 系统消息。
- * <p>System message.</p>
+ * <p>System message.
  *
  * @param content the system prompt
  */

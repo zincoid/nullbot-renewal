@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * 文件信息更新请求。
- * <p>Request to update file information.</p>
+ * <p>Request to update file information.
  *
  * @param original    the new display name
  * @param description the new description, null clears it

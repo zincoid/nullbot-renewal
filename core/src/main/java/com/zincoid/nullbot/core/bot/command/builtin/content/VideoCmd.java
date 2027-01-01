@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 随机视频指令：从视频收藏中随机发送一个。
- * <p>Random video command: sends a random video from the collection.</p>
+ * <p>Random video command: sends a random video from the collection.
  */
 @CmdMapping({"Video", "vid", "视频"})
 @Component

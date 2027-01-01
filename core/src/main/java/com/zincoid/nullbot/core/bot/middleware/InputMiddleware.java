@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 输入中间件：把群聊/私聊消息交付给等待中的输入，命中时消费事件。
- * <p>Input middleware: delivers group and private messages to pending inputs and consumes the event on a match.</p>
+ * <p>Input middleware: delivers group and private messages to pending inputs and consumes the event on a match.
  */
 @Order(1)
 @Component
@@ -21,7 +21,7 @@ public class InputMiddleware implements Middleware {
 
     /**
      * 把消息交付给等待中的输入，命中时消费事件。
-     * <p>Delivers messages to pending inputs and consumes the event on a match.</p>
+     * <p>Delivers messages to pending inputs and consumes the event on a match.
      *
      * @param client the outbound port
      * @param event  the inbound event

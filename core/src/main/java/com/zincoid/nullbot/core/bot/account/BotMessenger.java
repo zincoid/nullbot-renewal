@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 通过指定账号发送 AI 或控制台回复，并把文本记录到会话历史。
- * <p>Sends AI and console replies through one account and records their text in chat history.</p>
+ * <p>Sends AI and console replies through one account and records their text in chat history.
  */
 @Slf4j
 @Component
@@ -25,7 +25,7 @@ public class BotMessenger {
 
     /**
      * 平台发送成功后再写历史。缺少消息 ID 或写入失败时保留发送结果，避免重发。
-     * <p>Records a delivered message when possible. A history failure must not cause a second send.</p>
+     * <p>Records a delivered message when possible. A history failure must not cause a second send.
      *
      * @param session   the account and outbound port for this reply
      * @param chatId    the composite chat id

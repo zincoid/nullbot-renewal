@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 向当前会话发送文字或媒体，可将本次发送标记为最终回复。
- * <p>Sends text or media to the current chat and can mark the message as the final reply.</p>
+ * <p>Sends text or media to the current chat and can mark the message as the final reply.
  */
 @Component
 @RequiredArgsConstructor

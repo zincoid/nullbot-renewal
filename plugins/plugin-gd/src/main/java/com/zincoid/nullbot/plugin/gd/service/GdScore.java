@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * B20 评分：计算单关 rt，并取最高的 20 条求平均。
- * <p>B20 scoring: computes the per-level rt and averages the best 20 values.</p>
+ * <p>B20 scoring: computes the per-level rt and averages the best 20 values.
  */
 public final class GdScore {
 
@@ -18,7 +18,7 @@ public final class GdScore {
 
     /**
      * 计算单关 rt：rating^E × (进度/100)^1.5。
-     * <p>Computes a single-play rt: rating^E × (progress / 100)^1.5.</p>
+     * <p>Computes a single-play rt: rating^E × (progress / 100)^1.5.
      *
      * @param play         the play
      * @param tierExponent the exponent applied to the GDDL rating
@@ -36,7 +36,7 @@ public final class GdScore {
 
     /**
      * 计算 B20：按 rt 降序取前 min(20, size) 条求平均。
-     * <p>Computes B20: sorts by rt descending and averages the best min(20, size) values.</p>
+     * <p>Computes B20: sorts by rt descending and averages the best min(20, size) values.
      *
      * @param plays        the candidate plays
      * @param tierExponent the exponent applied to the tier
@@ -59,7 +59,7 @@ public final class GdScore {
 
     /**
      * 参与评分的单条记录。
-     * <p>A single play participating in the score.</p>
+     * <p>A single play participating in the score.
      *
      * @param levelId  the level id
      * @param name     the level name
@@ -70,7 +70,7 @@ public final class GdScore {
 
         /**
          * 四舍五入后的 GDDL tier，用于展示。
-         * <p>The rounded GDDL tier for display.</p>
+         * <p>The rounded GDDL tier for display.
          *
          * @return the rounded tier
          */
@@ -81,7 +81,7 @@ public final class GdScore {
 
     /**
      * 带 rt 的单条记录。
-     * <p>A play with its computed rt.</p>
+     * <p>A play with its computed rt.
      *
      * @param play the play
      * @param rt   the rt value
@@ -91,7 +91,7 @@ public final class GdScore {
 
     /**
      * B20 计算结果。
-     * <p>The B20 result.</p>
+     * <p>The B20 result.
      *
      * @param score  the average of the top values
      * @param sample the number of values averaged

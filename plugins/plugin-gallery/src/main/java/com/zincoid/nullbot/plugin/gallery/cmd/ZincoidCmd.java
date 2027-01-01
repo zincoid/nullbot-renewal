@@ -7,7 +7,7 @@ import com.zincoid.nullbot.plugin.gallery.service.GalleryResources;
 
 /**
  * Zincoid 图片指令：从图库插件数据目录的 zincoid 分类中随机发送一张图片。
- * <p>Zincoid command: sends a random image from the zincoid category in the gallery plugin data directory.</p>
+ * <p>Zincoid command: sends a random image from the zincoid category in the gallery plugin data directory.
  */
 @CmdMapping({"Zincoid", "zn", "锌"})
 public class ZincoidCmd extends GalleryCmd {

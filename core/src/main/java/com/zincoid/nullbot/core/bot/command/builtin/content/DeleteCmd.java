@@ -20,7 +20,7 @@ import java.util.Locale;
 
 /**
  * 删除收藏指令：按类型与 ID 删除已收藏的媒体或语录。
- * <p>Delete-content command: deletes collected media or a quote by type and id.</p>
+ * <p>Delete-content command: deletes collected media or a quote by type and id.
  */
 @Slf4j
 @CmdMapping({"Delete", "删除"})

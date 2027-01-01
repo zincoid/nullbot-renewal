@@ -40,10 +40,6 @@ import javax.xml.xpath.XPathNodes;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * 从 Maven 模块声明检查源码、模板和插件入口，覆盖未启用的适配器。
- * <p>Checks sources, templates and providers across the Maven reactor, including inactive adapters.</p>
- */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ArchitectureTests {
 
@@ -65,8 +61,6 @@ class ArchitectureTests {
                 "spi", "api", "core", "console", "adapters", "launcher", "plugins");
         references = productionReferences();
     }
-
-    // ════ Maven ═══════════════════
 
     @Test
     void projectDependenciesMatchModuleRoles() throws Exception {
@@ -167,8 +161,6 @@ class ArchitectureTests {
                     .isRegularFile();
         }
     }
-
-    // ════ Dependencies ════════════
 
     @Test
     void templatesRespectModuleBoundaries() throws Exception {
@@ -412,8 +404,6 @@ class ArchitectureTests {
         }
         path.remove(name);
     }
-
-    // ════ Source model ════════════
 
     private record MavenModule(String id, Path dir, Document pom, boolean aggregator) {
         String namespace() {

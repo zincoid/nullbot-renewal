@@ -2,7 +2,7 @@ package com.zincoid.nullbot.api.model;
 
 /**
  * 宿主记录的群名称与权限。
- * <p>Group name and permissions recorded by the host.</p>
+ * <p>Group name and permissions recorded by the host.
  *
  * @param id            the platform group id
  * @param name          the group name

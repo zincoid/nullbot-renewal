@@ -12,14 +12,14 @@ import java.util.List;
 
 /**
  * 按会话汇总消息并读取保留窗口之外的历史记录。
- * <p>Summarizes chat activity and reads messages outside the retention window.</p>
+ * <p>Summarizes chat activity and reads messages outside the retention window.
  */
 @Mapper
 public interface MessageMapper extends BaseMapper<Message> {
 
     /**
      * 用窗口内最旧消息的时间和 ID 作边界，从窗口外最旧的消息开始读取。
-     * <p>Reads a bounded batch before the oldest retained message, using the id to break timestamp ties.</p>
+     * <p>Reads a bounded batch before the oldest retained message, using the id to break timestamp ties.
      *
      * @param chatType the chat type
      * @param targetId the raw platform id of the group or user
@@ -45,7 +45,7 @@ public interface MessageMapper extends BaseMapper<Message> {
 
     /**
      * 按会话汇总保留的消息数与最后消息时间。
-     * <p>Summarizes retained message counts and last message times per chat.</p>
+     * <p>Summarizes retained message counts and last message times per chat.
      *
      * @return the chat summary rows, newest activity first
      */

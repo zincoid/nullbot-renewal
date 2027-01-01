@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 控制台群设置接口：读取与更新单个群的设置。
- * <p>Console group setting API: reads and updates the settings of one group.</p>
+ * <p>Console group setting API: reads and updates the settings of one group.
  */
 @RestController
 @RequestMapping("/console/groups/{groupId}/setting")
@@ -29,7 +29,7 @@ public class GroupSettingController {
 
     /**
      * 读取群设置，缺失时返回默认值。
-     * <p>Returns the stored group settings or the defaults without creating a row.</p>
+     * <p>Returns the stored group settings or the defaults without creating a row.
      *
      * @param groupId the platform group id
      * @return the group settings
@@ -42,7 +42,7 @@ public class GroupSettingController {
 
     /**
      * 全量更新群设置，省略提示词或传入 null 时清空提示词。
-     * <p>Replaces the group settings, clearing the prompt when omitted or null.</p>
+     * <p>Replaces the group settings, clearing the prompt when omitted or null.
      *
      * @param groupId the platform group id
      * @param body    the new settings

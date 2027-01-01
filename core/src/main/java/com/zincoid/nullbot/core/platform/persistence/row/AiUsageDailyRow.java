@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 /**
  * 每日 AI 用量查询行。
- * <p>Daily AI usage query row.</p>
+ * <p>Daily AI usage query row.
  */
 @Data
 public class AiUsageDailyRow {

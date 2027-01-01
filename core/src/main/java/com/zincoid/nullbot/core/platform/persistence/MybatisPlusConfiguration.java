@@ -17,14 +17,14 @@ import java.util.Properties;
 
 /**
  * 配置公共枚举映射、分页与数据库方言。
- * <p>Configures public enum mappings, pagination and database dialects.</p>
+ * <p>Configures public enum mappings, pagination and database dialects.
  */
 @Configuration
 public class MybatisPlusConfiguration {
 
     /**
      * 仅为公共枚举注册数值映射，内部枚举继续使用 MyBatis-Plus 的映射规则。
-     * <p>Registers numeric mappings for public enums while retaining MyBatis-Plus defaults for internal enums.</p>
+     * <p>Registers numeric mappings for public enums while retaining MyBatis-Plus defaults for internal enums.
      *
      * @return the type handler customizer
      */
@@ -43,7 +43,7 @@ public class MybatisPlusConfiguration {
 
     /**
      * 注册分页拦截器，按数据库类型选择方言并限制单页最大条数。
-     * <p>Registers the pagination interceptor, selects the dialect by database type, and caps the page size.</p>
+     * <p>Registers the pagination interceptor, selects the dialect by database type, and caps the page size.
      *
      * @param properties the database properties
      * @return the pagination inner interceptor
@@ -58,7 +58,7 @@ public class MybatisPlusConfiguration {
 
     /**
      * 注册数据库厂商标识，供 XML 中的 {@code databaseId} 选择方言 SQL。
-     * <p>Registers the vendor database id used by XML {@code databaseId} statements.</p>
+     * <p>Registers the vendor database id used by XML {@code databaseId} statements.
      *
      * @return the database id provider
      */

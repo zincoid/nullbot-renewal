@@ -8,10 +8,6 @@ import org.springframework.util.ClassUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * 验证两次启动时生成的消息 ID 可写入同一份聊天历史。
- * <p>Checks that two stdin sessions can share the same message history.</p>
- */
 @EnabledIf("stdinAvailable")
 class StdinClientTests {
 

@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * OpenAI 兼容的 Chat Completions 请求体。
- * <p>OpenAI-compatible Chat Completions request body.</p>
+ * <p>OpenAI-compatible Chat Completions request body.
  *
  * @param model       the model name
  * @param messages    the OpenAI message maps
@@ -42,7 +42,7 @@ public record OpenAiRequest(
 
     /**
      * 由模型请求构造 API 请求体。
-     * <p>Builds the API request body from a model request.</p>
+     * <p>Builds the API request body from a model request.
      *
      * @param request   the model request
      * @param modelName the model name
@@ -77,7 +77,7 @@ public record OpenAiRequest(
 
     /**
      * 将领域消息转换为 OpenAI 消息 JSON。
-     * <p>Converts a domain message to the OpenAI message JSON.</p>
+     * <p>Converts a domain message to the OpenAI message JSON.
      *
      * @param message the domain message
      * @return the message map

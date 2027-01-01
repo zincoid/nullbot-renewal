@@ -5,7 +5,7 @@ import java.util.Locale;
 
 /**
  * 时长解析工具：支持 {@code 30m}、{@code 2h}、{@code 7d}。
- * <p>Duration parsing utility: supports {@code 30m}, {@code 2h}, and {@code 7d}.</p>
+ * <p>Duration parsing utility: supports {@code 30m}, {@code 2h}, and {@code 7d}.
  */
 public final class DurationParser {
 
@@ -14,7 +14,7 @@ public final class DurationParser {
 
     /**
      * 解析带单位的时长，格式错误时返回 null。
-     * <p>Parses a duration with a unit, returning null when malformed.</p>
+     * <p>Parses a duration with a unit, returning null when malformed.
      *
      * @param raw the raw duration
      * @return the duration, or null

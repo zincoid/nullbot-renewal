@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * 合并并缓存 Artificial Analysis 的分页结果，再按选定指标排序。
- * <p>Combines and caches Artificial Analysis pages and ranks models by the selected metric.</p>
+ * <p>Combines and caches Artificial Analysis pages and ranks models by the selected metric.
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -34,7 +34,7 @@ public class AaService {
 
     /**
      * 返回指定查询项的 Top N 模型。
-     * <p>Returns the top N models for the given metric.</p>
+     * <p>Returns the top N models for the given metric.
      *
      * @param metric the metric
      * @param limit  the maximum number of rows

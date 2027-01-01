@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 /**
  * 控制台记忆会话视图。
- * <p>Console view of a chat that has AI memories.</p>
+ * <p>Console view of a chat that has AI memories.
  *
  * @param chatId   the composite chat id
  * @param name     the display name

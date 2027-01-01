@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 聊天图片上下文：把触发消息与被引用消息中的图片编码为上下文信息包。
- * <p>Chat image context: encodes images from the triggering message and its quoted message into context packets.</p>
+ * <p>Chat image context: encodes images from the triggering message and its quoted message into context packets.
  */
 @Slf4j
 @Component
@@ -35,7 +35,7 @@ final class ChatImages {
 
     /**
      * 收集触发消息与被引用消息的图片上下文信息包。
-     * <p>Collects image context packets from the triggering message and its quoted message.</p>
+     * <p>Collects image context packets from the triggering message and its quoted message.
      *
      * @param client the outbound port
      * @param event  the triggering event
@@ -62,7 +62,7 @@ final class ChatImages {
 
     /**
      * 提取消息内容中的图片并追加为上下文信息包。
-     * <p>Extracts images from the message content and appends them as context packets.</p>
+     * <p>Extracts images from the message content and appends them as context packets.
      *
      * @param content     the message content
      * @param description the image label
@@ -80,7 +80,7 @@ final class ChatImages {
 
     /**
      * 把网络图片读取为 image data URI。
-     * <p>Reads a network image into an image data URI.</p>
+     * <p>Reads a network image into an image data URI.
      *
      * @param url the image url
      * @return the data URI, or an empty string when unreadable

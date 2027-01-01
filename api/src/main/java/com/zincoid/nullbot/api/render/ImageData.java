@@ -14,7 +14,7 @@ import javax.imageio.ImageIO;
 
 /**
  * 图片数据工具：data URI、居中裁剪缩放与 PNG 编码。
- * <p>Image data utility: data URIs, center-crop resizing, and PNG encoding.</p>
+ * <p>Image data utility: data URIs, center-crop resizing, and PNG encoding.
  */
 public final class ImageData {
 
@@ -25,7 +25,7 @@ public final class ImageData {
 
     /**
      * 解码标准或 URL 安全的 Base64 图片数据，忽略空白字符。
-     * <p>Decodes standard or URL-safe Base64 image data, ignoring whitespace.</p>
+     * <p>Decodes standard or URL-safe Base64 image data, ignoring whitespace.
      *
      * @param value the Base64 payload without a URI prefix
      * @return the decoded bytes
@@ -48,7 +48,7 @@ public final class ImageData {
 
     /**
      * 把任意已识别的字节编码为 data URI。
-     * <p>Encodes recognized bytes as a data URI.</p>
+     * <p>Encodes recognized bytes as a data URI.
      *
      * @param bytes the bytes
      * @return the data URI, or an empty string when the type is unknown
@@ -60,7 +60,7 @@ public final class ImageData {
 
     /**
      * 把图片字节编码为 image data URI。
-     * <p>Encodes image bytes as an image data URI.</p>
+     * <p>Encodes image bytes as an image data URI.
      *
      * @param bytes the image bytes
      * @return the data URI, or an empty string when not an image
@@ -72,7 +72,7 @@ public final class ImageData {
 
     /**
      * 把 BufferedImage 编码为 PNG data URI。
-     * <p>Encodes a BufferedImage as a PNG data URI.</p>
+     * <p>Encodes a BufferedImage as a PNG data URI.
      *
      * @param image the image
      * @return the PNG data URI, or an empty string when encoding fails
@@ -90,7 +90,7 @@ public final class ImageData {
 
     /**
      * 将图片按目标尺寸居中裁剪并缩放，返回 PNG data URI。
-     * <p>Center-crops and resizes an image to the target size and returns a PNG data URI.</p>
+     * <p>Center-crops and resizes an image to the target size and returns a PNG data URI.
      *
      * @param bytes  the image bytes
      * @param width  the target width
@@ -128,7 +128,7 @@ public final class ImageData {
 
     /**
      * 将图片居中裁剪为正方形，返回 PNG data URI。
-     * <p>Center-crops an image to a square and returns a PNG data URI.</p>
+     * <p>Center-crops an image to a square and returns a PNG data URI.
      *
      * @param bytes the image bytes
      * @param size  the square size

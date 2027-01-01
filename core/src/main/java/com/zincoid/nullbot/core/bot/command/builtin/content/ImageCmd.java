@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 随机图片指令：从图片收藏中随机发送一张。
- * <p>Random image command: sends a random image from the collection.</p>
+ * <p>Random image command: sends a random image from the collection.
  */
 @CmdMapping({"Image", "img", "图片"})
 @Component

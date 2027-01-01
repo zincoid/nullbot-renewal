@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * PUBG 插件：注册 PUBG 资源地图指令，地图图片随插件 JAR 分发。
- * <p>PUBG plugin registering the PUBG resource map command; map images ship inside the plugin jar.</p>
+ * <p>PUBG plugin registering the PUBG resource map command; map images ship inside the plugin jar.
  */
 public class PubgPlugin implements Plugin {
 

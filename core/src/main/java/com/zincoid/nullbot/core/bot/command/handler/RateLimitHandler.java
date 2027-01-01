@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 限速处理器：在指令执行前按群设置做速率限制。
- * <p>Rate limit handler: limits command execution by group settings.</p>
+ * <p>Rate limit handler: limits command execution by group settings.
  */
 @Slf4j
 @Order(5)

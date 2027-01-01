@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * 帮助工具，向模型提供内置指令、插件列表、插件指令与指令帮助详情。
- * <p>Provides built-in commands, plugins, plugin commands, and command help details for the model.</p>
+ * <p>Provides built-in commands, plugins, plugin commands, and command help details for the model.
  */
 @Component
 @RequiredArgsConstructor

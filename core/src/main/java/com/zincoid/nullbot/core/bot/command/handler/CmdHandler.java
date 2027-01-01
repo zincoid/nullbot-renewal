@@ -4,13 +4,13 @@ import com.zincoid.nullbot.api.cmd.CmdContext;
 
 /**
  * 指令处理器链的一个环节。
- * <p>One stage of the command handler chain.</p>
+ * <p>One stage of the command handler chain.
  */
 public interface CmdHandler {
 
     /**
      * 处理指令，可按需把请求交给链条后续环节。
-     * <p>Handles the command, optionally delegating to the remaining chain.</p>
+     * <p>Handles the command, optionally delegating to the remaining chain.
      *
      * @param ctx   the command context
      * @param chain the remaining chain

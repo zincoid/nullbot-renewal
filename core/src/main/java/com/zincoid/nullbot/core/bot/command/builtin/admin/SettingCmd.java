@@ -20,7 +20,7 @@ import java.util.Locale;
 
 /**
  * 设置指令：查看或修改当前会话的通知、限速与 AI 设置。
- * <p>Setting command: views or updates the current chat's notice, rate-limit, and AI settings.</p>
+ * <p>Setting command: views or updates the current chat's notice, rate-limit, and AI settings.
  */
 @CmdMapping({"Setting", "设置"})
 @Component

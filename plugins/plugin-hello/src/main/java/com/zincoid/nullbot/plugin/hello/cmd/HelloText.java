@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Hello 指令的回复、卡片标题与帮助文案。
- * <p>Reply, card title, and help text for the Hello command.</p>
+ * <p>Reply, card title, and help text for the Hello command.
  */
 @Getter
 @RequiredArgsConstructor

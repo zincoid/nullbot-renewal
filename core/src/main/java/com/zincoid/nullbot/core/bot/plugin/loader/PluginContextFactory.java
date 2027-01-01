@@ -22,7 +22,7 @@ import java.nio.file.Path;
 
 /**
  * 插件上下文工厂：把宿主服务与插件数据目录组装为 {@link PluginContext}。
- * <p>Plugin context factory assembling host services and a plugin data directory into a {@link PluginContext}.</p>
+ * <p>Plugin context factory assembling host services and a plugin data directory into a {@link PluginContext}.
  */
 @Component
 @RequiredArgsConstructor
@@ -42,7 +42,7 @@ public class PluginContextFactory {
 
     /**
      * 为指定插件创建上下文。
-     * <p>Creates the context for the given plugin.</p>
+     * <p>Creates the context for the given plugin.
      *
      * @param dataDir the plugin data directory
      * @param loader  the plugin classloader

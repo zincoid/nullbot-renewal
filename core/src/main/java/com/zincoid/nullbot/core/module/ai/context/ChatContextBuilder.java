@@ -11,14 +11,14 @@ import java.util.stream.Collectors;
 
 /**
  * 将文本上下文合并为系统提示词，并把图片按描述分组添加到历史消息之后。
- * <p>Combines text into a system prompt and appends images grouped by description after the history.</p>
+ * <p>Combines text into a system prompt and appends images grouped by description after the history.
  */
 @Component
 public class ChatContextBuilder {
 
     /**
      * 组装本次对话的模型消息：系统提示词、历史消息与附带的图片。
-     * <p>Builds the model messages of the conversation: system prompt, history, and attached images.</p>
+     * <p>Builds the model messages of the conversation: system prompt, history, and attached images.
      *
      * @param history the conversation history
      * @param context the context packets
@@ -47,7 +47,7 @@ public class ChatContextBuilder {
 
     /**
      * 按描述分组，把图片信息包转换为用户消息。
-     * <p>Groups image packets by description and converts them into user messages.</p>
+     * <p>Groups image packets by description and converts them into user messages.
      *
      * @param packets the context packets
      * @return the user messages carrying the images

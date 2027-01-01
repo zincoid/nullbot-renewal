@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 
 /**
  * 用户权限更新请求。
- * <p>Request to update a user's permissions.</p>
+ * <p>Request to update a user's permissions.
  *
  * @param access               the new access level
  * @param privateCmdEnabled    whether private commands are enabled, nullable to keep the current value

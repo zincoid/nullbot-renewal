@@ -2,7 +2,7 @@ package com.zincoid.nullbot.adapter.qq;
 
 /**
  * QQ 适配器字符串工具。
- * <p>QQ adapter string helpers.</p>
+ * <p>QQ adapter string helpers.
  */
 public final class QqText {
 
@@ -11,7 +11,7 @@ public final class QqText {
 
     /**
      * 判断字符串是否为 null 或空白。
-     * <p>Checks whether a string is null or blank.</p>
+     * <p>Checks whether a string is null or blank.
      *
      * @param value the string
      * @return true when null or blank
@@ -22,7 +22,7 @@ public final class QqText {
 
     /**
      * 返回第一个非空白字符串。
-     * <p>Returns the first non-blank string.</p>
+     * <p>Returns the first non-blank string.
      *
      * @param first  the first candidate
      * @param second the fallback

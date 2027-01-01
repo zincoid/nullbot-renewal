@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 群关键词规则更新请求。
- * <p>Request to update a group keyword rule.</p>
+ * <p>Request to update a group keyword rule.
  *
  * @param keyword the keyword to match
  * @param cmd     the command name to dispatch

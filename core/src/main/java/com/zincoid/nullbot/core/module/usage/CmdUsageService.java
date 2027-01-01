@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * 指令用量服务：按天累积使用次数。
- * <p>Command usage service: accumulates daily usage counts.</p>
+ * <p>Command usage service: accumulates daily usage counts.
  */
 @Service
 @RequiredArgsConstructor
@@ -25,7 +25,7 @@ public class CmdUsageService {
 
     /**
      * 增加一次指令使用计数。
-     * <p>Increases the command usage count by one.</p>
+     * <p>Increases the command usage count by one.
      *
      * @param chatType the chat type
      * @param targetId the raw platform id of the group or user
@@ -41,7 +41,7 @@ public class CmdUsageService {
 
     /**
      * 统计指定用户的历史总用量。
-     * <p>Counts the all-time total usage of the given user.</p>
+     * <p>Counts the all-time total usage of the given user.
      *
      * @param userId the platform user id
      * @return the total usage count
@@ -53,7 +53,7 @@ public class CmdUsageService {
 
     /**
      * 统计全量指令用量。
-     * <p>Counts the all-time command usage.</p>
+     * <p>Counts the all-time command usage.
      *
      * @return the all-time usage count
      */
@@ -63,7 +63,7 @@ public class CmdUsageService {
 
     /**
      * 汇总指定日期范围内的用量。
-     * <p>Summarizes usage in the date range.</p>
+     * <p>Summarizes usage in the date range.
      *
      * @param start the inclusive start date
      * @param end   the inclusive end date
@@ -103,7 +103,7 @@ public class CmdUsageService {
 
     /**
      * 单日用量。
-     * <p>Usage of a single day.</p>
+     * <p>Usage of a single day.
      *
      * @param day   the date
      * @param count the usage count
@@ -113,7 +113,7 @@ public class CmdUsageService {
 
     /**
      * 用量排行项。
-     * <p>Usage ranking entry.</p>
+     * <p>Usage ranking entry.
      *
      * @param key   the command name, group id, or user id
      * @param count the usage count
@@ -123,7 +123,7 @@ public class CmdUsageService {
 
     /**
      * 用量统计结果。
-     * <p>Usage statistics result.</p>
+     * <p>Usage statistics result.
      *
      * @param total     the total usage count
      * @param users     the number of distinct active users

@@ -13,10 +13,6 @@ import java.util.jar.Attributes;
 import java.util.jar.JarFile;
 import java.util.regex.Pattern;
 
-/**
- * 复制插件前，仅用公共契约和最终 JAR 验证入口、版本与类隔离。
- * <p>Checks the provider, version and class isolation using only the API and the packaged JAR.</p>
- */
 final class PluginJarCheck {
 
     private static final String SERVICE = "META-INF/services/" + Plugin.class.getName();

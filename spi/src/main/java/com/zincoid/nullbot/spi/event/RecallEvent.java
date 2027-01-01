@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi.event;
 
 /**
  * 消息撤回事件（群聊 / 私聊）。
- * <p>Message recall event (group / private chat).</p>
+ * <p>Message recall event (group / private chat).
  */
 public sealed interface RecallEvent extends BotEvent permits
         GroupRecallEvent,
@@ -10,7 +10,7 @@ public sealed interface RecallEvent extends BotEvent permits
 
     /**
      * 被撤回消息的发送者 ID。
-     * <p>The id of the user who sent the recalled message.</p>
+     * <p>The id of the user who sent the recalled message.
      *
      * @return the id of the user who sent the recalled message
      */
@@ -18,7 +18,7 @@ public sealed interface RecallEvent extends BotEvent permits
 
     /**
      * 被撤回的消息 ID。
-     * <p>The id of the recalled message.</p>
+     * <p>The id of the recalled message.
      *
      * @return the id of the recalled message
      */

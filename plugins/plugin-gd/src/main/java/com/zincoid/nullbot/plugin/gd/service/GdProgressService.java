@@ -28,7 +28,7 @@ import java.util.concurrent.Future;
 
 /**
  * 管理本地玩家进度，按缓存时效更新评级并计算 B20。
- * <p>Tracks local progress, refreshes stale ratings and calculates B20 scores.</p>
+ * <p>Tracks local progress, refreshes stale ratings and calculates B20 scores.
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -48,7 +48,7 @@ public final class GdProgressService implements AutoCloseable {
 
     /**
      * 用户是否已注册。
-     * <p>Whether the user is registered.</p>
+     * <p>Whether the user is registered.
      *
      * @param userId the platform user id
      * @return true when registered
@@ -59,7 +59,7 @@ public final class GdProgressService implements AutoCloseable {
 
     /**
      * 注册用户。
-     * <p>Registers a user.</p>
+     * <p>Registers a user.
      *
      * @param userId the platform user id
      * @return true when this is a new registration
@@ -70,7 +70,7 @@ public final class GdProgressService implements AutoCloseable {
 
     /**
      * 注销用户并删除全部本地进度。
-     * <p>Unregisters a user and deletes all local progress.</p>
+     * <p>Unregisters a user and deletes all local progress.
      *
      * @param userId the platform user id
      * @return the number of deleted progress rows
@@ -81,7 +81,7 @@ public final class GdProgressService implements AutoCloseable {
 
     /**
      * 返回用户的进度记录数量。
-     * <p>Returns the number of progress records of a user.</p>
+     * <p>Returns the number of progress records of a user.
      *
      * @param userId the platform user id
      * @return the record count
@@ -94,7 +94,7 @@ public final class GdProgressService implements AutoCloseable {
 
     /**
      * 验证关卡并用其名称/作者写入进度。
-     * <p>Validates the level and stores progress with its name and author.</p>
+     * <p>Validates the level and stores progress with its name and author.
      *
      * @param userId   the platform user id
      * @param levelId  the GD level id
@@ -118,7 +118,7 @@ public final class GdProgressService implements AutoCloseable {
 
     /**
      * 删除一条进度记录。
-     * <p>Removes a progress record.</p>
+     * <p>Removes a progress record.
      *
      * @param userId  the platform user id
      * @param levelId the GD level id
@@ -130,7 +130,7 @@ public final class GdProgressService implements AutoCloseable {
 
     /**
      * 获取聊天用户头像。
-     * <p>Fetches a chat user's avatar.</p>
+     * <p>Fetches a chat user's avatar.
      *
      * @param url the avatar url, nullable
      * @return the image bytes, or null when unavailable
@@ -165,7 +165,7 @@ public final class GdProgressService implements AutoCloseable {
 
     /**
      * 根据本地进度与 GDDL 关卡评级计算 B20。
-     * <p>Computes B20 from local progress and GDDL level ratings.</p>
+     * <p>Computes B20 from local progress and GDDL level ratings.
      *
      * @param userId the platform user id
      * @return the local B20 result
@@ -296,7 +296,7 @@ public final class GdProgressService implements AutoCloseable {
 
     /**
      * 更新结果：JDash 验证得到的关卡名称与作者。
-     * <p>Update result: the level name and author returned by JDash validation.</p>
+     * <p>Update result: the level name and author returned by JDash validation.
      *
      * @param levelName the level name
      * @param author    the level author, nullable
@@ -306,7 +306,7 @@ public final class GdProgressService implements AutoCloseable {
 
     /**
      * 本地 B20 结果。
-     * <p>Local B20 result.</p>
+     * <p>Local B20 result.
      *
      * @param userId       the platform user id
      * @param beatenTotal  the number of 100% records

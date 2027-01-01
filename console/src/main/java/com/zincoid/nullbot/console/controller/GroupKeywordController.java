@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 管理指定群的关键词规则。
- * <p>Manages keyword rules for a single group.</p>
+ * <p>Manages keyword rules for a single group.
  */
 @RestController
 @RequestMapping("/console/groups/{groupId}/keywords")
@@ -35,7 +35,7 @@ public class GroupKeywordController {
 
     /**
      * 列出群内全部关键词规则。
-     * <p>Lists all keyword rules of the group.</p>
+     * <p>Lists all keyword rules of the group.
      *
      * @param groupId the platform group id
      * @return the keyword rules
@@ -47,7 +47,7 @@ public class GroupKeywordController {
 
     /**
      * 新增关键词规则。
-     * <p>Creates a keyword rule.</p>
+     * <p>Creates a keyword rule.
      *
      * @param groupId the platform group id
      * @param body    the new rule
@@ -64,7 +64,7 @@ public class GroupKeywordController {
 
     /**
      * 修改关键词规则。
-     * <p>Updates a keyword rule.</p>
+     * <p>Updates a keyword rule.
      *
      * @param groupId the platform group id
      * @param id      the rule id
@@ -83,7 +83,7 @@ public class GroupKeywordController {
 
     /**
      * 启用关键词规则。
-     * <p>Enables a keyword rule.</p>
+     * <p>Enables a keyword rule.
      *
      * @param groupId the platform group id
      * @param id      the rule id
@@ -97,7 +97,7 @@ public class GroupKeywordController {
 
     /**
      * 禁用关键词规则。
-     * <p>Disables a keyword rule.</p>
+     * <p>Disables a keyword rule.
      *
      * @param groupId the platform group id
      * @param id      the rule id
@@ -111,7 +111,7 @@ public class GroupKeywordController {
 
     /**
      * 删除关键词规则。
-     * <p>Deletes a keyword rule.</p>
+     * <p>Deletes a keyword rule.
      *
      * @param groupId the platform group id
      * @param id      the rule id

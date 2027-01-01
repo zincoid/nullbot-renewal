@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 执行当前会话的发送、撤回和禁言操作，并将助手回复写入会话记忆。
- * <p>Sends and recalls messages, manages group mutes and records assistant replies in chat memory.</p>
+ * <p>Sends and recalls messages, manages group mutes and records assistant replies in chat memory.
  */
 @Slf4j
 @Component
@@ -26,7 +26,7 @@ public class ChatActions {
 
     /**
      * 发送工具构建的消息并返回工具调用结果。
-     * <p>Sends a tool-built message and returns the tool result.</p>
+     * <p>Sends a tool-built message and returns the tool result.
      *
      * @param turn      the turn data
      * @param message   the outbound message
@@ -51,7 +51,7 @@ public class ChatActions {
 
     /**
      * 发送消息并写入会话记忆，用简短说明代替媒体地址和原始数据。
-     * <p>Sends the message and stores it in chat memory with short notes in place of media URLs and raw data.</p>
+     * <p>Sends the message and stores it in chat memory with short notes in place of media URLs and raw data.
      *
      * @param turn      the turn data
      * @param message   the outbound message
@@ -64,7 +64,7 @@ public class ChatActions {
 
     /**
      * 撤回一条消息。
-     * <p>Recalls a message.</p>
+     * <p>Recalls a message.
      *
      * @param turn      the turn data
      * @param messageId the platform message id
@@ -83,7 +83,7 @@ public class ChatActions {
 
     /**
      * 禁言或解除禁言当前群的成员。
-     * <p>Mutes or unmutes a member of the current group.</p>
+     * <p>Mutes or unmutes a member of the current group.
      *
      * @param turn    the turn data
      * @param userId  the target user's platform id

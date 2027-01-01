@@ -2,7 +2,7 @@ package com.zincoid.nullbot.api.render.layout;
 
 /**
  * 已定位的 SVG 表格单元格。
- * <p>A positioned SVG table cell.</p>
+ * <p>A positioned SVG table cell.
  *
  * @param text   the escaped cell text
  * @param x      the anchor x coordinate

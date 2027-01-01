@@ -8,7 +8,7 @@ import com.zincoid.nullbot.api.util.JsonUtils;
 
 /**
  * 示例工具：通过 AI 工具调用返回问候。
- * <p>Sample tool: returns a greeting through an AI tool call.</p>
+ * <p>Sample tool: returns a greeting through an AI tool call.
  */
 public class HelloTool implements Tool {
 

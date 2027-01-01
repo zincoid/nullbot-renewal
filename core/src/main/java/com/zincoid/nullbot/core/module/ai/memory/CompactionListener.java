@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 情景压缩触发适配器：把窗口修剪事件转交给异步压缩。
- * <p>Episodic compaction trigger adapter: hands window trim events to asynchronous compaction.</p>
+ * <p>Episodic compaction trigger adapter: hands window trim events to asynchronous compaction.
  */
 @Component
 @RequiredArgsConstructor
@@ -18,7 +18,7 @@ public class CompactionListener {
 
     /**
      * 异步压缩触发会话的已读消息。
-     * <p>Asynchronously compacts the pending read messages of the triggering chat.</p>
+     * <p>Asynchronously compacts the pending read messages of the triggering chat.
      *
      * @param event the trim blocked event
      */

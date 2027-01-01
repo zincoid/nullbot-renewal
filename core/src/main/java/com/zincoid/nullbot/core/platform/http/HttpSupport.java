@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 校验 HTTP 地址，按代理、超时和协议版本复用客户端。
- * <p>Validates HTTP URLs and reuses clients by proxy, timeout and protocol version.</p>
+ * <p>Validates HTTP URLs and reuses clients by proxy, timeout and protocol version.
  */
 final class HttpSupport {
 
@@ -23,7 +23,7 @@ final class HttpSupport {
 
     /**
      * 解析并校验 HTTP(S) URL。
-     * <p>Parses and validates an HTTP(S) URL.</p>
+     * <p>Parses and validates an HTTP(S) URL.
      *
      * @param url the request URL
      * @return the parsed URI
@@ -45,7 +45,7 @@ final class HttpSupport {
 
     /**
      * 返回共享的 HTTP 客户端，按代理、连接超时与 HTTP 版本复用。
-     * <p>Returns a shared HTTP client, reused by proxy, connect timeout, and HTTP version.</p>
+     * <p>Returns a shared HTTP client, reused by proxy, connect timeout, and HTTP version.
      *
      * @param proxy          the proxy address, or null for no proxy
      * @param connectTimeout the connection timeout

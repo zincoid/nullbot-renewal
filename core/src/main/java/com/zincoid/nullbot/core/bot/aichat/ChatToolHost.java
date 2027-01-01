@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * 向工具提供本轮会话操作，并记录是否已发出最终回复。
- * <p>Exposes actions for the current turn and tracks delivery of the final reply.</p>
+ * <p>Exposes actions for the current turn and tracks delivery of the final reply.
  */
 @RequiredArgsConstructor
 final class ChatToolHost implements ToolHost {

@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 随机语录指令：随机发送一条语录。
- * <p>Random quote command: sends a random quote.</p>
+ * <p>Random quote command: sends a random quote.
  */
 @Slf4j
 @CmdMapping({"Quote", "quot", "语录"})

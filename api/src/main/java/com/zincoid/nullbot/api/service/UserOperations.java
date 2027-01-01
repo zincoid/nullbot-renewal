@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 查询与管理宿主保存的用户记录及权限。
- * <p>Looks up and manages user records and permissions stored by the host.</p>
+ * <p>Looks up and manages user records and permissions stored by the host.
  */
 public interface UserOperations {
 
@@ -18,7 +18,7 @@ public interface UserOperations {
 
     /**
      * 按平台 ID 查找用户记录。
-     * <p>Finds a user by platform id.</p>
+     * <p>Finds a user by platform id.
      *
      * @param id the platform user id
      * @return the user record, or null if absent
@@ -27,7 +27,7 @@ public interface UserOperations {
 
     /**
      * 批量查询已有的用户记录，忽略不存在的 ID。
-     * <p>Finds existing user records, skipping unknown ids.</p>
+     * <p>Finds existing user records, skipping unknown ids.
      *
      * @param ids the platform user ids
      * @return the matching records in no particular order
@@ -36,7 +36,7 @@ public interface UserOperations {
 
     /**
      * 按关键词分页查询用户。
-     * <p>Pages users by keyword.</p>
+     * <p>Pages users by keyword.
      *
      * @param keyword the optional keyword to match against the id or name
      * @param page    the one-based page number
@@ -49,7 +49,7 @@ public interface UserOperations {
 
     /**
      * 新用户登记为 NORMAL，私聊指令和 AI 默认关闭。重复登记仅刷新名称。
-     * <p>Registers a user at NORMAL with private commands and AI disabled. A repeat updates only the name.</p>
+     * <p>Registers a user at NORMAL with private commands and AI disabled. A repeat updates only the name.
      *
      * @param id   the platform user id, up to 64 UTF-16 code units
      * @param name the current nickname, up to 256 UTF-16 code units
@@ -59,7 +59,7 @@ public interface UserOperations {
 
     /**
      * 修改用户名称。
-     * <p>Renames the user.</p>
+     * <p>Renames the user.
      *
      * @param id   the platform user id, up to 64 UTF-16 code units
      * @param name the new nickname, up to 256 UTF-16 code units
@@ -69,7 +69,7 @@ public interface UserOperations {
 
     /**
      * 移除用户登记及其权限和封禁，保留设置、规则、历史和用量。
-     * <p>Removes the user registration, permissions and bans. Settings, rules, history and usage are retained.</p>
+     * <p>Removes the user registration, permissions and bans. Settings, rules, history and usage are retained.
      *
      * @param id the platform user id
      * @throws BotException if the record does not exist
@@ -80,7 +80,7 @@ public interface UserOperations {
 
     /**
      * 返回用户的限权等级。
-     * <p>Returns the access level of the user.</p>
+     * <p>Returns the access level of the user.
      *
      * @param id the platform user id
      * @return the access level
@@ -90,7 +90,7 @@ public interface UserOperations {
 
     /**
      * 判断用户是否已被封禁，用户记录不存在时返回 false。
-     * <p>Checks for a ban, treating missing records as unbanned.</p>
+     * <p>Checks for a ban, treating missing records as unbanned.
      *
      * @param id the platform user id
      * @return true when the user is banned
@@ -99,7 +99,7 @@ public interface UserOperations {
 
     /**
      * 返回用户是否允许私聊指令，未设置时视为不允许。
-     * <p>Returns whether private commands are enabled for the user, treating unset as disabled.</p>
+     * <p>Returns whether private commands are enabled for the user, treating unset as disabled.
      *
      * @param id the platform user id
      * @return true when private commands are enabled
@@ -108,7 +108,7 @@ public interface UserOperations {
 
     /**
      * 返回用户是否允许私聊 AI 对话，未设置时视为不允许。
-     * <p>Returns whether private AI chat is enabled for the user, treating unset as disabled.</p>
+     * <p>Returns whether private AI chat is enabled for the user, treating unset as disabled.
      *
      * @param id the platform user id
      * @return true when private AI chat is enabled
@@ -117,7 +117,7 @@ public interface UserOperations {
 
     /**
      * 更新用户的限权等级和私聊开关，保留未指定的开关状态。
-     * <p>Updates the user's access level and any supplied private chat permissions.</p>
+     * <p>Updates the user's access level and any supplied private chat permissions.
      *
      * @param id                   the platform user id
      * @param access               the required access level

@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 /**
  * 插件状态存储：读写插件目录中的 {@code disabled.txt} 与 {@code plugin-ids.txt}。
  * <p>Plugin state store: reads and writes {@code disabled.txt} and {@code plugin-ids.txt}
- * in the plugin directory.</p>
+ * in the plugin directory.
  */
 @Slf4j
 final class PluginStateStore {
@@ -41,7 +41,7 @@ final class PluginStateStore {
 
     /**
      * 读取插件状态文件，首次调用时生效。
-     * <p>Reads the plugin state files on the first call.</p>
+     * <p>Reads the plugin state files on the first call.
      */
     synchronized void load() {
         if (loaded) return;
@@ -57,7 +57,7 @@ final class PluginStateStore {
 
     /**
      * 判断 JAR 是否被禁用。
-     * <p>Whether the jar is disabled.</p>
+     * <p>Whether the jar is disabled.
      *
      * @param jarName the plugin jar filename
      * @return true when disabled
@@ -69,7 +69,7 @@ final class PluginStateStore {
 
     /**
      * 返回 JAR 最近一次解析到的插件 ID。
-     * <p>Returns the plugin id last resolved for the jar.</p>
+     * <p>Returns the plugin id last resolved for the jar.
      *
      * @param jarName the plugin jar filename
      * @return the plugin id, or null when unknown
@@ -81,7 +81,7 @@ final class PluginStateStore {
 
     /**
      * 记录 JAR 与插件 ID 的映射；写失败只记录警告。
-     * <p>Records the jar-to-plugin-id mapping; write failures are only logged.</p>
+     * <p>Records the jar-to-plugin-id mapping; write failures are only logged.
      *
      * @param jarName  the plugin jar filename
      * @param pluginId the plugin id
@@ -97,7 +97,7 @@ final class PluginStateStore {
 
     /**
      * 删除 JAR 的插件 ID 映射；写失败只记录警告。
-     * <p>Removes the jar-to-plugin-id mapping; write failures are only logged.</p>
+     * <p>Removes the jar-to-plugin-id mapping; write failures are only logged.
      *
      * @param jarName the plugin jar filename
      */
@@ -110,7 +110,7 @@ final class PluginStateStore {
 
     /**
      * 设置 JAR 的禁用状态并持久化。
-     * <p>Sets and persists the disabled state of a jar.</p>
+     * <p>Sets and persists the disabled state of a jar.
      *
      * @param jarName the plugin jar filename
      * @param value   whether to disable the plugin

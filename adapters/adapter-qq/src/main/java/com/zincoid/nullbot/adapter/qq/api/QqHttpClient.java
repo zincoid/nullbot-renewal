@@ -21,7 +21,7 @@ import java.time.Instant;
 
 /**
  * 处理 QQ HTTP 请求、访问令牌刷新、错误响应和媒体下载。
- * <p>Handles QQ HTTP requests, access token refresh, error responses, and media downloads.</p>
+ * <p>Handles QQ HTTP requests, access token refresh, error responses, and media downloads.
  */
 @Slf4j
 @Component
@@ -38,7 +38,7 @@ public class QqHttpClient {
 
     /**
      * 创建 HTTP 客户端。
-     * <p>Creates the HTTP client.</p>
+     * <p>Creates the HTTP client.
      *
      * @param properties the adapter properties
      */
@@ -54,7 +54,7 @@ public class QqHttpClient {
 
     /**
      * 返回有效的 access token，必要时刷新。
-     * <p>Returns a valid access token, refreshing it when needed.</p>
+     * <p>Returns a valid access token, refreshing it when needed.
      *
      * @return the access token
      */
@@ -73,7 +73,7 @@ public class QqHttpClient {
 
     /**
      * 丢弃当前 access token。
-     * <p>Discards the current access token.</p>
+     * <p>Discards the current access token.
      */
     public void invalidateToken() {
         token = null;
@@ -83,7 +83,7 @@ public class QqHttpClient {
 
     /**
      * 发送 GET 请求并解析响应。
-     * <p>Sends a GET request and parses the response.</p>
+     * <p>Sends a GET request and parses the response.
      *
      * @param path the API path
      * @param type the response type, or null to ignore the body
@@ -96,7 +96,7 @@ public class QqHttpClient {
 
     /**
      * 发送 POST 请求并解析响应。
-     * <p>Sends a POST request and parses the response.</p>
+     * <p>Sends a POST request and parses the response.
      *
      * @param path the API path
      * @param body the request body
@@ -110,7 +110,7 @@ public class QqHttpClient {
 
     /**
      * 发送 DELETE 请求。
-     * <p>Sends a DELETE request.</p>
+     * <p>Sends a DELETE request.
      *
      * @param path the API path
      */
@@ -120,7 +120,7 @@ public class QqHttpClient {
 
     /**
      * 下载远程资源，超过上限时失败。
-     * <p>Downloads a remote resource and fails when the limit is exceeded.</p>
+     * <p>Downloads a remote resource and fails when the limit is exceeded.
      *
      * @param url      the resource URL
      * @param maxBytes the maximum accepted size

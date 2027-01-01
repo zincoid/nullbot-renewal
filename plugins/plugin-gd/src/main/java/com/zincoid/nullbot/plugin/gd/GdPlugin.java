@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * GD 插件：注册几何冲刺查询、歌曲文件、本地进度与 GDDL 指令。
- * <p>GD plugin registering Geometry Dash queries, song files, local progress, and GDDL commands.</p>
+ * <p>GD plugin registering Geometry Dash queries, song files, local progress, and GDDL commands.
  */
 @Slf4j
 public class GdPlugin implements Plugin {

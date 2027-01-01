@@ -5,13 +5,13 @@ import com.zincoid.nullbot.spi.port.BotClient;
 
 /**
  * 事件中间件链的一个环节。
- * <p>One stage of the event middleware chain.</p>
+ * <p>One stage of the event middleware chain.
  */
 public interface Middleware {
 
     /**
      * 处理事件，可按需把事件交给链条后续环节。
-     * <p>Handles the event, optionally delegating to the remaining chain.</p>
+     * <p>Handles the event, optionally delegating to the remaining chain.
      *
      * @param client the outbound port
      * @param event  the inbound event

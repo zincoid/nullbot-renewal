@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 
 /**
  * 输入等待管理器：登记等待中的输入，匹配消息后交付或超时返回。
- * <p>Input wait manager: registers pending inputs, delivers matching messages, or returns on timeout.</p>
+ * <p>Input wait manager: registers pending inputs, delivers matching messages, or returns on timeout.
  */
 @Slf4j
 @Component
@@ -57,7 +57,7 @@ public class InputManager implements InputOperations {
 
     /**
      * 把消息交付给当前会话中匹配的个人等待和群组等待。
-     * <p>Delivers a message to matching personal and group waits in the current chat.</p>
+     * <p>Delivers a message to matching personal and group waits in the current chat.
      *
      * @param event the incoming message
      * @return true when at least one wait accepted the message

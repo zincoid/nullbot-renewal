@@ -14,7 +14,7 @@ import java.util.Optional;
 
 /**
  * 机器人指令与插件目录，提供统一的只读查询入口。
- * <p>Catalog of bot commands and plugins, providing a unified read-only lookup entry point.</p>
+ * <p>Catalog of bot commands and plugins, providing a unified read-only lookup entry point.
  */
 @Component
 @RequiredArgsConstructor
@@ -27,7 +27,7 @@ public class BotCatalog {
 
     /**
      * 返回启动时注册的内置指令名，忽略大小写按字母排序，不含插件指令。
-     * <p>Returns built-in command names sorted without regard to case, excluding plugin commands.</p>
+     * <p>Returns built-in command names sorted without regard to case, excluding plugin commands.
      *
      * @return the built-in command names
      */
@@ -37,7 +37,7 @@ public class BotCatalog {
 
     /**
      * 将指令名或别名解析为禁用规则使用的主名称。
-     * <p>Resolves a name or alias to the canonical name used by disable rules.</p>
+     * <p>Resolves a name or alias to the canonical name used by disable rules.
      *
      * @param name the command name or alias
      * @return the canonical name, or an empty optional for an unknown command
@@ -48,7 +48,7 @@ public class BotCatalog {
 
     /**
      * 按名称或别名查询内置指令或插件指令的帮助文本。
-     * <p>Looks up localized help for a built-in or plugin command by name or alias.</p>
+     * <p>Looks up localized help for a built-in or plugin command by name or alias.
      *
      * @param name     the command name or alias
      * @param language the language of the help text
@@ -63,7 +63,7 @@ public class BotCatalog {
 
     /**
      * 列出已加载插件的 ID，按 ID 排序。
-     * <p>Lists the ids of loaded plugins, sorted by id.</p>
+     * <p>Lists the ids of loaded plugins, sorted by id.
      *
      * @return the loaded plugin ids
      */
@@ -75,7 +75,7 @@ public class BotCatalog {
 
     /**
      * 查询插件的指令名，区分未加载和已加载但没有指令的插件。
-     * <p>Looks up a plugin's commands, distinguishing an unloaded plugin from one with no commands.</p>
+     * <p>Looks up a plugin's commands, distinguishing an unloaded plugin from one with no commands.
      *
      * @param id the plugin id
      * @return the sorted command names, or an empty optional if the plugin is not loaded

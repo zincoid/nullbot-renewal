@@ -9,7 +9,7 @@ import java.time.Duration;
 
 /**
  * 从 SB6657 获取随机烂梗并校验响应。
- * <p>Fetches random memes from SB6657 and validates the response.</p>
+ * <p>Fetches random memes from SB6657 and validates the response.
  */
 @RequiredArgsConstructor
 public final class SB6657Service {
@@ -25,7 +25,7 @@ public final class SB6657Service {
 
     /**
      * 获取一条随机烂梗。
-     * <p>Fetches one random meme.</p>
+     * <p>Fetches one random meme.
      *
      * @return a meme with non-blank text
      * @throws SB6657Exception if the request fails or the response is invalid
@@ -55,7 +55,7 @@ public final class SB6657Service {
 
     /**
      * 可直接发送的烂梗。
-     * <p>A meme ready to send.</p>
+     * <p>A meme ready to send.
      *
      * @param id      the optional meme identifier
      * @param barrage the text to send

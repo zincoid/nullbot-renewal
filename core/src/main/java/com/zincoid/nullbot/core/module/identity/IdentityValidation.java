@@ -4,7 +4,7 @@ import com.zincoid.nullbot.api.exception.BotException;
 
 /**
  * 校验平台 ID 与登记名称，保留原始值。
- * <p>Validates platform ids and registered names without normalizing them.</p>
+ * <p>Validates platform ids and registered names without normalizing them.
  */
 public final class IdentityValidation {
 

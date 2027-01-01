@@ -6,7 +6,7 @@ import java.time.Duration;
 
 /**
  * 读取 GD 插件的网络、缓存与评分配置。
- * <p>Reads network, cache and scoring settings for the GD plugin.</p>
+ * <p>Reads network, cache and scoring settings for the GD plugin.
  *
  * @param userAgent       the HTTP user agent
  * @param gddlBase        the GDDL API base URL
@@ -49,7 +49,7 @@ public record GdConfig(
 
     /**
      * 从原始配置构建 GD 插件配置。
-     * <p>Builds the GD plugin configuration from raw config values.</p>
+     * <p>Builds the GD plugin configuration from raw config values.
      *
      * @param properties the plugin config properties
      * @return the configuration

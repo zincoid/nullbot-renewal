@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 帮助指令：群聊展示指令与插件，私聊说明 AI 对话和可用指令。
- * <p>Lists commands and plugins in groups and explains AI chat and available commands in private messages.</p>
+ * <p>Lists commands and plugins in groups and explains AI chat and available commands in private messages.
  */
 @Slf4j
 @CmdMapping({"Help", "帮助"})

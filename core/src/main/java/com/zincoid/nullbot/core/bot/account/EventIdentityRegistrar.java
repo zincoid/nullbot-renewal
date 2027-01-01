@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 在处理事件前按需登记群和用户。
- * <p>Registers missing group and user records for incoming events.</p>
+ * <p>Registers missing group and user records for incoming events.
  */
 @Component
 @RequiredArgsConstructor
@@ -23,7 +23,7 @@ public class EventIdentityRegistrar {
 
     /**
      * 确保事件涉及的群与用户记录存在。
-     * <p>Ensures the group and user records referenced by the event exist.</p>
+     * <p>Ensures the group and user records referenced by the event exist.
      *
      * @param client the outbound port
      * @param event  the inbound event

@@ -19,7 +19,7 @@ import java.util.Map;
 
 /**
  * PRTS 查询服务：调用 MediaWiki API 并缓存页面 HTML。
- * <p>PRTS query service: calls the MediaWiki API and caches page HTML.</p>
+ * <p>PRTS query service: calls the MediaWiki API and caches page HTML.
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -40,7 +40,7 @@ public class PrtsService {
 
     /**
      * 获取并解析 PRTS 页面。
-     * <p>Fetches and parses a PRTS page.</p>
+     * <p>Fetches and parses a PRTS page.
      *
      * @param keyword the page title
      * @return the parsed page

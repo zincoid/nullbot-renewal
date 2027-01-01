@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * 语言解析服务：按群设置解析具体语言，未覆盖时回退全局默认。
- * <p>Language resolver: resolves the concrete language per group, falling back to the global default.</p>
+ * <p>Language resolver: resolves the concrete language per group, falling back to the global default.
  */
 @Service
 @RequiredArgsConstructor

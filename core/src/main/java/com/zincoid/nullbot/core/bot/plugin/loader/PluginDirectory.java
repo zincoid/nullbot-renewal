@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 
 /**
  * 插件目录只负责源 JAR 的扫描、安装、删除与临时文件清理。
- * <p>Manages source JARs and temporary files independently of running plugin instances.</p>
+ * <p>Manages source JARs and temporary files independently of running plugin instances.
  *
  * @param root the absolute plugin directory
  */

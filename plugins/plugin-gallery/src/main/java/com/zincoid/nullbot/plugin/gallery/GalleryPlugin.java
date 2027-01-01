@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * 图库插件，图库指令与发图工具共用插件数据目录。
- * <p>Gallery commands and the image tool share the plugin data directory.</p>
+ * <p>Gallery commands and the image tool share the plugin data directory.
  */
 @Slf4j
 public class GalleryPlugin implements Plugin {

@@ -5,7 +5,7 @@ import lombok.Getter;
 
 /**
  * 消息记录 {@code role} 承载的角色。
- * <p>Role carried by a message record's {@code role}.</p>
+ * <p>Role carried by a message record's {@code role}.
  */
 @Getter
 public enum MessageRole {

@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 /**
  * 时长文案工具：把时长格式化为中英文单位。
- * <p>Duration text utility: formats a duration with Chinese or English units.</p>
+ * <p>Duration text utility: formats a duration with Chinese or English units.
  */
 public final class DurationText {
 
@@ -16,7 +16,7 @@ public final class DurationText {
 
     /**
      * 根据实际到期时间显示永久禁用或剩余时长。
-     * <p>Formats a permanent restriction or its remaining duration.</p>
+     * <p>Formats a permanent restriction or its remaining duration.
      *
      * @param language  the reply language
      * @param expiresAt the expiration time, or null for a permanent restriction
@@ -30,7 +30,7 @@ public final class DurationText {
 
     /**
      * 格式化时长，向上取整到分钟。
-     * <p>Formats a duration, rounding up to the minute.</p>
+     * <p>Formats a duration, rounding up to the minute.
      *
      * @param language  the reply language
      * @param remaining the remaining duration

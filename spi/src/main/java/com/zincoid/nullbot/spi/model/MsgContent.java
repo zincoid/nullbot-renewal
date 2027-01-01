@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 消息内容：有序消息段列表。
- * <p>Message content: an ordered list of message segments.</p>
+ * <p>Message content: an ordered list of message segments.
  *
  * @param segments the ordered message segments
  */
@@ -16,7 +16,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
     /**
      * base64 URL 前缀。
-     * <p>Prefix of a base64 URL.</p>
+     * <p>Prefix of a base64 URL.
      */
     public static final String BASE64_PREFIX = "base64://";
 
@@ -26,7 +26,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
     /**
      * 创建仅含一个文本段的消息。
-     * <p>Creates a message containing a single text segment.</p>
+     * <p>Creates a message containing a single text segment.
      *
      * @param text the message text
      * @return the text message
@@ -37,7 +37,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
     /**
      * 按给定顺序复制消息段。
-     * <p>Copies message segments in the supplied order.</p>
+     * <p>Copies message segments in the supplied order.
      *
      * @param segments the ordered message segments
      * @return an immutable message
@@ -48,7 +48,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
     /**
      * 按给定顺序复制消息段。
-     * <p>Copies message segments in the supplied order.</p>
+     * <p>Copies message segments in the supplied order.
      *
      * @param segments the ordered message segments
      * @return an immutable message
@@ -61,7 +61,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
     /**
      * 是否不含任何消息段。
-     * <p>Whether the content has no message segments.</p>
+     * <p>Whether the content has no message segments.
      *
      * @return true when empty
      */
@@ -71,7 +71,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
     /**
      * 是否包含未建模的原始段。
-     * <p>Whether the content contains an unmodeled raw segment.</p>
+     * <p>Whether the content contains an unmodeled raw segment.
      *
      * @return true when any raw segment is present
      */
@@ -81,7 +81,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
     /**
      * 是否提及了指定用户。
-     * <p>Whether the content mentions the specified user.</p>
+     * <p>Whether the content mentions the specified user.
      *
      * @param userId the user id
      * @return true when a mention segment matches the user id
@@ -96,7 +96,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
     /**
      * 提取消息内容中所有文本段。
-     * <p>Extracts all text segments from the message content.</p>
+     * <p>Extracts all text segments from the message content.
      *
      * @return the concatenated text
      */
@@ -112,7 +112,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
     /**
      * 提取消息内容中所有提及的用户 ID。
-     * <p>Extracts the user ids of all mention segments.</p>
+     * <p>Extracts the user ids of all mention segments.
      *
      * @return the mentioned user ids, in segment order
      */
@@ -128,7 +128,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
     /**
      * 提取回复引用的消息 ID。
-     * <p>Extracts the quoted message id of the reply segment.</p>
+     * <p>Extracts the quoted message id of the reply segment.
      *
      * @return the replied message id, or null when absent
      */
@@ -143,7 +143,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
     /**
      * 启动流式构建器。
-     * <p>Starts a fluent builder.</p>
+     * <p>Starts a fluent builder.
      *
      * @return a new message builder
      */
@@ -153,7 +153,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
     /**
      * 流式消息构建器。
-     * <p>Fluent message builder.</p>
+     * <p>Fluent message builder.
      */
     public static final class Builder {
 
@@ -164,7 +164,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
         /**
          * 追加文本段。
-         * <p>Appends a text segment.</p>
+         * <p>Appends a text segment.
          *
          * @param text the text content
          * @return this builder
@@ -176,7 +176,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
         /**
          * 追加图片段。
-         * <p>Appends an image segment.</p>
+         * <p>Appends an image segment.
          *
          * @param url the image source:
          *            local file (file:///...),
@@ -191,7 +191,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
         /**
          * 追加 base64 图片段，自动编码字节。
-         * <p>Appends a base64 image segment, encoding the given bytes.</p>
+         * <p>Appends a base64 image segment, encoding the given bytes.
          *
          * @param bytes the raw image bytes
          * @return this builder
@@ -203,7 +203,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
         /**
          * 追加已经编码的 base64 图片段。
-         * <p>Appends an image segment with an already base64-encoded payload.</p>
+         * <p>Appends an image segment with an already base64-encoded payload.
          *
          * @param base64 the base64 payload without the prefix
          * @return this builder
@@ -215,7 +215,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
         /**
          * 追加视频段。
-         * <p>Appends a video segment.</p>
+         * <p>Appends a video segment.
          *
          * @param url the video source:
          *            local file (file:///...),
@@ -229,7 +229,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
         /**
          * 追加语音段。
-         * <p>Appends a voice segment.</p>
+         * <p>Appends a voice segment.
          *
          * @param url the voice source:
          *            local file (file:///...),
@@ -244,7 +244,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
         /**
          * 追加提及段。
-         * <p>Appends a mention segment.</p>
+         * <p>Appends a mention segment.
          *
          * @param userId the mentioned user's id
          * @return this builder
@@ -256,7 +256,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
         /**
          * 追加回复段。
-         * <p>Appends a reply segment.</p>
+         * <p>Appends a reply segment.
          *
          * @param messageId the quoted message id
          * @return this builder
@@ -268,7 +268,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
         /**
          * 追加表情段。
-         * <p>Appends a face segment.</p>
+         * <p>Appends a face segment.
          *
          * @param id the face id
          * @return this builder
@@ -280,7 +280,7 @@ public record MsgContent(List<MsgSegment> segments) {
 
         /**
          * 构建消息内容。
-         * <p>Builds the message content.</p>
+         * <p>Builds the message content.
          *
          * @return a snapshot of the accumulated segments
          */

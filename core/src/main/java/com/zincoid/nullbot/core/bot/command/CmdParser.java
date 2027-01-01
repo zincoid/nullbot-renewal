@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 把入站事件解析为指令请求。
- * <p>Parses inbound events into command requests.</p>
+ * <p>Parses inbound events into command requests.
  */
 @Component
 @RequiredArgsConstructor
@@ -22,7 +22,7 @@ public class CmdParser {
 
     /**
      * 把事件解析为指令请求。
-     * <p>Parses an event into a command request.</p>
+     * <p>Parses an event into a command request.
      *
      * @param event the inbound message event
      * @return the command request, or null when the message is not a command
@@ -40,7 +40,7 @@ public class CmdParser {
 
     /**
      * 判断消息是否以配置的指令前缀开头。
-     * <p>Whether the message starts with the configured command prefix.</p>
+     * <p>Whether the message starts with the configured command prefix.
      *
      * @param content the message content
      * @return true when the message starts with the command prefix

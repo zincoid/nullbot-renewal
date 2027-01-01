@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * 收藏指令支持的媒体类型、消息段和提示文案。
- * <p>Maps collection command arguments to media segments and localized replies.</p>
+ * <p>Maps collection command arguments to media segments and localized replies.
  */
 @RequiredArgsConstructor
 enum MediaType {

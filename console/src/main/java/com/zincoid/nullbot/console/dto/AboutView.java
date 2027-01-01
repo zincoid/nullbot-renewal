@@ -2,7 +2,7 @@ package com.zincoid.nullbot.console.dto;
 
 /**
  * 控制台关于视图。
- * <p>Console view of application and build information.</p>
+ * <p>Console view of application and build information.
  *
  * @param name              the application name
  * @param author            the author

@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 /**
  * 记忆会话汇总查询行。
- * <p>Memory chat summary query row.</p>
+ * <p>Memory chat summary query row.
  */
 @Data
 public class MemoryChatRow {

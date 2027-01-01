@@ -4,7 +4,7 @@ import com.zincoid.nullbot.api.model.Language;
 
 /**
  * AA 查询项。
- * <p>AA query metric.</p>
+ * <p>AA query metric.
  */
 public enum AaMetric {
 
@@ -26,7 +26,7 @@ public enum AaMetric {
 
     /**
      * 解析查询项，支持中文、英文和枚举名。
-     * <p>Parses a metric from Chinese, English, or the enum name.</p>
+     * <p>Parses a metric from Chinese, English, or the enum name.
      *
      * @param raw the user input
      * @return the metric, or null when unknown
@@ -45,7 +45,7 @@ public enum AaMetric {
 
     /**
      * 返回当前语言的查询项名称。
-     * <p>Returns the metric label in the given language.</p>
+     * <p>Returns the metric label in the given language.
      *
      * @param language the reply language
      * @return the label

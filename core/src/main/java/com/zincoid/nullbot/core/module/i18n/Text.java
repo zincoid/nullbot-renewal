@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * 用户可见文案的中英文目录。
- * <p>Bilingual catalog of user-visible text.</p>
+ * <p>Bilingual catalog of user-visible text.
  */
 @Getter
 @RequiredArgsConstructor
@@ -188,7 +188,7 @@ public enum Text implements LocalizedText {
 
     /**
      * 保留业务和协议异常的说明，其他异常只向会话返回通用提示。
-     * <p>Shows business and protocol error details and uses a generic reply for unexpected failures.</p>
+     * <p>Shows business and protocol error details and uses a generic reply for unexpected failures.
      *
      * @param language the reply language
      * @param error    the command or chat failure

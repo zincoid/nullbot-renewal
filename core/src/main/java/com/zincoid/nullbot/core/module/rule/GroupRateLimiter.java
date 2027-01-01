@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * 群限速器：按群设置对功能消费做令牌桶限速。
- * <p>Group rate limiter: token-bucket limiting driven by group settings.</p>
+ * <p>Group rate limiter: token-bucket limiting driven by group settings.
  */
 @Component
 public class GroupRateLimiter {
@@ -43,7 +43,7 @@ public class GroupRateLimiter {
 
     /**
      * 尝试消费一个功能令牌。
-     * <p>Tries to consume one function token.</p>
+     * <p>Tries to consume one function token.
      *
      * @param groupId  the platform group id
      * @param userId   the operator's platform id
@@ -71,7 +71,7 @@ public class GroupRateLimiter {
 
     /**
      * 清除该群缓存的令牌桶与防抖时间。
-     * <p>Clears the cached buckets and the spam timestamp of the group.</p>
+     * <p>Clears the cached buckets and the spam timestamp of the group.
      *
      * @param groupId the platform group id
      */
@@ -113,7 +113,7 @@ public class GroupRateLimiter {
 
     /**
      * 同一群内的消费与清理均在按群 ID 执行的 compute 中串行完成。
-     * <p>Per-group map operations serialize consumption and eviction for the same group.</p>
+     * <p>Per-group map operations serialize consumption and eviction for the same group.
      */
     private static final class GroupBuckets {
 

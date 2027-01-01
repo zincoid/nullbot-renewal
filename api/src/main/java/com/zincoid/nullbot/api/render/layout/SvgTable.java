@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * SVG 表格排版：计算列位置、表头与数据行，并按列宽截断文本。
- * <p>SVG table layout: computes column positions and header/data cells, fitting text to column widths.</p>
+ * <p>SVG table layout: computes column positions and header/data cells, fitting text to column widths.
  */
 public final class SvgTable {
 
@@ -16,7 +16,7 @@ public final class SvgTable {
 
     /**
      * 构建表格单元格。
-     * <p>Builds table cells.</p>
+     * <p>Builds table cells.
      *
      * @param x           the left x coordinate
      * @param headerY     the header baseline y coordinate
@@ -39,7 +39,7 @@ public final class SvgTable {
 
     /**
      * 构建表格单元格，并允许逐单元格覆盖文字颜色。
-     * <p>Builds table cells with optional per-cell text color overrides.</p>
+     * <p>Builds table cells with optional per-cell text color overrides.
      *
      * @param x           the left x coordinate
      * @param headerY     the header baseline y coordinate

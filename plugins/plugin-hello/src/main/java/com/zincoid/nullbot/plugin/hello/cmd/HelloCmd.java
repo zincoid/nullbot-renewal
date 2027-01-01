@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * 示例指令：回复配置项，或渲染图片卡片。
- * <p>Sample command replying with a config entry, or rendering an image card.</p>
+ * <p>Sample command replying with a config entry, or rendering an image card.
  */
 @Slf4j
 @CmdMapping({"Hello", "你好"})

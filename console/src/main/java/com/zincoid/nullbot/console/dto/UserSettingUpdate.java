@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * 用户设置更新请求。
- * <p>Request to update user settings.</p>
+ * <p>Request to update user settings.
  *
  * @param privateAiPrompt                the private-chat AI prompt, blank clears it
  * @param privateAiEffort                the AI reasoning effort

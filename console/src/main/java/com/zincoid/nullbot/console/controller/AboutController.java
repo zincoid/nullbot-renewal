@@ -14,7 +14,7 @@ import java.lang.management.ManagementFactory;
 
 /**
  * 控制台关于接口：公开返回应用与构建信息。
- * <p>Console about API: publicly returns application and build information.</p>
+ * <p>Console about API: publicly returns application and build information.
  */
 @RestController
 @RequestMapping("/console/about")
@@ -33,7 +33,7 @@ public class AboutController {
     /**
      * 汇总应用名称、构建信息与运行环境，缺失构建信息时回退为开发模式。
      * <p>Collects the application name, build information, and runtime environment,
-     * falling back to development mode.</p>
+     * falling back to development mode.
      *
      * @param builds the build properties provider
      * @param name   the configured application name
@@ -53,7 +53,7 @@ public class AboutController {
 
     /**
      * 查询应用、构建与运行信息。
-     * <p>Returns application, build, and runtime information.</p>
+     * <p>Returns application, build, and runtime information.
      *
      * @return the application, build, and runtime information
      */

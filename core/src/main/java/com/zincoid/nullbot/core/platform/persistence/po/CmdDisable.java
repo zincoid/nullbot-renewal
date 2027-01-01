@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 会话内对整群或单个用户生效的指令禁用规则。
- * <p>Restricts a command for a whole group or a single user in a chat.</p>
+ * <p>Restricts a command for a whole group or a single user in a chat.
  */
 @Data
 @AllArgsConstructor

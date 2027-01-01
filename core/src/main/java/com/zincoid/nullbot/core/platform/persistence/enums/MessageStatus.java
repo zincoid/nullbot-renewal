@@ -5,7 +5,7 @@ import lombok.Getter;
 
 /**
  * 消息记录 {@code status} 承载的读取与压缩状态。
- * <p>Read and compaction status carried by a message record's {@code status}.</p>
+ * <p>Read and compaction status carried by a message record's {@code status}.
  */
 @Getter
 public enum MessageStatus {

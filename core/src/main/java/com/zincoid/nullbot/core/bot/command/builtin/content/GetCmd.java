@@ -20,7 +20,7 @@ import java.util.Locale;
 
 /**
  * 获取收藏指令：按类型与 ID 发送已收藏的媒体或语录。
- * <p>Get-content command: sends collected media or a quote by type and id.</p>
+ * <p>Get-content command: sends collected media or a quote by type and id.
  */
 @Slf4j
 @CmdMapping({"Get", "获取"})

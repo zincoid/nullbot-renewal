@@ -43,7 +43,7 @@ import java.util.concurrent.Executors;
 
 /**
  * 查询 GD 关卡、发送歌曲文件，并管理本地进度与 B20 评分。
- * <p>Looks up GD levels, sends song files and manages local progress and B20 scores.</p>
+ * <p>Looks up GD levels, sends song files and manages local progress and B20 scores.
  */
 @Slf4j
 @CmdMapping({"GD", "几何冲刺"})

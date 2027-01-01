@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * 保存用户身份、权限及私聊功能开关。
- * <p>Stores user identity, access level and private chat feature flags.</p>
+ * <p>Stores user identity, access level and private chat feature flags.
  */
 @Data
 @NoArgsConstructor

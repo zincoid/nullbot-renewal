@@ -14,7 +14,7 @@ import java.time.LocalDate;
 
 /**
  * AI 使用记录：按天汇总的来源、会话、调用次数与 token 消耗。
- * <p>AI usage record: daily aggregated source, chat, call count, and token consumption.</p>
+ * <p>AI usage record: daily aggregated source, chat, call count, and token consumption.
  */
 @Data
 @AllArgsConstructor

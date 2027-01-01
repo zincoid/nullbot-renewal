@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi.event;
 
 /**
  * 群聊消息撤回事件。
- * <p>Group chat message recall event.</p>
+ * <p>Group chat message recall event.
  *
  * @param selfId     the bot account id
  * @param groupId    the group id

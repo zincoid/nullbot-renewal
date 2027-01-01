@@ -17,7 +17,7 @@ import javax.sql.DataSource;
 
 /**
  * 根据 {@code nullbot.db.type} 建立连接池，使用 SQLite 时自动初始化表结构。
- * <p>Opens the configured connection pool and initializes the schema for SQLite.</p>
+ * <p>Opens the configured connection pool and initializes the schema for SQLite.
  */
 @Slf4j
 @Configuration
@@ -29,7 +29,7 @@ public class DataSourceConfiguration {
 
     /**
      * 验证数据库连接，初始化失败时关闭连接池。
-     * <p>Verifies connectivity and closes the pool on initialization failure.</p>
+     * <p>Verifies connectivity and closes the pool on initialization failure.
      *
      * @param properties the database selection and connection settings
      * @return the initialized connection pool
@@ -71,7 +71,7 @@ public class DataSourceConfiguration {
     /**
      * 创建 SQLite 连接池并初始化表结构：建好父目录，拼装 WAL 与锁等待参数，单连接避免写锁竞争。
      * <p>Creates the SQLite connection pool and initializes the schema: creates the parent directory,
-     * builds the URL with WAL and lock timeout, and uses one connection to avoid write-lock contention.</p>
+     * builds the URL with WAL and lock timeout, and uses one connection to avoid write-lock contention.
      *
      * @param path the database file path
      * @return the SQLite data source

@@ -2,7 +2,7 @@ package com.zincoid.nullbot.api.model;
 
 /**
  * 用户设置快照，提交更新时仅写入非空字段。
- * <p>Immutable user settings. Only non-null fields are written on update.</p>
+ * <p>Immutable user settings. Only non-null fields are written on update.
  *
  * @param userId                         the platform user id
  * @param privateAiPrompt                the custom prompt, or an empty string to clear it
@@ -22,7 +22,7 @@ public record UserSettings(
 
     /**
      * 创建仅包含用户 ID 的构建器，按需指定要修改的字段。
-     * <p>Starts a partial update with just the user id.</p>
+     * <p>Starts a partial update with just the user id.
      *
      * @param userId the platform user id
      * @return a new settings builder
@@ -33,7 +33,7 @@ public record UserSettings(
 
     /**
      * 按名称填写用户设置，未指定的字段保持为 null。
-     * <p>Collects named user settings, leaving unspecified fields null.</p>
+     * <p>Collects named user settings, leaving unspecified fields null.
      */
     public static final class Builder {
 
@@ -75,7 +75,7 @@ public record UserSettings(
 
         /**
          * 生成部分更新，未指定的字段仍为 null。
-         * <p>Builds a partial update with unspecified fields left null.</p>
+         * <p>Builds a partial update with unspecified fields left null.
          *
          * @return the settings update
          */

@@ -2,7 +2,7 @@ package com.zincoid.nullbot.plugin.query.service;
 
 /**
  * 查询插件异常：接口请求或响应解析失败。
- * <p>Query plugin exception: API request or response parsing failures.</p>
+ * <p>Query plugin exception: API request or response parsing failures.
  */
 public class QueryException extends RuntimeException {
 

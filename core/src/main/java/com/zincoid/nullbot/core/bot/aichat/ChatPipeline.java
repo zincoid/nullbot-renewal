@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * 机器人聊天流水线：锁定会话、调用模型、发送并写回回复。
- * <p>Bot chat pipeline: locks the chat, invokes the model, sends and stores the reply.</p>
+ * <p>Bot chat pipeline: locks the chat, invokes the model, sends and stores the reply.
  */
 @Slf4j
 @Component
@@ -44,7 +44,7 @@ public class ChatPipeline {
 
     /**
      * 按触发事件执行一次 AI 回复，被注入防护拦截时返回 false。
-     * <p>Runs a chat turn unless the injection guard blocks the message.</p>
+     * <p>Runs a chat turn unless the injection guard blocks the message.
      *
      * @param client the outbound port
      * @param event  the triggering event
@@ -77,7 +77,7 @@ public class ChatPipeline {
 
     /**
      * 读取单次对话的调用参数。
-     * <p>Reads the invocation options for one conversation.</p>
+     * <p>Reads the invocation options for one conversation.
      *
      * @param profile the chat profile
      * @return the agent options
@@ -93,7 +93,7 @@ public class ChatPipeline {
 
     /**
      * 记录一次 AI 回合的用量，失败时不影响对话。
-     * <p>Records one AI turn usage; failures do not affect the conversation.</p>
+     * <p>Records one AI turn usage; failures do not affect the conversation.
      *
      * @param turn  the turn data
      * @param usage the token usage, nullable

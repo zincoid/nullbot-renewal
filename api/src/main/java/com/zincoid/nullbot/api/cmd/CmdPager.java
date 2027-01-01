@@ -11,7 +11,7 @@ import java.util.function.Function;
 
 /**
  * 按页展示条目，发起人可翻页、按整个列表的序号选择条目或结束。
- * <p>Displays pages and accepts selections by item number across the full list.</p>
+ * <p>Displays pages and accepts selections by item number across the full list.
  *
  * @param <T> the item type
  */
@@ -50,7 +50,7 @@ public final class CmdPager<T> {
 
     /**
      * 创建分页构建器，默认从末页开始。
-     * <p>Creates a pager builder that starts on the last page by default.</p>
+     * <p>Creates a pager builder that starts on the last page by default.
      *
      * @param title    the page title
      * @param values   the nonempty list of items in display order
@@ -66,7 +66,7 @@ public final class CmdPager<T> {
     /**
      * 显示当前页，等待发起人翻页、选择条目或结束。超时或取消时退出。
      * <p>Waits in the original chat for {@code Up}, {@code Down}, {@code End} or an item number.
-     * The session ends on timeout or cancellation.</p>
+     * The session ends on timeout or cancellation.
      *
      * @param ctx the command context identifying the chat and caller
      * @throws BotException if the input wait conflicts with another, fails or is interrupted
@@ -143,7 +143,7 @@ public final class CmdPager<T> {
 
     /**
      * 配置分页显示和选择行为。校验在 {@link #build()} 时执行。
-     * <p>Configures pagination and selection. {@link #build()} validates the settings.</p>
+     * <p>Configures pagination and selection. {@link #build()} validates the settings.
      *
      * @param <T> the item type
      */
@@ -168,7 +168,7 @@ public final class CmdPager<T> {
 
         /**
          * 选中有效条目时执行回调。序号从 1 开始，跨页连续编号。
-         * <p>Invokes the callback for a valid one-based selection across all pages.</p>
+         * <p>Invokes the callback for a valid one-based selection across all pages.
          *
          * @param action the callback for the selected item, or {@code null} to clear it
          * @return this builder
@@ -180,7 +180,7 @@ public final class CmdPager<T> {
 
         /**
          * 设置每页条数，默认 10 项。
-         * <p>Sets the page size, defaulting to 10 items.</p>
+         * <p>Sets the page size, defaulting to 10 items.
          *
          * @param size the number of items per page, which must be positive
          * @return this builder
@@ -192,7 +192,7 @@ public final class CmdPager<T> {
 
         /**
          * 设置初始页，默认从末页开始。超出范围的页码取最近的有效页。
-         * <p>Clamps the starting page to the valid range. Defaults to the last page.</p>
+         * <p>Clamps the starting page to the valid range. Defaults to the last page.
          *
          * @param initialPage the one-based page number
          * @return this builder
@@ -204,7 +204,7 @@ public final class CmdPager<T> {
 
         /**
          * 设置每次等待输入的超时时间，默认 30 秒。
-         * <p>Sets the timeout for each reply, defaulting to 30 seconds.</p>
+         * <p>Sets the timeout for each reply, defaulting to 30 seconds.
          *
          * @param timeout the timeout in seconds, which must be positive
          * @return this builder
@@ -216,7 +216,7 @@ public final class CmdPager<T> {
 
         /**
          * 设置是否允许连续选择，默认选中一个有效条目后结束。
-         * <p>Controls whether input continues after a valid selection. The default is to stop.</p>
+         * <p>Controls whether input continues after a valid selection. The default is to stop.
          *
          * @param continuous whether to keep accepting input after each selection
          * @return this builder
@@ -228,7 +228,7 @@ public final class CmdPager<T> {
 
         /**
          * 允许同一用户在本会话中的后续个人等待替换当前等待，默认关闭。
-         * <p>Allows a later {@link InputMode#PS} wait to replace this one. Off by default.</p>
+         * <p>Allows a later {@link InputMode#PS} wait to replace this one. Off by default.
          *
          * @param replaceable whether a later wait for this user in the same chat may replace this one
          * @return this builder
@@ -240,7 +240,7 @@ public final class CmdPager<T> {
 
         /**
          * 校验参数并创建分页器。
-         * <p>Validates the settings and builds the pager.</p>
+         * <p>Validates the settings and builds the pager.
          *
          * @return a new pager positioned at the initial page
          * @throws BotException if the title, list or renderer is null, the list is empty,

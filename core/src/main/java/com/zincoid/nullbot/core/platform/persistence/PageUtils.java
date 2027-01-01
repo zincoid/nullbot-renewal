@@ -9,13 +9,13 @@ import java.util.function.Function;
 
 /**
  * 规范化从 1 开始的页码，将每页条数限制在 1 到 100 之间。
- * <p>Normalizes one-based page numbers and limits each page to 1–100 items.</p>
+ * <p>Normalizes one-based page numbers and limits each page to 1–100 items.
  */
 public final class PageUtils {
 
     /**
      * 单页最大条数。
-     * <p>Maximum page size.</p>
+     * <p>Maximum page size.
      */
     public static final long MAX_SIZE = 100;
 
@@ -24,7 +24,7 @@ public final class PageUtils {
 
     /**
      * 把页码收敛到从 1 开始。
-     * <p>Clamps the page number to start from one.</p>
+     * <p>Clamps the page number to start from one.
      *
      * @param page the raw page number
      * @return the clamped page number
@@ -35,7 +35,7 @@ public final class PageUtils {
 
     /**
      * 把页大小收敛到 1..{@link #MAX_SIZE}。
-     * <p>Clamps the page size to 1..{@link #MAX_SIZE}.</p>
+     * <p>Clamps the page size to 1..{@link #MAX_SIZE}.
      *
      * @param size the raw page size
      * @return the clamped page size
@@ -46,7 +46,7 @@ public final class PageUtils {
 
     /**
      * 创建归一化后的分页对象。
-     * <p>Creates a normalized page object.</p>
+     * <p>Creates a normalized page object.
      *
      * @param page the raw page number
      * @param size the raw page size
@@ -59,7 +59,7 @@ public final class PageUtils {
 
     /**
      * 由 MyBatis-Plus 分页结果构建视图。
-     * <p>Builds the view from a MyBatis-Plus page.</p>
+     * <p>Builds the view from a MyBatis-Plus page.
      *
      * @param page   the source page
      * @param mapper the item mapper

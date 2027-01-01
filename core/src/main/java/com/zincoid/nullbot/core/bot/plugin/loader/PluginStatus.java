@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 插件状态：JAR、元数据、指令、工具与加载结果。
- * <p>Plugin status: jar, metadata, commands, tools, and load result.</p>
+ * <p>Plugin status: jar, metadata, commands, tools, and load result.
  *
  * @param jar        the plugin jar filename
  * @param id         the plugin id from the loaded instance or persisted mapping, null when unknown
@@ -33,7 +33,7 @@ public record PluginStatus(
 
     /**
      * 构建已加载状态。
-     * <p>Builds the loaded state.</p>
+     * <p>Builds the loaded state.
      *
      * @param jar        the plugin jar filename
      * @param id         the plugin id
@@ -51,7 +51,7 @@ public record PluginStatus(
 
     /**
      * 构建已禁用状态。
-     * <p>Builds the disabled state.</p>
+     * <p>Builds the disabled state.
      *
      * @param jar the plugin jar filename
      * @param id  the plugin id, nullable
@@ -63,7 +63,7 @@ public record PluginStatus(
 
     /**
      * 构建可用但未加载状态。
-     * <p>Builds the available but unloaded state.</p>
+     * <p>Builds the available but unloaded state.
      *
      * @param jar the plugin jar filename
      * @param id  the plugin id, nullable
@@ -75,7 +75,7 @@ public record PluginStatus(
 
     /**
      * 构建加载失败状态。
-     * <p>Builds the failed state.</p>
+     * <p>Builds the failed state.
      *
      * @param jar   the plugin jar filename
      * @param id    the plugin id, nullable
@@ -88,31 +88,31 @@ public record PluginStatus(
 
     /**
      * 插件加载状态。
-     * <p>Plugin load state.</p>
+     * <p>Plugin load state.
      */
     public enum State {
 
         /**
          * 已加载并注册指令与工具。
-         * <p>Loaded with commands and tools registered.</p>
+         * <p>Loaded with commands and tools registered.
          */
         LOADED,
 
         /**
          * 存在于插件目录但已被禁用。
-         * <p>Present in the plugin directory but disabled.</p>
+         * <p>Present in the plugin directory but disabled.
          */
         DISABLED,
 
         /**
          * 未被禁用，但最近一次加载失败。
-         * <p>Not disabled, but the last load failed.</p>
+         * <p>Not disabled, but the last load failed.
          */
         FAILED,
 
         /**
          * 存在于插件目录且未被禁用，但当前未加载。
-         * <p>Present and not disabled, but currently not loaded.</p>
+         * <p>Present and not disabled, but currently not loaded.
          */
         AVAILABLE
     }

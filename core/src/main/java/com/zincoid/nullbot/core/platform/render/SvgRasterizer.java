@@ -8,14 +8,14 @@ import java.awt.RenderingHints;
 
 /**
  * 串行调用 JairoSVG，将 SVG 转为 PNG 并保护底层共享缓存。
- * <p>Serializes SVG to PNG conversion to protect JairoSVG’s shared caches.</p>
+ * <p>Serializes SVG to PNG conversion to protect JairoSVG’s shared caches.
  */
 @Component
 public class SvgRasterizer {
 
     /**
      * 将 SVG 文本渲染为 PNG 字节。
-     * <p>Rasterizes an SVG document into PNG bytes.</p>
+     * <p>Rasterizes an SVG document into PNG bytes.
      *
      * @param svg the nonblank SVG source
      * @return the encoded PNG image

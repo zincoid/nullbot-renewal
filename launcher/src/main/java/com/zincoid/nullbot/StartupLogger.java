@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 在应用启动时输出项目标识和构建版本。
- * <p>Logs the application banner and build version at startup.</p>
+ * <p>Logs the application banner and build version at startup.
  */
 @Component
 public class StartupLogger implements ApplicationRunner {

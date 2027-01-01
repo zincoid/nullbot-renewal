@@ -6,7 +6,7 @@ import com.zincoid.nullbot.plugin.gallery.service.GalleryResources;
 
 /**
  * 二次元图片指令：从图库插件数据目录的 anime 分类中随机发送一张图片。
- * <p>Anime command: sends a random image from the anime category in the gallery plugin data directory.</p>
+ * <p>Anime command: sends a random image from the anime category in the gallery plugin data directory.
  */
 @CmdMapping({"Anime", "二次元"})
 public class AnimeCmd extends GalleryCmd {

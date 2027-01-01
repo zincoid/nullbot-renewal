@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * 结合会话记忆和工具结果生成回复，限制每次对话的工具轮次。
- * <p>Generates a reply from chat memory and tool results within a bounded number of tool rounds.</p>
+ * <p>Generates a reply from chat memory and tool results within a bounded number of tool rounds.
  */
 @Slf4j
 @Component
@@ -47,7 +47,7 @@ public class ChatAgent {
 
     /**
      * 读取会话记忆并执行工具轮次，达到上限后只请求最终回复。
-     * <p>Loads chat memory and runs tool rounds, requesting only a final reply at the limit.</p>
+     * <p>Loads chat memory and runs tool rounds, requesting only a final reply at the limit.
      *
      * @param options the model and memory options
      * @param host    the tool host for the current chat

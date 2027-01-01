@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 禁言指令：禁言当前群的指定成员。
- * <p>Mute command: mutes the specified member in the current group.</p>
+ * <p>Mute command: mutes the specified member in the current group.
  */
 @Slf4j
 @CmdMapping({"Mute", "禁言"})

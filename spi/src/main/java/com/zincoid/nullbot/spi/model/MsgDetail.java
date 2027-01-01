@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi.model;
 
 /**
  * 消息详情。
- * <p>Message detail.</p>
+ * <p>Message detail.
  *
  * @param messageId the message id
  * @param userId    the sender's id

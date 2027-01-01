@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 将群内关键词映射到指令和预设参数。
- * <p>Maps a group keyword to a command and preset arguments.</p>
+ * <p>Maps a group keyword to a command and preset arguments.
  */
 @Data
 @AllArgsConstructor

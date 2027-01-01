@@ -2,7 +2,7 @@ package com.zincoid.nullbot.api.model;
 
 /**
  * 宿主记录的用户名称与权限。
- * <p>User name and permissions recorded by the host.</p>
+ * <p>User name and permissions recorded by the host.
  *
  * @param id                   the platform user id
  * @param name                 the nickname

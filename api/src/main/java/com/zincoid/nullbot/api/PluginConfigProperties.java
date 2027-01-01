@@ -10,13 +10,13 @@ import java.util.Properties;
 
 /**
  * 插件自己的 config.properties 配置快照。
- * <p>Snapshot of a plugin's own config.properties.</p>
+ * <p>Snapshot of a plugin's own config.properties.
  */
 public final class PluginConfigProperties {
 
     /**
      * 插件 JAR 内默认配置资源的路径。
-     * <p>Classpath path of the default config resource inside a plugin jar.</p>
+     * <p>Classpath path of the default config resource inside a plugin jar.
      */
     public static final String RESOURCE = "/config.properties";
 
@@ -31,7 +31,7 @@ public final class PluginConfigProperties {
 
     /**
      * 从插件数据目录加载配置。
-     * <p>Loads the configuration from a plugin data directory.</p>
+     * <p>Loads the configuration from a plugin data directory.
      *
      * @param dataDir the plugin data directory
      * @return the loaded configuration, empty when the file is absent
@@ -50,7 +50,7 @@ public final class PluginConfigProperties {
 
     /**
      * 返回配置项，缺失时使用默认值。
-     * <p>Returns a configuration value, falling back to the given default.</p>
+     * <p>Returns a configuration value, falling back to the given default.
      *
      * @param key          the configuration key
      * @param defaultValue the fallback value
@@ -62,7 +62,7 @@ public final class PluginConfigProperties {
 
     /**
      * 返回整数配置项。
-     * <p>Returns an integer configuration value.</p>
+     * <p>Returns an integer configuration value.
      *
      * @param key          the configuration key
      * @param defaultValue the fallback value
@@ -80,7 +80,7 @@ public final class PluginConfigProperties {
 
     /**
      * 读取按秒配置的时长。缺失、格式错误或超出闭区间时返回默认值。
-     * <p>Reads a duration in seconds, using the default for missing, invalid or out-of-range values.</p>
+     * <p>Reads a duration in seconds, using the default for missing, invalid or out-of-range values.
      *
      * @param key          the configuration key
      * @param defaultValue the fallback duration
@@ -101,7 +101,7 @@ public final class PluginConfigProperties {
 
     /**
      * 返回浮点配置项。
-     * <p>Returns a floating-point configuration value.</p>
+     * <p>Returns a floating-point configuration value.
      *
      * @param key          the configuration key
      * @param defaultValue the fallback value
@@ -119,7 +119,7 @@ public final class PluginConfigProperties {
 
     /**
      * 返回布尔配置项。
-     * <p>Returns a boolean configuration value.</p>
+     * <p>Returns a boolean configuration value.
      *
      * @param key          the configuration key
      * @param defaultValue the fallback value
@@ -136,7 +136,7 @@ public final class PluginConfigProperties {
 
     /**
      * 返回配置文件路径。
-     * <p>Returns the configuration file path.</p>
+     * <p>Returns the configuration file path.
      *
      * @return the configuration file path
      */
@@ -146,7 +146,7 @@ public final class PluginConfigProperties {
 
     /**
      * 配置文件是否存在。
-     * <p>Whether the configuration file exists.</p>
+     * <p>Whether the configuration file exists.
      *
      * @return true when the file exists
      */

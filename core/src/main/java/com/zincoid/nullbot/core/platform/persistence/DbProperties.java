@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * 绑定 {@code bot.db} 下的数据库参数，默认使用 SQLite。
- * <p>Binds {@code bot.db} settings and selects SQLite by default.</p>
+ * <p>Binds {@code bot.db} settings and selects SQLite by default.
  */
 @Getter
 @Setter
@@ -24,7 +24,7 @@ public class DbProperties {
 
     /**
      * MySQL 连接参数。
-     * <p>MySQL connection parameters.</p>
+     * <p>MySQL connection parameters.
      */
     @Getter
     @Setter
@@ -39,7 +39,7 @@ public class DbProperties {
 
     /**
      * SQLite 连接参数。
-     * <p>SQLite connection parameters.</p>
+     * <p>SQLite connection parameters.
      */
     @Getter
     @Setter
@@ -47,7 +47,7 @@ public class DbProperties {
 
         /**
          * 启动时自动创建缺失的 SQLite 目录和数据库文件。
-         * <p>Missing directories and the database file are created at startup.</p>
+         * <p>Missing directories and the database file are created at startup.
          */
         private String path = "./data/sqlite.db";
     }

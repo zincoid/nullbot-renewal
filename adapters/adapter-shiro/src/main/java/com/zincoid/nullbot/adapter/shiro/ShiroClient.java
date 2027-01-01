@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * 通过 Shiro 的 {@link Bot} 执行消息发送、资料查询和群管理操作。
- * <p>Uses Shiro's {@link Bot} for messaging, account lookups and group management.</p>
+ * <p>Uses Shiro's {@link Bot} for messaging, account lookups and group management.
  */
 public class ShiroClient implements BotClient {
 

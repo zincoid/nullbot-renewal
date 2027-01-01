@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 桥接 Logback 与控制台日志流服务的根日志追加器。
- * <p>Logback root appender bridging logging events into the console log stream service.</p>
+ * <p>Logback root appender bridging logging events into the console log stream service.
  */
 @Slf4j
 @Component
@@ -25,7 +25,7 @@ public class LogStreamAppender extends AppenderBase<ILoggingEvent> {
 
     /**
      * 挂载到根日志记录器。
-     * <p>Attaches to the root logger.</p>
+     * <p>Attaches to the root logger.
      */
     @PostConstruct
     public void attach() {
@@ -39,7 +39,7 @@ public class LogStreamAppender extends AppenderBase<ILoggingEvent> {
 
     /**
      * 从根日志记录器卸载。
-     * <p>Detaches from the root logger.</p>
+     * <p>Detaches from the root logger.
      */
     @PreDestroy
     public void detach() {

@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 
 /**
  * 管理 GDDL 账号绑定并查询玩家的 B20 评分。
- * <p>Manages GDDL account bindings and looks up a player's B20 score.</p>
+ * <p>Manages GDDL account bindings and looks up a player's B20 score.
  */
 @Slf4j
 @CmdMapping("GDDL")

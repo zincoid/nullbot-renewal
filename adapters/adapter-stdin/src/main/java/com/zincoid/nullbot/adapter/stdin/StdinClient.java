@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Stdin 出站适配器：把机器人动作打印到终端，其余伪造。
- * <p>Stdin outbound adapter: prints bot actions to the terminal, fakes the rest.</p>
+ * <p>Stdin outbound adapter: prints bot actions to the terminal, fakes the rest.
  */
 @Slf4j
 @Component

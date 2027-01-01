@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 
 /**
  * 文件搜索工具：按业务类型与关键词搜索已存储的文件并返回文件 ID。
- * <p>File search tool: searches stored files by business type and keyword, returning file ids.</p>
+ * <p>File search tool: searches stored files by business type and keyword, returning file ids.
  */
 @Component
 @RequiredArgsConstructor

@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * 图片溯源指令：引用图片后调用 SauceNAO 查询出处。
- * <p>Image trace command: queries SauceNAO for the source of a replied image.</p>
+ * <p>Image trace command: queries SauceNAO for the source of a replied image.
  */
 @Slf4j
 @CmdMapping({"Trace", "图溯源", "溯源"})

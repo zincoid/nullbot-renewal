@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 /**
  * 控制台会话视图。
- * <p>Console view of a chat summary.</p>
+ * <p>Console view of a chat summary.
  *
  * @param chatId   the composite chat id
  * @param name     the display name

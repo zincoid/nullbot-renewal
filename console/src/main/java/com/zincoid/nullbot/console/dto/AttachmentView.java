@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 控制台消息附件视图。
- * <p>Console view of a message attachment.</p>
+ * <p>Console view of a message attachment.
  *
  * @param id          the attachment id
  * @param original    the original filename
@@ -27,7 +27,7 @@ public record AttachmentView(
 
     /**
      * 由附件记录构建视图。
-     * <p>Builds the view from an attachment record.</p>
+     * <p>Builds the view from an attachment record.
      *
      * @param attachment the attachment record
      * @return the view
@@ -43,7 +43,7 @@ public record AttachmentView(
 
     /**
      * 推断附件的 MIME 类型，优先使用扩展名映射。
-     * <p>Infers the attachment MIME type, preferring the extension mapping.</p>
+     * <p>Infers the attachment MIME type, preferring the extension mapping.
      *
      * @param attachment the attachment record
      * @return the content type

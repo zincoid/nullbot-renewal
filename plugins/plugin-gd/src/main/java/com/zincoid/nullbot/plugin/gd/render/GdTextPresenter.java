@@ -9,7 +9,7 @@ import com.zincoid.nullbot.spi.model.MsgContent;
 
 /**
  * 以文字展示查询结果，关卡详情可附带缩略图。
- * <p>Formats text results with an optional thumbnail for level details.</p>
+ * <p>Formats text results with an optional thumbnail for level details.
  */
 public final class GdTextPresenter implements GdPresenter {
 

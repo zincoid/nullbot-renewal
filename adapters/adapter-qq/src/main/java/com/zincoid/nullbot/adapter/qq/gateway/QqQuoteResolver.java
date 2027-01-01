@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 优先从消息索引读取引用消息，未命中时解析事件内联的 {@code msg_elements}。
- * <p>Resolves quotes from the message index first, falling back to inline {@code msg_elements}.</p>
+ * <p>Resolves quotes from the message index first, falling back to inline {@code msg_elements}.
  */
 @Component
 @RequiredArgsConstructor
@@ -30,7 +30,7 @@ public class QqQuoteResolver {
 
     /**
      * 解析一条被引用消息，并将内联解析的结果写入索引。
-     * <p>Resolves a quoted message and records inline results in the index.</p>
+     * <p>Resolves a quoted message and records inline results in the index.
      *
      * @param scene       the message scene
      * @param elements    the inline message elements

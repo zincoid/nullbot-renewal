@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 控制台插件列表：全局开关与插件状态。
- * <p>Console plugin list: the global switch and plugin statuses.</p>
+ * <p>Console plugin list: the global switch and plugin statuses.
  *
  * @param enabled whether plugin loading is enabled
  * @param items   the plugin statuses

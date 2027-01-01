@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * 为控制台批量查询群名和用户名，解析会话显示名称。
- * <p>Looks up stored group and user names and resolves chat display names for the console.</p>
+ * <p>Looks up stored group and user names and resolves chat display names for the console.
  */
 @Service
 @RequiredArgsConstructor
@@ -31,7 +31,7 @@ public class ChatNameService {
 
     /**
      * 优先使用本地名称，缺失时查询平台，仍不可用时显示 ID。
-     * <p>Prefers stored names, then platform names, falling back to ids.</p>
+     * <p>Prefers stored names, then platform names, falling back to ids.
      *
      * @param chatIds the composite chat ids
      * @return the display names keyed by composite chat id
@@ -55,7 +55,7 @@ public class ChatNameService {
 
     /**
      * 批量查询本地群名。
-     * <p>Looks up stored group names without contacting the platform.</p>
+     * <p>Looks up stored group names without contacting the platform.
      *
      * @param ids the raw group ids
      * @return the non-null names keyed by group id
@@ -73,7 +73,7 @@ public class ChatNameService {
 
     /**
      * 批量查询本地用户名。
-     * <p>Looks up stored user names without contacting the platform.</p>
+     * <p>Looks up stored user names without contacting the platform.
      *
      * @param ids the raw user ids
      * @return the non-null names keyed by user id

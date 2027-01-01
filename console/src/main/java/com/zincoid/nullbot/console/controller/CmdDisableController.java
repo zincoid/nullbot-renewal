@@ -28,7 +28,7 @@ import java.util.List;
 
 /**
  * 分别管理群聊与私聊的指令禁用规则。
- * <p>Manages command restrictions in group and private chats.</p>
+ * <p>Manages command restrictions in group and private chats.
  */
 @RestController
 @RequestMapping("/console")
@@ -43,7 +43,7 @@ public class CmdDisableController {
 
     /**
      * 列出群内生效的禁用规则。
-     * <p>Lists the active disable rules of a group.</p>
+     * <p>Lists the active disable rules of a group.
      *
      * @param groupId the platform group id
      * @return the active rules
@@ -55,7 +55,7 @@ public class CmdDisableController {
 
     /**
      * 添加或更新群内禁用规则。
-     * <p>Adds or updates a group disable rule.</p>
+     * <p>Adds or updates a group disable rule.
      *
      * @param groupId the platform group id
      * @param body    the new rule, with {@code userId = *} for the whole group
@@ -72,7 +72,7 @@ public class CmdDisableController {
 
     /**
      * 解除一条群内禁用规则。
-     * <p>Removes a group disable rule.</p>
+     * <p>Removes a group disable rule.
      *
      * @param groupId the platform group id
      * @param cmd     the canonical command name
@@ -95,7 +95,7 @@ public class CmdDisableController {
 
     /**
      * 列出用户私聊中生效的禁用规则。
-     * <p>Lists the active disable rules of a private chat.</p>
+     * <p>Lists the active disable rules of a private chat.
      *
      * @param userId the platform user id
      * @return the active rules
@@ -107,7 +107,7 @@ public class CmdDisableController {
 
     /**
      * 添加或更新私聊禁用规则。
-     * <p>Adds or updates a private disable rule.</p>
+     * <p>Adds or updates a private disable rule.
      *
      * @param userId the platform user id
      * @param body   the new rule
@@ -124,7 +124,7 @@ public class CmdDisableController {
 
     /**
      * 解除一条私聊禁用规则。
-     * <p>Removes a private disable rule.</p>
+     * <p>Removes a private disable rule.
      *
      * @param userId the platform user id
      * @param cmd    the canonical command name

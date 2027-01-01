@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 控制台群关键词规则视图。
- * <p>Console view of a group keyword rule.</p>
+ * <p>Console view of a group keyword rule.
  *
  * @param id      the rule id
  * @param keyword the keyword to match
@@ -18,7 +18,7 @@ public record GroupKeywordView(Long id, String keyword, String cmd, List<String>
 
     /**
      * 由关键词规则构建视图。
-     * <p>Builds the view from a keyword rule.</p>
+     * <p>Builds the view from a keyword rule.
      *
      * @param rule the keyword rule
      * @return the view

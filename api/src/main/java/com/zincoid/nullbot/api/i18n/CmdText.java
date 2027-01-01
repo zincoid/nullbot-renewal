@@ -2,7 +2,7 @@ package com.zincoid.nullbot.api.i18n;
 
 /**
  * 内置指令和插件共用的提示文案。
- * <p>Messages shared by built-in commands and plugins.</p>
+ * <p>Messages shared by built-in commands and plugins.
  */
 public enum CmdText implements LocalizedText {
 

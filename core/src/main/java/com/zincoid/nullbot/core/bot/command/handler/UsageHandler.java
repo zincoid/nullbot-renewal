@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 指令用量处理器：在指令执行前记录一次指令使用。
- * <p>Command usage handler: records one command usage before command execution.</p>
+ * <p>Command usage handler: records one command usage before command execution.
  */
 @Order(6)
 @Component

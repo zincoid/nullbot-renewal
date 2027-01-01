@@ -7,7 +7,7 @@ import lombok.Getter;
 
 /**
  * AI 调用来源。
- * <p>AI invocation source.</p>
+ * <p>AI invocation source.
  */
 @Getter
 public enum AiSource {
@@ -35,7 +35,7 @@ public enum AiSource {
 
     /**
      * 按持久化数值查找AI 调用来源。
-     * <p>Resolves the AI invocation source from its persisted value.</p>
+     * <p>Resolves the AI invocation source from its persisted value.
      *
      * @param value the stored numeric code
      * @return the matching constant, or null for a missing or unknown code

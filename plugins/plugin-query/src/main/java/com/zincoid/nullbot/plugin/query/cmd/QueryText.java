@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Query 插件文案：中文与英文成对保存。
- * <p>Query plugin texts: Chinese and English stored in pairs.</p>
+ * <p>Query plugin texts: Chinese and English stored in pairs.
  */
 @Getter
 @RequiredArgsConstructor

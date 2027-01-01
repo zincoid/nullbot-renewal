@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * PRTS 指令：查询 PRTS 干员页面并输出指定栏目。
- * <p>PRTS command: queries a PRTS operator page and outputs the selected section.</p>
+ * <p>PRTS command: queries a PRTS operator page and outputs the selected section.
  */
 @Slf4j
 @CmdMapping({"PRTS", "PRTS查询"})

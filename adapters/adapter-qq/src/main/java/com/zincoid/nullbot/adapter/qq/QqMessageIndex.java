@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * 在有界缓存中关联消息 ID、场景索引和会话，用于去重、引用和撤回。
- * <p>Links message ids, scene indexes and chats in a bounded cache for deduplication, quotes and recalls.</p>
+ * <p>Links message ids, scene indexes and chats in a bounded cache for deduplication, quotes and recalls.
  */
 @Component
 public class QqMessageIndex {
@@ -26,7 +26,7 @@ public class QqMessageIndex {
 
     /**
      * 记录一条入站消息，并判断是否为重复消息。
-     * <p>Records an inbound message and reports whether it is a duplicate.</p>
+     * <p>Records an inbound message and reports whether it is a duplicate.
      *
      * @param actualId the platform message id
      * @param target   the target conversation
@@ -44,7 +44,7 @@ public class QqMessageIndex {
 
     /**
      * 记录一条被引用消息的详情，覆盖可能已有的同索引条目。
-     * <p>Records the detail of a quoted message, replacing any existing entry with the same index.</p>
+     * <p>Records the detail of a quoted message, replacing any existing entry with the same index.
      *
      * @param actualId the quote index or platform message id
      * @param target   the target conversation
@@ -60,7 +60,7 @@ public class QqMessageIndex {
 
     /**
      * 记录场景索引到消息短 ID 的映射，供后续引用消息回查。
-     * <p>Maps a scene message index to an internal message short id for later quote lookups.</p>
+     * <p>Maps a scene message index to an internal message short id for later quote lookups.
      *
      * @param index          the scene message index
      * @param messageShortId the internal short id of the message
@@ -76,7 +76,7 @@ public class QqMessageIndex {
 
     /**
      * 按消息场景索引与会话查询详情。
-     * <p>Looks up a message detail by its scene index and conversation.</p>
+     * <p>Looks up a message detail by its scene index and conversation.
      *
      * @param index  the scene message index
      * @param target the target conversation
@@ -93,7 +93,7 @@ public class QqMessageIndex {
 
     /**
      * 记录一条出站消息并返回短 ID。
-     * <p>Records an outbound message and returns its short id.</p>
+     * <p>Records an outbound message and returns its short id.
      *
      * @param actualId the platform message id
      * @param target   the target conversation
@@ -105,7 +105,7 @@ public class QqMessageIndex {
 
     /**
      * 记录一条出站消息及其引用索引，并返回短 ID。
-     * <p>Records an outbound message with its reference index and returns the short id.</p>
+     * <p>Records an outbound message with its reference index and returns the short id.
      *
      * @param actualId the platform message id
      * @param target   the target conversation
@@ -125,7 +125,7 @@ public class QqMessageIndex {
 
     /**
      * 按短 ID、平台 ID 或场景索引查询索引。
-     * <p>Looks up an entry by short id, platform id, or scene index.</p>
+     * <p>Looks up an entry by short id, platform id, or scene index.
      *
      * @param id the short, platform, or scene message id
      * @return the entry, or null when absent
@@ -147,7 +147,7 @@ public class QqMessageIndex {
 
     /**
      * 按消息 ID 查询可用于引用回复的场景索引。
-     * <p>Looks up the scene index used for quoting by a message id.</p>
+     * <p>Looks up the scene index used for quoting by a message id.
      *
      * @param id the short, platform, or scene message id
      * @return the scene index, or null when absent
@@ -161,7 +161,7 @@ public class QqMessageIndex {
 
     /**
      * 记录用户昵称。
-     * <p>Records a username.</p>
+     * <p>Records a username.
      *
      * @param userId the platform user id
      * @param name   the username
@@ -175,7 +175,7 @@ public class QqMessageIndex {
 
     /**
      * 查询用户昵称。
-     * <p>Looks up a username.</p>
+     * <p>Looks up a username.
      *
      * @param userId the platform user id
      * @return the username, or null when absent
@@ -207,7 +207,7 @@ public class QqMessageIndex {
 
     /**
      * 一条消息索引。
-     * <p>One message index entry.</p>
+     * <p>One message index entry.
      *
      * @param shortId  the internal short id
      * @param actualId the platform message id

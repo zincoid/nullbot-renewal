@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 禁言工具：对当前群成员执行禁言或解除禁言。
- * <p>Mute tool: mutes or unmutes a member of the current group.</p>
+ * <p>Mute tool: mutes or unmutes a member of the current group.
  */
 @Component
 public class MuteTool implements Tool {

@@ -23,7 +23,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 每天分别从群成员和角色图库中抽取一次，保留当天的选择。
- * <p>Keeps separate daily picks for group members and characters from the image library.</p>
+ * <p>Keeps separate daily picks for group members and characters from the image library.
  */
 @Slf4j
 @CmdMapping({"Wife", "今日老婆"})

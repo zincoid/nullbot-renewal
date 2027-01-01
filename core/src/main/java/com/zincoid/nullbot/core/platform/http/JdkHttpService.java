@@ -19,7 +19,7 @@ import java.util.UUID;
 
 /**
  * 基于 JDK HttpClient 的宿主 HTTP 服务。
- * <p>Host HTTP service backed by the JDK HttpClient.</p>
+ * <p>Host HTTP service backed by the JDK HttpClient.
  */
 @Component
 class JdkHttpService implements HttpService {

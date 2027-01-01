@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 
 /**
  * 管理全局配置的存储值和默认值。
- * <p>Manages stored and default values for global settings.</p>
+ * <p>Manages stored and default values for global settings.
  */
 @Slf4j
 @Service
@@ -32,7 +32,7 @@ public class ConfigService implements ConfigOperations {
 
     /**
      * 按键索引已存储的配置，不补入缺失的默认项。
-     * <p>Indexes stored settings by key without adding defaults for absent rows.</p>
+     * <p>Indexes stored settings by key without adding defaults for absent rows.
      *
      * @return the stored entries keyed by configuration name
      */

@@ -35,7 +35,7 @@ import java.nio.file.Path;
 
 /**
  * 控制台文件接口：分页、上传、修改、删除与内容读取。
- * <p>Console file API: paging, upload, update, delete, and content reads.</p>
+ * <p>Console file API: paging, upload, update, delete, and content reads.
  */
 @RestController
 @RequestMapping("/console/files")
@@ -47,7 +47,7 @@ public class FileController {
 
     /**
      * 分页查询文件。
-     * <p>Pages stored files.</p>
+     * <p>Pages stored files.
      *
      * @param type    the business type, or null for all types
      * @param keyword the optional keyword to match against the description and original filename
@@ -67,7 +67,7 @@ public class FileController {
 
     /**
      * 从控制台上传文件，不关联平台用户。
-     * <p>Uploads a file from the console without a platform user id.</p>
+     * <p>Uploads a file from the console without a platform user id.
      *
      * @param type        the business type
      * @param description the optional description
@@ -93,7 +93,7 @@ public class FileController {
 
     /**
      * 修改文件的展示名与描述。
-     * <p>Updates the display name and description of a file.</p>
+     * <p>Updates the display name and description of a file.
      *
      * @param id   the record id
      * @param body the new file information
@@ -108,7 +108,7 @@ public class FileController {
 
     /**
      * 读取已存储文件的内容。
-     * <p>Reads the stored content of a file.</p>
+     * <p>Reads the stored content of a file.
      *
      * @param id the record id
      * @return the stored file as an attachment
@@ -124,7 +124,7 @@ public class FileController {
 
     /**
      * 删除文件记录与磁盘文件。
-     * <p>Deletes a file record and its stored file.</p>
+     * <p>Deletes a file record and its stored file.
      *
      * @param id the record id
      * @return an empty response

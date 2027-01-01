@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * 将群聊、私聊和群成员变动转换为 SPI 事件。消息先写入索引去重，再交给 {@link BotServer}。
  * <p>Maps group, private, and membership events to SPI events.
- * The message index filters duplicate messages before dispatch to {@link BotServer}.</p>
+ * The message index filters duplicate messages before dispatch to {@link BotServer}.
  */
 @Slf4j
 @Component
@@ -38,7 +38,7 @@ public class QqInbound {
 
     /**
      * 处理群消息。
-     * <p>Handles a group message.</p>
+     * <p>Handles a group message.
      *
      * @param node    the event data
      * @param selfId  the bot account id
@@ -65,7 +65,7 @@ public class QqInbound {
 
     /**
      * 处理 C2C 私聊消息。
-     * <p>Handles a C2C private message.</p>
+     * <p>Handles a C2C private message.
      *
      * @param node   the event data
      * @param selfId the bot account id
@@ -92,7 +92,7 @@ public class QqInbound {
 
     /**
      * 处理群成员加入事件。
-     * <p>Handles a group member join event.</p>
+     * <p>Handles a group member join event.
      *
      * @param node   the event data
      * @param selfId the bot account id
@@ -107,7 +107,7 @@ public class QqInbound {
 
     /**
      * 处理群成员退出事件。
-     * <p>Handles a group member leave event.</p>
+     * <p>Handles a group member leave event.
      *
      * @param node   the event data
      * @param selfId the bot account id

@@ -2,7 +2,7 @@ package com.zincoid.nullbot.spi.event;
 
 /**
  * 群聊作用域事件：提供非空的群 ID。
- * <p>Group-scoped event: provides a non-null group id.</p>
+ * <p>Group-scoped event: provides a non-null group id.
  */
 public sealed interface GroupEvent permits
         GroupMsgEvent,
@@ -13,7 +13,7 @@ public sealed interface GroupEvent permits
 
     /**
      * 事件所属群 ID。
-     * <p>The group id of the event.</p>
+     * <p>The group id of the event.
      *
      * @return the group id
      */

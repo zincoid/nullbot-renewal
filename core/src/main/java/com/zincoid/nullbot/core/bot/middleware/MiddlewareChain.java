@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 基于迭代器的 {@link Middleware} 责任链。
- * <p>Iterator-based chain of responsibility over {@link Middleware} stages.</p>
+ * <p>Iterator-based chain of responsibility over {@link Middleware} stages.
  */
 public class MiddlewareChain {
 
@@ -17,7 +17,7 @@ public class MiddlewareChain {
 
     /**
      * 事件是否已被消费。
-     * <p>Whether the event was consumed.</p>
+     * <p>Whether the event was consumed.
      */
     @Getter
     private boolean consumed;
@@ -28,7 +28,7 @@ public class MiddlewareChain {
 
     /**
      * 标记事件已消费并中断链条。
-     * <p>Marks the event as consumed and stops the chain.</p>
+     * <p>Marks the event as consumed and stops the chain.
      */
     public void consume() {
         this.consumed = true;
@@ -36,7 +36,7 @@ public class MiddlewareChain {
 
     /**
      * 运行中间件链并返回事件是否被消费。
-     * <p>Runs the middleware chain and returns whether the event was consumed.</p>
+     * <p>Runs the middleware chain and returns whether the event was consumed.
      *
      * @param client the outbound port
      * @param event  the inbound event
@@ -49,7 +49,7 @@ public class MiddlewareChain {
 
     /**
      * 执行链条中的下一个中间件。
-     * <p>Runs the next middleware of the chain.</p>
+     * <p>Runs the next middleware of the chain.
      *
      * @param client the outbound port
      * @param event  the inbound event

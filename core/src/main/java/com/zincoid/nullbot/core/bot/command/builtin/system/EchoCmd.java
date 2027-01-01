@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Echo 指令：把参数文本原样发送到当前会话。
- * <p>Echo command: sends the argument text back to the current chat.</p>
+ * <p>Echo command: sends the argument text back to the current chat.
  */
 @Slf4j
 @CmdMapping({"Echo", "回响"})

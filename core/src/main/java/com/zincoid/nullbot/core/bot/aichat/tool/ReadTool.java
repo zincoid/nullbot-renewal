@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 
 /**
  * 消息查看工具：按消息 ID 返回正文与附件 ID。
- * <p>Message tool: returns a message's content and attachment ids.</p>
+ * <p>Message tool: returns a message's content and attachment ids.
  */
 @Component
 @RequiredArgsConstructor

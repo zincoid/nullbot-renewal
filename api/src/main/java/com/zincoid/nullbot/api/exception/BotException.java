@@ -2,7 +2,7 @@ package com.zincoid.nullbot.api.exception;
 
 /**
  * 宿主与插件共享的运行时异常，通过 {@link Kind} 分类。异常说明可能直接展示给用户。
- * <p>Runtime exception shared by the host and plugins. Users may see the message.</p>
+ * <p>Runtime exception shared by the host and plugins. Users may see the message.
  */
 public final class BotException extends RuntimeException {
 
@@ -15,7 +15,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 返回异常分类。
-     * <p>Returns the failure category.</p>
+     * <p>Returns the failure category.
      *
      * @return the assigned {@link Kind}
      */
@@ -25,7 +25,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「输入无效」异常。
-     * <p>Creates an exception for invalid input.</p>
+     * <p>Creates an exception for invalid input.
      *
      * @param message why the input is invalid
      * @return a new {@link Kind#INVALID} exception
@@ -36,7 +36,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「输入无效」异常并保留原因。
-     * <p>Preserves the cause of an input validation failure.</p>
+     * <p>Preserves the cause of an input validation failure.
      *
      * @param message why the input is invalid
      * @param cause   the original failure
@@ -48,7 +48,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「资源不存在」异常。
-     * <p>Creates an exception for a missing resource.</p>
+     * <p>Creates an exception for a missing resource.
      *
      * @param message which resource was not found
      * @return a new {@link Kind#NOT_FOUND} exception
@@ -59,7 +59,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「资源不存在」异常并保留原因。
-     * <p>Preserves the cause of a failed resource lookup.</p>
+     * <p>Preserves the cause of a failed resource lookup.
      *
      * @param message which resource was not found
      * @param cause   the original failure
@@ -71,7 +71,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「状态或唯一性冲突」异常。
-     * <p>Creates an exception for a state or uniqueness conflict.</p>
+     * <p>Creates an exception for a state or uniqueness conflict.
      *
      * @param message what caused the conflict
      * @return a new {@link Kind#CONFLICT} exception
@@ -82,7 +82,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「状态或唯一性冲突」异常并保留原因。
-     * <p>Preserves the cause of a state or uniqueness conflict.</p>
+     * <p>Preserves the cause of a state or uniqueness conflict.
      *
      * @param message what caused the conflict
      * @param cause   the original failure
@@ -94,7 +94,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「依赖或服务不可用」异常。
-     * <p>Creates an exception for an unavailable service or dependency.</p>
+     * <p>Creates an exception for an unavailable service or dependency.
      *
      * @param message which service or dependency is unavailable
      * @return a new {@link Kind#UNAVAILABLE} exception
@@ -105,7 +105,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「依赖或服务不可用」异常并保留原因。
-     * <p>Preserves the cause of service or dependency unavailability.</p>
+     * <p>Preserves the cause of service or dependency unavailability.
      *
      * @param message which service or dependency is unavailable
      * @param cause   the original failure
@@ -117,7 +117,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「外部调用失败」异常。
-     * <p>Creates an exception for a failed external call.</p>
+     * <p>Creates an exception for a failed external call.
      *
      * @param message which external call failed
      * @return a new {@link Kind#EXTERNAL} exception
@@ -128,7 +128,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「外部调用失败」异常并保留原因。
-     * <p>Preserves the cause of a failed external call.</p>
+     * <p>Preserves the cause of a failed external call.
      *
      * @param message which external call failed
      * @param cause   the original failure
@@ -140,7 +140,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「内部故障」异常。
-     * <p>Creates an exception for an internal failure.</p>
+     * <p>Creates an exception for an internal failure.
      *
      * @param message a description of the internal failure
      * @return a new {@link Kind#INTERNAL} exception
@@ -151,7 +151,7 @@ public final class BotException extends RuntimeException {
 
     /**
      * 构造「内部故障」异常并保留原因。
-     * <p>Preserves the cause of an internal failure.</p>
+     * <p>Preserves the cause of an internal failure.
      *
      * @param message a description of the internal failure
      * @param cause   the original failure
@@ -163,43 +163,43 @@ public final class BotException extends RuntimeException {
 
     /**
      * 异常分类。
-     * <p>Failure categories for {@link BotException}.</p>
+     * <p>Failure categories for {@link BotException}.
      */
     public enum Kind {
 
         /**
          * 参数或输入不符合要求。
-         * <p>An argument or input is invalid.</p>
+         * <p>An argument or input is invalid.
          */
         INVALID,
 
         /**
          * 请求的资源不存在。
-         * <p>The requested resource does not exist.</p>
+         * <p>The requested resource does not exist.
          */
         NOT_FOUND,
 
         /**
          * 操作与当前状态或唯一性约束冲突。
-         * <p>The operation conflicts with the current state or a uniqueness constraint.</p>
+         * <p>The operation conflicts with the current state or a uniqueness constraint.
          */
         CONFLICT,
 
         /**
          * 所需的服务或依赖不可用。
-         * <p>A required service or dependency is unavailable.</p>
+         * <p>A required service or dependency is unavailable.
          */
         UNAVAILABLE,
 
         /**
          * 调用外部依赖时发生错误。
-         * <p>A call to an external dependency failed.</p>
+         * <p>A call to an external dependency failed.
          */
         EXTERNAL,
 
         /**
          * 宿主或插件内部发生故障。
-         * <p>The host or a plugin failed internally.</p>
+         * <p>The host or a plugin failed internally.
          */
         INTERNAL
     }

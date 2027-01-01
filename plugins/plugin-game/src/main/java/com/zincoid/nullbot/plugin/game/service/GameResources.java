@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 
 /**
  * 按分类、角色和图片变体索引插件目录中的游戏资源。
- * <p>Indexes game images by category, character and variant in the plugin data directory.</p>
+ * <p>Indexes game images by category, character and variant in the plugin data directory.
  */
 public final class GameResources {
 
@@ -22,7 +22,7 @@ public final class GameResources {
 
     /**
      * 创建资源索引。
-     * <p>Creates the resource index.</p>
+     * <p>Creates the resource index.
      *
      * @param root the plugin data directory
      */
@@ -34,7 +34,7 @@ public final class GameResources {
 
     /**
      * 随机选取一个匹配分类或角色名的资源，关键词为空时从全部资源中选取。
-     * <p>Picks a random resource matching the category or character name; a blank keyword picks from all resources.</p>
+     * <p>Picks a random resource matching the category or character name; a blank keyword picks from all resources.
      *
      * @param keyword the exact category or character name, nullable
      * @return the resource, or null when none matches
@@ -51,7 +51,7 @@ public final class GameResources {
 
     /**
      * 扫描全部资源，每次调用重新读取目录。
-     * <p>Scans all resources, re-reading the directory on every call.</p>
+     * <p>Scans all resources, re-reading the directory on every call.
      *
      * @return the resources
      */
@@ -72,7 +72,7 @@ public final class GameResources {
 
     /**
      * 扫描一个分类目录。
-     * <p>Scans one category directory.</p>
+     * <p>Scans one category directory.
      *
      * @param category  the category directory
      * @param resources the resource sink
@@ -94,7 +94,7 @@ public final class GameResources {
 
     /**
      * 扫描一个角色目录，目录下的图片都是该角色的变体。
-     * <p>Scans one character directory; images inside are variants of that character.</p>
+     * <p>Scans one character directory; images inside are variants of that character.
      *
      * @param category  the category name
      * @param directory the character directory
@@ -114,7 +114,7 @@ public final class GameResources {
 
     /**
      * 添加分类目录下的单个图片，文件名可用 {@code 角色_变体} 表示变体。
-     * <p>Adds one image directly under a category; a {@code character_variant} filename denotes a variant.</p>
+     * <p>Adds one image directly under a category; a {@code character_variant} filename denotes a variant.
      *
      * @param category  the category name
      * @param file      the image file
@@ -135,7 +135,7 @@ public final class GameResources {
 
     /**
      * 判断文件是否为支持的图片扩展名。
-     * <p>Checks whether the file has a supported image extension.</p>
+     * <p>Checks whether the file has a supported image extension.
      *
      * @param path the file path
      * @return true when the extension is supported
@@ -148,7 +148,7 @@ public final class GameResources {
 
     /**
      * 返回不含扩展名的文件名。
-     * <p>Returns the filename without its extension.</p>
+     * <p>Returns the filename without its extension.
      *
      * @param path the file path
      * @return the base name
@@ -161,7 +161,7 @@ public final class GameResources {
 
     /**
      * 判断是否为隐藏文件或目录。
-     * <p>Checks whether the path is a hidden file or directory.</p>
+     * <p>Checks whether the path is a hidden file or directory.
      *
      * @param path the path
      * @return true when the name starts with a dot
@@ -172,7 +172,7 @@ public final class GameResources {
 
     /**
      * 一条游戏图片资源。
-     * <p>One game image resource.</p>
+     * <p>One game image resource.
      *
      * @param category  the category directory name
      * @param character the character name

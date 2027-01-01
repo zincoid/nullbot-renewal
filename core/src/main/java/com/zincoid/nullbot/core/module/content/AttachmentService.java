@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 
 /**
  * 管理消息附件及其本地文件。
- * <p>Stores message attachments and manages their local files.</p>
+ * <p>Stores message attachments and manages their local files.
  */
 @Slf4j
 @Service
@@ -64,7 +64,7 @@ public class AttachmentService {
 
     /**
      * 按附件 ID 升序返回消息关联的本地文件 URI。
-     * <p>Returns local file URIs for a message in ascending attachment id order.</p>
+     * <p>Returns local file URIs for a message in ascending attachment id order.
      *
      * @param messageId the source message id
      * @return the ordered file URIs
@@ -78,7 +78,7 @@ public class AttachmentService {
 
     /**
      * 按消息统计附件数量，结果只包含有附件的消息。
-     * <p>Counts attachments for each requested message that has at least one.</p>
+     * <p>Counts attachments for each requested message that has at least one.
      *
      * @param messageIds the message ids to include
      * @return the attachment counts keyed by message id
@@ -94,7 +94,7 @@ public class AttachmentService {
 
     /**
      * 批量删除指定消息的附件及其磁盘文件。
-     * <p>Deletes the attachments of the given messages and their stored files in a batch.</p>
+     * <p>Deletes the attachments of the given messages and their stored files in a batch.
      *
      * @param messageIds the ids of the messages that own the attachments
      */

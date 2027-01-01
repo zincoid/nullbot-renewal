@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * 控制台主动发送消息请求。
- * <p>Request to send a message from the console.</p>
+ * <p>Request to send a message from the console.
  *
  * @param chatId  the composite chat id
  * @param content the text content

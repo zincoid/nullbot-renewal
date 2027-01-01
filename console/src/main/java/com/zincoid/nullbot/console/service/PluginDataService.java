@@ -28,7 +28,7 @@ import java.util.stream.Stream;
 
 /**
  * 管理插件数据目录下的文件和文件夹。
- * <p>Lists and manages files and folders in a plugin's data directory.</p>
+ * <p>Lists and manages files and folders in a plugin's data directory.
  */
 @Service
 @RequiredArgsConstructor
@@ -40,7 +40,7 @@ public class PluginDataService {
 
     /**
      * 列出插件数据目录中的条目。
-     * <p>Lists the entries in a plugin data directory.</p>
+     * <p>Lists the entries in a plugin data directory.
      *
      * @param jar  the plugin jar filename
      * @param path the directory path relative to the data root, empty for the root
@@ -72,7 +72,7 @@ public class PluginDataService {
 
     /**
      * 在插件数据目录中新建文件夹。
-     * <p>Creates a folder in a plugin data directory.</p>
+     * <p>Creates a folder in a plugin data directory.
      *
      * @param jar  the plugin jar filename
      * @param path the parent path relative to the data root, empty for the root
@@ -96,7 +96,7 @@ public class PluginDataService {
 
     /**
      * 批量上传文件，同名文件直接覆盖。
-     * <p>Uploads files in batch, overwriting files with the same name.</p>
+     * <p>Uploads files in batch, overwriting files with the same name.
      *
      * @param jar   the plugin jar filename
      * @param path  the target directory path relative to the data root, empty for the root
@@ -130,7 +130,7 @@ public class PluginDataService {
 
     /**
      * 批量删除插件数据条目，文件夹递归删除。
-     * <p>Deletes plugin data entries in batch, removing folders recursively.</p>
+     * <p>Deletes plugin data entries in batch, removing folders recursively.
      *
      * @param jar   the plugin jar filename
      * @param path  the parent path relative to the data root, empty for the root
@@ -163,7 +163,7 @@ public class PluginDataService {
 
     /**
      * 返回可下载的插件数据文件路径。
-     * <p>Returns the path of a downloadable plugin data file.</p>
+     * <p>Returns the path of a downloadable plugin data file.
      *
      * @param jar  the plugin jar filename
      * @param path the file path relative to the data root

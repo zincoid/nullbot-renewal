@@ -2,7 +2,7 @@ package com.zincoid.nullbot.core.platform.runtime;
 
 /**
  * 运行时环境信息。
- * <p>Runtime environment information.</p>
+ * <p>Runtime environment information.
  */
 public final class SystemInfo {
 
@@ -11,7 +11,7 @@ public final class SystemInfo {
 
     /**
      * Java 版本。
-     * <p>Java version.</p>
+     * <p>Java version.
      *
      * @return the Java version
      */
@@ -21,7 +21,7 @@ public final class SystemInfo {
 
     /**
      * Java 供应商。
-     * <p>Java vendor.</p>
+     * <p>Java vendor.
      *
      * @return the Java vendor
      */
@@ -31,7 +31,7 @@ public final class SystemInfo {
 
     /**
      * Java 版本与供应商。
-     * <p>Java version and vendor.</p>
+     * <p>Java version and vendor.
      *
      * @return the Java description
      */
@@ -41,7 +41,7 @@ public final class SystemInfo {
 
     /**
      * 操作系统名称、版本与架构。
-     * <p>Operating system name, version, and architecture.</p>
+     * <p>Operating system name, version, and architecture.
      *
      * @return the OS description
      */

@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * 按规则编号依次派发匹配的群关键词指令，保留原消息供后续处理。
- * <p>Dispatches matching group commands in rule id order without consuming the message.</p>
+ * <p>Dispatches matching group commands in rule id order without consuming the message.
  */
 @Slf4j
 @Order(2)
@@ -31,7 +31,7 @@ public class KeywordMiddleware implements Middleware {
 
     /**
      * 按群关键词规则派发合成指令，事件继续传递。
-     * <p>Dispatches commands synthesized from group keyword rules and passes the event on.</p>
+     * <p>Dispatches commands synthesized from group keyword rules and passes the event on.
      *
      * @param client the outbound port
      * @param event  the inbound event

@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 
 /**
  * 控制台指令用量接口：汇总指令使用趋势与排行。
- * <p>Console command usage API: summarizes command usage trends and rankings.</p>
+ * <p>Console command usage API: summarizes command usage trends and rankings.
  */
 @RestController
 @RequestMapping("/console/usage")
@@ -35,7 +35,7 @@ public class CmdUsageController {
 
     /**
      * 查询全量指令用量。
-     * <p>Returns the all-time command usage.</p>
+     * <p>Returns the all-time command usage.
      *
      * @return the all-time usage total
      */
@@ -46,7 +46,7 @@ public class CmdUsageController {
 
     /**
      * 查询最近若干天的用量汇总。
-     * <p>Returns the usage summary of the last several days.</p>
+     * <p>Returns the usage summary of the last several days.
      *
      * @param days the number of days, from 1 to 90
      * @return the usage summary

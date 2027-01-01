@@ -7,7 +7,7 @@ import java.sql.SQLException;
 
 /**
  * 识别 MySQL 和 SQLite 的唯一键冲突，其他约束错误交由调用方处理。
- * <p>Distinguishes duplicate keys from other database constraint violations.</p>
+ * <p>Distinguishes duplicate keys from other database constraint violations.
  */
 public final class DbErrors {
 

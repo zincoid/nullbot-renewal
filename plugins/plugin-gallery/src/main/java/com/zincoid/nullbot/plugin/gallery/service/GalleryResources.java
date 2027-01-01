@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 
 /**
  * 图库资源索引：读取插件数据目录下各分类中的图片。
- * <p>Gallery resource index reading images from categories under the plugin data directory.</p>
+ * <p>Gallery resource index reading images from categories under the plugin data directory.
  */
 public final class GalleryResources {
 
@@ -23,7 +23,7 @@ public final class GalleryResources {
 
     /**
      * 创建图库资源索引。
-     * <p>Creates the gallery resource index.</p>
+     * <p>Creates the gallery resource index.
      *
      * @param root the plugin data directory
      */
@@ -33,7 +33,7 @@ public final class GalleryResources {
 
     /**
      * 从指定分类目录中随机选取一张图片，包含子目录中的图片。
-     * <p>Picks a random image from the given category directory, including images in subdirectories.</p>
+     * <p>Picks a random image from the given category directory, including images in subdirectories.
      *
      * @param category the category directory name
      * @return the image path, or null when the category has no images
@@ -49,7 +49,7 @@ public final class GalleryResources {
 
     /**
      * 递归收集目录中的图片，跳过隐藏条目。
-     * <p>Collects images recursively, skipping hidden entries.</p>
+     * <p>Collects images recursively, skipping hidden entries.
      *
      * @param directory the directory to scan
      * @param resources the image sink
@@ -71,7 +71,7 @@ public final class GalleryResources {
 
     /**
      * 判断文件是否为支持的图片扩展名。
-     * <p>Checks whether the file has a supported image extension.</p>
+     * <p>Checks whether the file has a supported image extension.
      *
      * @param path the file path
      * @return true when the extension is supported
@@ -84,7 +84,7 @@ public final class GalleryResources {
 
     /**
      * 判断是否为隐藏文件或目录。
-     * <p>Checks whether the path is a hidden file or directory.</p>
+     * <p>Checks whether the path is a hidden file or directory.
      *
      * @param path the path
      * @return true when the name starts with a dot

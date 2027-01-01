@@ -15,7 +15,7 @@ import java.time.Duration;
 
 /**
  * 使用固定超时打开 HTTP 响应流或将内容下载到文件。
- * <p>Opens HTTP streams and downloads files with fixed timeouts.</p>
+ * <p>Opens HTTP streams and downloads files with fixed timeouts.
  */
 final class UrlDownloader {
 

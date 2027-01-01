@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * AI 用量汇总查询行。
- * <p>AI usage summary query row.</p>
+ * <p>AI usage summary query row.
  */
 @Data
 public class AiUsageSummaryRow {

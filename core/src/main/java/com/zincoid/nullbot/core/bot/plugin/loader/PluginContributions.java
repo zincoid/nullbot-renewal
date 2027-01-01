@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 插件贡献：注册与注销指令和 AI 工具。
- * <p>Plugin contributions: registers and unregisters commands and AI tools.</p>
+ * <p>Plugin contributions: registers and unregisters commands and AI tools.
  *
  * @param cmds  the commands
  * @param tools the AI tools
@@ -24,7 +24,7 @@ record PluginContributions(List<Cmd> cmds, List<Tool> tools) {
 
     /**
      * 收集插件提供的指令和工具。
-     * <p>Collects commands and tools provided by the plugin.</p>
+     * <p>Collects commands and tools provided by the plugin.
      *
      * @param plugin the plugin instance
      * @return the contributions
@@ -35,7 +35,7 @@ record PluginContributions(List<Cmd> cmds, List<Tool> tools) {
 
     /**
      * 注册指令与工具；工具注册失败时回滚已注册的指令。
-     * <p>Registers commands and tools; rolls back registered commands when tool registration fails.</p>
+     * <p>Registers commands and tools; rolls back registered commands when tool registration fails.
      *
      * @param cmdRegistry  the command registry
      * @param toolRegistry the AI tool registry
@@ -53,7 +53,7 @@ record PluginContributions(List<Cmd> cmds, List<Tool> tools) {
 
     /**
      * 注销指令与工具。
-     * <p>Unregisters commands and tools.</p>
+     * <p>Unregisters commands and tools.
      *
      * @param cmdRegistry  the command registry
      * @param toolRegistry the AI tool registry

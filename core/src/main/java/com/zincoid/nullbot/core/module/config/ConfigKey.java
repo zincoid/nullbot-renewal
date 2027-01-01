@@ -6,7 +6,7 @@ import lombok.Getter;
 
 /**
  * 全局配置的键名、默认值和校验规则。
- * <p>Keys, defaults and validation rules for global settings.</p>
+ * <p>Keys, defaults and validation rules for global settings.
  */
 @Getter
 public enum ConfigKey {
@@ -42,7 +42,7 @@ public enum ConfigKey {
 
     /**
      * 按配置键或枚举名查找，忽略大小写。
-     * <p>Looks up a setting by key or enum name, ignoring case.</p>
+     * <p>Looks up a setting by key or enum name, ignoring case.
      *
      * @param raw the configuration key or enum name
      * @return the matching setting, or null if unknown
@@ -56,7 +56,7 @@ public enum ConfigKey {
 
     /**
      * 记录缺失或值为 null 时使用默认值，保留已存储的空字符串。
-     * <p>Uses the default for absent or null values and preserves stored empty strings.</p>
+     * <p>Uses the default for absent or null values and preserves stored empty strings.
      *
      * @param stored the stored row, if present
      * @return the effective setting value

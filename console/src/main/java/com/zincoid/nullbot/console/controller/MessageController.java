@@ -40,7 +40,7 @@ import java.util.Map;
 
 /**
  * 控制台消息接口：按会话浏览聊天记录与附件，并支持主动发送文本。
- * <p>Console message API: browses chat history and attachments by chat, and sends text proactively.</p>
+ * <p>Console message API: browses chat history and attachments by chat, and sends text proactively.
  */
 @Slf4j
 @RestController
@@ -59,7 +59,7 @@ public class MessageController {
 
     /**
      * 列出保留有消息的会话，按最后消息时间倒序。
-     * <p>Lists chats with retained messages, newest activity first.</p>
+     * <p>Lists chats with retained messages, newest activity first.
      *
      * @return the chat views
      */
@@ -84,7 +84,7 @@ public class MessageController {
 
     /**
      * 返回指定会话保留的消息，按时间正序。
-     * <p>Returns the retained messages of a chat in chronological order.</p>
+     * <p>Returns the retained messages of a chat in chronological order.
      *
      * @param chatId the composite chat id
      * @return the message views
@@ -102,7 +102,7 @@ public class MessageController {
 
     /**
      * 清空指定会话的历史与聊天附件。
-     * <p>Clears the history and chat attachments of the given chat.</p>
+     * <p>Clears the history and chat attachments of the given chat.
      *
      * @param chatId the composite chat id
      * @return an empty response
@@ -115,7 +115,7 @@ public class MessageController {
 
     /**
      * 以机器人身份向指定会话发送文本消息，并写入历史。
-     * <p>Sends a text message to the given chat as the bot and records it in history.</p>
+     * <p>Sends a text message to the given chat as the bot and records it in history.
      *
      * @param body the send request
      * @return the sent message id and whether it was recorded
@@ -133,7 +133,7 @@ public class MessageController {
 
     /**
      * 返回指定消息的附件元数据，不读取磁盘内容。
-     * <p>Returns the attachment metadata of a message without reading stored content.</p>
+     * <p>Returns the attachment metadata of a message without reading stored content.
      *
      * @param recordId the internal message id
      * @param chatId   the composite chat id
@@ -149,7 +149,7 @@ public class MessageController {
 
     /**
      * 以内联方式读取指定消息的附件内容。
-     * <p>Reads the stored content of a message attachment inline.</p>
+     * <p>Reads the stored content of a message attachment inline.
      *
      * @param recordId     the internal message id
      * @param attachmentId the attachment record id

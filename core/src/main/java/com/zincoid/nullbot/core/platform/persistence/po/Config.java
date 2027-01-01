@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 按配置键保存原始值和最后更新时间。
- * <p>Stores the raw value and last update time of each setting by key.</p>
+ * <p>Stores the raw value and last update time of each setting by key.
  */
 @Data
 @AllArgsConstructor

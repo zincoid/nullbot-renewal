@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 /**
  * 语录内容、作者与收录时间。
- * <p>A quote with its author and collection time.</p>
+ * <p>A quote with its author and collection time.
  *
  * @param id       the quote id
  * @param time     the time of collection

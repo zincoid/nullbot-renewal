@@ -16,7 +16,7 @@ import java.util.Properties;
 
 /**
  * 读写插件的 {@code config.properties}。仅用 {@link Properties} 校验语法，原样保存注释和排版。
- * <p>Validates the properties syntax without reformatting the original text or dropping comments.</p>
+ * <p>Validates the properties syntax without reformatting the original text or dropping comments.
  */
 @Service
 @RequiredArgsConstructor
@@ -31,7 +31,7 @@ public class PluginConfigService {
 
     /**
      * 读取插件配置文件。
-     * <p>Reads the plugin configuration file.</p>
+     * <p>Reads the plugin configuration file.
      *
      * @param jar the plugin jar filename
      * @return the config content and whether the file exists
@@ -52,7 +52,7 @@ public class PluginConfigService {
 
     /**
      * 保存插件配置文件。
-     * <p>Saves the plugin configuration file.</p>
+     * <p>Saves the plugin configuration file.
      *
      * @param jar     the plugin jar filename
      * @param content the raw properties content

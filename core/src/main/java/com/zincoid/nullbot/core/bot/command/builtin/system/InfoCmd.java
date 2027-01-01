@@ -25,7 +25,7 @@ import java.util.Map;
 
 /**
  * 信息指令：输出应用、版本与运行环境信息。
- * <p>Info command: prints application, version, and runtime environment information.</p>
+ * <p>Info command: prints application, version, and runtime environment information.
  */
 @Slf4j
 @CmdMapping("Info")

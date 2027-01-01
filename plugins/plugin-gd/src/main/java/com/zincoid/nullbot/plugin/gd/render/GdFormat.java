@@ -8,7 +8,7 @@ import java.util.Locale;
 
 /**
  * GD 图片和文本共用的数值、描述与排行文案格式。
- * <p>Formats numbers, descriptions and ranking labels for GD cards and text.</p>
+ * <p>Formats numbers, descriptions and ranking labels for GD cards and text.
  */
 final class GdFormat {
 

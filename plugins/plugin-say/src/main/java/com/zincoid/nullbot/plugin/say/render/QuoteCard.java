@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * 语录卡片排版：换行、截断、emoji 分段与转义。
- * <p>Quote card layout: wrapping, truncation, emoji runs, and escaping.</p>
+ * <p>Quote card layout: wrapping, truncation, emoji runs, and escaping.
  */
 public final class QuoteCard {
 
@@ -25,7 +25,7 @@ public final class QuoteCard {
 
     /**
      * 渲染语录卡片。
-     * <p>Renders the quote card.</p>
+     * <p>Renders the quote card.
      *
      * @param renderer the plugin renderer
      * @param quote    the quote to draw

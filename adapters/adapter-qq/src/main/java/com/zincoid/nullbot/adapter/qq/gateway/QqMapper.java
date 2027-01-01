@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 
 /**
  * 将 QQ 群聊和私聊消息转换为 SPI 事件。
- * <p>Maps QQ group and private messages to SPI events.</p>
+ * <p>Maps QQ group and private messages to SPI events.
  */
 public final class QqMapper {
 
@@ -34,7 +34,7 @@ public final class QqMapper {
 
     /**
      * 转换群内 @机器人 消息。
-     * <p>Maps a group @-bot message.</p>
+     * <p>Maps a group @-bot message.
      *
      * @param data    the group message data
      * @param selfId  the bot account id
@@ -50,7 +50,7 @@ public final class QqMapper {
 
     /**
      * 转换全量群消息。
-     * <p>Maps a full group message.</p>
+     * <p>Maps a full group message.
      *
      * @param data    the group message data
      * @param selfId  the bot account id
@@ -68,7 +68,7 @@ public final class QqMapper {
 
     /**
      * 转换 C2C 私聊消息。
-     * <p>Maps a C2C private message.</p>
+     * <p>Maps a C2C private message.
      *
      * @param data    the C2C message data
      * @param selfId  the bot account id
@@ -98,7 +98,7 @@ public final class QqMapper {
 
     /**
      * 构造被引用消息的内容。
-     * <p>Builds the content of a quoted message.</p>
+     * <p>Builds the content of a quoted message.
      *
      * @param text        the text content
      * @param attachments the attachments

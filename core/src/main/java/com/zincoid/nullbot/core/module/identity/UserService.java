@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * 管理用户身份、权限和私聊开关。
- * <p>Manages user identities, permissions and private chat preferences.</p>
+ * <p>Manages user identities, permissions and private chat preferences.
  */
 @Slf4j
 @Service

@@ -26,7 +26,7 @@ import java.util.UUID;
 
 /**
  * 历史中间件：把消息事件记录进会话窗口，并落盘其中媒体附件。
- * <p>History middleware: records message events into the chat window, storing their media attachments.</p>
+ * <p>History middleware: records message events into the chat window, storing their media attachments.
  */
 @Slf4j
 @Order(0)
@@ -39,7 +39,7 @@ public class HistoryMiddleware implements Middleware {
 
     /**
      * 记录消息与戳一戳，拦截已处理的重复投递。
-     * <p>Records messages and pokes and stops redelivered messages before downstream processing.</p>
+     * <p>Records messages and pokes and stops redelivered messages before downstream processing.
      *
      * @param client the outbound port
      * @param event  the inbound event
@@ -117,7 +117,7 @@ public class HistoryMiddleware implements Middleware {
 
     /**
      * 渲染提及段，昵称查询失败时回退为 ID。
-     * <p>Renders a mention segment, falling back to the id when the nickname lookup fails.</p>
+     * <p>Renders a mention segment, falling back to the id when the nickname lookup fails.
      *
      * @param client the outbound port
      * @param selfId the bot account id

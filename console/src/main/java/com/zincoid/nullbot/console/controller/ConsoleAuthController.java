@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 控制台令牌校验接口。
- * <p>Console token validation API.</p>
+ * <p>Console token validation API.
  */
 @RestController
 @RequestMapping("/console/auth")
@@ -17,7 +17,7 @@ public class ConsoleAuthController {
 
     /**
      * 校验请求头中的令牌，拦截器通过时返回 204。
-     * <p>Validates the token in the request header, returning 204 when the interceptor passes.</p>
+     * <p>Validates the token in the request header, returning 204 when the interceptor passes.
      *
      * @return an empty response
      */

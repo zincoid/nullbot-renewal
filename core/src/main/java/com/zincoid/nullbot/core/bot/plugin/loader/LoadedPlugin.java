@@ -4,7 +4,7 @@ import com.zincoid.nullbot.api.Plugin;
 
 /**
  * 已启动插件及其注册时的只读状态。列出插件时无需再次调用插件代码。
- * <p>Keeps the running instance and registration snapshot so listing plugins never invokes plugin code.</p>
+ * <p>Keeps the running instance and registration snapshot so listing plugins never invokes plugin code.
  *
  * @param jar           the open JAR owned by this plugin
  * @param plugin        the started plugin instance

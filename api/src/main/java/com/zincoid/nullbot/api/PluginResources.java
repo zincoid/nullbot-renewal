@@ -10,7 +10,7 @@ import java.nio.file.Path;
 
 /**
  * 插件资源工具：把插件 JAR 内的 classpath 资源解压到插件数据目录。
- * <p>Plugin resource utility: extracts classpath resources from a plugin jar into a plugin data directory.</p>
+ * <p>Plugin resource utility: extracts classpath resources from a plugin jar into a plugin data directory.
  */
 public final class PluginResources {
 
@@ -19,7 +19,7 @@ public final class PluginResources {
 
     /**
      * 解压资源到目标目录，目标文件已存在时跳过。
-     * <p>Extracts a resource into the target directory, skipping an existing file.</p>
+     * <p>Extracts a resource into the target directory, skipping an existing file.
      *
      * @param anchor   a class loaded by the classloader that owns the resource, usually the plugin class
      * @param resource the absolute classpath resource path, such as {@code /Erangel.png}

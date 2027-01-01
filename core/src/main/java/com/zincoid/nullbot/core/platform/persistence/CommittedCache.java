@@ -9,7 +9,7 @@ import java.util.function.Function;
 
 /**
  * 只共享已提交的快照。事务内直接读取当前连接可见的数据。
- * <p>Shares committed snapshots only. Transactional reads bypass the cache.</p>
+ * <p>Shares committed snapshots only. Transactional reads bypass the cache.
  */
 public final class CommittedCache<K, V> {
 
@@ -17,7 +17,7 @@ public final class CommittedCache<K, V> {
 
     /**
      * 在事务内直接加载数据，事务外按键复用已提交的快照。
-     * <p>Bypasses the cache in a transaction and shares committed snapshots otherwise.</p>
+     * <p>Bypasses the cache in a transaction and shares committed snapshots otherwise.
      *
      * @param key    the snapshot key
      * @param loader the function that loads the value visible to the caller
@@ -42,7 +42,7 @@ public final class CommittedCache<K, V> {
 
     /**
      * 启用事务同步时在提交后移除快照，否则立即移除。
-     * <p>Evicts after commit when transaction synchronization is active, or immediately otherwise.</p>
+     * <p>Evicts after commit when transaction synchronization is active, or immediately otherwise.
      *
      * @param key the snapshot key
      */

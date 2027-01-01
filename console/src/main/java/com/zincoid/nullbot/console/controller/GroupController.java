@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 查询群、修改权限及移除登记。
- * <p>Lists groups, updates permissions and removes registrations.</p>
+ * <p>Lists groups, updates permissions and removes registrations.
  */
 @RestController
 @RequestMapping("/console/groups")
@@ -31,7 +31,7 @@ public class GroupController {
 
     /**
      * 分页查询群。
-     * <p>Pages groups.</p>
+     * <p>Pages groups.
      *
      * @param keyword the keyword to match against the id or name
      * @param page    the one-based page number
@@ -48,7 +48,7 @@ public class GroupController {
 
     /**
      * 修改群权限。
-     * <p>Updates the group permissions.</p>
+     * <p>Updates the group permissions.
      *
      * @param id   the platform group id
      * @param body the new group permissions
@@ -62,7 +62,7 @@ public class GroupController {
 
     /**
      * 移除群登记及其权限和封禁，保留设置、规则、历史和用量。
-     * <p>Removes the group registration, permissions and bans. Settings, rules, history and usage are retained.</p>
+     * <p>Removes the group registration, permissions and bans. Settings, rules, history and usage are retained.
      *
      * @param id the platform group id
      * @return an empty response

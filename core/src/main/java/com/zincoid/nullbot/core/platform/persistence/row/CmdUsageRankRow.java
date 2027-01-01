@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 用量排行查询行。
- * <p>Usage ranking query row.</p>
+ * <p>Usage ranking query row.
  */
 @Data
 public class CmdUsageRankRow {

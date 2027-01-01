@@ -9,7 +9,7 @@ import java.util.concurrent.Executors;
 
 /**
  * 为入站机器人事件提供虚拟线程执行器。
- * <p>Runs inbound bot events on virtual threads.</p>
+ * <p>Runs inbound bot events on virtual threads.
  */
 @Configuration
 @EnableAsync
@@ -17,7 +17,7 @@ public class AsyncConfiguration {
 
     /**
      * 注册机器人事件执行器，每个事件使用一个虚拟线程。
-     * <p>Registers the bot event executor, using one virtual thread per event.</p>
+     * <p>Registers the bot event executor, using one virtual thread per event.
      *
      * @return the virtual-thread executor
      */

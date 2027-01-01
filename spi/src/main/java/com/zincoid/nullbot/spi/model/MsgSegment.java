@@ -4,7 +4,7 @@ import com.zincoid.nullbot.spi.SpiException;
 
 /**
  * 消息段模型。
- * <p>Message segment model.</p>
+ * <p>Message segment model.
  */
 public sealed interface MsgSegment permits
         MsgSegment.Text,
@@ -16,7 +16,7 @@ public sealed interface MsgSegment permits
 
     /**
      * 文本段。
-     * <p>Text segment.</p>
+     * <p>Text segment.
      *
      * @param text the text content
      */
@@ -29,7 +29,7 @@ public sealed interface MsgSegment permits
 
     /**
      * 媒体段：图片、视频或语音。
-     * <p>Media segment: image, video, or voice.</p>
+     * <p>Media segment: image, video, or voice.
      */
     sealed interface Media extends MsgSegment permits
             Image,
@@ -38,7 +38,7 @@ public sealed interface MsgSegment permits
 
         /**
          * 媒体地址。
-         * <p>The media url.</p>
+         * <p>The media url.
          *
          * @return the media url
          */
@@ -46,7 +46,7 @@ public sealed interface MsgSegment permits
 
         /**
          * 原始文件名，可能为 null。
-         * <p>The original filename, possibly null.</p>
+         * <p>The original filename, possibly null.
          *
          * @return the original filename, or null
          */
@@ -55,7 +55,7 @@ public sealed interface MsgSegment permits
 
     /**
      * 图片段。
-     * <p>Image segment.</p>
+     * <p>Image segment.
      *
      * @param url  the image url
      * @param file the original filename, nullable
@@ -73,7 +73,7 @@ public sealed interface MsgSegment permits
 
     /**
      * 视频段。
-     * <p>Video segment.</p>
+     * <p>Video segment.
      *
      * @param url  the video url
      * @param file the original filename, nullable
@@ -91,7 +91,7 @@ public sealed interface MsgSegment permits
 
     /**
      * 语音段。
-     * <p>Voice segment.</p>
+     * <p>Voice segment.
      *
      * @param url  the voice url
      * @param file the original filename, nullable
@@ -109,7 +109,7 @@ public sealed interface MsgSegment permits
 
     /**
      * 提及段。
-     * <p>Mention segment.</p>
+     * <p>Mention segment.
      *
      * @param userId the mentioned user's id
      */
@@ -122,7 +122,7 @@ public sealed interface MsgSegment permits
 
     /**
      * 回复段。
-     * <p>Reply segment.</p>
+     * <p>Reply segment.
      *
      * @param messageId the quoted message id
      */
@@ -135,7 +135,7 @@ public sealed interface MsgSegment permits
 
     /**
      * 表情段。
-     * <p>Face segment.</p>
+     * <p>Face segment.
      *
      * @param id the face id
      */
@@ -148,7 +148,7 @@ public sealed interface MsgSegment permits
 
     /**
      * 未建模段回退。
-     * <p>Unmodeled segment fallback.</p>
+     * <p>Unmodeled segment fallback.
      *
      * @param type the original type
      * @param data the raw data, nullable

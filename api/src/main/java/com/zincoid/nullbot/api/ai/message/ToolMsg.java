@@ -4,7 +4,7 @@ import com.zincoid.nullbot.api.exception.BotException;
 
 /**
  * 工具结果消息。
- * <p>Tool result message.</p>
+ * <p>Tool result message.
  *
  * @param toolCallId the tool call identifier, required
  * @param content    the tool result text

@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 保存语录原文、原发言人的署名和收录时间。
- * <p>Stores the original quote, its attribution and the collection time.</p>
+ * <p>Stores the original quote, its attribution and the collection time.
  */
 @Data
 @AllArgsConstructor

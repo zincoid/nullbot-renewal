@@ -13,7 +13,7 @@ import java.nio.file.Path;
 
 /**
  * 图库随机图片指令基类：从指定分类中随机发送一张图片。
- * <p>Base gallery image command: sends a random image from a category.</p>
+ * <p>Base gallery image command: sends a random image from a category.
  */
 @Slf4j
 abstract class GalleryCmd implements Cmd {

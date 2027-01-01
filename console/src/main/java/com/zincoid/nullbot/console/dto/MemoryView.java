@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 /**
  * 控制台记忆视图。
- * <p>Console view of one AI memory record.</p>
+ * <p>Console view of one AI memory record.
  *
  * @param id        the memory id
  * @param type      the memory type label

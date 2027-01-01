@@ -25,7 +25,7 @@ import java.util.Map;
 
 /**
  * 用量指令：渲染当前用户的历史指令用量卡片。
- * <p>Usage command: renders the all-time command usage card of the current user.</p>
+ * <p>Usage command: renders the all-time command usage card of the current user.
  */
 @Slf4j
 @CmdMapping({"Usage", "用量"})

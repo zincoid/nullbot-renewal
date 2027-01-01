@@ -5,7 +5,7 @@ import com.zincoid.nullbot.spi.model.MsgDetail;
 
 /**
  * 一条被引用消息。
- * <p>A quoted message.</p>
+ * <p>A quoted message.
  *
  * @param shortId  the internal short id
  * @param actualId the platform message id or scene index
@@ -15,7 +15,7 @@ public record QqQuote(String shortId, String actualId, MsgDetail detail) {
 
     /**
      * 按平台消息 ID 创建引用消息。
-     * <p>Creates a quoted message from the platform message id.</p>
+     * <p>Creates a quoted message from the platform message id.
      *
      * @param actualId the platform message id or scene index
      * @param detail   the message detail

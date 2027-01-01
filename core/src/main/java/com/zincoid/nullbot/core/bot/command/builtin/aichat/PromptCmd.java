@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 提示词指令：查看、设置或重置用户级 AI 提示词，仅支持私聊。
- * <p>Prompt command: views, sets, or resets the user-level AI prompt; private chat only.</p>
+ * <p>Prompt command: views, sets, or resets the user-level AI prompt; private chat only.
  */
 @Slf4j
 @CmdMapping({"Prompt", "提示词"})

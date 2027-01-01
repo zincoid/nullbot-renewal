@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Stdin 生命周期监听器：终端适配器启动时上线，关闭时下线。
- * <p>Stdin lifecycle listener: goes online when the terminal adapter starts and offline on shutdown.</p>
+ * <p>Stdin lifecycle listener: goes online when the terminal adapter starts and offline on shutdown.
  */
 @Component
 @RequiredArgsConstructor

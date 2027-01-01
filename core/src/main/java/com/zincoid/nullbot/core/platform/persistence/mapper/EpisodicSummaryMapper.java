@@ -13,7 +13,7 @@ public interface EpisodicSummaryMapper extends BaseMapper<EpisodicSummary> {
 
     /**
      * 合并两类记忆的会话统计，保留只有摘要或只有事实的会话。
-     * <p>Combines counts and latest updates for chats with either kind of memory.</p>
+     * <p>Combines counts and latest updates for chats with either kind of memory.
      */
     @Select("""
             SELECT chat_type, target_id, SUM(episodic) AS episodic, SUM(semantic) AS semantic,

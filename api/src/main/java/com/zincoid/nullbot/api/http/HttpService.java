@@ -14,13 +14,13 @@ import java.util.Map;
 
 /**
  * 同步 HTTP 服务。普通请求保留状态码，打开流和下载文件要求 2xx 响应。
- * <p>GET, POST and upload return the status code. Streams and downloads require 2xx.</p>
+ * <p>GET, POST and upload return the status code. Streams and downloads require 2xx.
  */
 public interface HttpService {
 
     /**
      * 发送 GET 请求。
-     * <p>Sends a GET request.</p>
+     * <p>Sends a GET request.
      *
      * @param url     the HTTP or HTTPS URL
      * @param options the request options, or {@code null} for defaults
@@ -31,7 +31,7 @@ public interface HttpService {
 
     /**
      * 发送带字节请求体的 POST 请求。
-     * <p>Sends a POST request with a byte array as its body.</p>
+     * <p>Sends a POST request with a byte array as its body.
      *
      * @param url         the HTTP or HTTPS URL
      * @param body        the request bytes, or {@code null} for an empty body
@@ -44,7 +44,7 @@ public interface HttpService {
 
     /**
      * 以 {@code multipart/form-data} 上传单个文件。
-     * <p>Uploads one file as {@code multipart/form-data}.</p>
+     * <p>Uploads one file as {@code multipart/form-data}.
      *
      * @param url       the HTTP or HTTPS URL
      * @param fieldName a nonblank form field name
@@ -59,7 +59,7 @@ public interface HttpService {
 
     /**
      * 打开 2xx 响应的正文流，调用方负责关闭。
-     * <p>Opens the body of a 2xx response. The caller must close the stream.</p>
+     * <p>Opens the body of a 2xx response. The caller must close the stream.
      *
      * @param url the HTTP or HTTPS URL
      * @return the open response stream
@@ -69,7 +69,7 @@ public interface HttpService {
 
     /**
      * 创建缺失的父目录，先写入同目录临时文件，下载成功后替换目标文件。
-     * <p>Creates missing parent directories and replaces the target after a successful download.</p>
+     * <p>Creates missing parent directories and replaces the target after a successful download.
      *
      * @param url    the HTTP or HTTPS URL
      * @param target the destination file
@@ -80,7 +80,7 @@ public interface HttpService {
 
     /**
      * 包含状态码、原始字节和内容类型的 HTTP 响应。
-     * <p>An HTTP response with its status, raw body and content type.</p>
+     * <p>An HTTP response with its status, raw body and content type.
      *
      * @param status      the HTTP status code
      * @param body        the response bytes, empty if absent
@@ -90,7 +90,7 @@ public interface HttpService {
 
         /**
          * 将 {@code null} 响应体和内容类型分别转为空字节数组和空字符串。
-         * <p>Normalizes a missing body or content type to an empty value.</p>
+         * <p>Normalizes a missing body or content type to an empty value.
          *
          * @param status      the HTTP status code
          * @param body        the response bytes, or {@code null} for an empty array
@@ -103,7 +103,7 @@ public interface HttpService {
 
         /**
          * 检查请求是否成功。
-         * <p>Checks the HTTP status for success.</p>
+         * <p>Checks the HTTP status for success.
          *
          * @return true for status codes 200 through 299
          */
@@ -113,7 +113,7 @@ public interface HttpService {
 
         /**
          * 以 UTF-8 解码响应体。
-         * <p>Decodes the body as UTF-8.</p>
+         * <p>Decodes the body as UTF-8.
          *
          * @return the decoded text
          */
@@ -124,7 +124,7 @@ public interface HttpService {
 
     /**
      * GET、POST 和上传请求的不可变选项。用 {@link #defaults()} 获取初始值。
-     * <p>Immutable options for GET, POST and upload requests. Start with {@link #defaults()}.</p>
+     * <p>Immutable options for GET, POST and upload requests. Start with {@link #defaults()}.
      */
     final class Options {
 
@@ -167,7 +167,7 @@ public interface HttpService {
 
         /**
          * 默认连接超时 10 秒，请求超时 20 秒，响应体上限 8 MiB，不重试。
-         * <p>Uses 10 s to connect, 20 s per request, an 8 MiB response limit and no retries.</p>
+         * <p>Uses 10 s to connect, 20 s per request, an 8 MiB response limit and no retries.
          *
          * @return the shared defaults with no custom headers or explicit proxy
          */
@@ -177,7 +177,7 @@ public interface HttpService {
 
         /**
          * 返回自定义请求头。
-         * <p>Returns the configured request headers.</p>
+         * <p>Returns the configured request headers.
          *
          * @return an immutable map, empty by default
          */
@@ -187,7 +187,7 @@ public interface HttpService {
 
         /**
          * 返回建立连接的超时时间。
-         * <p>Returns the timeout for establishing a connection.</p>
+         * <p>Returns the timeout for establishing a connection.
          *
          * @return the connection timeout, 10 seconds by default
          */
@@ -197,7 +197,7 @@ public interface HttpService {
 
         /**
          * 返回单次请求的超时时间。
-         * <p>Returns the timeout for each request attempt.</p>
+         * <p>Returns the timeout for each request attempt.
          *
          * @return the request timeout, 20 seconds by default
          */
@@ -207,7 +207,7 @@ public interface HttpService {
 
         /**
          * 返回 I/O 失败后的最大重试次数，不含首次请求。
-         * <p>Returns the retry limit after I/O failures, excluding the initial attempt.</p>
+         * <p>Returns the retry limit after I/O failures, excluding the initial attempt.
          *
          * @return the retry count from 0 to 5, defaulting to 0
          */
@@ -217,7 +217,7 @@ public interface HttpService {
 
         /**
          * 返回响应体的字节上限。
-         * <p>Returns the response body limit in bytes.</p>
+         * <p>Returns the response body limit in bytes.
          *
          * @return the maximum byte count, 8 MiB by default
          */
@@ -227,7 +227,7 @@ public interface HttpService {
 
         /**
          * 返回代理地址，IPv6 主机用方括号包裹。
-         * <p>Formats the proxy address with brackets around IPv6 hosts.</p>
+         * <p>Formats the proxy address with brackets around IPv6 hosts.
          *
          * @return the proxy as {@code host:port}, or an empty string if no proxy is configured
          */
@@ -242,7 +242,7 @@ public interface HttpService {
 
         /**
          * 返回代理主机和端口，配置时不查询 DNS。
-         * <p>Returns the proxy endpoint without a DNS lookup.</p>
+         * <p>Returns the proxy endpoint without a DNS lookup.
          *
          * @return the unresolved address, or {@code null} if no proxy is configured
          */
@@ -252,7 +252,7 @@ public interface HttpService {
 
         /**
          * 添加请求头，已有同名项时替换其值。
-         * <p>Adds or replaces a request header.</p>
+         * <p>Adds or replaces a request header.
          *
          * @param name  a nonblank header name
          * @param value a non-null header value
@@ -265,7 +265,7 @@ public interface HttpService {
 
         /**
          * 合并请求头，覆盖同名项。
-         * <p>Merges headers, replacing entries with the same name.</p>
+         * <p>Merges headers, replacing entries with the same name.
          *
          * @param values the headers to merge, or {@code null} for no changes
          * @return the merged options, or this instance if the map is null or empty
@@ -284,7 +284,7 @@ public interface HttpService {
 
         /**
          * 设置连接超时。
-         * <p>Sets the connection timeout.</p>
+         * <p>Sets the connection timeout.
          *
          * @param timeout the connection timeout, which must be positive
          * @return a new set of options with this timeout
@@ -296,7 +296,7 @@ public interface HttpService {
 
         /**
          * 设置单次请求超时。
-         * <p>Sets the per-request timeout.</p>
+         * <p>Sets the per-request timeout.
          *
          * @param timeout the request timeout, which must be positive
          * @return a new set of options with this timeout
@@ -308,7 +308,7 @@ public interface HttpService {
 
         /**
          * 设置 I/O 失败后的重试次数。HTTP 状态码本身不会触发重试。
-         * <p>Sets the I/O retry limit. HTTP status codes alone do not trigger retries.</p>
+         * <p>Sets the I/O retry limit. HTTP status codes alone do not trigger retries.
          *
          * @param retries the number of additional attempts, from 0 to 5 (default 0)
          * @return a new set of options with this retry limit
@@ -320,7 +320,7 @@ public interface HttpService {
 
         /**
          * 限制响应体大小，超限时请求失败。
-         * <p>Sets the response body limit in bytes. Oversized responses fail the request.</p>
+         * <p>Sets the response body limit in bytes. Oversized responses fail the request.
          *
          * @param maxBytes a positive byte limit below {@link Integer#MAX_VALUE}
          * @return a new set of options with this byte limit
@@ -332,7 +332,7 @@ public interface HttpService {
 
         /**
          * 设置 HTTP 代理，支持主机名、IPv4 和 IPv6。空值或空白字符串清除代理。
-         * <p>Sets a proxy by hostname, IPv4 or IPv6. Null or blank input clears the proxy.</p>
+         * <p>Sets a proxy by hostname, IPv4 or IPv6. Null or blank input clears the proxy.
          *
          * @param proxy the proxy as {@code host:port}, optionally prefixed by {@code http://} or {@code https://}
          * @return a new set of options with the proxy set or cleared

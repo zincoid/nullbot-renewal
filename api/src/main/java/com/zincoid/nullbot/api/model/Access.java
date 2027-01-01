@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * 用户或群组的限权等级。
- * <p>Access level of a user or group.</p>
+ * <p>Access level of a user or group.
  */
 public enum Access {
 
@@ -34,7 +34,7 @@ public enum Access {
 
     /**
      * 按持久化或 JSON 数值查找枚举项。
-     * <p>Looks up a stored or serialized numeric value.</p>
+     * <p>Looks up a stored or serialized numeric value.
      *
      * @param value the numeric code
      * @return the matching constant, or null for an unknown or missing code

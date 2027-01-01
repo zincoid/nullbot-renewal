@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 
 /**
  * 缓存平台返回的昵称和群名，查询失败时回退为 ID。
- * <p>Caches user and group names and falls back to ids on lookup failure.</p>
+ * <p>Caches user and group names and falls back to ids on lookup failure.
  */
 @Slf4j
 @Component
@@ -27,7 +27,7 @@ public class BotNameResolver {
 
     /**
      * 优先使用缓存的昵称，平台查询失败时返回原始 ID。
-     * <p>Uses the cached nickname when possible and falls back to the id on lookup failure.</p>
+     * <p>Uses the cached nickname when possible and falls back to the id on lookup failure.
      *
      * @param client the outbound client
      * @param userId the platform user id
@@ -40,7 +40,7 @@ public class BotNameResolver {
 
     /**
      * 优先使用缓存的群名，平台查询失败时返回原始 ID。
-     * <p>Uses the cached group name when possible and falls back to the id on lookup failure.</p>
+     * <p>Uses the cached group name when possible and falls back to the id on lookup failure.
      *
      * @param client  the outbound client
      * @param groupId the platform group id

@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 语录插件：注册 Say 指令，渲染随机语录卡片。
- * <p>Say plugin: registers the Say command that renders random quote cards.</p>
+ * <p>Say plugin: registers the Say command that renders random quote cards.
  */
 public class SayPlugin implements Plugin {
 

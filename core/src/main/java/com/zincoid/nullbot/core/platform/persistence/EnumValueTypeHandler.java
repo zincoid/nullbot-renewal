@@ -13,7 +13,7 @@ import java.util.function.ToIntFunction;
 
 /**
  * 按公共枚举的业务数值读写数据库，保留 SQL NULL 与数值零的区别。
- * <p>Maps public enums by their numeric codes and keeps SQL NULL distinct from zero.</p>
+ * <p>Maps public enums by their numeric codes and keeps SQL NULL distinct from zero.
  *
  * @param <E> the enum type
  */

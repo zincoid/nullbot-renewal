@@ -11,7 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * 随机媒体指令基类：从指定收藏中随机发送一个文件。
- * <p>Base of random media commands: sends a random file from the given collection.</p>
+ * <p>Base of random media commands: sends a random file from the given collection.
  */
 @Slf4j
 abstract class RandCmd implements Cmd {

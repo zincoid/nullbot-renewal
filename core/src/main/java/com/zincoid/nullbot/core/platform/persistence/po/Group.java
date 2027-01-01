@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * 保存群身份、权限及群内功能开关。
- * <p>Stores group identity, access level and feature flags.</p>
+ * <p>Stores group identity, access level and feature flags.
  */
 @Data
 @NoArgsConstructor

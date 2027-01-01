@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 
 /**
  * 按名称查找内置与插件工具，读操作共享同一份已发布快照。
- * <p>Indexes built-in and plugin tools by name and publishes a snapshot for readers.</p>
+ * <p>Indexes built-in and plugin tools by name and publishes a snapshot for readers.
  */
 @Component
 public class ToolRegistry {
@@ -35,7 +35,7 @@ public class ToolRegistry {
 
     /**
      * 按名称查找工具。
-     * <p>Looks up a tool by name.</p>
+     * <p>Looks up a tool by name.
      *
      * @param name the tool name
      * @return the tool, or null when unknown
@@ -47,7 +47,7 @@ public class ToolRegistry {
 
     /**
      * 返回当前注册快照中按名称排序的工具定义。
-     * <p>Returns the tool definitions in the current snapshot, sorted by name.</p>
+     * <p>Returns the tool definitions in the current snapshot, sorted by name.
      *
      * @return the registered tool definitions
      */
@@ -59,7 +59,7 @@ public class ToolRegistry {
 
     /**
      * 按声明顺序注册工具，定义无效或重名时整批拒绝。
-     * <p>Registers tools in declaration order and rejects the batch on invalid or duplicate definitions.</p>
+     * <p>Registers tools in declaration order and rejects the batch on invalid or duplicate definitions.
      *
      * @param tools the tools to register
      * @return the registered names in declaration order
@@ -91,7 +91,7 @@ public class ToolRegistry {
 
     /**
      * 按工具实例反注册其全部名称。
-     * <p>Unregisters every name mapped to the given tool instances.</p>
+     * <p>Unregisters every name mapped to the given tool instances.
      *
      * @param tools the tool instances to remove
      */

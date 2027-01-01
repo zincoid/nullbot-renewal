@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * 绑定自 {@code bot.console.*} 命名空间的控制台配置。
- * <p>Console configuration bound from the {@code bot.console.*} namespace.</p>
+ * <p>Console configuration bound from the {@code bot.console.*} namespace.
  */
 @Getter
 @Setter
@@ -15,7 +15,7 @@ public class ConsoleProperties {
 
     /**
      * 控制台接口的静态访问令牌。
-     * <p>Static access token of the console API.</p>
+     * <p>Static access token of the console API.
      */
     private String token;
 }

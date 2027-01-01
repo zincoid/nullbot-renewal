@@ -5,7 +5,7 @@ import java.util.Locale;
 
 /**
  * MIME 类型识别工具：字节头嗅探、文件名推断与扩展名映射。
- * <p>MIME detection helpers: byte-header sniffing, filename inference, and extension mapping.</p>
+ * <p>MIME detection helpers: byte-header sniffing, filename inference, and extension mapping.
  */
 public final class MimeUtils {
 
@@ -14,7 +14,7 @@ public final class MimeUtils {
 
     /**
      * 根据字节头判断 MIME 类型。
-     * <p>Detects the MIME type from the byte header.</p>
+     * <p>Detects the MIME type from the byte header.
      *
      * @param bytes the file bytes
      * @return the MIME type, or null when unknown
@@ -68,7 +68,7 @@ public final class MimeUtils {
 
     /**
      * 根据文件名推断 MIME 类型。
-     * <p>Infers the MIME type from the filename.</p>
+     * <p>Infers the MIME type from the filename.
      *
      * @param name the filename
      * @return the MIME type, or null when unknown
@@ -106,7 +106,7 @@ public final class MimeUtils {
 
     /**
      * 根据 MIME 类型推断文件扩展名。
-     * <p>Infers the file extension from the MIME type.</p>
+     * <p>Infers the file extension from the MIME type.
      *
      * @param mime the MIME type, nullable
      * @return the extension without a dot, or null when unknown

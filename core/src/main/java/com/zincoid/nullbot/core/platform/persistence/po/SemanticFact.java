@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 保存会话中的一条长期事实。
- * <p>Stores one long-term fact for a chat.</p>
+ * <p>Stores one long-term fact for a chat.
  */
 @Data
 @AllArgsConstructor

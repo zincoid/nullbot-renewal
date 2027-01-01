@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 
 /**
  * 网页工具：读取任意网页的文本内容，用于获取知识。
- * <p>Web tool: reads the text content of any webpage for knowledge acquisition.</p>
+ * <p>Web tool: reads the text content of any webpage for knowledge acquisition.
  */
 @Slf4j
 @Component
@@ -81,7 +81,7 @@ public class WebTool implements Tool {
 
     /**
      * 请求网页并返回响应正文，手动跟随有限次重定向。
-     * <p>Requests the webpage and returns the response body, following a limited number of redirects manually.</p>
+     * <p>Requests the webpage and returns the response body, following a limited number of redirects manually.
      *
      * @param url the webpage URL
      * @return the response body
@@ -133,7 +133,7 @@ public class WebTool implements Tool {
 
     /**
      * 校验请求地址，拒绝非 http/https 与本机、内网目标。
-     * <p>Validates the request URI, rejecting non-http/https targets and local or private hosts.</p>
+     * <p>Validates the request URI, rejecting non-http/https targets and local or private hosts.
      *
      * @param uri the request URI
      * @throws IOException when the host cannot be resolved
@@ -163,7 +163,7 @@ public class WebTool implements Tool {
 
     /**
      * 读取响应字符集，缺失或非法时回退 UTF-8。
-     * <p>Reads the response charset, falling back to UTF-8 when missing or invalid.</p>
+     * <p>Reads the response charset, falling back to UTF-8 when missing or invalid.
      *
      * @param contentType the Content-Type header value
      * @return the response charset
@@ -179,7 +179,7 @@ public class WebTool implements Tool {
 
     /**
      * 去除标签与注释并压缩空白，超长时截断。
-     * <p>Strips tags and comments, collapses whitespace, and truncates when too long.</p>
+     * <p>Strips tags and comments, collapses whitespace, and truncates when too long.
      *
      * @param html the raw HTML
      * @return the extracted text

@@ -4,7 +4,7 @@ import java.time.LocalDate;
 
 /**
  * 归一化后的 AA 模型数据。
- * <p>Normalized AA model data.</p>
+ * <p>Normalized AA model data.
  *
  * @param name         the model name
  * @param creator      the model creator
@@ -30,7 +30,7 @@ public record AaModel(
 
     /**
      * 返回性价比比值：智能指数 / 单任务成本。
-     * <p>Returns the value ratio: intelligence index divided by cost per task.</p>
+     * <p>Returns the value ratio: intelligence index divided by cost per task.
      *
      * @return the ratio, or null when either value is missing or cost is not positive
      */

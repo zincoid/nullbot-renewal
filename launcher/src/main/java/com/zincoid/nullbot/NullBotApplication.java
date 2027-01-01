@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 /**
  * 启动 NullBot 并扫描各模块的配置属性。
- * <p>Starts NullBot and discovers configuration properties across modules.</p>
+ * <p>Starts NullBot and discovers configuration properties across modules.
  */
 @SpringBootApplication
 @ConfigurationPropertiesScan

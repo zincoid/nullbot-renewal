@@ -18,7 +18,7 @@ import java.util.Locale;
 
 /**
  * 视图映射：把 JDash/GDDL 数据转换为与呈现方式无关的视图。
- * <p>View mapping: converts JDash/GDDL data into presentation-independent views.</p>
+ * <p>View mapping: converts JDash/GDDL data into presentation-independent views.
  */
 public final class GdViewMapper {
 
@@ -29,7 +29,7 @@ public final class GdViewMapper {
 
     /**
      * 把搜索结果映射为列表摘要。
-     * <p>Maps search results to list summaries.</p>
+     * <p>Maps search results to list summaries.
      *
      * @param levels the levels
      * @return the summaries
@@ -48,7 +48,7 @@ public final class GdViewMapper {
 
     /**
      * 把关卡与 GDDL 数据映射为详情视图。
-     * <p>Maps a level and its GDDL data to a detail view.</p>
+     * <p>Maps a level and its GDDL data to a detail view.
      *
      * @param level      the level
      * @param gddl       the GDDL level, nullable
@@ -91,7 +91,7 @@ public final class GdViewMapper {
 
     /**
      * 把 GDDL B20 结果映射为排行视图。
-     * <p>Maps a GDDL B20 result to the rank view.</p>
+     * <p>Maps a GDDL B20 result to the rank view.
      *
      * @param score  the score result
      * @param all    whether to display the full B20 list
@@ -106,7 +106,7 @@ public final class GdViewMapper {
 
     /**
      * 把本地 B20 结果映射为本地排行视图。
-     * <p>Maps a local B20 result to the local rank view.</p>
+     * <p>Maps a local B20 result to the local rank view.
      *
      * @param result   the local B20 result
      * @param all      whether to display the full B20 list

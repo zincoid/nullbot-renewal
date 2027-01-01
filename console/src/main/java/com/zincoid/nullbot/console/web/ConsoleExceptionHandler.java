@@ -20,7 +20,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 /**
  * 将业务、适配器和请求校验异常映射为控制台的 HTTP 状态码和问题详情。
- * <p>Maps application, adapter and validation failures to HTTP status codes and problem details.</p>
+ * <p>Maps application, adapter and validation failures to HTTP status codes and problem details.
  */
 @Slf4j
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -29,7 +29,7 @@ public class ConsoleExceptionHandler extends ResponseEntityExceptionHandler {
 
     /**
      * 按核心异常语义分类映射 HTTP 状态码。
-     * <p>Maps a core exception to an HTTP status by its semantic kind.</p>
+     * <p>Maps a core exception to an HTTP status by its semantic kind.
      *
      * @param e the core exception
      * @return the problem detail
@@ -52,7 +52,7 @@ public class ConsoleExceptionHandler extends ResponseEntityExceptionHandler {
 
     /**
      * 按 SPI 异常语义分类映射 HTTP 状态码。
-     * <p>Maps an SPI exception to an HTTP status by its semantic kind.</p>
+     * <p>Maps an SPI exception to an HTTP status by its semantic kind.
      *
      * @param e the SPI exception
      * @return the problem detail
@@ -72,7 +72,7 @@ public class ConsoleExceptionHandler extends ResponseEntityExceptionHandler {
 
     /**
      * 兜底处理未预期异常，记录完整日志并返回脱敏提示。
-     * <p>Catches unexpected exceptions, logs the full stack trace, and returns a sanitized detail.</p>
+     * <p>Catches unexpected exceptions, logs the full stack trace, and returns a sanitized detail.
      *
      * @param e the exception
      * @return the problem detail
