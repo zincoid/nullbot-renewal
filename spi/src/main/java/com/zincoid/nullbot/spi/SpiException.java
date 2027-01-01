@@ -1,41 +1,41 @@
 package com.zincoid.nullbot.spi;
 
 /**
- * SPI 异常：适配器能力未实现、参数非法或协议调用失败。
- * <p>SPI exception: an adapter capability is unsupported, an argument is invalid, or a call fails.</p>
+ * 协议层异常，通过 {@link Kind} 分类。异常说明可能直接展示给用户。
+ * <p>Protocol exception classified by {@link Kind}. Users may see the message.</p>
  */
 public class SpiException extends RuntimeException {
 
     private final Kind kind;
 
     /**
-     * 创建默认的调用失败异常。
-     * <p>Creates a call-failure exception.</p>
+     * 使用默认分类 {@link Kind#FAILURE} 创建异常。
+     * <p>Creates a protocol call failure without a cause.</p>
      *
-     * @param message the error message
+     * @param message description of the failed call
      */
     public SpiException(String message) {
         this(Kind.FAILURE, message, null);
     }
 
     /**
-     * 创建带原因的调用失败异常。
-     * <p>Creates a call-failure exception with a cause.</p>
+     * 使用默认分类 {@link Kind#FAILURE} 创建异常并保留原因。
+     * <p>Creates a protocol call failure with the supplied cause.</p>
      *
-     * @param message the error message
-     * @param cause   the cause
+     * @param message description of the failed call
+     * @param cause   the original failure, or {@code null} if unknown
      */
     public SpiException(String message, Throwable cause) {
         this(Kind.FAILURE, message, cause);
     }
 
     /**
-     * 按语义分类创建异常，供静态工厂与适配器子类使用。
-     * <p>Creates an exception with a semantic kind, for static factories and adapter subclasses.</p>
+     * 供工厂方法和适配器子类指定异常分类。
+     * <p>Lets factories and adapter subclasses specify the failure category.</p>
      *
-     * @param kind    the error kind
-     * @param message the error message
-     * @param cause   the cause, nullable
+     * @param kind    the category returned by {@link #kind()}
+     * @param message description of the failure
+     * @param cause   the original failure, or {@code null} if unknown
      */
     protected SpiException(Kind kind, String message, Throwable cause) {
         super(message, cause);
@@ -43,44 +43,44 @@ public class SpiException extends RuntimeException {
     }
 
     /**
-     * 返回异常语义分类。
-     * <p>Returns the semantic kind of this exception.</p>
+     * 返回异常分类。
+     * <p>Returns the failure category.</p>
      *
-     * @return the error kind
+     * @return the assigned {@link Kind}
      */
     public Kind kind() {
         return kind;
     }
 
     /**
-     * 构造「能力未实现」异常。
-     * <p>Builds an unsupported-capability exception.</p>
+     * 构造「操作不受支持」异常，说明中包含操作名。
+     * <p>Identifies the operation the adapter does not support.</p>
      *
-     * @param operation the unsupported operation name
-     * @return the exception
+     * @param operation operation name such as {@code sendGroupMsg}
+     * @return a new {@link Kind#UNSUPPORTED} exception
      */
     public static SpiException unsupported(String operation) {
         return new SpiException(Kind.UNSUPPORTED, "Operation not supported: " + operation, null);
     }
 
     /**
-     * 构造「入参非法」异常。
-     * <p>Builds an invalid-argument exception.</p>
+     * 构造「参数无效」异常。
+     * <p>Creates an exception for an invalid argument.</p>
      *
-     * @param message the error message
-     * @return the exception
+     * @param message why the argument is invalid
+     * @return a new {@link Kind#INVALID} exception
      */
     public static SpiException invalid(String message) {
         return new SpiException(Kind.INVALID, message, null);
     }
 
     /**
-     * 构造带原因的「入参非法」异常。
-     * <p>Builds an invalid-argument exception with a cause.</p>
+     * 构造「参数无效」异常并保留原因。
+     * <p>Preserves the cause of an argument validation failure.</p>
      *
-     * @param message the error message
-     * @param cause   the cause
-     * @return the exception
+     * @param message why the argument is invalid
+     * @param cause   the original failure, or {@code null} if unknown
+     * @return a new {@link Kind#INVALID} exception
      */
     public static SpiException invalid(String message, Throwable cause) {
         return new SpiException(Kind.INVALID, message, cause);
@@ -88,34 +88,49 @@ public class SpiException extends RuntimeException {
 
     /**
      * 构造「协议调用失败」异常。
-     * <p>Builds a protocol call-failure exception.</p>
+     * <p>Creates an exception for a failed protocol call.</p>
      *
-     * @param message the error message
-     * @return the exception
+     * @param message description of the failed call
+     * @return a new {@link Kind#FAILURE} exception
      */
     public static SpiException failure(String message) {
         return new SpiException(Kind.FAILURE, message, null);
     }
 
     /**
-     * 构造带原因的「协议调用失败」异常。
-     * <p>Builds a protocol call-failure exception with a cause.</p>
+     * 构造「协议调用失败」异常并保留原因。
+     * <p>Preserves the cause of a failed protocol call.</p>
      *
-     * @param message the error message
-     * @param cause   the cause
-     * @return the exception
+     * @param message description of the failed call
+     * @param cause   the original failure, or {@code null} if unknown
+     * @return a new {@link Kind#FAILURE} exception
      */
     public static SpiException failure(String message, Throwable cause) {
         return new SpiException(Kind.FAILURE, message, cause);
     }
 
     /**
-     * 异常语义分类。
-     * <p>Semantic classification of an SPI failure.</p>
+     * 异常分类。
+     * <p>Failure categories for {@link SpiException}.</p>
      */
     public enum Kind {
+
+        /**
+         * 当前适配器不支持该操作。
+         * <p>The adapter does not support the requested operation.</p>
+         */
         UNSUPPORTED,
+
+        /**
+         * 参数缺失或无效。
+         * <p>An argument is missing or invalid.</p>
+         */
         INVALID,
+
+        /**
+         * 协议调用失败，两个公开构造器默认使用此分类。
+         * <p>A protocol call failed. Both public constructors use this category by default.</p>
+         */
         FAILURE
     }
 }
