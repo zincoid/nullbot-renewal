@@ -24,8 +24,6 @@ public class MemoryTool implements Tool {
 
     private final MemoryService memoryService;
 
-    // ════ Tool ════════════════════
-
     @Override
     public ToolDefinition definition() {
         return ToolDefinition.builder("memory", """
@@ -61,7 +59,8 @@ public class MemoryTool implements Tool {
                             ? memoryService.updateSemantic(chatId, args.id, args.content)
                             : memoryService.deleteSemantic(chatId, args.id);
                     if (!found) yield ToolResult.error("Memory not found: id=" + args.id);
-                    yield ToolResult.success((update ? "Memory updated: id=" : "Memory deleted: id=") + args.id);
+                    yield ToolResult.success(
+                            (update ? "Memory updated: id=" : "Memory deleted: id=") + args.id);
                 }
                 case "search" -> search(chatId, args);
                 default -> ToolResult.error("Unsupported action: " + args.action);
@@ -78,11 +77,9 @@ public class MemoryTool implements Tool {
             if (!text.isEmpty()) {
                 text.append('\n');
             }
-            text.append("id=").append(memory.getId())
-                    .append(": ").append(memory.getContent());
+            text.append("id=").append(memory.getId()).append(": ").append(memory.getContent());
         });
-        return ToolResult.success(text.isEmpty()
-                ? "No memories found" : text.toString());
+        return ToolResult.success(text.isEmpty() ? "No memories found" : text.toString());
     }
 
     private record Args(String action, String content, Long id, String keyword, Integer limit) {

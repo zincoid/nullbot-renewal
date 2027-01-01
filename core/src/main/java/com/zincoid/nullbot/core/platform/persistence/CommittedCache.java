@@ -33,7 +33,9 @@ public final class CommittedCache<K, V> {
                 entry.value = loader.apply(key);
                 return entry.value;
             } finally {
-                if (entry.value == null) entries.remove(key, entry);
+                if (entry.value == null) {
+                    entries.remove(key, entry);
+                }
             }
         }
     }
