@@ -8,8 +8,8 @@ public sealed interface BotEvent permits
         MsgEvent,
         PokeEvent,
         RecallEvent,
-        JoinEvent,
-        LeaveEvent {
+        GroupJoinEvent,
+        GroupLeaveEvent {
 
     /**
      * 机器人 ID。

@@ -8,8 +8,8 @@ public sealed interface GroupEvent permits
         GroupMsgEvent,
         GroupPokeEvent,
         GroupRecallEvent,
-        JoinEvent,
-        LeaveEvent {
+        GroupJoinEvent,
+        GroupLeaveEvent {
 
     /**
      * 事件所属群 ID。

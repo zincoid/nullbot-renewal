@@ -247,7 +247,7 @@ public record MsgContent(List<MsgSegment> segments) {
          * <p>Appends a mention segment.</p>
          *
          * @param userId the mentioned user's id
-         * @return true if the message mentions the bot
+         * @return this builder
          */
         public Builder at(String userId) {
             segments.add(new MsgSegment.At(userId));

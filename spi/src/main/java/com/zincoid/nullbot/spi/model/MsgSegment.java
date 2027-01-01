@@ -31,7 +31,10 @@ public sealed interface MsgSegment permits
      * 媒体段：图片、视频或语音。
      * <p>Media segment: image, video, or voice.</p>
      */
-    sealed interface Media extends MsgSegment permits Image, Video, Voice {
+    sealed interface Media extends MsgSegment permits
+            Image,
+            Video,
+            Voice {
 
         /**
          * 媒体地址。

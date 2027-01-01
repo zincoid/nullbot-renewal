@@ -19,11 +19,11 @@ import com.mikuac.shiro.dto.event.notice.PokeNoticeEvent;
 import com.mikuac.shiro.dto.event.notice.PrivateMsgDeleteNoticeEvent;
 import com.zincoid.nullbot.spi.SpiException;
 import com.zincoid.nullbot.spi.event.BotEvent;
+import com.zincoid.nullbot.spi.event.GroupJoinEvent;
+import com.zincoid.nullbot.spi.event.GroupLeaveEvent;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.GroupPokeEvent;
 import com.zincoid.nullbot.spi.event.GroupRecallEvent;
-import com.zincoid.nullbot.spi.event.JoinEvent;
-import com.zincoid.nullbot.spi.event.LeaveEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivatePokeEvent;
 import com.zincoid.nullbot.spi.event.PrivateRecallEvent;
@@ -124,8 +124,8 @@ public class ShiroListener {
     // ════ Membership ══════════════
 
     @GroupIncreaseHandler
-    public void onJoin(Bot bot, GroupIncreaseNoticeEvent event) {
-        deliver(bot, new JoinEvent(
+    public void onGroupJoin(Bot bot, GroupIncreaseNoticeEvent event) {
+        deliver(bot, new GroupJoinEvent(
                 String.valueOf(bot.getSelfId()),
                 String.valueOf(required(event.getGroupId(), "groupId")),
                 String.valueOf(required(event.getUserId(), "userId")),
@@ -134,8 +134,8 @@ public class ShiroListener {
     }
 
     @GroupDecreaseHandler
-    public void onLeave(Bot bot, GroupDecreaseNoticeEvent event) {
-        deliver(bot, new LeaveEvent(
+    public void onGroupLeave(Bot bot, GroupDecreaseNoticeEvent event) {
+        deliver(bot, new GroupLeaveEvent(
                 String.valueOf(bot.getSelfId()),
                 String.valueOf(required(event.getGroupId(), "groupId")),
                 String.valueOf(required(event.getUserId(), "userId")),

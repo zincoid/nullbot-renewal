@@ -6,8 +6,8 @@ import com.zincoid.nullbot.core.module.config.GroupSettingService;
 import com.zincoid.nullbot.core.module.i18n.LanguageService;
 import com.zincoid.nullbot.core.module.i18n.Text;
 import com.zincoid.nullbot.spi.event.BotEvent;
-import com.zincoid.nullbot.spi.event.JoinEvent;
-import com.zincoid.nullbot.spi.event.LeaveEvent;
+import com.zincoid.nullbot.spi.event.GroupJoinEvent;
+import com.zincoid.nullbot.spi.event.GroupLeaveEvent;
 import com.zincoid.nullbot.spi.port.BotClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +38,7 @@ public class NoticeMiddleware implements Middleware {
      */
     @Override
     public void handle(BotClient client, BotEvent event, MiddlewareChain chain) {
-        if (event instanceof JoinEvent e) {
+        if (event instanceof GroupJoinEvent e) {
             if (!e.selfId().equals(e.userId())
                     && groupSettingService.get(e.groupId()).joinNoticeEnabled()) {
                 notice(client, e.groupId(), e.userId(), Text.MEMBER_JOINED);
@@ -46,7 +46,7 @@ public class NoticeMiddleware implements Middleware {
             chain.consume();
             return;
         }
-        if (event instanceof LeaveEvent e) {
+        if (event instanceof GroupLeaveEvent e) {
             if (!e.selfId().equals(e.userId())
                     && groupSettingService.get(e.groupId()).leaveNoticeEnabled()) {
                 notice(client, e.groupId(), e.userId(),

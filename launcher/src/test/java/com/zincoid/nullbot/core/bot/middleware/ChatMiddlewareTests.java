@@ -18,8 +18,8 @@ import com.zincoid.nullbot.core.module.identity.GroupService;
 import com.zincoid.nullbot.core.module.identity.UserService;
 import com.zincoid.nullbot.core.module.usage.CmdUsageService;
 import com.zincoid.nullbot.core.platform.persistence.enums.AiSource;
+import com.zincoid.nullbot.spi.event.GroupJoinEvent;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.JoinEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.GroupInfo;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -139,7 +139,7 @@ class ChatMiddlewareTests {
             @Autowired List<Middleware> middlewares, @Autowired CmdDispatcher commands,
             @Autowired JdbcTemplate database) {
         BotClient client = mock(BotClient.class);
-        var join = new JoinEvent("bot", "quiet", "visitor", "admin");
+        var join = new GroupJoinEvent("bot", "quiet", "visitor", "admin");
         assertThat(new MiddlewareChain(middlewares).process(client, join)).isTrue();
         for (String text : List.of("hello", "#UnknownTestCommand")) {
             var event = new GroupMsgEvent("bot", "quiet", "visitor", text, "Visitor", MsgContent.of(text), false);

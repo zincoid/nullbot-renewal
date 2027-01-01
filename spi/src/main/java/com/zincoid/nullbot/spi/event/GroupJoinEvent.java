@@ -9,7 +9,7 @@ package com.zincoid.nullbot.spi.event;
  * @param userId     the joining user's id
  * @param operatorId the operator id reported when the user joined
  */
-public record JoinEvent(
+public record GroupJoinEvent(
         String selfId,
         String groupId,
         String userId,

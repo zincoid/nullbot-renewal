@@ -8,9 +8,9 @@ import com.zincoid.nullbot.adapter.qq.QqTarget;
 import com.zincoid.nullbot.adapter.qq.QqText;
 import com.zincoid.nullbot.adapter.qq.client.QqClientFactory;
 import com.zincoid.nullbot.adapter.qq.model.QqModels;
+import com.zincoid.nullbot.spi.event.GroupJoinEvent;
+import com.zincoid.nullbot.spi.event.GroupLeaveEvent;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
-import com.zincoid.nullbot.spi.event.JoinEvent;
-import com.zincoid.nullbot.spi.event.LeaveEvent;
 import com.zincoid.nullbot.spi.event.MsgEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.model.MsgDetail;
@@ -101,7 +101,7 @@ public class QqInbound {
         QqModels.GroupMember data = member(node, selfId);
         if (data == null) return;
         server.handle(clients.create(selfId, new QqTarget(true, data.groupOpenid())),
-                new JoinEvent(selfId, data.groupOpenid(), data.memberOpenid(),
+                new GroupJoinEvent(selfId, data.groupOpenid(), data.memberOpenid(),
                         data.memberOpenid()));
     }
 
@@ -116,7 +116,7 @@ public class QqInbound {
         QqModels.GroupMember data = member(node, selfId);
         if (data == null) return;
         server.handle(clients.create(selfId, new QqTarget(true, data.groupOpenid())),
-                new LeaveEvent(selfId, data.groupOpenid(), data.memberOpenid(),
+                new GroupLeaveEvent(selfId, data.groupOpenid(), data.memberOpenid(),
                         data.memberOpenid(), false));
     }
 

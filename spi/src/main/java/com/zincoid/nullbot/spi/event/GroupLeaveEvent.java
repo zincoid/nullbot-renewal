@@ -10,7 +10,7 @@ package com.zincoid.nullbot.spi.event;
  * @param operatorId the operator id reported when the user left
  * @param kicked     whether the user was kicked
  */
-public record LeaveEvent(
+public record GroupLeaveEvent(
         String selfId,
         String groupId,
         String userId,

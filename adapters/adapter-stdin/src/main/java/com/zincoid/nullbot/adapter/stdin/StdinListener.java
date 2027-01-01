@@ -1,11 +1,11 @@
 package com.zincoid.nullbot.adapter.stdin;
 
 import com.zincoid.nullbot.spi.event.BotEvent;
+import com.zincoid.nullbot.spi.event.GroupJoinEvent;
+import com.zincoid.nullbot.spi.event.GroupLeaveEvent;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import com.zincoid.nullbot.spi.event.GroupPokeEvent;
 import com.zincoid.nullbot.spi.event.GroupRecallEvent;
-import com.zincoid.nullbot.spi.event.JoinEvent;
-import com.zincoid.nullbot.spi.event.LeaveEvent;
 import com.zincoid.nullbot.spi.event.PrivateMsgEvent;
 import com.zincoid.nullbot.spi.event.PrivatePokeEvent;
 import com.zincoid.nullbot.spi.event.PrivateRecallEvent;
@@ -158,8 +158,8 @@ public class StdinListener {
         };
     }
 
-    private JoinEvent join() {
-        return new JoinEvent(
+    private GroupJoinEvent join() {
+        return new GroupJoinEvent(
                 StdinClient.SELF_ID,
                 StdinClient.GROUP_ID,
                 StdinClient.USER_ID,
@@ -167,8 +167,8 @@ public class StdinListener {
         );
     }
 
-    private LeaveEvent leave(String kick) {
-        return new LeaveEvent(
+    private GroupLeaveEvent leave(String kick) {
+        return new GroupLeaveEvent(
                 StdinClient.SELF_ID,
                 StdinClient.GROUP_ID,
                 StdinClient.USER_ID,
