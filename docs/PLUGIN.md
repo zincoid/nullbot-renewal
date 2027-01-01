@@ -51,7 +51,7 @@ com.zincoid.nullbot.plugin.hello.HelloPlugin
 </dependency>
 ```
 
-API 的 Maven 版本取自[根 POM](../pom.xml) 中的 `revision`，当前坐标为 `com.zincoid.nullbot:api:2.0.0-beta.4`。本指南使用仓库内的 Maven 多模块构建。独立工程需自行提供可解析的 API 和 SPI 依赖，配置编译、资源打包与版本清单。
+API 的 Maven 版本取自[根 POM](../pom.xml) 中的 `revision`，当前坐标为 `com.zincoid.nullbot:api:2.0.0-beta.5`。本指南使用仓库内的 Maven 多模块构建。独立工程需自行提供可解析的 API 和 SPI 依赖，配置编译、资源打包与版本清单。
 
 宿主提供的类保持 `provided`。不要依赖 `core`、`console`、`launcher` 或协议实现，也不要把宿主类打进 JAR。加载器会拒绝 `com/zincoid/nullbot/` 下除 `plugin/` 以外的宿主类。插件私有依赖可参考 [GD 的打包配置](../plugins/plugin-gd/pom.xml)，仅合并插件运行所需的依赖并保留授权信息。
 
@@ -244,7 +244,7 @@ public class HelloPlugin implements Plugin {
 
 ```powershell
 .\mvnw.cmd -pl plugins/plugin-hello -am package
-jar tf plugins/plugin-hello/target/plugin-hello-2.0.0-beta.4.jar
+jar tf plugins/plugin-hello/target/plugin-hello-2.0.0-beta.5.jar
 ```
 
 在 Linux 或 macOS 使用 `sh mvnw -pl plugins/plugin-hello -am package`。打包阶段的 [PluginJarCheck](../plugins/src/test/java/com/zincoid/nullbot/plugin/PluginJarCheck.java) 会验证清单版本、入口声明和宿主类边界。通过后复制到 `workspace/plugins/`。可用 `-Dnullbot.plugins.output=绝对路径` 指定其他输出目录。
