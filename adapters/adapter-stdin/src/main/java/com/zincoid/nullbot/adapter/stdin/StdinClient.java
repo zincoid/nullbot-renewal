@@ -76,7 +76,7 @@ public class StdinClient implements BotClient {
         record(SELF_ID, MsgContent.of("[file " + name + "] " + url));
     }
 
-    // ════ Poke and mute ═══════════
+    // ════ Poke ════════════════════
 
     @Override
     public void pokeGroup(String groupId, String userId) {
@@ -87,6 +87,8 @@ public class StdinClient implements BotClient {
     public void pokePrivate(String userId) {
         log.info("Poke {} in private chat", userId);
     }
+
+    // ════ Mute ════════════════════
 
     @Override
     public void mute(String groupId, String userId, int seconds) {

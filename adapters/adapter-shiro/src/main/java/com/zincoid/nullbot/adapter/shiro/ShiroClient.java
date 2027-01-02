@@ -74,7 +74,7 @@ public class ShiroClient implements BotClient {
         check(bot.uploadPrivateFile(num(userId), url, name));
     }
 
-    // ════ Poke and mute ═══════════
+    // ════ Poke ════════════════════
 
     @Override
     public void pokeGroup(String groupId, String userId) {
@@ -85,6 +85,8 @@ public class ShiroClient implements BotClient {
     public void pokePrivate(String userId) {
         check(bot.sendFriendPoke(num(userId)));
     }
+
+    // ════ Mute ════════════════════
 
     @Override
     public void mute(String groupId, String userId, int seconds) {
