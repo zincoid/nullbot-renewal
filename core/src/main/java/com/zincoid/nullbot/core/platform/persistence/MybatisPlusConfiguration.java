@@ -10,6 +10,7 @@ import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.api.model.LimitScope;
 import org.apache.ibatis.mapping.DatabaseIdProvider;
 import org.apache.ibatis.mapping.VendorDatabaseIdProvider;
+import org.apache.ibatis.type.TypeHandlerRegistry;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -31,7 +32,7 @@ public class MybatisPlusConfiguration {
     @Bean
     public ConfigurationCustomizer publicEnumMappings() {
         return configuration -> {
-            var registry = configuration.getTypeHandlerRegistry();
+            TypeHandlerRegistry registry = configuration.getTypeHandlerRegistry();
             registry.register(Access.class, new EnumValueTypeHandler<>(Access::getValue, Access::fromValue));
             registry.register(BizType.class, new EnumValueTypeHandler<>(BizType::getValue, BizType::fromValue));
             registry.register(Effort.class, new EnumValueTypeHandler<>(Effort::getValue, Effort::fromValue));

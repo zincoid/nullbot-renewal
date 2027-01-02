@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
@@ -418,9 +419,11 @@ public class GdCmd implements Cmd {
     private LevelExtras loadExtras(long id) {
         GddlResult gddl = new GddlResult(null, true);
         byte[] thumbnail = null;
-        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-            var gddlFuture = CompletableFuture.supplyAsync(() -> loadGddl(id), executor);
-            var thumbnailFuture = CompletableFuture.supplyAsync(() -> loadThumbnail(id), executor);
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            CompletableFuture<GddlResult> gddlFuture = CompletableFuture.supplyAsync(
+                    () -> loadGddl(id), executor);
+            CompletableFuture<byte[]> thumbnailFuture = CompletableFuture.supplyAsync(
+                    () -> loadThumbnail(id), executor);
             gddl = gddlFuture.join();
             thumbnail = thumbnailFuture.join();
         } catch (RuntimeException e) {

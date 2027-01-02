@@ -123,7 +123,8 @@ public class MessageController {
     @PostMapping
     public MessageSendView send(@Valid @RequestBody MessageSend body) {
         String chatId = body.chatId();
-        var delivery = messenger.send(sessionHolder.current(), chatId, MsgContent.of(body.content().trim()), null);
+        BotMessenger.Delivery delivery = messenger.send(
+                sessionHolder.current(), chatId, MsgContent.of(body.content().trim()), null);
         if (delivery.messageId() == null) throw BotException.external("Missing message id");
         log.info("Console message sent: chat={}, id={}, stored={}", chatId, delivery.messageId(), delivery.stored());
         return new MessageSendView(delivery.messageId(), delivery.stored());

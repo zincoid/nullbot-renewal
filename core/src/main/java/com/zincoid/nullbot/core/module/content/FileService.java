@@ -2,6 +2,7 @@ package com.zincoid.nullbot.core.module.content;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.api.model.BizType;
@@ -45,7 +46,7 @@ public class FileService implements FileOperations {
         IdentityValidation.checkId(userId, "userId");
         checkType(type);
         try {
-            var saved = fileStorage.saveDownload(original, http.open(url));
+            FileStorage.StoredFile saved = fileStorage.saveDownload(original, http.open(url));
             return insert(userId, type, saved, null);
         } catch (IOException e) {
             throw BotException.internal("Failed to store file: " + original, e);
@@ -85,14 +86,14 @@ public class FileService implements FileOperations {
 
     @Override
     public PageView<FileInfo> page(BizType type, String keyword, long page, long size) {
-        var result = fileMapper.selectPage(PageUtils.of(page, size), query(type, keyword));
+        Page<File> result = fileMapper.selectPage(PageUtils.of(page, size), query(type, keyword));
         return PageUtils.view(result, FileService::info);
     }
 
     @Override
     public FileInfo random(BizType type) {
         checkType(type);
-        var query = Wrappers.lambdaQuery(File.class).eq(File::getType, type);
+        LambdaQueryWrapper<File> query = Wrappers.lambdaQuery(File.class).eq(File::getType, type);
         long count = fileMapper.selectCount(query);
         if (count == 0) return null;
         long offset = ThreadLocalRandom.current().nextLong(count);

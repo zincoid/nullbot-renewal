@@ -109,7 +109,7 @@ public class CmdDisableService {
     // ════ Helpers ═════════════════
 
     private List<CmdDisable> list(ChatType chatType, String targetId) {
-        var rules = cmdDisableMapper.selectList(inChat(chatType, targetId));
+        List<CmdDisable> rules = cmdDisableMapper.selectList(inChat(chatType, targetId));
         LocalDateTime now = LocalDateTime.now();
         return rules.stream()
                 .filter(rule -> active(rule, now))

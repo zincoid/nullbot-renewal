@@ -1,6 +1,8 @@
 package com.zincoid.nullbot.core.module.identity;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.Access;
 import com.zincoid.nullbot.api.model.PageView;
@@ -44,10 +46,10 @@ public class UserService implements UserOperations {
     @Override
     public PageView<UserView> page(String keyword, long page, long size) {
         String key = keyword == null || keyword.isBlank() ? null : keyword.trim();
-        var query = Wrappers.lambdaQuery(User.class)
+        LambdaQueryWrapper<User> query = Wrappers.lambdaQuery(User.class)
                 .and(key != null, q -> q.like(User::getId, key).or().like(User::getName, key))
                 .orderByAsc(User::getId);
-        var result = userMapper.selectPage(PageUtils.of(page, size), query);
+        Page<User> result = userMapper.selectPage(PageUtils.of(page, size), query);
         return PageUtils.view(result, UserService::view);
     }
 

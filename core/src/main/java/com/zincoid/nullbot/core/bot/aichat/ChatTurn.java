@@ -33,7 +33,7 @@ record ChatTurn(
      * @return the turn data
      */
     static ChatTurn of(BotClient client, BotEvent event, AiSource source) {
-        var session = new BotSessionHolder.Session(event.selfId(), client);
+        BotSessionHolder.Session session = new BotSessionHolder.Session(event.selfId(), client);
         return event instanceof GroupEvent e
                 ? new ChatTurn(session, ChatType.GROUP, e.groupId(),
                         ChatIds.ofGroup(e.groupId()), event, source)

@@ -67,7 +67,7 @@ public class GroupKeywordService {
 
     @Transactional
     public GroupKeyword update(String groupId, Long id, String keyword, String cmd, List<String> args) {
-        var key = ruleKey(groupId, id);
+        LambdaQueryWrapper<GroupKeyword> key = ruleKey(groupId, id);
         GroupKeyword changes = ruleValues(keyword, cmd, args);
         try {
             if (groupKeywordMapper.update(changes, key) == 0) {

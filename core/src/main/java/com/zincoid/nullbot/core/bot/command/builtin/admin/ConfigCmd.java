@@ -11,11 +11,13 @@ import com.zincoid.nullbot.api.model.Language;
 import com.zincoid.nullbot.core.module.config.ConfigKey;
 import com.zincoid.nullbot.core.module.config.ConfigService;
 import com.zincoid.nullbot.core.module.i18n.Text;
+import com.zincoid.nullbot.core.platform.persistence.po.Config;
 import com.zincoid.nullbot.spi.event.GroupMsgEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -85,7 +87,7 @@ public class ConfigCmd implements Cmd {
 
     private String list(CmdContext ctx) {
         StringBuilder text = new StringBuilder(ctx.text(Text.CONFIG_HEADER));
-        var stored = configService.storedEntries();
+        Map<String, Config> stored = configService.storedEntries();
         for (ConfigKey key : ConfigKey.values()) {
             String value = key.valueOrDefault(stored.get(key.getKey()));
             text.append("\n").append(key.getKey()).append(" = ").append(display(ctx, key, value));

@@ -1,6 +1,8 @@
 package com.zincoid.nullbot.core.module.content;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zincoid.nullbot.api.exception.BotException;
 import com.zincoid.nullbot.api.model.PageView;
 import com.zincoid.nullbot.api.model.QuoteInfo;
@@ -57,13 +59,13 @@ public class QuoteService implements QuoteOperations {
     @Override
     public PageView<QuoteInfo> page(String keyword, long page, long size) {
         String key = keyword == null || keyword.isBlank() ? null : keyword.trim();
-        var query = Wrappers.lambdaQuery(Quote.class)
+        LambdaQueryWrapper<Quote> query = Wrappers.lambdaQuery(Quote.class)
                 .and(key != null, q -> q.like(Quote::getText, key)
                         .or().like(Quote::getAuthorName, key)
                         .or().like(Quote::getAuthorId, key))
                 .orderByDesc(Quote::getCreatedAt)
                 .orderByDesc(Quote::getId);
-        var result = quoteMapper.selectPage(PageUtils.of(page, size), query);
+        Page<Quote> result = quoteMapper.selectPage(PageUtils.of(page, size), query);
         return PageUtils.view(result, QuoteService::info);
     }
 
@@ -115,7 +117,8 @@ public class QuoteService implements QuoteOperations {
     }
 
     private QuoteInfo pick(String userId) {
-        var query = Wrappers.lambdaQuery(Quote.class).eq(userId != null, Quote::getAuthorId, userId);
+        LambdaQueryWrapper<Quote> query = Wrappers.lambdaQuery(Quote.class)
+                .eq(userId != null, Quote::getAuthorId, userId);
         long count = quoteMapper.selectCount(query);
         if (count == 0) return null;
         long offset = ThreadLocalRandom.current().nextLong(count);

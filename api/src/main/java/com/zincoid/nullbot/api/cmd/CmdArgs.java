@@ -78,7 +78,7 @@ public final class CmdArgs {
      */
     public CmdArgs resolve(Map<String, String> variables) {
         return CmdArgs.of(raw.stream().map(token -> {
-            for (var entry : variables.entrySet()) {
+            for (Map.Entry<String, String> entry : variables.entrySet()) {
                 token = token.replace("{" + entry.getKey() + "}", entry.getValue());
             }
             return token;

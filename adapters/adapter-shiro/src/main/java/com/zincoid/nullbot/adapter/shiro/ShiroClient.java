@@ -6,8 +6,11 @@ import com.mikuac.shiro.dto.action.common.ActionData;
 import com.mikuac.shiro.dto.action.common.ActionList;
 import com.mikuac.shiro.dto.action.common.ActionRaw;
 import com.mikuac.shiro.dto.action.common.MsgId;
+import com.mikuac.shiro.dto.action.response.GroupInfoResp;
 import com.mikuac.shiro.dto.action.response.GroupMemberInfoResp;
+import com.mikuac.shiro.dto.action.response.LoginInfoResp;
 import com.mikuac.shiro.dto.action.response.MsgResp;
+import com.mikuac.shiro.dto.action.response.StrangerInfoResp;
 import com.zincoid.nullbot.spi.SpiException;
 import com.zincoid.nullbot.spi.model.GroupInfo;
 import com.zincoid.nullbot.spi.model.MsgContent;
@@ -50,7 +53,7 @@ public class ShiroClient implements BotClient {
     @Override
     public MsgDetail getMsg(String messageId) {
         MsgResp response = requiredData(bot.getMsg((int) parseId(messageId)));
-        var sender = required(response.getSender(), "sender");
+        MsgResp.Sender sender = required(response.getSender(), "sender");
         return new MsgDetail(
                 messageId,
                 String.valueOf(required(response.getUserId(), "userId")),
@@ -99,19 +102,19 @@ public class ShiroClient implements BotClient {
 
     @Override
     public UserInfo getLoginInfo() {
-        var response = requiredData(bot.getLoginInfo());
+        LoginInfoResp response = requiredData(bot.getLoginInfo());
         return toUserInfo(response.getUserId(), response.getNickname());
     }
 
     @Override
     public UserInfo getUserInfo(String userId) {
-        var response = requiredData(bot.getStrangerInfo(parseId(userId), true));
+        StrangerInfoResp response = requiredData(bot.getStrangerInfo(parseId(userId), true));
         return toUserInfo(response.getUserId(), response.getNickname());
     }
 
     @Override
     public GroupInfo getGroupInfo(String groupId) {
-        var response = requiredData(bot.getGroupInfo(parseId(groupId), true));
+        GroupInfoResp response = requiredData(bot.getGroupInfo(parseId(groupId), true));
         return toGroupInfo(response.getGroupId(), response.getGroupName());
     }
 

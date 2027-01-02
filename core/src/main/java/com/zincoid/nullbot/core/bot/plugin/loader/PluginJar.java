@@ -10,7 +10,10 @@ import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.util.Enumeration;
+import java.util.List;
 import java.util.ServiceLoader;
+import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.regex.Pattern;
 
@@ -56,7 +59,10 @@ record PluginJar(String name, BasicFileAttributes stamp, Path copy, URLClassLoad
     }
 
     Plugin loadProvider() {
-        var providers = ServiceLoader.load(Plugin.class, loader).stream().limit(2).toList();
+        List<ServiceLoader.Provider<Plugin>> providers = ServiceLoader.load(Plugin.class, loader)
+                .stream()
+                .limit(2)
+                .toList();
         if (providers.isEmpty()) throw BotException.invalid("Plugin provider missing");
         if (providers.size() > 1) throw BotException.invalid("Multiple plugin providers in one jar");
         return providers.getFirst().get();
@@ -74,9 +80,9 @@ record PluginJar(String name, BasicFileAttributes stamp, Path copy, URLClassLoad
 
     private static void checkApiBundled(Path jar) throws IOException {
         try (JarFile file = new JarFile(jar.toFile())) {
-            var entries = file.entries();
+            Enumeration<JarEntry> entries = file.entries();
             while (entries.hasMoreElements()) {
-                var entry = entries.nextElement();
+                JarEntry entry = entries.nextElement();
                 String name = entry.getName();
                 if (!entry.isDirectory() && HOST_PACKAGE.matcher(name).lookingAt()) {
                     throw BotException.invalid("Plugin bundles host API: " + name);

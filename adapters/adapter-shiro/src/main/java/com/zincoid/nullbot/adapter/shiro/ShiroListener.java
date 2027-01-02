@@ -50,7 +50,7 @@ public class ShiroListener {
         MsgContent content = ShiroMapper.fromShiro(
                 required(event.getArrayMsg(), "arrayMsg"));
         String selfId = String.valueOf(bot.getSelfId());
-        var sender = required(event.getSender(), "sender");
+        GroupMessageEvent.GroupSender sender = required(event.getSender(), "sender");
         deliver(bot, new GroupMsgEvent(
                 selfId,
                 String.valueOf(required(event.getGroupId(), "groupId")),
@@ -67,7 +67,7 @@ public class ShiroListener {
         MsgContent content = ShiroMapper.fromShiro(
                 required(event.getArrayMsg(), "arrayMsg"));
         String selfId = String.valueOf(bot.getSelfId());
-        var sender = required(event.getPrivateSender(), "sender");
+        PrivateMessageEvent.PrivateSender sender = required(event.getPrivateSender(), "sender");
         deliver(bot, new PrivateMsgEvent(
                 selfId,
                 String.valueOf(required(event.getUserId(), "userId")),
