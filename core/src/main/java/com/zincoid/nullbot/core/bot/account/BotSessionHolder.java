@@ -17,8 +17,8 @@ public class BotSessionHolder implements BotLifecycle {
     private Session session;
 
     /**
-     * 记录账号上线；已有在线账号时拒绝新的账号。
-     * <p>Logs an account coming online and rejects another account while one is online.
+     * 建立在线会话，已有会话时拒绝重复上线。
+     * <p>Starts a session and rejects login attempts while a session is active.
      *
      * @param selfId the bot account id
      * @param client the outbound port for this account
@@ -31,8 +31,8 @@ public class BotSessionHolder implements BotLifecycle {
     }
 
     /**
-     * 记录账号下线并清空在线账号。
-     * <p>Logs an account going offline and clears the online account.
+     * 仅在账号匹配时清除当前会话。
+     * <p>Clears the current session only if the account matches.
      *
      * @param selfId the bot account id
      */
