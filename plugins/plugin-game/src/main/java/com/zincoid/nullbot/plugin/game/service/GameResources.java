@@ -1,5 +1,7 @@
 package com.zincoid.nullbot.plugin.game.service;
 
+import lombok.RequiredArgsConstructor;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,21 +16,12 @@ import java.util.stream.Stream;
  * 按分类、角色和图片变体索引插件目录中的游戏资源。
  * <p>Indexes game images by category, character and variant in the plugin data directory.
  */
+@RequiredArgsConstructor
 public final class GameResources {
 
     private static final Set<String> EXTENSIONS = Set.of("png", "jpg", "jpeg", "gif", "bmp");
 
     private final Path root;
-
-    /**
-     * 创建资源索引。
-     * <p>Creates the resource index.
-     *
-     * @param root the plugin data directory
-     */
-    public GameResources(Path root) {
-        this.root = root;
-    }
 
     // ════ Images ══════════════════
 

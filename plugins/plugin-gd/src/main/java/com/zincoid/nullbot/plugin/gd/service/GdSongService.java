@@ -2,6 +2,7 @@ package com.zincoid.nullbot.plugin.gd.service;
 
 import com.zincoid.nullbot.api.http.HttpService;
 import com.zincoid.nullbot.plugin.gd.exception.GdException;
+import lombok.RequiredArgsConstructor;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -13,6 +14,7 @@ import java.util.Map;
  * GD 歌曲服务：按 Newgrounds 音频 ID 查询几何冲刺自定义歌曲。
  * <p>GD song service: queries Geometry Dash custom songs by Newgrounds audio id.
  */
+@RequiredArgsConstructor
 public final class GdSongService {
 
     private static final String SONG_INFO_URL =
@@ -21,16 +23,6 @@ public final class GdSongService {
     private static final int MAX_SONG_INFO_BYTES = 64 * 1024;
 
     private final GdHttp http;
-
-    /**
-     * 创建歌曲服务。
-     * <p>Creates the song service.
-     *
-     * @param http the GD HTTP adapter
-     */
-    public GdSongService(GdHttp http) {
-        this.http = http;
-    }
 
     /**
      * 按歌曲 ID 查询。

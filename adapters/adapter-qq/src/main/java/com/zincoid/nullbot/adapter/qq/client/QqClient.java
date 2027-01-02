@@ -15,6 +15,7 @@ import com.zincoid.nullbot.spi.model.MsgDetail;
 import com.zincoid.nullbot.spi.model.MsgSegment;
 import com.zincoid.nullbot.spi.model.UserInfo;
 import com.zincoid.nullbot.spi.port.BotClient;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -26,6 +27,7 @@ import java.util.List;
  * Explicit group mentions use Markdown tags.
  */
 @Slf4j
+@RequiredArgsConstructor
 public class QqClient implements BotClient {
 
     private static final String AVATAR_URL = "https://q.qlogo.cn/qqapp/%s/%s/640";
@@ -36,28 +38,6 @@ public class QqClient implements BotClient {
     private final String selfId;
     private final QqTarget eventTarget;
     private final QqMedia media;
-
-    /**
-     * 创建出站端口。
-     * <p>Creates the outbound port.
-     *
-     * @param api         the API client
-     * @param index       the message index
-     * @param properties  the adapter properties
-     * @param selfId      the bot account id
-     * @param eventTarget the inbound event target, nullable for the lifecycle client
-     * @param media       the media sender
-     */
-    public QqClient(
-            QqApi api, QqMessageIndex index, QqProperties properties,
-            String selfId, QqTarget eventTarget, QqMedia media) {
-        this.api = api;
-        this.index = index;
-        this.properties = properties;
-        this.selfId = selfId;
-        this.eventTarget = eventTarget;
-        this.media = media;
-    }
 
     // ════ Delivery ════════════════
 

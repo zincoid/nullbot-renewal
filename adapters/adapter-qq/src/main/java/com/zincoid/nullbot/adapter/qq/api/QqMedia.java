@@ -6,6 +6,7 @@ import com.zincoid.nullbot.adapter.qq.QqText;
 import com.zincoid.nullbot.adapter.qq.model.QqModels;
 import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgSegment;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -21,24 +22,13 @@ import java.util.Base64;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class QqMedia {
 
     private static final int MAX_LOCAL_MEDIA_BYTES = 5 * 1024 * 1024;
 
     private final QqApi api;
     private final QqHttpClient http;
-
-    /**
-     * 创建媒体发送器。
-     * <p>Creates the media sender.
-     *
-     * @param api  the API client
-     * @param http the HTTP client
-     */
-    public QqMedia(QqApi api, QqHttpClient http) {
-        this.api = api;
-        this.http = http;
-    }
 
     // ════ Delivery ════════════════
 

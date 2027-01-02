@@ -1,5 +1,7 @@
 package com.zincoid.nullbot.plugin.pubg.service;
 
+import lombok.RequiredArgsConstructor;
+
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -13,21 +15,12 @@ import java.util.Set;
  * <p>PUBG resource index: map names, pinyin-initial aliases, image files shipped in the plugin JAR,
  * and the plugin data directory.
  */
+@RequiredArgsConstructor
 public final class PubgResources {
 
     private static final Map<String, String> MAPS = createMaps();
 
     private final Path root;
-
-    /**
-     * 创建资源索引。
-     * <p>Creates the resource index.
-     *
-     * @param root the plugin data directory
-     */
-    public PubgResources(Path root) {
-        this.root = root;
-    }
 
     /**
      * 返回地图名称或拼音首字母到图片文件的映射。

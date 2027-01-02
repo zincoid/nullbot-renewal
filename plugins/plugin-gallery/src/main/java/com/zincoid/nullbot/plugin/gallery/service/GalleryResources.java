@@ -1,5 +1,7 @@
 package com.zincoid.nullbot.plugin.gallery.service;
 
+import lombok.RequiredArgsConstructor;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -15,21 +17,12 @@ import java.util.stream.Stream;
  * 图库资源索引：读取插件数据目录下各分类中的图片。
  * <p>Gallery resource index reading images from categories under the plugin data directory.
  */
+@RequiredArgsConstructor
 public final class GalleryResources {
 
     private static final Set<String> EXTENSIONS = Set.of("png", "jpg", "jpeg", "gif", "bmp");
 
     private final Path root;
-
-    /**
-     * 创建图库资源索引。
-     * <p>Creates the gallery resource index.
-     *
-     * @param root the plugin data directory
-     */
-    public GalleryResources(Path root) {
-        this.root = root;
-    }
 
     /**
      * 从指定分类目录中随机选取一张图片，包含子目录中的图片。

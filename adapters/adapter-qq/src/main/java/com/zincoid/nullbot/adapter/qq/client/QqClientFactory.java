@@ -5,6 +5,7 @@ import com.zincoid.nullbot.adapter.qq.QqProperties;
 import com.zincoid.nullbot.adapter.qq.QqTarget;
 import com.zincoid.nullbot.adapter.qq.api.QqApi;
 import com.zincoid.nullbot.adapter.qq.api.QqMedia;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -12,30 +13,13 @@ import org.springframework.stereotype.Component;
  * <p>Creates {@link QqClient} instances with event or lifecycle context.
  */
 @Component
+@RequiredArgsConstructor
 public class QqClientFactory {
 
     private final QqApi api;
     private final QqMessageIndex index;
     private final QqProperties properties;
     private final QqMedia media;
-
-    /**
-     * 创建客户端工厂。
-     * <p>Creates the client factory.
-     *
-     * @param api        the API client
-     * @param index      the message index
-     * @param properties the adapter properties
-     * @param media      the media sender
-     */
-    public QqClientFactory(
-            QqApi api, QqMessageIndex index, QqProperties properties,
-            QqMedia media) {
-        this.api = api;
-        this.index = index;
-        this.properties = properties;
-        this.media = media;
-    }
 
     /**
      * 创建出站客户端。

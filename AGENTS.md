@@ -29,6 +29,7 @@
 ## 实现与命名
 
 - 优先构造器注入。业务服务使用具体的 `XxxService`，需要对插件公开的能力由 `api.service` 下的 `XxxOperations` 表达。避免单实现空接口、`ServiceImpl` 和向外暴露 MyBatis-Plus 通用 CRUD。
+- 已引入 Lombok 的模块中，仅给字段赋值的公开构造器优先用 `@RequiredArgsConstructor`，保持参数类型和顺序不变。涉及校验、转换、初始化逻辑、参数注解、特殊访问权限或重载时保留显式构造器。无需为此引入 Lombok。
 - 拆分类或方法前明确职责、复用或测试收益。保留清晰的顺序流程，合并转发包装和重复校验。把输入校验放在能解释错误的边界，保留异常原因。
 - 宿主与公共 API 的业务错误使用 `BotException`，协议错误使用 `SpiException`。指令层通过 `ctx.info(...)` 或 `ctx.warn(...)` 生成可本地化的 `CmdException`。插件内部可按业务需要保留有明确语义的异常。
 - 包名用小写名词。类名用 PascalCase，方法和变量用 camelCase，常量用 UPPER_SNAKE_CASE。保留 `Cmd`、`Msg`、`Ai`、`Id`、`Http`、`Svg`、`Json`、`Url`、`Uri`、`Jte`、`Qq` 和 `Db`。局部变量优先表达含义，例如 `groupId`、`toolCalls`。

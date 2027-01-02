@@ -14,6 +14,7 @@ import com.zincoid.nullbot.plugin.gd.model.LevelView;
 import com.zincoid.nullbot.plugin.gd.model.SearchView;
 import com.zincoid.nullbot.plugin.gd.service.GdScore;
 import com.zincoid.nullbot.spi.model.MsgContent;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -22,10 +23,11 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 用 JTE 和 SVG 渲染关卡列表、详情及 B20 卡片。
- * <p>Renders level lists, details and B20 cards with JTE and SVG.
+ * 用 JTE 和 SVG 渲染关卡列表、详情及 B20 卡片，失败时回退到文本。
+ * <p>Renders level lists, details and B20 cards with JTE and SVG, falling back to text on failure.
  */
 @Slf4j
+@RequiredArgsConstructor
 public final class GdImagePresenter implements GdPresenter {
 
     private static final String STAR = "\uF005";
@@ -44,18 +46,6 @@ public final class GdImagePresenter implements GdPresenter {
 
     private final PluginRenderer renderer;
     private final GdPresenter fallback;
-
-    /**
-     * 创建图片呈现器。
-     * <p>Creates the image presenter.
-     *
-     * @param renderer the plugin renderer
-     * @param fallback the text presenter used when rendering fails
-     */
-    public GdImagePresenter(PluginRenderer renderer, GdPresenter fallback) {
-        this.renderer = renderer;
-        this.fallback = fallback;
-    }
 
     // ════ Cards ═══════════════════
 

@@ -17,6 +17,7 @@ import com.zincoid.nullbot.spi.model.MsgContent;
 import com.zincoid.nullbot.spi.model.MsgDetail;
 import com.zincoid.nullbot.spi.model.UserInfo;
 import com.zincoid.nullbot.spi.port.BotClient;
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
@@ -24,15 +25,12 @@ import java.util.List;
  * Shiro 出站适配器：通过 {@link Bot} 发送消息、查询资料并管理群组。
  * <p>Shiro outbound adapter: uses {@link Bot} for messaging, account lookups and group management.
  */
+@RequiredArgsConstructor
 public class ShiroClient implements BotClient {
 
     private static final int AVATAR_SIZE = 640;
 
     private final Bot bot;
-
-    public ShiroClient(Bot bot) {
-        this.bot = bot;
-    }
 
     // ════ Messaging ═══════════════
 
