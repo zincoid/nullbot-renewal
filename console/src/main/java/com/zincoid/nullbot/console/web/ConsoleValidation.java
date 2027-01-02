@@ -22,7 +22,7 @@ public final class ConsoleValidation {
      * @param field the field name used in the error message
      * @return the trimmed value, or null when blank
      */
-    public static String text(String raw, int max, String field) {
+    public static String optionalText(String raw, int max, String field) {
         if (raw == null) return null;
         String value = raw.trim();
         if (value.length() > max) throw BotException.invalid(field + " too long");
@@ -38,8 +38,8 @@ public final class ConsoleValidation {
      * @param field the field name used in the error message
      * @return the trimmed value
      */
-    public static String required(String raw, int max, String field) {
-        String value = text(raw, max, field);
+    public static String requiredText(String raw, int max, String field) {
+        String value = optionalText(raw, max, field);
         if (value == null) throw BotException.invalid("Missing " + field);
         return value;
     }

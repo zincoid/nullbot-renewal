@@ -31,7 +31,7 @@ public class GroupSettingService implements GroupSettingOperations {
 
     @Override
     public GroupSettings get(String groupId) {
-        IdentityValidation.requireId(groupId, "groupId");
+        IdentityValidation.checkId(groupId, "groupId");
         return cache.get(groupId, this::load);
     }
 
@@ -40,11 +40,11 @@ public class GroupSettingService implements GroupSettingOperations {
     public void update(GroupSettings changes) {
         if (changes == null) throw BotException.invalid("Missing key: setting");
         String groupId = changes.groupId();
-        IdentityValidation.requireId(groupId, "groupId");
-        requirePositive("limitCapacity", changes.limitCapacity());
-        requirePositive("limitRefill", changes.limitRefill());
+        IdentityValidation.checkId(groupId, "groupId");
+        checkPositive("limitCapacity", changes.limitCapacity());
+        checkPositive("limitRefill", changes.limitRefill());
         Integer interval = changes.limitInterval();
-        requirePositive("limitInterval", interval);
+        checkPositive("limitInterval", interval);
         if (interval != null && interval > GroupSettings.MAX_LIMIT_INTERVAL_MINUTES) {
             throw BotException.invalid("limitInterval must not exceed " + GroupSettings.MAX_LIMIT_INTERVAL_MINUTES);
         }
@@ -112,7 +112,7 @@ public class GroupSettingService implements GroupSettingOperations {
                 .build();
     }
 
-    private static void requirePositive(String key, Integer value) {
+    private static void checkPositive(String key, Integer value) {
         if (value != null && value <= 0) throw BotException.invalid(key + " must be positive");
     }
 

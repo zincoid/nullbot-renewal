@@ -36,18 +36,18 @@ public class ShiroClient implements BotClient {
     @Override
     public String sendGroupMsg(String groupId, MsgContent content) {
         ActionData<MsgId> response = bot.sendGroupMsg(num(groupId), ShiroMapper.toShiro(content), false);
-        return String.valueOf(required(check(response).getMessageId(), "messageId"));
+        return String.valueOf(required(requiredData(response).getMessageId(), "messageId"));
     }
 
     @Override
     public String sendPrivateMsg(String userId, MsgContent content) {
         ActionData<MsgId> response = bot.sendPrivateMsg(num(userId), ShiroMapper.toShiro(content), false);
-        return String.valueOf(required(check(response).getMessageId(), "messageId"));
+        return String.valueOf(required(requiredData(response).getMessageId(), "messageId"));
     }
 
     @Override
     public MsgDetail getMsg(String messageId) {
-        MsgResp response = check(bot.getMsg((int) num(messageId)));
+        MsgResp response = requiredData(bot.getMsg((int) num(messageId)));
         var sender = required(response.getSender(), "sender");
         return new MsgDetail(
                 messageId,
@@ -97,7 +97,7 @@ public class ShiroClient implements BotClient {
 
     @Override
     public UserInfo getLoginInfo() {
-        var response = check(bot.getLoginInfo());
+        var response = requiredData(bot.getLoginInfo());
         long userId = required(response.getUserId(), "userId");
         return new UserInfo(
                 String.valueOf(userId),
@@ -108,7 +108,7 @@ public class ShiroClient implements BotClient {
 
     @Override
     public UserInfo getUserInfo(String userId) {
-        var response = check(bot.getStrangerInfo(num(userId), true));
+        var response = requiredData(bot.getStrangerInfo(num(userId), true));
         long id = required(response.getUserId(), "userId");
         return new UserInfo(
                 String.valueOf(id),
@@ -119,7 +119,7 @@ public class ShiroClient implements BotClient {
 
     @Override
     public GroupInfo getGroupInfo(String groupId) {
-        var response = check(bot.getGroupInfo(num(groupId), true));
+        var response = requiredData(bot.getGroupInfo(num(groupId), true));
         return new GroupInfo(
                 groupId,
                 required(response.getGroupName(), "groupName")
@@ -157,7 +157,7 @@ public class ShiroClient implements BotClient {
         return value;
     }
 
-    private static <T> T check(ActionData<T> response) {
+    private static <T> T requiredData(ActionData<T> response) {
         checkCode(response == null ? null : response.getRetCode());
         return required(response.getData(), "data");
     }

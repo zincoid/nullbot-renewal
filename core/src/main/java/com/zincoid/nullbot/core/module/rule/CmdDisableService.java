@@ -46,12 +46,12 @@ public class CmdDisableService {
      * @return the active rules
      */
     public List<CmdDisable> listGroup(String groupId) {
-        return list(ChatType.GROUP, requireId(groupId, "groupId"));
+        return list(ChatType.GROUP, requiredId(groupId, "groupId"));
     }
 
     public CmdDisable findGroup(String groupId, String userId, String cmd) {
-        return find(ChatType.GROUP, requireId(groupId, "groupId"),
-                requireId(userId, "userId"), Cmd.requireName(cmd).trim());
+        return find(ChatType.GROUP, requiredId(groupId, "groupId"),
+                requiredId(userId, "userId"), Cmd.requiredName(cmd).trim());
     }
 
     /**
@@ -66,13 +66,13 @@ public class CmdDisableService {
      */
     @Transactional
     public CmdDisable addGroup(String groupId, String userId, String cmd, Duration duration) {
-        return add(ChatType.GROUP, requireId(groupId, "groupId"),
-                requireId(userId, "userId"), Cmd.requireName(cmd).trim(), duration);
+        return add(ChatType.GROUP, requiredId(groupId, "groupId"),
+                requiredId(userId, "userId"), Cmd.requiredName(cmd).trim(), duration);
     }
 
     public boolean removeGroup(String groupId, String userId, String cmd) {
-        return remove(ChatType.GROUP, requireId(groupId, "groupId"),
-                requireId(userId, "userId"), Cmd.requireName(cmd).trim());
+        return remove(ChatType.GROUP, requiredId(groupId, "groupId"),
+                requiredId(userId, "userId"), Cmd.requiredName(cmd).trim());
     }
 
     // ════ Private ═════════════════
@@ -83,7 +83,7 @@ public class CmdDisableService {
 
     public CmdDisable findPrivate(String userId, String cmd) {
         String id = privateUserId(userId);
-        return find(ChatType.PRIVATE, id, id, Cmd.requireName(cmd).trim());
+        return find(ChatType.PRIVATE, id, id, Cmd.requiredName(cmd).trim());
     }
 
     /**
@@ -98,12 +98,12 @@ public class CmdDisableService {
     @Transactional
     public CmdDisable addPrivate(String userId, String cmd, Duration duration) {
         String id = privateUserId(userId);
-        return add(ChatType.PRIVATE, id, id, Cmd.requireName(cmd).trim(), duration);
+        return add(ChatType.PRIVATE, id, id, Cmd.requiredName(cmd).trim(), duration);
     }
 
     public boolean removePrivate(String userId, String cmd) {
         String id = privateUserId(userId);
-        return remove(ChatType.PRIVATE, id, id, Cmd.requireName(cmd).trim());
+        return remove(ChatType.PRIVATE, id, id, Cmd.requiredName(cmd).trim());
     }
 
     // ════ Helpers ═════════════════
@@ -171,14 +171,14 @@ public class CmdDisableService {
     }
 
     private static String privateUserId(String userId) {
-        String id = requireId(userId, "userId");
+        String id = requiredId(userId, "userId");
         if (WHOLE_GROUP.equals(id)) throw BotException.invalid("Private userId cannot be *");
         return id;
     }
 
-    private static String requireId(String value, String field) {
+    private static String requiredId(String value, String field) {
         String id = value == null ? null : value.trim();
-        IdentityValidation.requireId(id, field);
+        IdentityValidation.checkId(id, field);
         return id;
     }
 }

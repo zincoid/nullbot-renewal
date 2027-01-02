@@ -50,7 +50,7 @@ public class QuoteService implements QuoteOperations {
 
     @Override
     public QuoteInfo random(String userId) {
-        IdentityValidation.requireId(userId, "userId");
+        IdentityValidation.checkId(userId, "userId");
         return pick(userId);
     }
 
@@ -71,7 +71,7 @@ public class QuoteService implements QuoteOperations {
 
     @Override
     public QuoteInfo add(String userId, String nickname, String text) {
-        IdentityValidation.requireId(userId, "userId");
+        IdentityValidation.checkId(userId, "userId");
         if (nickname == null) throw BotException.invalid("Missing key: nickname");
         if (nickname.length() > 256) throw BotException.invalid("nickname must not exceed 256 characters");
         if (text == null || text.isBlank()) throw BotException.invalid("Missing key: text");

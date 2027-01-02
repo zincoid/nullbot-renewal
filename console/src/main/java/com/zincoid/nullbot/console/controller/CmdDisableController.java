@@ -84,7 +84,7 @@ public class CmdDisableController {
             @PathVariable String groupId,
             @PathVariable String cmd,
             @RequestParam(required = false) String userId) {
-        String name = ConsoleValidation.required(cmd, Cmd.MAX_NAME_LENGTH, "cmd");
+        String name = ConsoleValidation.requiredText(cmd, Cmd.MAX_NAME_LENGTH, "cmd");
         if (!cmdDisableService.removeGroup(groupId, userId, name)) {
             throw BotException.notFound("Disable rule not found: " + name);
         }
@@ -134,7 +134,7 @@ public class CmdDisableController {
     public ResponseEntity<Void> removePrivate(
             @PathVariable String userId,
             @PathVariable String cmd) {
-        String name = ConsoleValidation.required(cmd, Cmd.MAX_NAME_LENGTH, "cmd");
+        String name = ConsoleValidation.requiredText(cmd, Cmd.MAX_NAME_LENGTH, "cmd");
         if (!cmdDisableService.removePrivate(userId, name)) {
             throw BotException.notFound("Disable rule not found: " + name);
         }
@@ -144,13 +144,13 @@ public class CmdDisableController {
     // ════ Helpers ═════════════════
 
     private String command(String raw) {
-        String name = ConsoleValidation.required(raw, Cmd.MAX_NAME_LENGTH, "cmd");
+        String name = ConsoleValidation.requiredText(raw, Cmd.MAX_NAME_LENGTH, "cmd");
         return catalog.commandName(name)
                 .orElseThrow(() -> BotException.invalid("Unknown command: " + name));
     }
 
     private static Duration parseDuration(String raw) {
-        String value = ConsoleValidation.text(raw, 20, "duration");
+        String value = ConsoleValidation.optionalText(raw, 20, "duration");
         if (value == null) return null;
         Duration duration = DurationParser.parse(value);
         if (duration == null) throw BotException.invalid("Malformed duration: " + value);

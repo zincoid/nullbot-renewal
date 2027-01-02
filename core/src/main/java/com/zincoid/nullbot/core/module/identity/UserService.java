@@ -55,7 +55,7 @@ public class UserService implements UserOperations {
 
     @Override
     public void register(String id, String name) {
-        IdentityValidation.requireRegistration(id, name);
+        IdentityValidation.checkRegistration(id, name);
         User user = userMapper.selectById(id);
         if (user != null && name.equals(user.getName())) return;
         userMapper.register(new User(id, name));

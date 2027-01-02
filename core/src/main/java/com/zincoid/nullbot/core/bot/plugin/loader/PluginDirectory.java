@@ -46,7 +46,7 @@ record PluginDirectory(Path root) {
         return jars;
     }
 
-    Path requireJar(String name) {
+    Path requiredJar(String name) {
         Path jar = root.resolve(name);
         if (!Files.isRegularFile(jar)) throw BotException.notFound("Plugin not found: " + name);
         return jar;

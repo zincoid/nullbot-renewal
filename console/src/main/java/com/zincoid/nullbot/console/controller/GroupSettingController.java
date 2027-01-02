@@ -37,7 +37,7 @@ public class GroupSettingController {
     @GetMapping
     public GroupSettingView get(@PathVariable String groupId) {
         return GroupSettingView.of(groupSettingService.get(
-                ConsoleValidation.required(groupId, 64, "groupId")));
+                ConsoleValidation.requiredText(groupId, 64, "groupId")));
     }
 
     /**
@@ -52,7 +52,7 @@ public class GroupSettingController {
     public GroupSettingView update(
             @PathVariable String groupId,
             @Valid @RequestBody GroupSettingUpdate body) {
-        String id = ConsoleValidation.required(groupId, 64, "groupId");
+        String id = ConsoleValidation.requiredText(groupId, 64, "groupId");
         String prompt = body.aiPrompt() == null ? "" : body.aiPrompt().trim();
         GroupSettings setting = GroupSettings.builder(id)
                 .language(body.language())

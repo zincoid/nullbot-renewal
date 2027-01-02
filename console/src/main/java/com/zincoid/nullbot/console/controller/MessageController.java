@@ -141,7 +141,7 @@ public class MessageController {
      */
     @GetMapping("/{recordId}/attachments")
     public List<AttachmentView> attachments(@PathVariable @Positive long recordId, @RequestParam String chatId) {
-        requireMessage(chatId, recordId);
+        checkMessage(chatId, recordId);
         return attachmentService.listByMessageId(recordId).stream()
                 .map(AttachmentView::of)
                 .toList();
@@ -160,7 +160,7 @@ public class MessageController {
     public ResponseEntity<Resource> content(
             @PathVariable @Positive long recordId, @PathVariable @Positive long attachmentId,
             @RequestParam String chatId) {
-        requireMessage(chatId, recordId);
+        checkMessage(chatId, recordId);
         Attachment attachment = attachmentService.find(attachmentId);
         if (attachment == null || attachment.getMessageId() != recordId) {
             throw BotException.notFound("Attachment not found: " + attachmentId);
@@ -173,7 +173,7 @@ public class MessageController {
                 AttachmentView.contentType(attachment));
     }
 
-    private void requireMessage(String chatId, long recordId) {
+    private void checkMessage(String chatId, long recordId) {
         if (messageService.findRecord(chatId, recordId) == null) {
             throw BotException.notFound("Message not found: " + recordId);
         }

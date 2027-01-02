@@ -35,7 +35,7 @@ public class BotMessenger {
      */
     public Delivery send(BotSessionHolder.Session session, String chatId, MsgContent message, String reasoning) {
         ChatType type = ChatIds.type(chatId);
-        String target = ChatIds.requireTarget(chatId);
+        String target = ChatIds.requiredTarget(chatId);
         if (session == null) throw BotException.unavailable("Bot offline");
         if (message == null) throw BotException.invalid("Missing message");
 

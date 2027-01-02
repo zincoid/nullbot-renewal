@@ -50,13 +50,13 @@ public class MessageService {
     private final ChatLocks locks = new ChatLocks();
 
     public Message find(String chatId, String externalId) {
-        IdentityValidation.requireId(externalId, "externalId");
+        IdentityValidation.checkId(externalId, "externalId");
         Message row = messageMapper.selectOne(inChat(chatId).eq(Message::getExternalId, externalId));
         return row != null && externalId.equals(row.getExternalId()) && belongsTo(row, chatId) ? row : null;
     }
 
     public Message findRecord(String chatId, long recordId) {
-        ChatIds.requireTarget(chatId);
+        ChatIds.requiredTarget(chatId);
         Message row = messageMapper.selectById(recordId);
         return row != null && belongsTo(row, chatId) ? row : null;
     }
@@ -98,9 +98,9 @@ public class MessageService {
         if (message == null) throw BotException.invalid("Missing key: message");
         if (message.getId() != null) throw BotException.invalid("Message already has a record id");
         if (message.getChatType() == null) throw BotException.invalid("Missing key: chatType");
-        IdentityValidation.requireId(message.getTargetId(), "targetId");
-        IdentityValidation.requireId(message.getExternalId(), "externalId");
-        IdentityValidation.requireId(message.getSenderId(), "senderId");
+        IdentityValidation.checkId(message.getTargetId(), "targetId");
+        IdentityValidation.checkId(message.getExternalId(), "externalId");
+        IdentityValidation.checkId(message.getSenderId(), "senderId");
         if (message.getSenderName() == null) throw BotException.invalid("Missing key: senderName");
         if (message.getSenderName().length() > 256) throw BotException.invalid("Sender name exceeds 256 characters");
         if (message.getRole() == null) throw BotException.invalid("Missing key: role");
@@ -367,7 +367,7 @@ public class MessageService {
     }
 
     private static LambdaQueryWrapper<Message> inChat(String chatId) {
-        String targetId = ChatIds.requireTarget(chatId);
+        String targetId = ChatIds.requiredTarget(chatId);
         return Wrappers.lambdaQuery(Message.class)
                 .eq(Message::getChatType, ChatIds.type(chatId))
                 .eq(Message::getTargetId, targetId);

@@ -65,7 +65,7 @@ public enum ConfigKey {
         return stored == null || stored.getValue() == null ? defaultValue : stored.getValue();
     }
 
-    static ConfigKey require(String key) {
+    static ConfigKey required(String key) {
         if (key == null || key.isBlank()) throw BotException.invalid("Missing config key");
         ConfigKey entry = find(key);
         if (entry == null) throw BotException.notFound("Unknown config key: " + key);
@@ -76,12 +76,12 @@ public enum ConfigKey {
         if (value == null) return null;
         switch (this) {
             case DEFAULT_LANGUAGE -> {
-                return requireEnum(value, "zh", "en");
+                return parseOption(value, "zh", "en");
             }
-            case AI_CHAT_MAX_TOOL_CALLS -> requireAtLeast(parseInt(value), 0);
+            case AI_CHAT_MAX_TOOL_CALLS -> checkAtLeast(parseInt(value), 0);
             case MESSAGE_HISTORY_MAX_LENGTH, AI_CHAT_MAX_TOKENS,
                     AI_COMPACT_OUTPUT_MAX_TOKENS, AI_COMPACT_INPUT_MAX_LENGTH ->
-                    requireAtLeast(parseInt(value), 1);
+                    checkAtLeast(parseInt(value), 1);
         }
         return value;
     }
@@ -94,7 +94,7 @@ public enum ConfigKey {
         }
     }
 
-    private String requireEnum(String value, String... allowed) {
+    private String parseOption(String value, String... allowed) {
         String input = value.trim();
         for (String option : allowed) {
             if (option.equalsIgnoreCase(input)) return option;
@@ -102,7 +102,7 @@ public enum ConfigKey {
         throw BotException.invalid(key + " must be one of " + String.join(", ", allowed));
     }
 
-    private void requireAtLeast(int value, int minimum) {
+    private void checkAtLeast(int value, int minimum) {
         if (value < minimum) throw BotException.invalid(key + " must be at least " + minimum);
     }
 }

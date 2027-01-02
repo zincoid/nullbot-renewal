@@ -13,16 +13,16 @@ final class UsageValidation {
     private UsageValidation() {
     }
 
-    static void requireCaller(ChatType chatType, String targetId, String userId) {
-        requireTarget(chatType, targetId);
-        IdentityValidation.requireId(userId, "userId");
+    static void checkCaller(ChatType chatType, String targetId, String userId) {
+        checkTarget(chatType, targetId);
+        IdentityValidation.checkId(userId, "userId");
         if (chatType == ChatType.PRIVATE && !targetId.equals(userId)) {
             throw BotException.invalid("Private chat targetId must match userId");
         }
     }
 
-    static void requireTarget(ChatType chatType, String targetId) {
+    static void checkTarget(ChatType chatType, String targetId) {
         if (chatType == null) throw BotException.invalid("Missing key: chatType");
-        IdentityValidation.requireId(targetId, "targetId");
+        IdentityValidation.checkId(targetId, "targetId");
     }
 }

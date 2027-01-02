@@ -144,6 +144,8 @@ public class HelloPlugin implements Plugin {
 
 [Cmd](../api/src/main/java/com/zincoid/nullbot/api/cmd/Cmd.java) 的 `@CmdMapping({"Hello", "你好"})` 将第一个名字作为主名，后续名字作为别名。指令名不带前缀，默认忽略大小写。主名和每个别名均不得为空白，各自最多 128 个 UTF-16 代码单元，按 `String.length()` 计算。缺少注解、名称列表为空、任一名称无效或与其他指令实例冲突时，整批指令均不注册。
 
+`Cmd.requiredName(name)` 可单独校验主名或别名的非空白和长度要求。校验通过时返回原字符串，失败时抛出 `BotException`。
+
 按需实现 `run(CmdContext, GroupMsgEvent, CmdArgs)` 或 `run(CmdContext, PrivateMsgEvent, CmdArgs)`，没有实现的会话类型会收到不支持提示。
 
 - `getAccess()` 默认返回 `Access.NORMAL`。群聊手动调用检查群与用户两级权限，私聊检查用户。关键词触发跳过常规指令等级检查。需要独立授权的敏感操作应在执行前再次检查。

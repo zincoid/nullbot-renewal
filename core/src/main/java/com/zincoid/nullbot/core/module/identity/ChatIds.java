@@ -55,10 +55,10 @@ public final class ChatIds {
         return null;
     }
 
-    public static String requireTarget(String chatId) {
+    public static String requiredTarget(String chatId) {
         String targetId = rawId(chatId);
         if (targetId == null || targetId.isBlank()) throw BotException.invalid("Unknown chat: " + chatId);
-        IdentityValidation.requireId(targetId, "chatId");
+        IdentityValidation.checkId(targetId, "chatId");
         return targetId;
     }
 

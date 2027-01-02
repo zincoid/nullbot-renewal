@@ -92,7 +92,7 @@ public class UserController {
      */
     @GetMapping("/{id}/setting")
     public UserSettingView getSetting(@PathVariable String id) {
-        requireUser(id);
+        checkUser(id);
         return UserSettingView.of(userSettingService.get(id));
     }
 
@@ -106,7 +106,7 @@ public class UserController {
      */
     @PutMapping("/{id}/setting")
     public UserSettingView updateSetting(@PathVariable String id, @Valid @RequestBody UserSettingUpdate body) {
-        requireUser(id);
+        checkUser(id);
         String prompt = body.privateAiPrompt() == null ? "" : body.privateAiPrompt().trim();
         userSettingService.update(UserSettings.builder(id)
                 .privateAiPrompt(prompt)
@@ -118,7 +118,7 @@ public class UserController {
         return UserSettingView.of(userSettingService.get(id));
     }
 
-    private void requireUser(String id) {
+    private void checkUser(String id) {
         if (userService.find(id) == null) throw BotException.notFound("User not found: " + id);
     }
 }

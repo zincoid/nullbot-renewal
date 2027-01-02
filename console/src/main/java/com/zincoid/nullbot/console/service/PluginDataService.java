@@ -205,7 +205,7 @@ public class PluginDataService {
             Files.delete(target);
             return;
         }
-        PluginDataPaths.requireInside(root, target, name);
+        PluginDataPaths.resolveWithinRoot(root, target, name);
         Files.walkFileTree(target, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {

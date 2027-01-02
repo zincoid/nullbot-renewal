@@ -55,7 +55,7 @@ public class GroupService implements GroupOperations {
 
     @Override
     public void register(String id, String name) {
-        IdentityValidation.requireRegistration(id, name);
+        IdentityValidation.checkRegistration(id, name);
         Group group = groupMapper.selectById(id);
         if (group != null && name.equals(group.getName())) return;
         groupMapper.register(new Group(id, name));

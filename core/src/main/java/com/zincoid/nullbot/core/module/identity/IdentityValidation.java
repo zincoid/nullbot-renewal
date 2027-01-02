@@ -11,12 +11,12 @@ public final class IdentityValidation {
     private IdentityValidation() {
     }
 
-    public static void requireId(String id, String field) {
+    public static void checkId(String id, String field) {
         if (id == null || id.isBlank()) throw BotException.invalid("Missing key: " + field);
         checkIdLength(id, field);
     }
 
-    static void requireRegistration(String id, String name) {
+    static void checkRegistration(String id, String name) {
         if (id == null || id.isBlank()) throw BotException.invalid("Missing key: id");
         if (name == null || name.isBlank()) throw BotException.invalid("Missing key: name");
         checkLengths(id, name);

@@ -32,6 +32,7 @@
 - 拆分类或方法前明确职责、复用或测试收益。保留清晰的顺序流程，合并转发包装和重复校验。把输入校验放在能解释错误的边界，保留异常原因。
 - 宿主与公共 API 的业务错误使用 `BotException`，协议错误使用 `SpiException`。指令层通过 `ctx.info(...)` 或 `ctx.warn(...)` 生成可本地化的 `CmdException`。插件内部可按业务需要保留有明确语义的异常。
 - 包名用小写名词。类名用 PascalCase，方法和变量用 camelCase，常量用 UPPER_SNAKE_CASE。保留 `Cmd`、`Msg`、`Ai`、`Id`、`Http`、`Svg`、`Json`、`Url`、`Uri`、`Jte`、`Qq` 和 `Db`。局部变量优先表达含义，例如 `groupId`、`toolCalls`。
+- 获取必填值用 `required` 或 `requiredXxx`，获取可选值用 `optionalXxx`，只做校验用 `checkXxx`。解析和路径处理按实际动作命名，例如 `parseOption`、`resolveWithinRoot`。
 - 指令、工具、配置属性、文案和测试类分别命名为 `XxxCmd`、`XxxTool`、`XxxProperties`、`XxxText` 和 `XxxTests`。修改公共方法、序列化字段、配置键或数据库映射时，逐项核对调用方和实际数据。
 
 ## 排版与注释

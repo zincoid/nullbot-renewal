@@ -43,7 +43,7 @@ public class ConfigService implements ConfigOperations {
 
     @Override
     public ConfigInfo get(String key) {
-        ConfigKey configKey = ConfigKey.require(key);
+        ConfigKey configKey = ConfigKey.required(key);
         Config entry = get(configKey);
         if (entry == null) return null;
         return new ConfigInfo(entry.getKey(), entry.getValue(), configKey.getDescription(), entry.getUpdatedAt());
@@ -55,7 +55,7 @@ public class ConfigService implements ConfigOperations {
 
     @Override
     public String getString(String key) {
-        return getString(ConfigKey.require(key));
+        return getString(ConfigKey.required(key));
     }
 
     public String getString(ConfigKey key) {
@@ -64,7 +64,7 @@ public class ConfigService implements ConfigOperations {
 
     @Override
     public int getInt(String key) {
-        return getInt(ConfigKey.require(key));
+        return getInt(ConfigKey.required(key));
     }
 
     public int getInt(ConfigKey key) {
@@ -75,7 +75,7 @@ public class ConfigService implements ConfigOperations {
 
     @Override
     public void update(String key, String value) {
-        update(ConfigKey.require(key), value);
+        update(ConfigKey.required(key), value);
     }
 
     public void update(ConfigKey key, String value) {
@@ -92,7 +92,7 @@ public class ConfigService implements ConfigOperations {
 
     @Override
     public void delete(String key) {
-        delete(ConfigKey.require(key));
+        delete(ConfigKey.required(key));
     }
 
     public void delete(ConfigKey key) {

@@ -114,7 +114,7 @@ public final class GdProgressStore implements AutoCloseable {
      * @return true when registered
      */
     public synchronized boolean isRegistered(String userId) {
-        requireOpen();
+        checkOpen();
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT 1 FROM gd_user WHERE user_id = ?")) {
             statement.setString(1, userId);
@@ -134,7 +134,7 @@ public final class GdProgressStore implements AutoCloseable {
      * @return true when a new row was inserted
      */
     public synchronized boolean register(String userId) {
-        requireOpen();
+        checkOpen();
         long now = System.currentTimeMillis();
         try (PreparedStatement statement = connection.prepareStatement("""
                 INSERT INTO gd_user(user_id, created_at, updated_at)
@@ -158,7 +158,7 @@ public final class GdProgressStore implements AutoCloseable {
      * @return the number of deleted progress rows
      */
     public synchronized int unregister(String userId) {
-        requireOpen();
+        checkOpen();
         try {
             connection.setAutoCommit(false);
             int count;
@@ -197,7 +197,7 @@ public final class GdProgressStore implements AutoCloseable {
     public synchronized void upsertProgress(
             String userId, long levelId, int progress,
             String levelName, String author) {
-        requireOpen();
+        checkOpen();
         long now = System.currentTimeMillis();
         try {
             connection.setAutoCommit(false);
@@ -239,7 +239,7 @@ public final class GdProgressStore implements AutoCloseable {
      * @return true when a row was deleted
      */
     public synchronized boolean removeProgress(String userId, long levelId) {
-        requireOpen();
+        checkOpen();
         long now = System.currentTimeMillis();
         try {
             connection.setAutoCommit(false);
@@ -271,7 +271,7 @@ public final class GdProgressStore implements AutoCloseable {
      * @return the progress records
      */
     public synchronized List<ProgressRecord> progress(String userId) {
-        requireOpen();
+        checkOpen();
         try (PreparedStatement statement = connection.prepareStatement("""
                 SELECT level_id, progress, level_name, author, created_at, updated_at
                 FROM gd_progress
@@ -306,7 +306,7 @@ public final class GdProgressStore implements AutoCloseable {
      * @return the record count
      */
     public synchronized int progressCount(String userId) {
-        requireOpen();
+        checkOpen();
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT COUNT(*) FROM gd_progress WHERE user_id = ?")) {
             statement.setString(1, userId);
@@ -328,7 +328,7 @@ public final class GdProgressStore implements AutoCloseable {
      * @return the cached entries by level id
      */
     public synchronized Map<Long, CachedRating> cachedRatings(Collection<Long> levelIds) {
-        requireOpen();
+        checkOpen();
         if (levelIds.isEmpty()) return Map.of();
         List<Long> ids = new ArrayList<>(new LinkedHashSet<>(levelIds));
         Map<Long, CachedRating> result = new LinkedHashMap<>();
@@ -364,7 +364,7 @@ public final class GdProgressStore implements AutoCloseable {
      * @param ratings the cached ratings
      */
     public synchronized void saveRatings(Collection<CachedRating> ratings) {
-        requireOpen();
+        checkOpen();
         if (ratings.isEmpty()) return;
         try {
             connection.setAutoCommit(false);
@@ -478,7 +478,7 @@ public final class GdProgressStore implements AutoCloseable {
         }
     }
 
-    private void requireOpen() {
+    private void checkOpen() {
         if (closed) throw new GdException("GD progress database is closed");
     }
 

@@ -41,12 +41,12 @@ public class WifeCmd implements Cmd {
     public void run(CmdContext ctx, GroupMsgEvent event, CmdArgs args) {
         String userId = event.userId();
         if (args.hasOpt("member", "m")) {
-            requireManager(ctx, userId);
+            checkManager(ctx, userId);
             setMember(ctx, event, optValue(ctx, args, "member", "m"));
             return;
         }
         if (args.hasOpt("anime", "a")) {
-            requireManager(ctx, userId);
+            checkManager(ctx, userId);
             setAnime(ctx, event, optValue(ctx, args, "anime", "a"));
             return;
         }
@@ -153,7 +153,7 @@ public class WifeCmd implements Cmd {
 
     // ════ Selection rules ═════════
 
-    private void requireManager(CmdContext ctx, String userId) {
+    private void checkManager(CmdContext ctx, String userId) {
         if (users.getAccess(userId).getValue() < Access.MANAGER.getValue()) {
             throw ctx.warn(GameText.WIFE_NOT_ALLOWED);
         }

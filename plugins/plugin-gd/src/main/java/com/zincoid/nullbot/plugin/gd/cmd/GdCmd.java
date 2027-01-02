@@ -165,7 +165,7 @@ public class GdCmd implements Cmd {
     private void update(CmdContext ctx, CmdArgs args, String userId) {
         long id = levelId(ctx, args);
         int percent = parseProgress(ctx, args);
-        requireRegistered(ctx, userId);
+        checkRegistered(ctx, userId);
         Optional<UpdateResult> result;
         try {
             result = progress.update(userId, id, percent);
@@ -182,7 +182,7 @@ public class GdCmd implements Cmd {
 
     private void remove(CmdContext ctx, CmdArgs args, String userId) {
         long id = levelId(ctx, args);
-        requireRegistered(ctx, userId);
+        checkRegistered(ctx, userId);
         boolean removed;
         try {
             removed = progress.remove(userId, id);
@@ -195,7 +195,7 @@ public class GdCmd implements Cmd {
     }
 
     private void unregister(CmdContext ctx, String userId) {
-        requireRegistered(ctx, userId);
+        checkRegistered(ctx, userId);
         int count;
         try {
             count = progress.progressCount(userId);
@@ -219,7 +219,7 @@ public class GdCmd implements Cmd {
     }
 
     private void b20(CmdContext ctx, CmdArgs args, String userId) {
-        requireRegistered(ctx, userId);
+        checkRegistered(ctx, userId);
         boolean all = args.hasOpt("all", "a");
         LocalB20Result result;
         try {
@@ -256,7 +256,7 @@ public class GdCmd implements Cmd {
                 userId, view.sample(), String.format(Locale.ROOT, "%.2f", view.score()));
     }
 
-    private void requireRegistered(CmdContext ctx, String userId) {
+    private void checkRegistered(CmdContext ctx, String userId) {
         boolean registered;
         try {
             registered = progress.isRegistered(userId);

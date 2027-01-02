@@ -40,7 +40,7 @@ public class AiUsageService {
     public void increase(
             ChatType chatType, String targetId, String userId, AiSource source,
             Integer inputTokens, Integer outputTokens) {
-        UsageValidation.requireCaller(chatType, targetId, userId);
+        UsageValidation.checkCaller(chatType, targetId, userId);
         if (source == null) throw BotException.invalid("Missing key: source");
         boolean matches = switch (source) {
             case GROUP_CHAT, GROUP_AUTO_CHAT, GROUP_POKE -> chatType == ChatType.GROUP;
@@ -64,7 +64,7 @@ public class AiUsageService {
     public void increase(
             ChatType chatType, String targetId, AiSource source,
             Integer inputTokens, Integer outputTokens) {
-        UsageValidation.requireTarget(chatType, targetId);
+        UsageValidation.checkTarget(chatType, targetId);
         if (source != AiSource.COMPACT) throw BotException.invalid("Only compaction can omit the triggering user");
         recordUsage(chatType, targetId, SYSTEM_USER, source, inputTokens, outputTokens);
     }

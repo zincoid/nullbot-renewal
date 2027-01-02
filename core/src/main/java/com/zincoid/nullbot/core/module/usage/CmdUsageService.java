@@ -33,8 +33,8 @@ public class CmdUsageService {
      * @param cmd      the command name
      */
     public void increase(ChatType chatType, String targetId, String userId, String cmd) {
-        UsageValidation.requireCaller(chatType, targetId, userId);
-        mapper.increase(LocalDate.now(), chatType, targetId, userId, Cmd.requireName(cmd));
+        UsageValidation.checkCaller(chatType, targetId, userId);
+        mapper.increase(LocalDate.now(), chatType, targetId, userId, Cmd.requiredName(cmd));
     }
 
     // ════ Stats ═══════════════════
@@ -47,7 +47,7 @@ public class CmdUsageService {
      * @return the total usage count
      */
     public long total(String userId) {
-        IdentityValidation.requireId(userId, "userId");
+        IdentityValidation.checkId(userId, "userId");
         return mapper.totalByUser(userId);
     }
 

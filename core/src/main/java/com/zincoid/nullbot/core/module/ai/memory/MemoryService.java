@@ -100,7 +100,7 @@ public class MemoryService {
      */
     @Transactional
     public SemanticFact addSemantic(String chatId, String content) {
-        String targetId = ChatIds.requireTarget(chatId);
+        String targetId = ChatIds.requiredTarget(chatId);
         String normalized = normalize(content);
         LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
         SemanticFact fact = SemanticFact.builder()
@@ -184,7 +184,7 @@ public class MemoryService {
      * <p>Writes against the original snapshot so stale compaction cannot restore a cleared summary.
      */
     boolean saveEpisodic(String chatId, EpisodicSummary previous, String content) {
-        String targetId = ChatIds.requireTarget(chatId);
+        String targetId = ChatIds.requiredTarget(chatId);
         if (content == null || content.isBlank()) throw BotException.invalid("Missing content");
         LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
         if (previous != null) {
@@ -223,13 +223,13 @@ public class MemoryService {
     private static LambdaQueryWrapper<EpisodicSummary> summaryIn(String chatId) {
         return Wrappers.lambdaQuery(EpisodicSummary.class)
                 .eq(EpisodicSummary::getChatType, ChatIds.type(chatId))
-                .eq(EpisodicSummary::getTargetId, ChatIds.requireTarget(chatId));
+                .eq(EpisodicSummary::getTargetId, ChatIds.requiredTarget(chatId));
     }
 
     private static LambdaQueryWrapper<SemanticFact> factsIn(String chatId) {
         return Wrappers.lambdaQuery(SemanticFact.class)
                 .eq(SemanticFact::getChatType, ChatIds.type(chatId))
-                .eq(SemanticFact::getTargetId, ChatIds.requireTarget(chatId));
+                .eq(SemanticFact::getTargetId, ChatIds.requiredTarget(chatId));
     }
 
     private static String normalize(String content) {

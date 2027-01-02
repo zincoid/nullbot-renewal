@@ -42,8 +42,8 @@ public class FileService implements FileOperations {
 
     @Override
     public FileInfo saveFromUrl(String userId, BizType type, String url, String original) {
-        IdentityValidation.requireId(userId, "userId");
-        requireType(type);
+        IdentityValidation.checkId(userId, "userId");
+        checkType(type);
         try {
             var saved = fileStorage.saveDownload(original, http.open(url));
             return insert(userId, type, saved, null);
@@ -54,7 +54,7 @@ public class FileService implements FileOperations {
 
     @Override
     public FileInfo save(String userId, BizType type, String original, InputStream input, String description) {
-        IdentityValidation.requireId(userId, "userId");
+        IdentityValidation.checkId(userId, "userId");
         return saveStream(userId, type, original, input, description);
     }
 
@@ -75,7 +75,7 @@ public class FileService implements FileOperations {
 
     @Override
     public List<FileInfo> search(BizType type, String keyword, int limit) {
-        requireType(type);
+        checkType(type);
         int size = Math.max(1, limit);
         return fileMapper.selectList(query(type, keyword).last("LIMIT " + size))
                 .stream()
@@ -91,7 +91,7 @@ public class FileService implements FileOperations {
 
     @Override
     public FileInfo random(BizType type) {
-        requireType(type);
+        checkType(type);
         var query = Wrappers.lambdaQuery(File.class).eq(File::getType, type);
         long count = fileMapper.selectCount(query);
         if (count == 0) return null;
@@ -166,7 +166,7 @@ public class FileService implements FileOperations {
 
     private FileInfo saveStream(
             String userId, BizType type, String original, InputStream input, String description) {
-        requireType(type);
+        checkType(type);
         validateDescription(description);
         if (input == null) throw BotException.invalid("Missing key: input");
         try {
@@ -202,7 +202,7 @@ public class FileService implements FileOperations {
                 file.getDescription(), file.getSize(), file.getType(), file.getCreatedAt());
     }
 
-    private static void requireType(BizType type) {
+    private static void checkType(BizType type) {
         if (type == null) throw BotException.invalid("Missing key: type");
     }
 

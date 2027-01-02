@@ -77,7 +77,7 @@ class PluginDataPaths {
         return root.relativize(path).toString().replace('\\', '/');
     }
 
-    static Path requireInside(Path root, Path target, String relative) throws IOException {
+    static Path resolveWithinRoot(Path root, Path target, String relative) throws IOException {
         Path value = target.toRealPath();
         if (!value.startsWith(root)) throw invalidPath(relative);
         return value;
@@ -102,7 +102,7 @@ class PluginDataPaths {
 
     private static Path real(Path root, Path target, String relative) {
         try {
-            return requireInside(root, target, relative);
+            return resolveWithinRoot(root, target, relative);
         } catch (NoSuchFileException e) {
             throw BotException.notFound("Path not found: " + relative);
         } catch (IOException e) {

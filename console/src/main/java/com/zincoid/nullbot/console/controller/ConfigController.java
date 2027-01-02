@@ -58,7 +58,7 @@ public class ConfigController {
      */
     @GetMapping("/{key}")
     public ConfigView get(@PathVariable String key) {
-        return view(requireKey(key));
+        return view(requiredKey(key));
     }
 
     // ════ Update ══════════════════
@@ -73,7 +73,7 @@ public class ConfigController {
      */
     @PutMapping("/{key}")
     public ConfigView update(@PathVariable String key, @Valid @RequestBody ConfigUpdate body) {
-        ConfigKey configKey = requireKey(key);
+        ConfigKey configKey = requiredKey(key);
         configService.update(configKey, body.value());
         return view(configKey);
     }
@@ -87,7 +87,7 @@ public class ConfigController {
      */
     @PostMapping("/{key}/reset")
     public ConfigView reset(@PathVariable String key) {
-        ConfigKey configKey = requireKey(key);
+        ConfigKey configKey = requiredKey(key);
         configService.update(configKey, configKey.getDefaultValue());
         return view(configKey);
     }
@@ -98,7 +98,7 @@ public class ConfigController {
         return ConfigView.of(configKey, configService.get(configKey));
     }
 
-    private static ConfigKey requireKey(String raw) {
+    private static ConfigKey requiredKey(String raw) {
         ConfigKey key = ConfigKey.find(raw);
         if (key == null) throw BotException.notFound("Unknown config key: " + raw);
         return key;

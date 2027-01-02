@@ -29,7 +29,7 @@ public class UserSettingService implements UserSettingOperations {
 
     @Override
     public UserSettings get(String userId) {
-        IdentityValidation.requireId(userId, "userId");
+        IdentityValidation.checkId(userId, "userId");
         return cache.get(userId, this::load);
     }
 
@@ -38,7 +38,7 @@ public class UserSettingService implements UserSettingOperations {
     public void update(UserSettings changes) {
         if (changes == null) throw BotException.invalid("Missing key: setting");
         String userId = changes.userId();
-        IdentityValidation.requireId(userId, "userId");
+        IdentityValidation.checkId(userId, "userId");
 
         UserSettings empty = UserSettings.builder(userId).build();
         if (changes.equals(empty)) return;

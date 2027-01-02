@@ -169,13 +169,13 @@ public class PluginLoader {
      * @param jarName the plugin jar filename
      */
     public synchronized void enable(String jarName) {
-        requireEnabled();
+        checkEnabled();
         String name = validateJarName(jarName);
         if (loaded.containsKey(name)) {
             state.setDisabled(name, false);
             return;
         }
-        Path jar = directory.requireJar(name);
+        Path jar = directory.requiredJar(name);
         state.setDisabled(name, false);
         loadPlugin(name, jar);
     }
@@ -187,11 +187,11 @@ public class PluginLoader {
      * @param jarName the plugin jar filename
      */
     public synchronized void disable(String jarName) {
-        requireEnabled();
+        checkEnabled();
         String name = validateJarName(jarName);
         LoadedPlugin current = loaded.get(name);
         if (current == null) {
-            directory.requireJar(name);
+            directory.requiredJar(name);
         }
         state.setDisabled(name, true);
         failures.remove(name);
@@ -208,11 +208,11 @@ public class PluginLoader {
      * @param jarName the plugin jar filename
      */
     public synchronized void reload(String jarName) {
-        requireEnabled();
+        checkEnabled();
         String name = validateJarName(jarName);
         LoadedPlugin current = loaded.get(name);
         if (current == null) throw BotException.conflict("Plugin is not loaded: " + name);
-        Path jar = directory.requireJar(name);
+        Path jar = directory.requiredJar(name);
         unloadInternal(current);
         loadPlugin(name, jar);
     }
@@ -223,7 +223,7 @@ public class PluginLoader {
      * and unloads deleted jars.
      */
     public synchronized void reloadAll() {
-        requireEnabled();
+        checkEnabled();
         state.load();
         rescan();
     }
@@ -238,7 +238,7 @@ public class PluginLoader {
      * @return the installed plugin status
      */
     public synchronized PluginStatus install(String jarName, InputStream source) {
-        requireEnabled();
+        checkEnabled();
         String name = validateJarName(jarName);
         if (loaded.containsKey(name)) throw BotException.conflict("Plugin already exists: " + name);
         Path target = directory.install(name, source);
@@ -265,7 +265,7 @@ public class PluginLoader {
      * @return true when a plugin jar was deleted
      */
     public synchronized boolean delete(String jarName) {
-        requireEnabled();
+        checkEnabled();
         String name = validateJarName(jarName);
         LoadedPlugin current = loaded.get(name);
         if (!directory.delete(name) && current == null) return false;
@@ -420,7 +420,7 @@ public class PluginLoader {
                 loaded.size() - before, unloaded, failed);
     }
 
-    private void requireEnabled() {
+    private void checkEnabled() {
         if (!properties.isEnabled()) throw BotException.unavailable("Plugin loading is disabled");
     }
 

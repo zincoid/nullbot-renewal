@@ -23,7 +23,7 @@ public interface Cmd {
      * @return the original name
      * @throws BotException if the name is blank or exceeds {@link #MAX_NAME_LENGTH}
      */
-    static String requireName(String name) {
+    static String requiredName(String name) {
         if (name == null || name.isBlank()) throw BotException.invalid("Missing key: cmd");
         if (name.length() > MAX_NAME_LENGTH) {
             throw BotException.invalid("Command must not exceed " + MAX_NAME_LENGTH + " characters");

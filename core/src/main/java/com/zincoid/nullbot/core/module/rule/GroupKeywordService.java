@@ -52,7 +52,7 @@ public class GroupKeywordService {
     }
 
     public GroupKeyword add(String groupId, String keyword, String cmd, List<String> args) {
-        IdentityValidation.requireId(groupId, "groupId");
+        IdentityValidation.checkId(groupId, "groupId");
         GroupKeyword rule = ruleValues(keyword, cmd, args);
         rule.setGroupId(groupId);
         rule.setEnabled(true);
@@ -96,7 +96,7 @@ public class GroupKeywordService {
     }
 
     private List<GroupKeyword> list(String groupId, boolean enabledOnly) {
-        IdentityValidation.requireId(groupId, "groupId");
+        IdentityValidation.checkId(groupId, "groupId");
         return groupKeywordMapper.selectList(Wrappers.lambdaQuery(GroupKeyword.class)
                 .eq(GroupKeyword::getGroupId, groupId)
                 .eq(enabledOnly, GroupKeyword::getEnabled, true)
@@ -114,7 +114,7 @@ public class GroupKeywordService {
         }).toList();
         return GroupKeyword.builder()
                 .keyword(keyword)
-                .cmd(Cmd.requireName(cmd))
+                .cmd(Cmd.requiredName(cmd))
                 .args(values)
                 .build();
     }
@@ -127,7 +127,7 @@ public class GroupKeywordService {
     }
 
     private static LambdaQueryWrapper<GroupKeyword> ruleKey(String groupId, Long id) {
-        IdentityValidation.requireId(groupId, "groupId");
+        IdentityValidation.checkId(groupId, "groupId");
         if (id == null) throw BotException.invalid("Missing key: id");
         return Wrappers.lambdaQuery(GroupKeyword.class)
                 .eq(GroupKeyword::getGroupId, groupId)

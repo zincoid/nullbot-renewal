@@ -81,7 +81,7 @@ public class FileController {
             @RequestParam("file") MultipartFile file) {
         BizType bizType = bizType(type);
         MultipartFile upload = ConsoleValidation.requiredFile(file);
-        String text = ConsoleValidation.text(description, 256, "description");
+        String text = ConsoleValidation.optionalText(description, 256, "description");
         String original = upload.getOriginalFilename();
         try (InputStream input = upload.getInputStream()) {
             FileInfo saved = fileService.upload(bizType, original, input, text);
@@ -102,7 +102,7 @@ public class FileController {
     @PutMapping("/{id}")
     public FileView update(@PathVariable Long id, @Valid @RequestBody FileUpdate body) {
         String original = body.original().trim();
-        String description = ConsoleValidation.text(body.description(), 256, "description");
+        String description = ConsoleValidation.optionalText(body.description(), 256, "description");
         return FileView.of(fileService.update(id, original, description));
     }
 
