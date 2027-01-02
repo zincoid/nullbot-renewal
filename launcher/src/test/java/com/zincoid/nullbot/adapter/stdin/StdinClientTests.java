@@ -15,10 +15,9 @@ class StdinClientTests {
 
     @Test
     void firstMessageIdsDifferAcrossSessions() throws ReflectiveOperationException {
-        var constructor = Class.forName(CLIENT).asSubclass(BotClient.class).getConstructor();
         MsgContent ping = MsgContent.of("ping");
-        BotClient first = constructor.newInstance();
-        BotClient second = constructor.newInstance();
+        BotClient first = newClient();
+        BotClient second = newClient();
 
         String firstId = first.sendGroupMsg("100", ping);
         String secondId = second.sendGroupMsg("100", ping);
@@ -27,8 +26,21 @@ class StdinClientTests {
         assertThat(second.getMsg(secondId).content()).isEqualTo(ping);
     }
 
+    @Test
+    void testUserHasTheSameNicknameInProfileAndGroup() throws ReflectiveOperationException {
+        BotClient client = newClient();
+        var user = client.getUserInfo("2");
+
+        assertThat(user.nickname()).isEqualTo("tester");
+        assertThat(client.getGroupMembers("100")).contains(user);
+    }
+
     // Launcher 每次只装配一个适配器。
     static boolean stdinAvailable() {
         return ClassUtils.isPresent(CLIENT, StdinClientTests.class.getClassLoader());
+    }
+
+    private static BotClient newClient() throws ReflectiveOperationException {
+        return Class.forName(CLIENT).asSubclass(BotClient.class).getConstructor().newInstance();
     }
 }

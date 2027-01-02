@@ -25,6 +25,7 @@ public class StdinClient implements BotClient {
 
     public static final String SELF_ID = "1";
     public static final String USER_ID = "2";
+    public static final String USER_NICKNAME = "tester";
     public static final String ADMIN_ID = "3";
     public static final String GROUP_ID = "100";
 
@@ -129,6 +130,8 @@ public class StdinClient implements BotClient {
     }
 
     private static String nickname(String userId) {
-        return SELF_ID.equals(userId) ? "stdin-bot" : "user-" + userId;
+        if (SELF_ID.equals(userId)) return "stdin-bot";
+        if (USER_ID.equals(userId)) return USER_NICKNAME;
+        return "user-" + userId;
     }
 }

@@ -49,9 +49,7 @@ public class StdinListener {
     }
 
     private void loop() {
-        try (BufferedReader in = new BufferedReader(
-                new InputStreamReader(System.in)
-        )) {
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(System.in))) {
             String line;
             while ((line = in.readLine()) != null) {
                 if (line.isBlank()) continue;
@@ -94,7 +92,7 @@ public class StdinListener {
                     StdinClient.GROUP_ID,
                     StdinClient.USER_ID,
                     client.record(StdinClient.USER_ID, content),
-                    "tester",
+                    StdinClient.USER_NICKNAME,
                     content,
                     false
             );
@@ -102,7 +100,7 @@ public class StdinListener {
                     StdinClient.SELF_ID,
                     StdinClient.USER_ID,
                     client.record(StdinClient.USER_ID, content),
-                    "tester",
+                    StdinClient.USER_NICKNAME,
                     content,
                     false
             );
@@ -167,15 +165,14 @@ public class StdinListener {
         );
     }
 
-    private GroupLeaveEvent leave(String kick) {
+    private GroupLeaveEvent leave(String mode) {
+        boolean kicked = "kick".equals(mode);
         return new GroupLeaveEvent(
                 StdinClient.SELF_ID,
                 StdinClient.GROUP_ID,
                 StdinClient.USER_ID,
-                "kick".equals(kick)
-                        ? StdinClient.ADMIN_ID
-                        : StdinClient.USER_ID,
-                "kick".equals(kick)
+                kicked ? StdinClient.ADMIN_ID : StdinClient.USER_ID,
+                kicked
         );
     }
 }

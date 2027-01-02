@@ -200,7 +200,7 @@ QQ 适配器默认只记录 `WARN` 及以上级别的日志。要查看 `QQ bot 
 
 ### stdin
 
-[stdin 适配器](../adapters/adapter-stdin/)无需额外配置。机器人 ID 为 `1`，测试用户为 `2`，群为 `100`。应用启动后在终端逐行输入事件，只在指令文本前加 `#`。
+[stdin 适配器](../adapters/adapter-stdin/)无需额外配置。机器人 ID 为 `1`，测试用户 `tester` 的 ID 为 `2`，群 ID 为 `100`。应用启动后在终端逐行输入事件，只在指令文本前加 `#`。
 
 首次启动先输入 `msg g #Help` 登记群和用户。两者默认为 `NORMAL`，指令和 AI 对话都关闭，首次登记不会收到回复。在控制台「角色」页为群 `100` 开启指令并保存，再输入 `msg g #Echo ping`。日志应出现 `Send group message to 100: ping`。
 
