@@ -16,7 +16,7 @@ public final class DbErrors {
 
     public static boolean isDuplicateKey(DataAccessException failure) {
         if (failure instanceof DuplicateKeyException) return true;
-        // SQLite JDBC 的通用错误码不足以区分唯一键、外键和非空约束。
+        // SQLite's generic constraint code also covers foreign keys and NOT NULL
         return failure.getMostSpecificCause() instanceof SQLException sql
                 && sql.getMessage() != null
                 && sql.getMessage().startsWith("[SQLITE_CONSTRAINT_UNIQUE]");

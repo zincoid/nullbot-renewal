@@ -225,9 +225,9 @@ class FileTransactionTests {
         String chat = "g:" + id;
         recordImage(id, "image");
         var attachment = attachments.listByMessageId(messages.find(chat, id).getId()).getFirst();
-        // 在临时目录内用非空目录模拟无法删除的文件，避免依赖平台权限。
         Path path = attachments.path(attachment);
         Files.delete(path);
+        // A nonempty directory makes deletion fail without relying on permissions
         Files.createDirectory(path);
         Files.write(path.resolve("occupied"), DATA);
 

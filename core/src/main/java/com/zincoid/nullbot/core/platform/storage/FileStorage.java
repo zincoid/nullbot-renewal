@@ -66,7 +66,7 @@ public class FileStorage {
             try {
                 Files.deleteIfExists(target);
             } catch (IOException ignored) {
-                // 保留写入失败时的原始异常。
+                // Preserve the original write failure
             }
             throw e;
         }
@@ -190,7 +190,7 @@ public class FileStorage {
 
             @Override
             public void savepointRollback(Object savepoint) {
-                // 回滚到文件操作之前的保存点时，该操作不再随外层事务提交。
+                // Rolling back past this operation takes precedence over an outer commit
                 if (!laterSavepoints.contains(savepoint)) {
                     rolledBack = true;
                 }
@@ -224,7 +224,7 @@ public class FileStorage {
     private static String stored(String original) {
         String ext = FilenameUtils.getExtension(original);
         String id = UUID.randomUUID().toString();
-        // 路径分量最多使用 255 个 ASCII 字符，原名只作展示。
+        // Keep the stored name within 255 ASCII bytes regardless of the display name
         if (id.length() + 1 + ext.length() > 255 || !ext.matches("[a-zA-Z0-9]+")) {
             ext = "bin";
         }

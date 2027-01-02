@@ -87,7 +87,7 @@ public final class AtomicFiles {
      */
     public static void moveNew(Path source, Path target) throws IOException {
         checkPaths(source, target);
-        // ATOMIC_MOVE 可能覆盖已有目标，要求保留目标时使用普通移动。
+        // ATOMIC_MOVE may overwrite an existing target
         Files.move(source, target);
     }
 

@@ -13,9 +13,9 @@ import java.time.LocalDateTime;
  */
 public record ConfigInfo(String key, String value, String description, LocalDateTime updatedAt) {
 
-    // 配置值可能包含密钥，日志中只显示键名。
     @Override
     public String toString() {
+        // Log only the key because the value may contain secrets
         return "ConfigInfo[key=" + key + "]";
     }
 }

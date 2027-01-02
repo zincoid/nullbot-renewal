@@ -329,7 +329,6 @@ public class GdCmd implements Cmd {
             }
             filter = filter.withLengths(values);
         }
-        // 默认只查询有星关卡，显式指定 NO_STAR 时才取消限制。
         EnumSet<LevelSearchFilter.Toggle> values =
                 EnumSet.of(LevelSearchFilter.Toggle.STAR);
         String toggles = args.getOpt("filter", null, "").trim();
@@ -548,7 +547,7 @@ public class GdCmd implements Cmd {
     }
 
     private static Difficulty difficulty(CmdContext ctx, String value) {
-        // GD 搜索恶魔关卡使用 JDash 的 AUTO(-2)，服务端会拒绝 DEMON(-3)。
+        // GD expects JDash AUTO (-2) for demon searches and rejects DEMON (-3)
         if ("demon".equalsIgnoreCase(value)) return Difficulty.AUTO;
         if ("auto".equalsIgnoreCase(value)) throw ctx.warn(GdText.AUTO_UNSUPPORTED);
         try {

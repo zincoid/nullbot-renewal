@@ -35,8 +35,8 @@ class StdinClientTests {
         assertThat(client.getGroupMembers("100")).contains(user);
     }
 
-    // Launcher 每次只装配一个适配器。
     static boolean stdinAvailable() {
+        // The launcher includes only one adapter at a time
         return ClassUtils.isPresent(CLIENT, StdinClientTests.class.getClassLoader());
     }
 

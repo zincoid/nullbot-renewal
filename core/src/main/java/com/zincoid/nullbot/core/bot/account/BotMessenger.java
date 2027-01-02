@@ -64,9 +64,9 @@ public class BotMessenger {
         }
     }
 
-    // 历史只保留媒体类型，避免把下载地址或 Base64 原文带入模型上下文。
     private static String memoryText(MsgContent message) {
         StringBuilder text = new StringBuilder();
+        // Keep media URLs and Base64 data out of the model context
         for (MsgSegment segment : message.segments()) {
             switch (segment) {
                 case MsgSegment.Text s -> text.append(s.text());

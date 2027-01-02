@@ -56,7 +56,7 @@ public class KeywordMiddleware implements Middleware {
             )).getRaw();
             log.info("Keyword matched: group={}, keyword={}, cmd={}",
                     event.groupId(), rule.getKeyword(), rule.getCmd());
-            // 管理员预设的规则跳过常规等级检查，群指令总开关仍由分发器检查。
+            // Admin rules skip level checks but still respect the group command setting
             cmdDispatcher.dispatch(client, event, new CmdRequest(rule.getCmd(), resolved), false);
         }
     }

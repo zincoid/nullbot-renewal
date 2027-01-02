@@ -31,8 +31,8 @@ public class CmdChain {
         }
     }
 
-    // 权限和帮助处理器无需解析参数。执行前的处理器只检查选项，不移动游标。
     CmdArgs args() {
+        // Permission and help checks skip parsing, and only the command advances the cursor
         if (args == null) {
             args = CmdArgs.of(context.params(), context.language());
         }

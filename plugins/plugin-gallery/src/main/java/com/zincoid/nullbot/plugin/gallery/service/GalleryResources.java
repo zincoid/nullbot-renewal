@@ -65,7 +65,7 @@ public final class GalleryResources {
                 }
             });
         } catch (IOException ignored) {
-            // 跳过不可读目录，其他目录中的图片仍可使用。
+            // Keep images from other directories if this one is unreadable
         }
     }
 

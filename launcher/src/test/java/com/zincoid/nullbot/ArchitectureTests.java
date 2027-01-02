@@ -338,6 +338,7 @@ class ArchitectureTests {
                         assertThat(name).as(file.toString()).startsWith("java.");
                     }
                 }
+                // Scan the syntax tree to ignore references in strings and comments
                 qualifiedNames.scan(unit.getPackageAnnotations(), targets);
                 qualifiedNames.scan(unit.getTypeDecls(), targets);
             }
@@ -411,7 +412,6 @@ class ArchitectureTests {
         }
     }
 
-    // 只检查语法树中的限定名，忽略字符串和注释里的示例。
     private static class QualifiedNames extends TreeScanner<Void, Set<String>> {
         @Override
         public Void visitMemberSelect(MemberSelectTree tree, Set<String> targets) {

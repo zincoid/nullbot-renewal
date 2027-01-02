@@ -31,7 +31,6 @@ public class StdinClient implements BotClient {
     public static final String GROUP_ID = "100";
 
     private final Map<String, MsgDetail> messages = new ConcurrentHashMap<>();
-    // 终端序号每次启动都从 1 开始，持久化的消息 ID 还要区分会话。
     private final String sessionPrefix = UUID.randomUUID() + ":";
     private final AtomicLong nextSequence = new AtomicLong(1);
 
@@ -127,6 +126,7 @@ public class StdinClient implements BotClient {
     }
 
     String messageId(String sequence) {
+        // Keep message ids unique across restarts
         return sessionPrefix + sequence;
     }
 

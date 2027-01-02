@@ -144,7 +144,7 @@ class JdkHttpServiceTests {
     @Test
     void timeoutStopsAfterTheConfiguredNumberOfRetries() {
         AtomicInteger attempts = new AtomicInteger();
-        // 不发送响应头，让每次请求都由客户端超时终止。
+        // Withhold response headers so each attempt times out
         server.createContext("/", exchange -> attempts.incrementAndGet());
         Options options = Options.defaults().withRequestTimeout(Duration.ofMillis(500)).withRetries(1);
 
@@ -242,7 +242,7 @@ class JdkHttpServiceTests {
     }
 
     private static void truncate(HttpExchange exchange) throws IOException {
-        // 声明比实际内容更长的响应，模拟下载中途断开。
+        // Advertise extra bytes to simulate a truncated download
         try (exchange) {
             exchange.getResponseHeaders().set("Connection", "close");
             exchange.sendResponseHeaders(200, 10);

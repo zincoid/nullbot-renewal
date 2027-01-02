@@ -307,7 +307,7 @@ public class MessageService {
             }
             throw BotException.conflict("Message id conflict in " + chatId + ": " + message.getExternalId(), e);
         }
-        // 消息已写入，裁剪失败不能让发送方误判为发送失败。
+        // A history cleanup error must not mask a successful send
         try {
             if (trimMessages(chatId)) return RecordResult.TRIM_BLOCKED;
         } catch (RuntimeException e) {

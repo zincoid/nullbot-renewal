@@ -28,7 +28,6 @@ public class GroupKeyword {
     private String groupId;
     private String keyword;
     private String cmd;
-    // 无参规则写入 []。仅切换启用状态时保持 null，让局部更新跳过该列。
     @TableField(typeHandler = JacksonTypeHandler.class)
     private List<String> args;
     private Boolean enabled;

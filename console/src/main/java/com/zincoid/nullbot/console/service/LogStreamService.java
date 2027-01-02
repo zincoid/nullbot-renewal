@@ -97,7 +97,7 @@ public class LogStreamService {
         try {
             emitter.send(event);
         } catch (Exception e) {
-            // 客户端断开时在此清理订阅，避免发送异常影响日志线程。
+            // Keep client disconnects from interrupting the logging thread
             remove(id);
         }
     }

@@ -160,7 +160,7 @@ class SettingTransactionTests {
 
         try (var pool = Executors.newFixedThreadPool(2)) {
             if (db.getType() == DbProperties.DbType.MYSQL) {
-                // 让第二个写入者先取得无记录的快照，再由独立事务提交第一份修改。
+                // Let the second writer see a missing row before the first commits
                 transactions.executeWithoutResult(_ -> {
                     assertThat(groups.get(id)).isEqualTo(group);
                     assertThat(users.get(id)).isEqualTo(user);
@@ -168,7 +168,7 @@ class SettingTransactionTests {
                     second.run();
                 });
             } else {
-                // SQLite 只有一个连接，两个写入者都在事务外等待开始。
+                // Start both writers outside transactions because SQLite has one test connection
                 var start = new CompletableFuture<Void>();
                 var a = start.thenRunAsync(first, pool);
                 var b = start.thenRunAsync(second, pool);

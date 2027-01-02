@@ -73,7 +73,7 @@ class DatabaseContractTests {
     @Test
     void installedKeysAndDefaultsMatchTheSharedSchema(
             @Autowired DbProperties db, @Autowired DataSource dataSource) throws SQLException {
-        // SQLite 启动时已建表。MySQL 脚本会切换数据库，只在准备独立实例时执行两遍。
+        // Reapply only the SQLite schema here because the MySQL script switches databases
         if (db.getType() == DbProperties.DbType.SQLITE) {
             try (var connection = dataSource.getConnection()) {
                 ScriptUtils.executeSqlScript(connection, new ClassPathResource("schema/schema-sqlite.sql"));
@@ -343,7 +343,7 @@ class DatabaseContractTests {
             assertThat(rules.listGroup(group)).containsExactly(stored);
 
             if (db.getType() == DbProperties.DbType.MYSQL) {
-                // 可重复读事务先取得缺行快照，再尝试修改另一事务刚提交的永久规则。
+                // Take a repeatable-read snapshot before the other writer adds a permanent rule
                 transactions.executeWithoutResult(_ -> {
                     assertThat(rules.findGroup(group, "member", "Echo")).isNull();
                     var member = CompletableFuture.supplyAsync(

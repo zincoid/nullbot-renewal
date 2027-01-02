@@ -57,7 +57,7 @@ public class GroupSettingService implements GroupSettingOperations {
         if (changes.equals(empty)) return;
         if (groupSettingMapper.selectById(groupId) == null) {
             if (withDefaults(changes).equals(withDefaults(empty))) return;
-            // 并发建行只补主键，后续更新只写本次明确传入的字段。
+            // Insert only the key so concurrent edits to other fields survive
             groupSettingMapper.insertIfAbsent(groupId);
         }
 

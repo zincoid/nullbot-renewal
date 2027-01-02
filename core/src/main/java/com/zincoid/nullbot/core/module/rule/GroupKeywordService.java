@@ -88,6 +88,7 @@ public class GroupKeywordService {
     }
 
     public void setEnabled(String groupId, Long id, boolean enabled) {
+        // A null args field leaves stored arguments intact, while [] clears them
         GroupKeyword change = GroupKeyword.builder().enabled(enabled).build();
         int updated = groupKeywordMapper.update(change, ruleKey(groupId, id));
         if (updated == 0) throw BotException.notFound("Keyword not found: " + id);

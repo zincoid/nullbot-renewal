@@ -67,7 +67,7 @@ public class InputManager implements InputOperations {
         if (message.isBlank()) return false;
         boolean responded = deliver(InputMode.PS, event, message);
         if (event instanceof GroupMsgEvent) {
-            // 同一条消息可以同时满足三种等待，不能短路。
+            // Avoid short-circuiting because one message can satisfy all three input modes
             responded |= deliver(InputMode.GS, event, message);
             responded |= deliver(InputMode.GM, event, message);
         }

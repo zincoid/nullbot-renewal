@@ -37,10 +37,10 @@ public final class ImageData {
         try {
             return Base64.getDecoder().decode(payload);
         } catch (IllegalArgumentException ignored) {
-            // 指令会直接展示最后一次解码失败的原因。
             try {
                 return Base64.getUrlDecoder().decode(payload);
             } catch (IllegalArgumentException e) {
+                // Commands show the last decoding error to the user
                 throw BotException.invalid(e.getMessage(), e);
             }
         }

@@ -92,10 +92,10 @@ public class QqQuoteResolver {
         return QqQuote.of(actualId, new MsgDetail(null, userId, nickname, content));
     }
 
-    // 引用的消息可能嵌在 message_type=103 容器里，不能直接取第一个元素。
     private static JsonNode quoteElement(JsonNode elements, String referenceIndex) {
         JsonNode matched = byIndex(elements, referenceIndex, 0);
         if (matched != null) return matched;
+        // QQ may nest the quote in a message_type=103 container
         JsonNode quote = quoteContainer(elements, 0);
         if (quote == null) return null;
         JsonNode nested = byIndex(quote.get("msg_elements"), referenceIndex, 0);

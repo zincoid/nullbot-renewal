@@ -66,7 +66,7 @@ class MemoryIntegrationTests {
             doReturn(0).when(partial).markCompacted(anyCollection());
             var store = new CompactionStore(partial, memories, settings, transactions);
             Model model = _ -> {
-                // SQLite 测试池只有一个连接。模型等待期间，另一线程必须能同时拿到锁和连接。
+                // Other threads need the lock and the only SQLite connection during inference
                 assertTimeoutPreemptively(Duration.ofSeconds(3), () ->
                         assertThat(messages.callLocked(CHAT, () -> messages.getRead(CHAT))).hasSize(1));
                 return ModelResponse.text("pending", null, null);
@@ -189,7 +189,7 @@ class MemoryIntegrationTests {
             assertThat(memories.listSemantic(CHAT)).containsExactly(first.get());
 
             if (db.getType() == DbProperties.DbType.MYSQL) {
-                // 事务已有缺行快照时，冲突后的查询仍需读取另一事务刚提交的记录。
+                // After a conflict, the query must see the row missing from its snapshot
                 transactions.executeWithoutResult(_ -> {
                     assertThat(memories.searchSemantic(CHAT, "周五有空", 1)).isEmpty();
                     var winner = CompletableFuture.supplyAsync(() -> memories.addSemantic(CHAT, "周五有空"), pool)

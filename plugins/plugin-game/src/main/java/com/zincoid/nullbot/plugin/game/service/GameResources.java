@@ -63,7 +63,7 @@ public final class GameResources {
                     .filter(path -> !hidden(path))
                     .forEach(path -> scanCategory(path, resources));
         } catch (IOException ignored) {
-            // 扫描中断时保留已找到的资源。
+            // Keep resources found before the scan failed
         }
         return resources;
     }
@@ -88,7 +88,7 @@ public final class GameResources {
                 }
             });
         } catch (IOException ignored) {
-            // 跳过不可读分类，继续扫描其他分类。
+            // Continue with the remaining categories
         }
     }
 
@@ -108,7 +108,7 @@ public final class GameResources {
                     .forEach(file -> resources.add(
                             new Resource(category, character, baseName(file), file)));
         } catch (IOException ignored) {
-            // 跳过不可读的角色目录。
+            // Keep the rest of the category if one character directory is unreadable
         }
     }
 

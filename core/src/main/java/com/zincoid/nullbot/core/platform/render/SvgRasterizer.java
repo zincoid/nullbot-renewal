@@ -24,7 +24,7 @@ public class SvgRasterizer {
     public synchronized byte[] png(String svg) {
         if (svg == null || svg.isBlank()) throw BotException.invalid("Missing key: svg");
         try {
-            // 保留小数精度，避免等宽字符的步进宽度因取整出现偏差。
+            // Fractional glyph widths keep monospaced text aligned
             return JairoSVG.builder()
                     .renderingHint(RenderingHints.KEY_FRACTIONALMETRICS,
                             RenderingHints.VALUE_FRACTIONALMETRICS_ON)

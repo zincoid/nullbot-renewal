@@ -99,7 +99,7 @@ public class ChatAgent {
             ModelResponse response, ToolHost host, ChatOptions options, List<AiMsg> messages) {
         messages.add(AiMsg.assistant(response.toolCalls()).withReasoning(response.reasoning()));
         host.reasoning(response.reasoning());
-        // 工具结果须紧跟调用消息，图片等全部结果写入后再追加。
+        // Defer images so all tool results immediately follow the tool calls
         List<AiMsg> images = new ArrayList<>();
         for (ToolCall call : response.toolCalls()) {
             ToolResult result = execute(call, host, options);

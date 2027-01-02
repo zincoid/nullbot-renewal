@@ -151,7 +151,7 @@ public final class QqMapper {
                 addText(segments, text.substring(last, matcher.start()));
                 String id = matcher.group(1);
                 if (!"all".equals(id) && (botIds.contains(id) || id.equals(selfId))) {
-                    // 去掉平台自动附加的机器人提及。
+                    // Skip the bot mention added by QQ
                 } else {
                     segments.add(new MsgSegment.At(id));
                 }

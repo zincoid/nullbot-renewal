@@ -55,7 +55,7 @@ public class PluginDataService {
                 try {
                     entries.add(entry(item));
                 } catch (NoSuchFileException e) {
-                    // 列目录和读取属性之间，文件可能已被删除。
+                    // The file may disappear between listing and reading its attributes
                 } catch (IOException e) {
                     throw BotException.internal("Cannot read plugin data entry: " + e.getMessage(), e);
                 }

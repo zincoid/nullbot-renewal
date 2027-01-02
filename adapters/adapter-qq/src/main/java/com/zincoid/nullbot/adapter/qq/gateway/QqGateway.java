@@ -367,12 +367,12 @@ public class QqGateway {
             try {
                 webSocket.sendClose(WebSocket.NORMAL_CLOSURE, "reconnect");
             } catch (RuntimeException ignored) {
-                // 连接可能已在另一条关闭路径中断开。
+                // The peer may already have closed the socket
             }
             try {
                 webSocket.abort();
             } catch (RuntimeException ignored) {
-                // 连接可能已在另一条关闭路径中断开。
+                // The close handshake may already be complete
             }
         }
         CompletableFuture<Void> connectionClosed = closed;
@@ -473,7 +473,7 @@ public class QqGateway {
             try {
                 webSocket.abort();
             } catch (RuntimeException ignored) {
-                // 连接可能已在另一条关闭路径中断开。
+                // The error may already have closed the socket
             }
             offline();
             connectionClosed.complete(null);
@@ -484,7 +484,7 @@ public class QqGateway {
             try {
                 webSocket.sendPong(message);
             } catch (RuntimeException ignored) {
-                // 连接可能已在另一条关闭路径中断开。
+                // The socket can close between ping and pong
             }
             request(webSocket);
             return null;
@@ -506,7 +506,7 @@ public class QqGateway {
             try {
                 webSocket.request(1);
             } catch (RuntimeException ignored) {
-                // 连接可能已在另一条关闭路径中断开。
+                // The socket may have closed during the callback
             }
         }
     }

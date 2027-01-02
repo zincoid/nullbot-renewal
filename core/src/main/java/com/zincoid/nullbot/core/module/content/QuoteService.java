@@ -75,7 +75,7 @@ public class QuoteService implements QuoteOperations {
         if (nickname == null) throw BotException.invalid("Missing key: nickname");
         if (nickname.length() > 256) throw BotException.invalid("nickname must not exceed 256 characters");
         if (text == null || text.isBlank()) throw BotException.invalid("Missing key: text");
-        // 按 MySQL TEXT 的字节容量校验，两库均保留完整原文。
+        // Use the MySQL TEXT byte limit in both databases to prevent truncation
         if (text.getBytes(StandardCharsets.UTF_8).length > MAX_TEXT_BYTES) {
             throw BotException.invalid("Quote text must not exceed " + MAX_TEXT_BYTES + " UTF-8 bytes");
         }

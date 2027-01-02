@@ -25,7 +25,7 @@ public final class CommittedCache<K, V> {
      */
     public V get(K key, Function<K, V> loader) {
         if (TransactionSynchronizationManager.isActualTransactionActive()) return loader.apply(key);
-        // 加载可能等待数据库连接，提交线程必须能直接移除旧条目并释放连接。
+        // Loading under the map lock could block the commit that frees a connection
         Entry<V> entry = entries.computeIfAbsent(key, _ -> new Entry<>());
         synchronized (entry) {
             if (entry.value != null) return entry.value;

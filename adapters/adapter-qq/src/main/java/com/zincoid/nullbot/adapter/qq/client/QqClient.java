@@ -178,7 +178,7 @@ public class QqClient implements BotClient {
                     last = index.rememberSent(media.send(m, target, reference), target);
                 }
                 case MsgSegment.Reply _ -> {
-                    // 遍历消息段之前已解析引用，发送时无需再次处理。
+                    // The reply was resolved before the segment loop
                 }
                 case MsgSegment.Face s -> log.debug("QQ face segment ignored: {}", s.id());
                 case MsgSegment.Raw s -> log.debug("QQ raw segment ignored: {}", s.type());

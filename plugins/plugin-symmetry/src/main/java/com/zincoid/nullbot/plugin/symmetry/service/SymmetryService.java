@@ -95,13 +95,13 @@ public final class SymmetryService {
         }
     }
 
-    // 奇数宽高的中线始终取自原图，镜像部分从中线之外开始。
     private static BufferedImage symmetry(BufferedImage source, Mode mode) {
         int width = source.getWidth();
         int height = source.getHeight();
         BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = result.createGraphics();
         try {
+            // Keep the original center row or column when a dimension is odd
             switch (mode) {
                 case LEFT -> {
                     int half = (width + 1) / 2;

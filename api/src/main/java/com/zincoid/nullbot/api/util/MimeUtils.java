@@ -21,26 +21,26 @@ public final class MimeUtils {
      */
     public static String mime(byte[] bytes) {
         if (bytes == null || bytes.length < 4) return null;
-        // 图片
+        // Images
         if (has(bytes, 0, "GIF")) return "image/gif";
         if (has(bytes, 0, "BM")) return "image/bmp";
         if ((bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8 && (bytes[2] & 0xFF) == 0xFF) {
             return "image/jpeg";
         }
         if ((bytes[0] & 0xFF) == 0x89 && has(bytes, 1, "PNG")) return "image/png";
-        // RIFF 容器还需检查 WEBP、WAVE 或 AVI 标识。
+        // Check the RIFF form type to distinguish images, audio and video
         if (has(bytes, 0, "RIFF")) {
             if (has(bytes, 8, "WEBP")) return "image/webp";
             if (has(bytes, 8, "WAVE")) return "audio/wav";
             if (has(bytes, 8, "AVI ")) return "video/x-msvideo";
         }
-        // ISO 基础媒体文件的 ftyp 标识位于偏移量 4。
+        // The brand after ftyp identifies the ISO media format
         if (has(bytes, 4, "ftyp")) {
             if (has(bytes, 8, "M4A")) return "audio/mp4";
             if (has(bytes, 8, "qt")) return "video/quicktime";
             return "video/mp4";
         }
-        // 音频
+        // Audio
         if ((bytes[0] & 0xFF) == 0x02 && has(bytes, 1, "#!SILK")) return "audio/silk";
         if (has(bytes, 0, "#!SILK")) return "audio/silk";
         if (has(bytes, 0, "#!AMR")) return "audio/amr";
@@ -51,13 +51,13 @@ public final class MimeUtils {
         }
         if (has(bytes, 0, "OggS")) return "audio/ogg";
         if (has(bytes, 0, "fLaC")) return "audio/flac";
-        // 视频
+        // Video
         if ((bytes[0] & 0xFF) == 0x1A && (bytes[1] & 0xFF) == 0x45
                 && (bytes[2] & 0xFF) == 0xDF && (bytes[3] & 0xFF) == 0xA3) {
             return "video/x-matroska";
         }
         if (has(bytes, 0, "FLV")) return "video/x-flv";
-        // 文档和压缩包
+        // Documents and archives
         if (has(bytes, 0, "%PDF")) return "application/pdf";
         if (has(bytes, 0, "PK") && bytes[2] == 0x03 && bytes[3] == 0x04) {
             return "application/zip";
