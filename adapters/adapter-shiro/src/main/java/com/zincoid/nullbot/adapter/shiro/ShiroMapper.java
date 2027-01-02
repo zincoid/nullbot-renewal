@@ -82,29 +82,32 @@ public final class ShiroMapper {
     public static MsgSegment fromShiro(ArrayMsg msg) {
         try {
             return switch (msg.getType()) {
-                case text -> new MsgSegment.Text(requiredString(msg, "text"));
-                case image -> new MsgSegment.Image(requiredString(msg, "url"), optionalString(msg, "file"));
-                case video -> new MsgSegment.Video(requiredString(msg, "url"), optionalString(msg, "file"));
-                case record -> new MsgSegment.Voice(requiredString(msg, "url"), optionalString(msg, "file"));
-                case at -> new MsgSegment.At(requiredString(msg, "qq"));
-                case reply -> new MsgSegment.Reply(requiredString(msg, "id"));
-                case face -> new MsgSegment.Face(requiredString(msg, "id"));
-                default -> raw(msg);
+                case text -> new MsgSegment.Text(
+                        requiredString(msg, "text"));
+                case image -> new MsgSegment.Image(
+                        requiredString(msg, "url"), optionalString(msg, "file"));
+                case video -> new MsgSegment.Video(
+                        requiredString(msg, "url"), optionalString(msg, "file"));
+                case record -> new MsgSegment.Voice(
+                        requiredString(msg, "url"), optionalString(msg, "file"));
+                case at -> new MsgSegment.At(
+                        requiredString(msg, "qq"));
+                case reply -> new MsgSegment.Reply(
+                        requiredString(msg, "id"));
+                case face -> new MsgSegment.Face(
+                        requiredString(msg, "id"));
+                default -> toRaw(msg);
             };
         } catch (SpiException e) {
             log.warn("Malformed segment degraded to raw: {}", e.getMessage());
-            return raw(msg);
-        }
-    }
-
-    private static void required(ArrayMsg msg, String key) {
-        if (msg.getData() == null || !msg.getData().has(key)) {
-            throw SpiException.invalid("Missing key: " + key + " in " + msg.getRawType());
+            return toRaw(msg);
         }
     }
 
     private static String requiredString(ArrayMsg msg, String key) {
-        required(msg, key);
+        if (msg.getData() == null || !msg.getData().has(key)) {
+            throw SpiException.invalid("Missing key: " + key + " in " + msg.getRawType());
+        }
         String value = msg.getStringData(key);
         if (value == null || value.isEmpty()) {
             throw SpiException.invalid("Empty value: " + key + " in " + msg.getRawType());
@@ -113,12 +116,12 @@ public final class ShiroMapper {
     }
 
     private static String optionalString(ArrayMsg msg, String key) {
-        if (msg.getData() == null || !msg.getData().has(key)) return null;
+        if (msg.getData() == null) return null;
         String value = msg.getStringData(key);
         return value == null || value.isEmpty() ? null : value;
     }
 
-    private static MsgSegment.Raw raw(ArrayMsg msg) {
+    private static MsgSegment.Raw toRaw(ArrayMsg msg) {
         String type = msg.getRawType();
         String data = msg.getData() == null ? null : msg.toCQCode();
         return new MsgSegment.Raw(type == null ? "unknown" : type, data);
