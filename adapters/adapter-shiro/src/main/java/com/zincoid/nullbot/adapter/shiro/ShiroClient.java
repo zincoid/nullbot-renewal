@@ -35,19 +35,21 @@ public class ShiroClient implements BotClient {
 
     @Override
     public String sendGroupMsg(String groupId, MsgContent content) {
-        ActionData<MsgId> response = bot.sendGroupMsg(num(groupId), ShiroMapper.toShiro(content), false);
+        ActionData<MsgId> response = bot.sendGroupMsg(
+                parseId(groupId), ShiroMapper.toShiro(content), false);
         return String.valueOf(required(requiredData(response).getMessageId(), "messageId"));
     }
 
     @Override
     public String sendPrivateMsg(String userId, MsgContent content) {
-        ActionData<MsgId> response = bot.sendPrivateMsg(num(userId), ShiroMapper.toShiro(content), false);
+        ActionData<MsgId> response = bot.sendPrivateMsg(
+                parseId(userId), ShiroMapper.toShiro(content), false);
         return String.valueOf(required(requiredData(response).getMessageId(), "messageId"));
     }
 
     @Override
     public MsgDetail getMsg(String messageId) {
-        MsgResp response = requiredData(bot.getMsg((int) num(messageId)));
+        MsgResp response = requiredData(bot.getMsg((int) parseId(messageId)));
         var sender = required(response.getSender(), "sender");
         return new MsgDetail(
                 messageId,
@@ -59,38 +61,38 @@ public class ShiroClient implements BotClient {
 
     @Override
     public void recall(String messageId) {
-        check(bot.deleteMsg((int) num(messageId)));
+        checkResponse(bot.deleteMsg((int) parseId(messageId)));
     }
 
     // ════ Files ═══════════════════
 
     @Override
     public void sendGroupFile(String groupId, String url, String name) {
-        check(bot.uploadGroupFile(num(groupId), url, name));
+        checkResponse(bot.uploadGroupFile(parseId(groupId), url, name));
     }
 
     @Override
     public void sendPrivateFile(String userId, String url, String name) {
-        check(bot.uploadPrivateFile(num(userId), url, name));
+        checkResponse(bot.uploadPrivateFile(parseId(userId), url, name));
     }
 
     // ════ Poke ════════════════════
 
     @Override
     public void pokeGroup(String groupId, String userId) {
-        check(bot.sendGroupPoke(num(groupId), num(userId)));
+        checkResponse(bot.sendGroupPoke(parseId(groupId), parseId(userId)));
     }
 
     @Override
     public void pokePrivate(String userId) {
-        check(bot.sendFriendPoke(num(userId)));
+        checkResponse(bot.sendFriendPoke(parseId(userId)));
     }
 
     // ════ Mute ════════════════════
 
     @Override
     public void mute(String groupId, String userId, int seconds) {
-        check(bot.setGroupBan(num(groupId), num(userId), seconds));
+        checkResponse(bot.setGroupBan(parseId(groupId), parseId(userId), seconds));
     }
 
     // ════ Info ════════════════════
@@ -98,53 +100,50 @@ public class ShiroClient implements BotClient {
     @Override
     public UserInfo getLoginInfo() {
         var response = requiredData(bot.getLoginInfo());
-        long userId = required(response.getUserId(), "userId");
-        return new UserInfo(
-                String.valueOf(userId),
-                required(response.getNickname(), "nickname"),
-                ShiroUtils.getUserAvatar(userId, AVATAR_SIZE)
-        );
+        return toUserInfo(response.getUserId(), response.getNickname());
     }
 
     @Override
     public UserInfo getUserInfo(String userId) {
-        var response = requiredData(bot.getStrangerInfo(num(userId), true));
-        long id = required(response.getUserId(), "userId");
-        return new UserInfo(
-                String.valueOf(id),
-                required(response.getNickname(), "nickname"),
-                ShiroUtils.getUserAvatar(id, AVATAR_SIZE)
-        );
+        var response = requiredData(bot.getStrangerInfo(parseId(userId), true));
+        return toUserInfo(response.getUserId(), response.getNickname());
     }
 
     @Override
     public GroupInfo getGroupInfo(String groupId) {
-        var response = requiredData(bot.getGroupInfo(num(groupId), true));
-        return new GroupInfo(
-                groupId,
-                required(response.getGroupName(), "groupName")
-        );
+        var response = requiredData(bot.getGroupInfo(parseId(groupId), true));
+        return toGroupInfo(response.getGroupId(), response.getGroupName());
     }
 
     @Override
     public List<UserInfo> getGroupMembers(String groupId) {
-        ActionList<GroupMemberInfoResp> response = bot.getGroupMemberList(num(groupId));
-        checkCode(response == null ? null : response.getRetCode());
+        ActionList<GroupMemberInfoResp> response = bot.getGroupMemberList(parseId(groupId));
+        checkRetCode(response == null ? null : response.getRetCode());
         return required(response.getData(), "data").stream()
-                .map(member -> {
-                    long userId = required(member.getUserId(), "userId");
-                    return new UserInfo(
-                            String.valueOf(userId),
-                            required(member.getNickname(), "nickname"),
-                            ShiroUtils.getUserAvatar(userId, AVATAR_SIZE)
-                    );
-                })
+                .map(member -> toUserInfo(member.getUserId(), member.getNickname()))
                 .toList();
     }
 
     // ════ Helpers ═════════════════
 
-    private static long num(String id) {
+    private static UserInfo toUserInfo(Long userId, String nickname) {
+        long id = required(userId, "userId");
+        return new UserInfo(
+                String.valueOf(id),
+                required(nickname, "nickname"),
+                ShiroUtils.getUserAvatar(id, AVATAR_SIZE)
+        );
+    }
+
+    private static GroupInfo toGroupInfo(Long groupId, String groupName) {
+        long id = required(groupId, "groupId");
+        return new GroupInfo(
+                String.valueOf(id),
+                required(groupName, "groupName")
+        );
+    }
+
+    private static long parseId(String id) {
         try {
             return Long.parseLong(id);
         } catch (NumberFormatException e) {
@@ -158,15 +157,15 @@ public class ShiroClient implements BotClient {
     }
 
     private static <T> T requiredData(ActionData<T> response) {
-        checkCode(response == null ? null : response.getRetCode());
+        checkRetCode(response == null ? null : response.getRetCode());
         return required(response.getData(), "data");
     }
 
-    private static void check(ActionRaw response) {
-        checkCode(response == null ? null : response.getRetCode());
+    private static void checkResponse(ActionRaw response) {
+        checkRetCode(response == null ? null : response.getRetCode());
     }
 
-    private static void checkCode(Integer retCode) {
+    private static void checkRetCode(Integer retCode) {
         if (retCode == null || retCode != 0) {
             throw SpiException.failure("Call failed: retCode=" + retCode);
         }
