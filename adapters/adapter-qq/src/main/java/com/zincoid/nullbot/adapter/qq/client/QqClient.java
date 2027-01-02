@@ -21,8 +21,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * QQ 机器人出站端口。主动发送消息以避免平台自动提及用户，群聊中的显式提及使用 Markdown 标签。
- * <p>Sends active messages to avoid automatic mentions. Explicit group mentions use Markdown tags.
+ * QQ 出站适配器：主动发送消息以避免平台自动提及用户，群聊中的显式提及使用 Markdown 标签。
+ * <p>QQ outbound adapter: sends proactive messages to avoid automatic mentions.
+ * Explicit group mentions use Markdown tags.
  */
 @Slf4j
 public class QqClient implements BotClient {

@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.socket.WebSocketSession;
 
 /**
- * 账号生命周期监听器：替换 Shiro 默认的 {@link CoreEvent} 并转发上下线。
- * <p>Account lifecycle listener: replaces Shiro's default {@link CoreEvent} and forwards online and offline events.
+ * Shiro 生命周期监听器：替换默认的 {@link CoreEvent}，转发账号上下线事件。
+ * <p>Shiro lifecycle listener: replaces the default {@link CoreEvent} to forward online and offline events.
  */
 @Slf4j
 @Primary

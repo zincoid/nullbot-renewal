@@ -16,14 +16,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Stdin 出站适配器：把机器人动作打印到终端，其余伪造。
- * <p>Stdin outbound adapter: prints bot actions to the terminal, fakes the rest.
+ * Stdin 出站适配器：在终端输出机器人操作，并在内存中记录消息。
+ * <p>Stdin outbound adapter: logs bot actions to the terminal and keeps messages in memory.
  */
 @Slf4j
 @Component
 public class StdinClient implements BotClient {
 
     public static final String SELF_ID = "1";
+    public static final String SELF_NICKNAME = "stdin-bot";
     public static final String USER_ID = "2";
     public static final String USER_NICKNAME = "tester";
     public static final String ADMIN_ID = "3";
@@ -34,7 +35,7 @@ public class StdinClient implements BotClient {
     private final String sessionPrefix = UUID.randomUUID() + ":";
     private final AtomicLong nextSequence = new AtomicLong(1);
 
-    // ════ Messages ════════════════
+    // ════ Messaging ═══════════════
 
     @Override
     public String sendGroupMsg(String groupId, MsgContent content) {
@@ -76,7 +77,7 @@ public class StdinClient implements BotClient {
         record(SELF_ID, MsgContent.of("[file " + name + "] " + url));
     }
 
-    // ════ Group actions ═══════════
+    // ════ Poke and mute ═══════════
 
     @Override
     public void pokeGroup(String groupId, String userId) {
@@ -93,11 +94,11 @@ public class StdinClient implements BotClient {
         log.info("Mute {} in group {} for {}s", userId, groupId, seconds);
     }
 
-    // ════ Accounts ════════════════
+    // ════ Info ════════════════════
 
     @Override
     public UserInfo getLoginInfo() {
-        return new UserInfo(SELF_ID, "stdin-bot", null);
+        return new UserInfo(SELF_ID, SELF_NICKNAME, null);
     }
 
     @Override
@@ -130,7 +131,7 @@ public class StdinClient implements BotClient {
     }
 
     private static String nickname(String userId) {
-        if (SELF_ID.equals(userId)) return "stdin-bot";
+        if (SELF_ID.equals(userId)) return SELF_NICKNAME;
         if (USER_ID.equals(userId)) return USER_NICKNAME;
         return "user-" + userId;
     }

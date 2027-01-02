@@ -18,8 +18,8 @@ import com.zincoid.nullbot.spi.port.BotClient;
 import java.util.List;
 
 /**
- * 通过 Shiro 的 {@link Bot} 执行消息发送、资料查询和群管理操作。
- * <p>Uses Shiro's {@link Bot} for messaging, account lookups and group management.
+ * Shiro 出站适配器：通过 {@link Bot} 发送消息、查询资料并管理群组。
+ * <p>Shiro outbound adapter: uses {@link Bot} for messaging, account lookups and group management.
  */
 public class ShiroClient implements BotClient {
 

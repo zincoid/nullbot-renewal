@@ -7,8 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * Stdin 生命周期监听器：终端适配器启动时上线，关闭时下线。
- * <p>Stdin lifecycle listener: goes online when the terminal adapter starts and offline on shutdown.
+ * Stdin 生命周期监听器：在适配器启动和关闭时分别报告账号上线和下线。
+ * <p>Stdin lifecycle listener: reports the bot as online at startup and offline at shutdown.
  */
 @Component
 @RequiredArgsConstructor

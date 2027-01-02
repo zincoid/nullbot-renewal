@@ -33,8 +33,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 维护 QQ 网关连接与心跳，将入站事件交给 {@link QqInbound}。
- * <p>Maintains the QQ gateway session and heartbeat, forwarding events to {@link QqInbound}.
+ * QQ 网关客户端：维护连接与心跳，报告账号上下线，并将入站事件交给 {@link QqInbound}。
+ * <p>QQ gateway client: maintains the connection and heartbeat, reports when the bot goes online
+ * or offline, and forwards events to {@link QqInbound}.
  */
 @Slf4j
 @Component

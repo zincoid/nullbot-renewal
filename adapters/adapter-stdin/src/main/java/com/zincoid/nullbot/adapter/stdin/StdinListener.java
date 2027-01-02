@@ -21,8 +21,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 
 /**
- * 将终端输入转换为 SPI 事件并交给 {@link BotServer}。
- * <p>Parses terminal input into SPI events for {@link BotServer}.
+ * Stdin 入站适配器：将终端输入转换为 SPI 事件并交给 {@link BotServer}。
+ * <p>Stdin inbound adapter: maps terminal input to SPI events for {@link BotServer}.
  */
 @Slf4j
 @Component

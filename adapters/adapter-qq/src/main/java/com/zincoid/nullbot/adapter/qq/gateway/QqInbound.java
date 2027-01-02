@@ -22,8 +22,8 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * 将群聊、私聊和群成员变动转换为 SPI 事件。消息先写入索引去重，再交给 {@link BotServer}。
- * <p>Maps group, private, and membership events to SPI events.
+ * QQ 入站适配器：将群聊消息、私聊消息和群成员变动转换为 SPI 事件。消息经索引去重后交给 {@link BotServer}。
+ * <p>QQ inbound adapter: maps group messages, private messages and membership changes to SPI events.
  * The message index filters duplicate messages before dispatch to {@link BotServer}.
  */
 @Slf4j
